@@ -2,102 +2,102 @@ extends Node2D
 
 class_name Ringue
 
-@onready var jogador = $Jogador
-@onready var inimigo = $Inimigo
-@onready var label_tempo = $Tempo
-@onready var aposta = $Apostas
-@onready var timer_aposta = $TimerAposta
-@onready var timer_terminou = $TimerTerminou
-@onready var label_fim = $Fim
-@onready var pessoas = $Pessoas
-@onready var timer_empate = $Timer
+@onready var jogador: Jogador = $Jogador
+@onready var inimigo: Inimigo = $Inimigo
+@onready var label_tempo: Label = $Tempo
+@onready var aposta: Control = $Apostas
+@onready var timer_aposta: Timer = $TimerAposta
+@onready var timer_terminou: Timer = $TimerTerminou
+@onready var label_fim: Label = $Fim
+@onready var pessoas: Node2D = $Pessoas
+@onready var timer_empate: Timer = $Timer
 
-var tempo = 60
+var tempo: int = 60
 var terminou : bool = false
-var resultado_luta
+var resultado_luta: Variant = null
 
-var ataques_recebidos_jogador = 0
-var ataques_recebidos_inimigo = 0
+var ataques_recebidos_jogador: int = 0
+var ataques_recebidos_inimigo: int = 0
 
-var is_rei_dos_galos = false
+var is_rei_dos_galos: bool = false
 
-func _ready():
+func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		is_rei_dos_galos = true
 		pessoas.visible = false
 		aposta.visible = false
 		label_tempo.visible = false
-	
+
 	label_fim.visible = false
 	label_tempo.text = ("%02d" % tempo)
 	jogador.inicia(self)
 	inimigo.inicia(self)
 
-func _on_saiu_do_ringue(area):
+func _on_saiu_do_ringue(area: Area2D) -> void:
 	if area.get_parent() in [jogador, inimigo]:
 		terminou = true
-		
+
 		para_timers()
-		
+
 		inimigo.set_terminou(terminou)
 		jogador.set_terminou(terminou)
-		
+
 		if area.get_parent() == jogador:
 			resultado_luta = Global.resultado.PERDEU
 		else:
 			resultado_luta = Global.resultado.GANHOU
-		
+
 		label_fim.visible = true
 		timer_terminou.start(1.5)
 
-func para_timers():
+func para_timers() -> void:
 	timer_aposta.stop()
 	timer_empate.stop()
 
-func get_inimigo():
+func get_inimigo() -> Inimigo:
 	return inimigo
 
-func get_jogador():
+func get_jogador() -> Jogador:
 	return jogador
 
-func _on_saiu_limite_ia(area):
+func _on_saiu_limite_ia(area: Area2D) -> void:
 	if area.get_parent() == inimigo:
 		inimigo.set_dentro_area_controle(false)
 
-func _on_entrou_limite_ia(area):
+func _on_entrou_limite_ia(area: Area2D) -> void:
 	if area.get_parent() == inimigo:
 		inimigo.set_dentro_area_controle(true)
 
-func _on_timeout():
+func _on_timeout() -> void:
 	if terminou or is_rei_dos_galos:
 		return
-		
+
 	tempo -= 1
 	label_tempo.text = ("%02d" % tempo)
-	
+
 	if tempo <= 0:
 		terminou = true
-		
+
 		para_timers()
-		
+
 		inimigo.set_terminou(terminou)
 		jogador.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
 		label_fim.visible = true
 		timer_terminou.start(1.5)
-	
-func _on_Jogador_recebeu_ataque():
+
+func _on_Jogador_recebeu_ataque() -> void:
 	ataques_recebidos_jogador += 1
 
-func _on_Inimigo_recebeu_ataque():
+func _on_Inimigo_recebeu_ataque() -> void:
 	ataques_recebidos_inimigo += 1
 
-func _on_TimerAposta_timeout():
+func _on_TimerAposta_timeout() -> void:
 	if terminou or is_rei_dos_galos:
 		return
-		
+
 	timer_aposta.wait_time = randf_range(1.5, 3.5)
-	
+
 	if ataques_recebidos_jogador > ataques_recebidos_inimigo:
 		if randi()%3 > 0:
 			aposta.adiciona_aposta_galo(randf_range(2, 20))
@@ -108,8 +108,8 @@ func _on_TimerAposta_timeout():
 			aposta.adiciona_aposta_adv(randf_range(2, 20))
 		else:
 			aposta.adiciona_aposta_galo(randf_range(2, 20))
-	
-func _on_TimerTerminou_timeout():
+
+func _on_TimerTerminou_timeout() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
 		get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")

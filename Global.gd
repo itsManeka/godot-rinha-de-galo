@@ -12,54 +12,54 @@ enum tipo_luta {
 	REI_DOS_GALOS
 }
 
-var resultado_luta
+var resultado_luta: Variant = null
 var valor_aposta : float = 0.00
 var galo_selecionado : Galo = null
 var galo_inimigo: Galo = null
-var tipo_luta_iniciado
-var campeao = -1
+var tipo_luta_iniciado: Variant = null
+var campeao: int = -1
 
-func _ready():
+func _ready() -> void:
 	randomize()
 
-func set_dados_luta(resultado, aposta: float):
-	resultado_luta = resultado
+func set_dados_luta(resultado_: Variant, aposta: float) -> void:
+	resultado_luta = resultado_
 	valor_aposta = aposta
 
-func get_resultado_luta():
+func get_resultado_luta() -> Variant:
 	return resultado_luta
 	
-func get_valor_aposta():
+func get_valor_aposta() -> float:
 	return valor_aposta
 	
-func set_galo_selecionado(galo : Galo):
+func set_galo_selecionado(galo : Galo) -> void:
 	galo_selecionado = galo
 
 func get_galo_selecionado() -> Galo:
 	return galo_selecionado
 	
-func set_galo_inimigo(galo : Galo):
+func set_galo_inimigo(galo : Galo) -> void:
 	galo_inimigo = galo
 	
 func get_galo_inimigo() -> Galo:
 	return galo_inimigo
 
-func set_tipo_luta_iniciado(tipo):
+func set_tipo_luta_iniciado(tipo: Variant) -> void:
 	tipo_luta_iniciado = tipo
 	
-func get_tipo_luta_iniciado():
+func get_tipo_luta_iniciado() -> Variant:
 	return tipo_luta_iniciado
 
-func reseta_campeao():
+func reseta_campeao() -> void:
 	campeao = -1
 
-func proximo_campeao():
+func proximo_campeao() -> void:
 	campeao += 1
 
-func get_campeao():
+func get_campeao() -> int:
 	return campeao
 
-func get_nome_campeao():
+func get_nome_campeao() -> Variant:
 	match campeao:
 		0:
 			return "Wendel"
@@ -71,6 +71,7 @@ func get_nome_campeao():
 			return "Maneka"
 		4:
 			return "Laerte"
+	return null
 
 func get_galo_campeao() -> Galo:
 	match campeao:

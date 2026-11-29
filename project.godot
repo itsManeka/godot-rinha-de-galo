@@ -22,6 +22,13 @@ Dados="*res://Dados.gd"
 Global="*res://Global.gd"
 GaloManager="*res://dados/GaloManager.tscn"
 
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/shadowed_variable=2
+gdscript/warnings/shadowed_variable_base_class=2
+gdscript/warnings/shadowed_global_identifier=2
+
 [display]
 
 window/size/viewport_width=320

@@ -1,32 +1,32 @@
 extends Node
 
-var dinheiro = 160.00
-var galos = []
-var qtd_racao_especial = 0
+var dinheiro: float = 160.00
+var galos: Array[Galo] = []
+var qtd_racao_especial: int = 0
 
-func _ready():
+func _ready() -> void:
 	galos.append(GaloManager.get_galo_por_raca("Rhode Island Red"))
 
-func adiciona_galo(galo : Galo):
+func adiciona_galo(galo : Galo) -> void:
 	galos.append(galo)
 
-func deduz_dinheiro(valor):
+func deduz_dinheiro(valor: float) -> void:
 	dinheiro -= valor
 
-func soma_dinheiro(valor):
+func soma_dinheiro(valor: float) -> void:
 	dinheiro += valor
 
-func get_dinheiro():
+func get_dinheiro() -> float:
 	return dinheiro
 
-func get_galos():
+func get_galos() -> Array[Galo]:
 	return galos
 
-func get_qtd_racao():
+func get_qtd_racao() -> int:
 	return qtd_racao_especial
 
-func add_racao():
+func add_racao() -> void:
 	qtd_racao_especial += 1
 
-func deduz_racao():
+func deduz_racao() -> void:
 	qtd_racao_especial -= 1
