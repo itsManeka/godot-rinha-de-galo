@@ -3,7 +3,7 @@ extends Node
 # Autoload de captura da referencia 3.6 (existe so na copia descartavel do e15d113).
 # Registrada DEPOIS de Global no project.godot, para o seed() abaixo sobrescrever o randomize() de Global._ready.
 # Argumentos de usuario (depois de "--"): --out=<pasta> (obrigatorio para salvar), --tag=<nome da pasta, ex. 320x180>.
-# Roteiro: _roda() = prints das telas (T2: _prints()) + medidas da luta (T3: _medidas()), depois grava medidas.json.
+# Roteiro: _roda() = prints das telas (_prints()) + medidas da luta (_medidas()), depois grava medidas.json.
 
 const SEED_FIXA := 633
 const DINHEIRO_INICIAL := 160.00
@@ -165,7 +165,7 @@ func _prints():
 	medidas["campeao_reidosgalos"] = G.get_campeao()
 
 
-# ---------------------------------------------------------------- T3: medidas da luta
+# ---------------------------------------------------------------- medidas da luta
 
 func _nome_resultado(r):
 	if r == null:
@@ -435,7 +435,7 @@ func _roda():
 	medidas["cobertura_tscn"] = cobertura
 	medidas["pngs"] = pngs
 	medidas["commit"] = "e15d113"
-	medidas["aviso_t2"] = "ringue_meio/ringue_fim e png_* sao da captura de prints (T2: posicao do jogador fixada e tempo forcado a 1); a duracao da luta esta em medidas.a_duracao_luta (luta real)"
+	medidas["aviso_prints"] = "ringue_meio/ringue_fim e png_* sao da captura de prints (captura de prints: posicao do jogador fixada e tempo forcado a 1); a duracao da luta esta em medidas.a_duracao_luta (luta real)"
 	yield(_medidas(), "completed")
 	var f := File.new()
 	if f.open("%s/%s/medidas.json" % [out_dir, tag], File.WRITE) == OK:

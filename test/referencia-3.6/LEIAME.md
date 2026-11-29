@@ -9,7 +9,7 @@ Origem: commit `e15d113` (citado em `docs/adr/0001-migrar-para-godot-4.md`).
 
 | Caminho | O que e |
 |---|---|
-| `320x180/*.png`, `640x360/*.png` | 15 prints por resolucao (viewport 320x180 e janela 640x360) |
+| `320x180/*.png`, `640x360/*.png` | 15 prints por resolucao (cada pasta usa janela e viewport do tamanho da resolucao, stretch `2d`) |
 | `320x180/medidas.json`, `640x360/medidas.json` | medidas da luta, valores iniciais, racao, ganhos e cobertura |
 | `reprodutibilidade.json` | prova de que as duas rodadas geraram o mesmo resultado (diff vazio, mesmo sha256) |
 | `captura/CapturaRef.gd.txt` | fonte da autoload que gera tudo isso (`.txt` para o Godot 4 e o GUT nao tentarem carrega-lo) |
@@ -22,13 +22,15 @@ Pre-requisito: o executavel do Godot 3.6.3 e o caminho em `ecosystems.rinha-de-g
 `.claude/workspace-config.json` do workspace (nao fica fixado aqui). Use a janela visivel: sem `--no-window` nem
 `--headless`, porque o print precisa de renderizacao.
 
-1. Crie um diretorio vazio fora do repo (ex.: `<copia>`) e exporte o commit para ele, sem worktree:
+Os passos 1 e 2 rodam com o diretorio atual na raiz do repo.
+
+1. Crie um diretorio vazio fora do repo (ex.: `<copia>`) e exporte o commit para ele, sem worktree (cwd na raiz do repo):
 
    ```
    git archive e15d113 | tar -x -C <copia>
    ```
 
-2. Copie a autoload para a raiz da copia:
+2. Copie a autoload para a raiz da copia (cwd na raiz do repo, onde existe `test/referencia-3.6/`):
 
    ```
    cp test/referencia-3.6/captura/CapturaRef.gd.txt <copia>/CapturaRef.gd
@@ -97,6 +99,10 @@ O QA final da migracao para a Godot 4.7.2 roda o jogo migrado com as mesmas seed
 
 - os prints das 15 telas nas duas resolucoes com os PNGs desta pasta;
 - o `medidas.json` com o da referencia (valores iniciais, racao, empurrao, ganhos e duracao da luta).
+
+Atencao: na luta real as duas rodadas declaradas (sem entrada e ataque a cada 30 frames) terminam em PERDEU; nenhuma
+cobre GANHOU. Vitoria e empate so existem como tela forcada (`LutaConcluida_vitoria`, `LutaConcluida_empate`,
+`Ringue_fim`), nao como desfecho de luta medida.
 
 Diferenca em prints ou medidas e para ser investigada: ou e regressao, ou e mudanca intencional registrada no
 historico da migracao. O `game-bot` (que roda a versao 4.7.2) nao roda a referencia, por isso a comparacao e feita

@@ -1,6 +1,4 @@
 {
-  "slug": "f633-baseline-referencia-3-6",
-  "task": "T4",
   "commit": "e15d113",
   "seed": 633,
   "fps": 60,
@@ -8,18 +6,18 @@
   "rodadas": [
     {
       "id": "r1",
-      "origem": "_out/ (execucao anterior que gerou medidas.json e PNGs; mesmo comando)",
+      "origem": "passo 4 do LEIAME, 1a execucao (gerou medidas.json e PNGs)",
       "comandos": {
-        "320x180": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<copia>/_out --tag=320x180",
-        "640x360": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<copia>/_out --tag=640x360"
+        "320x180": "<godot3> --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<saida> --tag=320x180",
+        "640x360": "<godot3> --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<saida> --tag=640x360"
       }
     },
     {
       "id": "r2",
-      "origem": "_out_r2/ (rodada de reprodutibilidade desta task)",
+      "origem": "passo 4 do LEIAME, 2a execucao (mesmo comando, saida em outra pasta)",
       "comandos": {
-        "320x180": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<copia>/_out_r2 --tag=320x180",
-        "640x360": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<copia>/_out_r2 --tag=640x360"
+        "320x180": "<godot3> --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<saida_2> --tag=320x180",
+        "640x360": "<godot3> --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<saida_2> --tag=640x360"
       },
       "exit": {"320x180": 0, "640x360": 0}
     }
@@ -66,5 +64,5 @@
       }
     }
   },
-  "nota": "_out/ tem medidas_t2.json extra de rodada anterior (nao gerado pelo CapturaRef.gd atual); fora da comparacao."
+  "nota": "Comparacao entre as duas execucoes do passo 4 do LEIAME: medidas.json sem diff e sha256 igual nos 30 PNGs."
 }
