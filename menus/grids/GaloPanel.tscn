@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource path="res://assets/galos/galo_rhode_island_red.png" type="Texture2D" id=1]
 [ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=2]
@@ -10,12 +10,6 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-
-[sub_resource type="FontFile" id=2]
-size = 8
-outline_size = 1
-outline_color = Color( 0, 0, 0, 1 )
-font_data = ExtResource( 2 )
 
 [sub_resource type="StyleBoxFlat" id=4]
 draw_center = false
@@ -37,10 +31,6 @@ offset_bottom = 48.0
 custom_minimum_size = Vector2( 48, 48 )
 theme_override_styles/panel = SubResource( 1 )
 script = ExtResource( 3 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2( 24, 24 )
 scale = Vector2( 1.5, 1.5 )
@@ -53,21 +43,16 @@ frame = 6
 offset_top = 40.0
 offset_right = 48.0
 offset_bottom = 49.0
-theme_override_fonts/font = SubResource( 2 )
+theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource( 2 )
+theme_override_font_sizes/font_size = 8
 text = "galo"
-align = 1
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
+horizontal_alignment = 1
 [node name="Seleciona" type="Panel" parent="."]
 offset_right = 48.0
 offset_bottom = 48.0
 theme_override_styles/panel = SubResource( 4 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
-
 [node name="TouchScreenButton" type="TouchScreenButton" parent="."]
 position = Vector2( 4.76837e-07, 9.53674e-07 )
 scale = Vector2( 2.4, 2.4 )

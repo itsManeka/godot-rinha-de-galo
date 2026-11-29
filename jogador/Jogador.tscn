@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://jogador/Jogador.gd" type="Script" id=1]
 [ext_resource path="res://assets/galos/galo_american_game.png" type="Texture2D" id=2]
@@ -67,6 +67,13 @@ tracks/0/keys = {
 "values": [ 0 ]
 }
 
+[sub_resource type="AnimationLibrary" id=7]
+_data = {
+"andando": SubResource( 2 ),
+"ataque": SubResource( 3 ),
+"parado": SubResource( 4 )
+}
+
 [sub_resource type="CapsuleShape2D" id=5]
 radius = 6.99998
 height = 13.99996
@@ -91,15 +98,15 @@ rotation = 1.5708
 shape = SubResource( 1 )
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/andando = SubResource( 2 )
-anims/ataque = SubResource( 3 )
-anims/parado = SubResource( 4 )
+libraries = {
+"": SubResource( 7 )
+}
 
 [node name="AreaColisao" type="Area2D" parent="."]
 collision_layer = 8
 collision_mask = 16
 
-[node name="Shape3D" type="CollisionShape2D" parent="AreaColisao"]
+[node name="Shape" type="CollisionShape2D" parent="AreaColisao"]
 position = Vector2( 10, 0 )
 rotation = 1.5708
 shape = SubResource( 5 )
@@ -107,7 +114,7 @@ shape = SubResource( 5 )
 [node name="AreaLimite" type="Area2D" parent="."]
 collision_layer = 64
 
-[node name="Shape3D" type="CollisionShape2D" parent="AreaLimite"]
+[node name="Shape" type="CollisionShape2D" parent="AreaLimite"]
 position = Vector2( -6, 0 )
 shape = SubResource( 6 )
 [connection signal="area_entered" from="AreaColisao" to="." method="_on_area_entered"]

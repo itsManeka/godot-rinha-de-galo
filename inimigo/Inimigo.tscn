@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://assets/galos/galo_american_game.png" type="Texture2D" id=1]
 [ext_resource path="res://inimigo/Inimigo.gd" type="Script" id=3]
@@ -72,6 +72,13 @@ tracks/0/keys = {
 "values": [ 0 ]
 }
 
+[sub_resource type="AnimationLibrary" id=7]
+_data = {
+"andando": SubResource( 3 ),
+"ataque": SubResource( 4 ),
+"parado": SubResource( 5 )
+}
+
 [sub_resource type="CircleShape2D" id=6]
 radius = 7.0
 
@@ -95,15 +102,15 @@ shape = SubResource( 1 )
 collision_layer = 16
 collision_mask = 8
 
-[node name="Shape3D" type="CollisionShape2D" parent="AreaColisao"]
+[node name="Shape" type="CollisionShape2D" parent="AreaColisao"]
 position = Vector2( 10, 0 )
 rotation = 1.5708
 shape = SubResource( 2 )
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/andando = SubResource( 3 )
-anims/ataque = SubResource( 4 )
-anims/parado = SubResource( 5 )
+libraries = {
+"": SubResource( 7 )
+}
 
 [node name="TimerAtacar" type="Timer" parent="."]
 wait_time = 0.05
@@ -117,7 +124,7 @@ wait_time = 3.0
 [node name="AreaLimite" type="Area2D" parent="."]
 collision_layer = 128
 
-[node name="Shape3D" type="CollisionShape2D" parent="AreaLimite"]
+[node name="Shape" type="CollisionShape2D" parent="AreaLimite"]
 position = Vector2( -6, 0 )
 shape = SubResource( 6 )
 [connection signal="area_entered" from="AreaColisao" to="." method="_on_area_entered"]
