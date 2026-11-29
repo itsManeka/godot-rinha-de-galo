@@ -34,6 +34,10 @@ func _ready() -> void:
 	inimigo.inicia(self)
 
 func _on_saiu_do_ringue(area: Area2D) -> void:
+	# Ringue sendo liberado na troca de cena: area_exited dispara com o Timer ja fora da arvore
+	if not is_inside_tree() or not timer_terminou.is_inside_tree():
+		return
+
 	if area.get_parent() in [jogador, inimigo]:
 		terminou = true
 

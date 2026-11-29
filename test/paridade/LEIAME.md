@@ -1,0 +1,85 @@
+# Captura de paridade (Godot 4)
+
+Porte para a Godot 4 da captura da referencia 3.6 (`test/referencia-3.6/captura/CapturaRef.gd.txt`). Gera, para o
+commit que se quer medir, os 15 prints das telas e o `medidas.json` nas duas resolucoes (`320x180` e `640x360`), com os
+mesmos nomes de PNG e as mesmas chaves da referencia, para a comparacao de paridade com `test/referencia-3.6/`.
+
+A captura e uma ferramenta de teste: **nunca** entra no `project.godot` do repo (a ponte de estado do jogo e de outra
+feature). Ela roda numa **copia descartavel** do commit, com a autoload registrada so na copia. O arquivo e `.txt` para
+o Godot e o GUT nao tentarem carrega-lo.
+
+## Conteudo
+
+| Caminho | O que e |
+|---|---|
+| `CapturaRef.gd.txt` | autoload de captura (GDScript 4 tipado; o `project.godot` do jogo trata declaracao sem tipo como erro) |
+
+PNGs e `medidas.json` gerados **nao sao versionados**: grave-os fora do repo (parametro `--out`, abaixo). A
+referencia versionada e a da 3.6, em `test/referencia-3.6/`.
+
+## Como rodar
+
+Pre-requisito: executavel do Godot 4.7.2 (`_console.exe` no Windows) em `ecosystems.rinha-de-galo.tools.godot` do
+`.claude/workspace-config.json` do workspace (nao fica fixado aqui). Use a **janela visivel**: sem `--headless`,
+porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = diretorio vazio **fora** do repo,
+`<saida>` = pasta fora do repo para PNGs e JSON, `<godot>` = executavel.
+
+1. Exporte o commit para a copia, sem `git worktree` (nunca dentro do repo):
+
+   ```
+   git -C <repo> archive <sha> | tar -x -C <copia>
+   ```
+
+2. Copie a autoload para a raiz da copia:
+
+   ```
+   cp <repo>/test/paridade/CapturaRef.gd.txt <copia>/CapturaRef.gd
+   ```
+
+3. Em `<copia>/project.godot`, na secao `[autoload]`, acrescente depois da linha de `GaloManager`:
+
+   ```
+   CapturaRef="*res://CapturaRef.gd"
+   ```
+
+   A ordem importa: a captura roda `seed(633)` no `_ready` e precisa vir depois de `Global`, que chama `randomize()`.
+
+4. Importe a copia (gera `.godot/` e o cache de classes; sem isso o log acusa classe nao declarada):
+
+   ```
+   <godot> --headless --path <copia> --import
+   ```
+
+5. Rode uma vez por resolucao (`<WxH>` = `320x180` ou `640x360`; `<sha-curto>` so informativo, vai em `commit`):
+
+   ```
+   <godot> --path <copia> --fixed-fps 60 --resolution <WxH> -- --out=<saida> --tag=<WxH> --commit=<sha-curto>
+   ```
+
+   Cada execucao fecha sozinha com exit 0. A saida fica em `<saida>/<WxH>/` (15 PNGs e `medidas.json`). `--out` deve
+   ser caminho absoluto. Sem `--out` a autoload nao captura nada.
+
+6. Compare com `test/referencia-3.6/<WxH>/` pelos valores parseados do `medidas.json` (categorias da comparacao no
+   plano da migracao) e pelos prints lado a lado.
+
+## Diferencas de `medidas.json` em relacao a referencia 3.6
+
+Mesmas chaves, mais dois campos novos (a 3.6 nao os tem):
+
+- `projeto.viewport_width` / `projeto.viewport_height`: `ProjectSettings` em runtime (esperado 320 e 180).
+- `valores_nulos_iniciais`: `Global.tipo_luta_iniciado`, `Global.resultado_luta` e `Ringue.resultado_luta` antes da 1a
+  atribuicao (esperado: todos `null`).
+
+O JSON sai com chaves ordenadas e indentado (`JSON.stringify`); compare por valor, nao por bytes. Traducoes do porte:
+`yield`->`await`, `change_scene`->`change_scene_to_file`, `get_data()`+`flip_y()`->`get_image()`,
+`Engine.iterations_per_second`->`Engine.physics_ticks_per_second`, o sinal `recebeu_ataque` do Jogador/Inimigo e o
+`foi_atacado` na 4 (conexao por `Callable`).
+
+## Determinismo e ruido do log
+
+Duas rodadas com o mesmo comando (commit `84099a0`, Godot 4.7.2, Windows, Vulkan Forward+) deram `medidas.json`
+identico nas duas resolucoes e os 30 PNGs com o mesmo sha256.
+
+O log de encerramento traz linhas `ERROR:`/`WARNING:` do motor sobre vazamento no fim (`RID allocations ... leaked at
+exit`, `resources still in use at exit`, `ObjectDB instances were leaked`): o mesmo ruido aparece em
+`--headless --quit-after 120` do jogo sem a captura. Quem le o log separa esse rabo do motor das linhas do jogo.
