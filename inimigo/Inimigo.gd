@@ -14,7 +14,7 @@ var FRICCAO = 500
 @onready var timer_troca_estado = $TimerTrocaEstado
 @onready var timer_perambular = $TimerPerambular
 
-signal recebeu_ataque
+signal foi_atacado
 
 enum {
 	ATAQUE,
@@ -125,7 +125,7 @@ func troca_estado(estados):
 	timer_troca_estado.start(randf_range(0.2, 0.7))
 
 func recebeu_ataque():
-	emit_signal("recebeu_ataque")
+	emit_signal("foi_atacado")
 	
 	estado = ATACADO
 	var direction = (jogador.get_transform().origin - get_transform().origin).normalized()

@@ -8,7 +8,7 @@ class_name Galo
 @export var forca = 100
 @export var resistencia = 20
 @export var raca: String = ""
-@export var descricao = "" # (String, MULTILINE)
+@export_multiline var descricao = ""
 @export var especial: bool = false
 
 func get_sprite() -> Texture2D:

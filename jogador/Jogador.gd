@@ -17,7 +17,7 @@ var terminou : bool = false
 @onready var sprite = $Sprite2D
 @onready var animacao = $AnimationPlayer
 
-signal recebeu_ataque
+signal foi_atacado
 
 enum {
 	MOVIMENTO,
@@ -100,7 +100,7 @@ func ataque():
 		inimigo.recebeu_ataque()
 
 func recebeu_ataque():
-	emit_signal("recebeu_ataque")
+	emit_signal("foi_atacado")
 	
 	estado = ATACADO
 	var direction = (inimigo.get_transform().origin - get_transform().origin).normalized()
