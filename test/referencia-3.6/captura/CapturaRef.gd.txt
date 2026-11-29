@@ -1,0 +1,444 @@
+extends Node
+
+# Autoload de captura da referencia 3.6 (existe so na copia descartavel do e15d113).
+# Registrada DEPOIS de Global no project.godot, para o seed() abaixo sobrescrever o randomize() de Global._ready.
+# Argumentos de usuario (depois de "--"): --out=<pasta> (obrigatorio para salvar), --tag=<nome da pasta, ex. 320x180>.
+# Roteiro: _roda() = prints das telas (T2: _prints()) + medidas da luta (T3: _medidas()), depois grava medidas.json.
+
+const SEED_FIXA := 633
+const DINHEIRO_INICIAL := 160.00
+const MAX_FRAMES_ESPERA := 4000
+const MAX_FISICA := 4200  # 70 s a 60 fps: teto de seguranca da luta real
+
+# nome do PNG -> .tscn de menus/ que ele mostra (cobertura_tscn; componentes apontam para o PNG que os contem)
+const COBERTURA_TSCN := {
+	"menus/MenuIniciar.tscn": "MenuIniciar.png",
+	"menus/SelecionarGalo.tscn": "SelecionarGalo.png",
+	"menus/LutaConcluida.tscn": "LutaConcluida_vitoria.png",
+	"menus/Loja.tscn": "Loja.png",
+	"menus/Aviario.tscn": "Aviario.png",
+	"menus/ReiDosGalos.tscn": "ReiDosGalos.png",
+	"menus/Apostas.tscn": "Ringue_inicio.png",
+	"menus/PainelGalo.tscn": "SelecionarGalo.png",
+	"menus/grids/GaloPanel.tscn": "SelecionarGalo.png",
+	"menus/grids/GridVerticalGalos.tscn": "SelecionarGalo.png",
+}
+
+var out_dir := ""
+var tag := ""
+var medidas := {}
+var pngs := []
+
+# resultados de helpers com yield (passados por membro, nao por retorno)
+var _res := {}
+var _lista := []
+var _hits_j := 0
+var _hits_i := 0
+
+
+func _ready():
+	seed(SEED_FIXA)
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("--out="):
+			out_dir = arg.substr(6)
+		elif arg.begins_with("--tag="):
+			tag = arg.substr(6)
+	if out_dir == "":
+		print("CapturaRef: sem --out, nao capturo")
+		return
+	call_deferred("_roda")
+
+
+func _frames(n: int):
+	for i in range(n):
+		yield(get_tree(), "idle_frame")
+
+
+func _injeta_acao(acao: String, pressionada: bool):
+	var ev := InputEventAction.new()
+	ev.action = acao
+	ev.pressed = pressionada
+	Input.parse_input_event(ev)
+
+
+func _salva_png(nome: String):
+	yield(VisualServer, "frame_post_draw")
+	var img: Image = get_viewport().get_texture().get_data()
+	img.flip_y()
+	var dir := Directory.new()
+	dir.make_dir_recursive(out_dir + "/" + tag)
+	var erro := img.save_png("%s/%s/%s.png" % [out_dir, tag, nome])
+	pngs.append(nome)
+	medidas["png_" + nome] = {"w": img.get_width(), "h": img.get_height(), "erro": erro}
+
+
+# Estado de jogo limpo para cada tela: dinheiro 160.00 (LutaConcluida soma ganhos em _ready) e galo inicial selecionado.
+func _estado(tipo):
+	Dados.dinheiro = DINHEIRO_INICIAL
+	Global.set_tipo_luta_iniciado(tipo)
+	Global.set_galo_selecionado(Dados.get_galos()[0])
+
+
+func _abre(caminho: String):
+	get_tree().change_scene(caminho)
+	yield(_frames(6), "completed")
+
+
+func _foto(nome: String):
+	yield(_frames(2), "completed")
+	yield(_salva_png(nome), "completed")
+
+
+func _luta_concluida(nome: String, tipo, resultado, aposta: float):
+	_estado(tipo)
+	Global.set_dados_luta(resultado, aposta)
+	yield(_abre("res://menus/LutaConcluida.tscn"), "completed")
+	yield(_foto(nome), "completed")
+
+
+func _prints():
+	var G = Global
+	# MenuIniciar e painel Sobre
+	_estado(G.tipo_luta.RINHA)
+	yield(_abre("res://menus/MenuIniciar.tscn"), "completed")
+	yield(_foto("MenuIniciar"), "completed")
+	get_tree().current_scene.get_node("Infos").visible = true
+	yield(_foto("MenuIniciar_sobre"), "completed")
+
+	# SelecionarGalo (RINHA, galo inicial selecionado) e variante REI (dinheiro oculto)
+	_estado(G.tipo_luta.RINHA)
+	yield(_abre("res://menus/SelecionarGalo.tscn"), "completed")
+	get_tree().current_scene._on_GridGalos_selecionou(Dados.get_galos()[0])
+	yield(_foto("SelecionarGalo"), "completed")
+	_estado(G.tipo_luta.REI_DOS_GALOS)
+	yield(_abre("res://menus/SelecionarGalo.tscn"), "completed")
+	get_tree().current_scene._on_GridGalos_selecionou(Dados.get_galos()[0])
+	yield(_foto("SelecionarGalo_rei"), "completed")
+
+	# Ringue: inicio, meio (t~30 s), fim (label Fim visivel)
+	_estado(G.tipo_luta.RINHA)
+	yield(_abre("res://Ringue.tscn"), "completed")
+	var ringue = get_tree().current_scene
+	yield(_foto("Ringue_inicio"), "completed")
+	var n := 0
+	# jogador sem entrada seria empurrado para fora antes dos 30 s: so a posicao dele e fixada a cada frame
+	var pos_jogador: Vector2 = ringue.jogador.position
+	while ringue.tempo > 30 and not ringue.terminou and n < MAX_FRAMES_ESPERA:
+		yield(get_tree(), "idle_frame")
+		ringue.jogador.position = pos_jogador
+		n += 1
+	medidas["ringue_meio"] = {"frames_ate_t30": n, "tempo": ringue.tempo, "terminou_antes": ringue.terminou}
+	yield(_foto("Ringue_meio"), "completed")
+	if not ringue.terminou:
+		# antecipa o fim por tempo (EMPATE): o Timer de 1 s leva o contador de 1 a 0
+		ringue.tempo = 1
+	n = 0
+	while not ringue.label_fim.visible and n < MAX_FRAMES_ESPERA:
+		yield(get_tree(), "idle_frame")
+		n += 1
+	medidas["ringue_fim"] = {"frames_ate_fim": n, "resultado": ringue.resultado_luta, "label_fim": ringue.label_fim.visible}
+	yield(_foto("Ringue_fim"), "completed")
+
+	# LutaConcluida: estados forcados (aposta 40.00 = pote inicial)
+	yield(_luta_concluida("LutaConcluida_vitoria", G.tipo_luta.RINHA, G.resultado.GANHOU, 40.00), "completed")
+	yield(_luta_concluida("LutaConcluida_derrota", G.tipo_luta.RINHA, G.resultado.PERDEU, 40.00), "completed")
+	yield(_luta_concluida("LutaConcluida_empate", G.tipo_luta.RINHA, G.resultado.EMPATE, 40.00), "completed")
+	yield(_luta_concluida("LutaConcluida_rei_vencido", G.tipo_luta.REI_DOS_GALOS, G.resultado.REI_DOS_GALOS, 0.0), "completed")
+	yield(_luta_concluida("LutaConcluida_rei_derrota", G.tipo_luta.REI_DOS_GALOS, G.resultado.PERDEU, 0.0), "completed")
+
+	# Loja
+	_estado(G.tipo_luta.RINHA)
+	yield(_abre("res://menus/Loja.tscn"), "completed")
+	yield(_foto("Loja"), "completed")
+
+	# Aviario com galo selecionado
+	_estado(G.tipo_luta.RINHA)
+	yield(_abre("res://menus/Aviario.tscn"), "completed")
+	get_tree().current_scene._on_GridGalos_selecionou(Dados.get_galos()[0])
+	yield(_foto("Aviario"), "completed")
+
+	# ReiDosGalos (campeao 0: _ready chama proximo_campeao a partir de -1)
+	_estado(G.tipo_luta.REI_DOS_GALOS)
+	G.reseta_campeao()
+	yield(_abre("res://menus/ReiDosGalos.tscn"), "completed")
+	yield(_foto("ReiDosGalos"), "completed")
+	medidas["campeao_reidosgalos"] = G.get_campeao()
+
+
+# ---------------------------------------------------------------- T3: medidas da luta
+
+func _nome_resultado(r):
+	if r == null:
+		return "nenhum"
+	return Global.resultado.keys()[r]
+
+
+func _abre_ringue():
+	_estado(Global.tipo_luta.RINHA)
+	get_tree().change_scene("res://Ringue.tscn")
+	yield(get_tree(), "idle_frame")
+	yield(get_tree(), "idle_frame")
+
+
+# (a) luta REAL: sem fixar posicao nem forcar tempo. ataque_a_cada = 0 -> jogador sem nenhuma entrada;
+# N > 0 -> jogador parado que aperta "ataque" a cada N frames de fisica (solta 2 frames depois).
+func _golpe_jogador():
+	_hits_j += 1
+
+
+func _golpe_inimigo():
+	_hits_i += 1
+
+
+func _luta(ataque_a_cada: int):
+	# cena neutra antes do seed: a cena anterior nao pode consumir rand entre seed() e o sorteio do galo inimigo
+	yield(_abre("res://menus/MenuIniciar.tscn"), "completed")
+	seed(SEED_FIXA)
+	yield(_abre_ringue(), "completed")
+	var r = get_tree().current_scene
+	_hits_j = 0
+	_hits_i = 0
+	r.jogador.connect("recebeu_ataque", self, "_golpe_jogador")
+	r.inimigo.connect("recebeu_ataque", self, "_golpe_inimigo")
+	var f0 = Engine.get_physics_frames()
+	var pote_inicial = r.aposta.get_total_aposta()
+	var pos_ini_j = r.jogador.position
+	var pos_ini_i = r.inimigo.position
+	var n := 0
+	while not r.terminou and n < MAX_FISICA:
+		yield(get_tree(), "physics_frame")
+		n += 1
+		if ataque_a_cada > 0:
+			if n % ataque_a_cada == 0:
+				_injeta_acao("ataque", true)
+			elif n % ataque_a_cada == 2:
+				_injeta_acao("ataque", false)
+	_injeta_acao("ataque", false)
+	var fps = Engine.iterations_per_second
+	_res = {
+		"frames_fisica": n,
+		"frames_fisica_engine": Engine.get_physics_frames() - f0,
+		"segundos": float(n) / fps,
+		"terminou": r.terminou,
+		"limite_atingido": not r.terminou,
+		"resultado": _nome_resultado(r.resultado_luta),
+		"tempo_label_restante": r.tempo,
+		"pote_inicial": pote_inicial,
+		"pote_final": r.aposta.get_total_aposta(),
+		"aposta_galo": r.aposta.aposta_galo,
+		"aposta_adv": r.aposta.aposta_adv,
+		"ataques_recebidos_jogador": r.ataques_recebidos_jogador,
+		"ataques_recebidos_inimigo": r.ataques_recebidos_inimigo,
+		"golpes_no_jogador_contados_pela_captura": _hits_j,
+		"golpes_no_inimigo_contados_pela_captura": _hits_i,
+		"jogador": {"raca": r.jogador.dados_galo.get_raca(), "forca": r.jogador.forca, "resistencia": r.jogador.resistencia, "pos_ini": [pos_ini_j.x, pos_ini_j.y], "pos_fim": [r.jogador.position.x, r.jogador.position.y]},
+		"inimigo": {"raca": r.inimigo.dados_galo.get_raca(), "forca": r.inimigo.forca, "resistencia": r.inimigo.resistencia, "pos_ini": [pos_ini_i.x, pos_ini_i.y], "pos_fim": [r.inimigo.position.x, r.inimigo.position.y]},
+	}
+
+
+# (b) empurrao lido logo apos recebeu_ataque, numa luta recem-aberta (nenhum frame de fisica entre chamada e leitura).
+func _empurrao(quem: String, resistencia_forcada: bool):
+	yield(_abre("res://menus/MenuIniciar.tscn"), "completed")
+	seed(SEED_FIXA)
+	yield(_abre_ringue(), "completed")
+	var r = get_tree().current_scene
+	var alvo = r.inimigo if quem == "jogador" else r.jogador
+	var atacante = r.jogador if quem == "jogador" else r.inimigo
+	if resistencia_forcada:
+		alvo.resistencia = atacante.forca + 10
+	var formula = atacante.forca - alvo.resistencia
+	alvo.recebeu_ataque()
+	var v: Vector2 = alvo.velocidade
+	var dir = (atacante.position - alvo.position).normalized()
+	_lista.append({
+		"atacante": quem,
+		"forca_atacante": atacante.forca,
+		"resistencia_alvo": alvo.resistencia,
+		"formula_forca_menos_resistencia": formula,
+		"modulo_medido": v.length(),
+		"vetor_velocidade": [v.x, v.y],
+		"divergencia_modulo_menos_abs_formula": v.length() - abs(formula),
+		"velocidade_aponta_para_longe_do_atacante": v.dot(dir) < 0.0,
+		"resistencia_forcada_em_memoria": resistencia_forcada,
+		"galo_atacante": atacante.dados_galo.get_raca(),
+		"galo_alvo": alvo.dados_galo.get_raca(),
+	})
+
+
+# (d) ganho medido abrindo LutaConcluida de verdade (texto do label e variacao de Dados.dinheiro).
+func _ganho(tipo, resultado, pote: float):
+	_estado(tipo)
+	Global.set_dados_luta(resultado, pote)
+	Dados.dinheiro = DINHEIRO_INICIAL
+	yield(_abre("res://menus/LutaConcluida.tscn"), "completed")
+	var c = get_tree().current_scene
+	_res = {
+		"resultado": _nome_resultado(resultado),
+		"pote_entrada": pote,
+		"titulo": c.titulo.text,
+		"valor_label": c.valor.text,
+		"valor_label_visivel": c.valor.visible,
+		"delta_dinheiro": Dados.dinheiro - DINHEIRO_INICIAL,
+	}
+
+
+# (e) valores iniciais
+func _iniciais():
+	var e := {}
+	var dados_padrao = load("res://Dados.gd").new()
+	e["dinheiro_inicial"] = {"valor": dados_padrao.dinheiro, "esperado": 160.00, "confere": dados_padrao.dinheiro == 160.00, "origem": "Dados.gd:3", "modo": "runtime (script Dados.gd instanciado sem _ready, le o default da var)"}
+	dados_padrao.free()
+	var galo0 = Dados.get_galos()[0]
+	e["galo_inicial"] = {"raca": galo0.get_raca(), "forca": galo0.get_forca(), "velocidade_maxima": galo0.get_velocidade_maxima(), "resistencia": galo0.get_resistencia(), "origem": "Dados.gd:8; forca em dados/GaloManager.tscn:25; velocidade e resistencia = default de dados/Galo.gd:7,9", "modo": "runtime"}
+
+	# entrada de 20.00: botao Batalhar desabilitado se dinheiro < 20 (SelecionarGalo.gd:20) e deduz 20 (:30)
+	_estado(Global.tipo_luta.RINHA)
+	Dados.dinheiro = 19.99
+	yield(_abre("res://menus/SelecionarGalo.tscn"), "completed")
+	var desab_1999 = get_tree().current_scene.botao_batalhar.disabled
+	_estado(Global.tipo_luta.RINHA)
+	Dados.dinheiro = 20.00
+	yield(_abre("res://menus/SelecionarGalo.tscn"), "completed")
+	var desab_20 = get_tree().current_scene.botao_batalhar.disabled
+	_estado(Global.tipo_luta.RINHA)
+	yield(_abre("res://menus/SelecionarGalo.tscn"), "completed")
+	var sg = get_tree().current_scene
+	sg._on_GridGalos_selecionou(Dados.get_galos()[0])
+	var antes = Dados.dinheiro
+	sg._on_Batalhar_button_down()
+	e["entrada"] = {"valor": antes - Dados.dinheiro, "esperado": 20.00, "botao_desabilitado_com_19_99": desab_1999, "botao_desabilitado_com_20_00": desab_20, "origem": "menus/SelecionarGalo.gd:20 (limite) e :30 (deducao)", "modo": "runtime (aperta _on_Batalhar_button_down com 160.00)"}
+
+	# precos da Loja
+	_estado(Global.tipo_luta.RINHA)
+	yield(_abre("res://menus/Loja.tscn"), "completed")
+	var loja = get_tree().current_scene
+	e["precos_loja"] = {
+		"galo_normal": loja.valor_galo_normal, "galo_especial": loja.valor_galo_especial, "racao": loja.valor_racao,
+		"texto_galo_normal": loja.preco_galo_normal_texto.text, "texto_galo_especial": loja.preco_galo_especial_texto.text, "texto_racao": loja.preco_racao_texto.text,
+		"esperado": [200.00, 500.00, 100.00], "origem": "menus/Loja.gd:3-5 (exports; sem override no Loja.tscn)", "modo": "runtime (propriedades da cena Loja instanciada)",
+	}
+	_res = e
+
+
+# (f) racao: duas aplicacoes seguidas, para mostrar o truncamento de int()
+func _racao():
+	var g = GaloManager.get_galo_por_raca("Rhode Island Red")
+	var antes = {"velocidade_maxima": g.get_velocidade_maxima(), "forca": g.get_forca(), "resistencia": g.get_resistencia()}
+	g.aplica_racao()
+	var depois1 = {"velocidade_maxima": g.get_velocidade_maxima(), "forca": g.get_forca(), "resistencia": g.get_resistencia()}
+	g.aplica_racao()
+	var depois2 = {"velocidade_maxima": g.get_velocidade_maxima(), "forca": g.get_forca(), "resistencia": g.get_resistencia()}
+	g.free()
+	_res = {
+		"raca": "Rhode Island Red",
+		"antes": antes, "depois_1a_racao": depois1, "depois_2a_racao": depois2,
+		"esperado_1a": {"velocidade_maxima": 88, "forca": 99, "resistencia": 22},
+		"esperado_2a_com_truncamento": {"velocidade_maxima": 96, "forca": 108, "resistencia": 24},
+		"conta_2a": "forca 99 + int(99*0.1 = 9.9) = 99 + 9 = 108 (sem truncar seria 108.9); velocidade 88 + int(8.8) = 96; resistencia 22 + int(2.2) = 24",
+		"origem": "dados/Galo.gd:38-41", "modo": "runtime (duplicata do Rhode Island Red de GaloManager)",
+	}
+
+
+func _medidas():
+	var m := {}
+	m["legenda"] = "origem = arquivo:linha no e15d113; modo = runtime (medido rodando o jogo) ou codigo (lido do fonte, nao executado)"
+
+	# (a) duracao da luta real, dois roteiros declarados
+	yield(_luta(0), "completed")
+	var luta_sem_entrada = _res
+	yield(_luta(30), "completed")
+	var luta_ataque = _res
+	m["a_duracao_luta"] = {
+		"modo": "runtime",
+		"origem": {"tempo_total_60s_empate": "Ringue.gd:15,71-87", "ring_out": "Ringue.gd:36-51", "entrada_jogador": "jogador/Jogador.gd:76-77,89", "ia": "inimigo/Inimigo.gd:61-94"},
+		"seed_reaplicada_antes_de_cada_luta": SEED_FIXA,
+		"inicio_contagem": "2 idle frames apos change_scene (Ringue ja em _ready); erro estimado de +-1 frame",
+		"unidade": "frames de fisica; fps = %d" % Engine.iterations_per_second,
+		"roteiros": {
+			"sem_entrada": {"descricao": "jogador sem nenhuma entrada (nenhuma acao pressionada); posicao nao fixada, tempo nao forcado", "medido": luta_sem_entrada},
+			"ataque_a_cada_30_frames": {"descricao": "jogador parado, acao ataque pressionada nos frames de fisica multiplos de 30 e solta 2 frames depois; posicao nao fixada, tempo nao forcado", "medido": luta_ataque},
+		},
+	}
+
+	# (b) empurrao
+	_lista = []
+	yield(_empurrao("jogador", false), "completed")
+	yield(_empurrao("inimigo", false), "completed")
+	yield(_empurrao("jogador", true), "completed")
+	yield(_empurrao("inimigo", true), "completed")
+	m["b_empurrao"] = {
+		"modo": "runtime",
+		"origem": {"inimigo_empurrado_pelo_jogador": "inimigo/Inimigo.gd:119-124", "jogador_empurrado_pelo_inimigo": "jogador/Jogador.gd:98-103"},
+		"formula": "velocidade = -direcao * (forca_atacante - resistencia_alvo); modulo esperado = abs(forca - resistencia)",
+		"casos": _lista,
+	}
+
+	# (c) pote (do roteiro sem_entrada, luta real)
+	var pote_final = luta_sem_entrada["pote_final"]
+	m["c_pote"] = {
+		"modo": "runtime",
+		"origem": {"pote_inicial": "menus/Apostas.gd:10-11", "soma": "menus/Apostas.gd:27-28", "apostas_plateia": "Ringue.gd:95-110"},
+		"pote_inicial_esperado": 40.00,
+		"pote_inicial_medido": luta_sem_entrada["pote_inicial"],
+		"pote_final_sem_entrada": pote_final,
+		"pote_final_ataque_a_cada_30_frames": luta_ataque["pote_final"],
+		"nota": "pote final depende do instante do fim da luta e da fila de rand do gerador global",
+		"achado_sinais_nao_conectados": {"modo": "codigo + runtime", "origem": "Ringue.tscn:192-197 (nenhuma conexao de recebeu_ataque de Jogador/Inimigo) e Ringue.gd:89-93,101", "efeito": "ataques_recebidos_jogador/inimigo ficam sempre 0 (ver a_duracao_luta), entao o ramo 'jogador apanhou mais' das apostas (Ringue.gd:101-105) nunca roda; registrado como dado, nao corrigido"},
+	}
+
+	# (d) ganhos sobre o pote final do roteiro sem_entrada
+	var g := {}
+	yield(_ganho(Global.tipo_luta.RINHA, Global.resultado.GANHOU, pote_final), "completed")
+	g["vitoria"] = _res
+	g["vitoria"]["calculado_25pct"] = pote_final * 0.25
+	yield(_ganho(Global.tipo_luta.RINHA, Global.resultado.EMPATE, pote_final), "completed")
+	g["empate"] = _res
+	g["empate"]["calculado_10pct"] = pote_final * 0.1
+	yield(_ganho(Global.tipo_luta.RINHA, Global.resultado.PERDEU, pote_final), "completed")
+	g["derrota"] = _res
+	g["derrota"]["calculado_0"] = 0
+	yield(_ganho(Global.tipo_luta.REI_DOS_GALOS, Global.resultado.REI_DOS_GALOS, 0.0), "completed")
+	g["rei_vencido"] = _res
+	g["rei_vencido"]["esperado"] = 5000.00
+	yield(_ganho(Global.tipo_luta.REI_DOS_GALOS, Global.resultado.PERDEU, 0.0), "completed")
+	g["rei_derrota"] = _res
+	g["rei_derrota"]["esperado"] = "label de ganhos oculto, sem ganho"
+	m["d_ganhos"] = {
+		"modo": "runtime (LutaConcluida aberta com o pote como aposta; valor_label e delta de Dados.dinheiro)",
+		"origem": {"empate_10pct": "menus/LutaConcluida.gd:14", "vitoria_25pct": "menus/LutaConcluida.gd:18", "derrota_0": "menus/LutaConcluida.gd:22", "rei_vencido_5000": "menus/LutaConcluida.gd:29-30", "rei_derrota_sem_ganho": "menus/LutaConcluida.gd:31-34"},
+		"pote_usado": pote_final,
+		"casos": g,
+	}
+
+	# (e) valores iniciais
+	yield(_iniciais(), "completed")
+	m["e_valores_iniciais"] = _res
+
+	# (f) racao
+	_racao()
+	m["f_racao"] = _res
+
+	medidas["medidas"] = m
+
+
+func _roda():
+	medidas["seed"] = SEED_FIXA
+	medidas["fps"] = Engine.iterations_per_second
+	var v = Engine.get_version_info()
+	medidas["versao_godot"] = "%d.%d.%d" % [v["major"], v["minor"], v["patch"]]
+	medidas["janela"] = [OS.window_size.x, OS.window_size.y]
+	yield(_frames(5), "completed")
+	yield(_prints(), "completed")
+	var cobertura := {}
+	for k in COBERTURA_TSCN:
+		cobertura[k] = COBERTURA_TSCN[k]
+	medidas["cobertura_tscn"] = cobertura
+	medidas["pngs"] = pngs
+	medidas["commit"] = "e15d113"
+	medidas["aviso_t2"] = "ringue_meio/ringue_fim e png_* sao da captura de prints (T2: posicao do jogador fixada e tempo forcado a 1); a duracao da luta esta em medidas.a_duracao_luta (luta real)"
+	yield(_medidas(), "completed")
+	var f := File.new()
+	if f.open("%s/%s/medidas.json" % [out_dir, tag], File.WRITE) == OK:
+		f.store_string(to_json(medidas))
+		f.close()
+	get_tree().quit(0)

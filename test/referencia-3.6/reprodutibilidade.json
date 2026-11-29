@@ -1,0 +1,70 @@
+{
+  "slug": "f633-baseline-referencia-3-6",
+  "task": "T4",
+  "commit": "e15d113",
+  "seed": 633,
+  "fps": 60,
+  "deterministico": true,
+  "rodadas": [
+    {
+      "id": "r1",
+      "origem": "_out/ (execucao anterior que gerou medidas.json e PNGs; mesmo comando)",
+      "comandos": {
+        "320x180": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<copia>/_out --tag=320x180",
+        "640x360": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<copia>/_out --tag=640x360"
+      }
+    },
+    {
+      "id": "r2",
+      "origem": "_out_r2/ (rodada de reprodutibilidade desta task)",
+      "comandos": {
+        "320x180": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 320x180 -- --out=<copia>/_out_r2 --tag=320x180",
+        "640x360": "Godot_v3.6.3-stable_win64.exe --path <copia> --fixed-fps 60 --resolution 640x360 -- --out=<copia>/_out_r2 --tag=640x360"
+      },
+      "exit": {"320x180": 0, "640x360": 0}
+    }
+  ],
+  "comparacao": {
+    "medidas_json": {
+      "320x180": {"diff_vazio": true},
+      "640x360": {"diff_vazio": true}
+    },
+    "pngs_sha256": {
+      "320x180": {
+        "Aviario.png": {"r1": "1abc14216d0ac37fefc243a33b87930154363fa31ad70c45d63173992322b002", "r2_igual": true},
+        "Loja.png": {"r1": "8e24ee9938fe481a01c49ccd06febe28b2ccf688df8d6928bf9d19a8f8e9bf65", "r2_igual": true},
+        "LutaConcluida_derrota.png": {"r1": "f748baf21577485c16f4e7b729a30eabb693306246568d08683fcbe37dddca4a", "r2_igual": true},
+        "LutaConcluida_empate.png": {"r1": "de6c643faaa7168a6509230e391a90bb184bcaf435d0d1bde78b4d721f1425c3", "r2_igual": true},
+        "LutaConcluida_rei_derrota.png": {"r1": "1bb885eca04a4ee089078e4874b19d7788d9730c923b3c9aa087221140556712", "r2_igual": true},
+        "LutaConcluida_rei_vencido.png": {"r1": "377cd8e61967fd452812a047bd36232912e6d3e9c5d8ae2e3a0a6727e3c7e8d5", "r2_igual": true},
+        "LutaConcluida_vitoria.png": {"r1": "ee8ebc847963fade7d2cd8b4801af05bd798a5581fbe04eff678f3f4cbc3d346", "r2_igual": true},
+        "MenuIniciar.png": {"r1": "f7c6e00dfba2ea36cb1f8f161d46616cb389bc46b91c474fb733c7397159052c", "r2_igual": true},
+        "MenuIniciar_sobre.png": {"r1": "0893c8243a3f22f0a75eda914952fdb9c3a36ee205b4f193e951d23e85bbacb3", "r2_igual": true},
+        "ReiDosGalos.png": {"r1": "07f3d20b55f0b45945b47e249d1a6c158e30f0e2b1119b4b24afd5b32746b49e", "r2_igual": true},
+        "Ringue_fim.png": {"r1": "725d4cc0e32e58671e9a53418e6c0921a6003fb68055d06e6022565e567e4faa", "r2_igual": true},
+        "Ringue_inicio.png": {"r1": "7e54453f19d48e7df41e430e325cbcd9e7dcc4e34bb8cec8196611fcc62fcb2a", "r2_igual": true},
+        "Ringue_meio.png": {"r1": "34b632d20f8f9f93759c5fca9b64e64e99d7898bb104532a49ae6ed76bb9de3a", "r2_igual": true},
+        "SelecionarGalo.png": {"r1": "e13a989a580993b824005a92b69ac1456a7e48f5c24d71195cb70d386510293d", "r2_igual": true},
+        "SelecionarGalo_rei.png": {"r1": "95ddbcc5e0e2599d926180926b075652c45f54a0eba8bf4d5f3b9571908581fd", "r2_igual": true}
+      },
+      "640x360": {
+        "Aviario.png": {"r1": "2e60037019ad360a6957c20bcadedac465ed7edae9709898193ad3a8f547af2d", "r2_igual": true},
+        "Loja.png": {"r1": "d636ae2783d457ea38dae247d2fc08b7c211f7c95e41fa1c4f47fef6700c449b", "r2_igual": true},
+        "LutaConcluida_derrota.png": {"r1": "e07512825dd594fbccbe82d043b0b55b8619edb81a4167de3acb93ade1e935cf", "r2_igual": true},
+        "LutaConcluida_empate.png": {"r1": "b2a749f57c85fc54f14a97bb9f1e9121964599fdb844f770d6436ba8d3df3974", "r2_igual": true},
+        "LutaConcluida_rei_derrota.png": {"r1": "1de7af750063d3a376497485b24b4248b11002d77217a57ec6230b275011c9e9", "r2_igual": true},
+        "LutaConcluida_rei_vencido.png": {"r1": "54d3fe8c94753f62ea3e62ba01a8b6ce28c678136600188f33401051c580abca", "r2_igual": true},
+        "LutaConcluida_vitoria.png": {"r1": "edac89f62b8a950b78216287f18bc61f335afe43fa3f5c6467e695038ffe7171", "r2_igual": true},
+        "MenuIniciar.png": {"r1": "5a6eff673028f6fc19d02ccf639596a08bbed1961312ea1dc1cfe9333cd683ce", "r2_igual": true},
+        "MenuIniciar_sobre.png": {"r1": "2ed1c949f63b9ca126b40c5ad8fc3b4816277a60acd6dce5d0e50c0badf763a7", "r2_igual": true},
+        "ReiDosGalos.png": {"r1": "a9f30d83ed9a59208b5fc88436233e86cbcf7eb6b5e582ffedac70d72c6b1a6b", "r2_igual": true},
+        "Ringue_fim.png": {"r1": "8e4de03375c4c823d17e4292e72c06e9b53e4511578371c93b0219b2d0056be8", "r2_igual": true},
+        "Ringue_inicio.png": {"r1": "6b1e59b2afdb1abd3a44b06bf4f225baf50845c0f7cb3ec55e7b69615d8f9f44", "r2_igual": true},
+        "Ringue_meio.png": {"r1": "2d86573b146c1ad593b30bd8fdf95adf9f33325ce773763abcb6c3b9b8e29bef", "r2_igual": true},
+        "SelecionarGalo.png": {"r1": "41d974a711639ce48bc427dd26b79f5490d08879d5fc7d4944c96c2c010cc743", "r2_igual": true},
+        "SelecionarGalo_rei.png": {"r1": "29726315f1c0e61f5508c5cfc0b01d2cabadf392d9bfa6d9a86dad1a5de36ae9", "r2_igual": true}
+      }
+    }
+  },
+  "nota": "_out/ tem medidas_t2.json extra de rodada anterior (nao gerado pelo CapturaRef.gd atual); fora da comparacao."
+}
