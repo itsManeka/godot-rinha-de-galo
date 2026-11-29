@@ -1,0 +1,32 @@
+# 0002 — Nome provisorio e risco de loja
+
+- **Status:** aceito
+- **Data:** 2026-11-29
+- **Decisores:** itsManeka + Claude
+
+## Contexto
+
+Rinha de galo e crime no Brasil (Lei 9.605/98, art. 32) e as lojas restringem conteudo de crueldade animal. A Play
+Store tambem avalia simulacao de apostas na classificacao (IARC). O dono prefere manter o nome e o tema por ora e
+decidir um nome melhor depois.
+
+## Decisao
+
+1. **"Rinha de Galo" e nome provisorio.** O nome final precisa estar decidido **antes do epic de Publicacao**: o
+   `applicationId` do Android e a URL do itch.io sao dificeis de trocar depois de publicados.
+2. **Risco de loja aceito ate la.** O epic de Publicacao revisa as politicas da Play Store (violencia contra animais,
+   simulacao de jogo de azar) antes de investir no envio.
+3. **Aposta so com moeda ganha jogando.** Sem compra com dinheiro real e sem saque, em nenhuma fase (inclusive online),
+   para nao ser enquadrada como jogo de azar.
+4. Ate a decisao, nada de sangue ou morte: a luta e de empurrao (sumo), com a fantasia absurda que os galos especiais
+   ja tem (HellGalo, e-Galo, Galo 3D).
+
+## Consequencias
+
+- **Positivas:** o nome nao trava o desenvolvimento; o risco fica visivel com prazo.
+- **Negativas:** renomear depois toca titulo, textos e assets de marca (barato se feito antes da Publicacao).
+- **Riscos aceitos:** rejeicao na Play Store se o tema nao for ajustado; o itch.io e menos restritivo.
+
+## Alternativas consideradas
+
+- **Reenquadrar ja como "sumo de galos" esportivo:** reduz o risco cedo, mas o dono quer decidir o nome com calma.

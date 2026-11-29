@@ -1,0 +1,6 @@
+# Godot 4
+.godot/
+# Godot 3 (cache de import; regenerado pelo editor)
+.import/
+# Saida de build
+export/
