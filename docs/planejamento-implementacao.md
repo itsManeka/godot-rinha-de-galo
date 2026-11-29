@@ -31,7 +31,10 @@ online assincrono.
 3. **Celular junto do desktop.** Toque e controle sao requisito, nao porte tardio.
 4. **Tudo verificavel pela CLI**, com gate de 3 camadas ([ADR 0004](adr/0004-oraculo-de-jogo-em-3-camadas.md)).
 5. **Multiplayer = versus local + online assincrono**, sem tempo real ([ADR 0003](adr/0003-escopo-do-multiplayer.md)).
-6. **Arte e resolucao podem mudar.** A direcao provisoria sai no E2; a final no E8, depois do conteudo.
+6. **Arte e resolucao podem mudar.** A direcao visual (2D sprite x 3D pixelado) sai no E2; a arte final no E8,
+   depois do conteudo. O 3D pixelado e candidato porque o galo gira o tempo todo para encarar o adversario: sprite
+   girado serrilha, e desenhar 8-16 direcoes por galo nao escala para eventos.
+7. **Som so no E8** (decisao do dono).
 
 ## Ambiente
 
@@ -50,13 +53,13 @@ env `GODOT_PATH`.
 | Epic | Conteudo | Por que nesta posicao | Estado |
 |---|---|---|---|
 | E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | planejado |
-| E2. Mobile, tela e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; direcao de arte provisoria; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular de tudo o que vem depois | planejado |
+| E2. Mobile, tela, prova do 3D e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; **prova visual de 3D low-poly renderizado como pixel art** contra o sprite 2D girado (modelo por codigo no Godot ou Blender em batch), decidida pelo dono por imagem e em celular real, vira ADR de direcao visual; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular e fixa a dimensao da luta antes do E3 | planejado |
 | E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (hitbox no frame de impacto); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres` | A diversao nasce aqui | planejado |
 | E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch** | Fecha o nucleo offline e mede retorno | planejado |
 | E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades); `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
 | E6. Galo unico, granja e criacao | Galo com ID, nome, genes, cicatrizes, historico e linhagem; granja (alimentar, treinar com minijogos, descanso em tempo real, melhorias); cruzamento com heranca | Apego e ciclo de meses | planejado |
 | E7. Modo carreira | Historia pelas divisoes, rivais, dialogos; os 5 campeoes viram chefes com ringue proprio e habilidade unica | Amarra E3 a E6 numa progressao com historia | planejado |
-| E8. Arte e audio finais | Direcao de arte (pipeline de arte do workspace + Aseprite), kit de tema de evento, SFX e musica com licenca registrada | Depois do conteudo, para nao redesenhar telas | planejado |
+| E8. Arte e audio finais | Arte final na direcao do E2 (modelos low-poly se 3D; pipeline de imagem do workspace + Aseprite para fundos, UI e icones), kit de tema de evento, SFX e musica com licenca registrada | Depois do conteudo, para nao redesenhar telas | planejado |
 | E9. Publicacao | Nome final (prazo do ADR 0002); itch.io web/desktop; Android (AAB, Play Store); revisao de politicas de loja | Lanca o jogo completo single-player | planejado |
 | E10. Online — conta e rotina | Via ChumGames: login, save na nuvem, ranking, desafio diario, calendario de eventos pelo servidor, validacao de economia | Rotina diaria; depende de epic no ChumGames | planejado |
 | E11. Online — competicao | PvP assincrono (galo defende pela IA de temperamento), temporadas, apostas sociais na luta do dia | Competicao sem tempo real | planejado |
