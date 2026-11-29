@@ -2,5 +2,6 @@
 .godot/
 # Godot 3 (cache de import; regenerado pelo editor)
 .import/
-# Saida de build
-export/
+# Saida de build (so o .gdignore e versionado, para o Godot nao importar o build)
+export/*
+!export/.gdignore
