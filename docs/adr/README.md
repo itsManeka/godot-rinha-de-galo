@@ -1,0 +1,11 @@
+# ADRs — Rinha de Galo
+
+Uma decisao por arquivo (`NNNN-titulo.md`), com contexto, decisao, consequencias e alternativas.
+
+| ADR | Decisao | Status |
+|---|---|---|
+| [0001](0001-migrar-para-godot-4.md) | Migrar de Godot 3 para Godot 4.7.2 a partir do commit da jam | aceito |
+| [0002](0002-nome-provisorio-e-risco-de-loja.md) | Nome "Rinha de Galo" provisorio; risco de loja aceito ate a Publicacao | aceito |
+| [0003](0003-escopo-do-multiplayer.md) | Multiplayer = versus local + online assincrono; sem tempo real | aceito |
+| [0004](0004-oraculo-de-jogo-em-3-camadas.md) | Gate de "pronto" em 3 camadas (GUT, smoke/bot, dono joga) | aceito |
+| [0005](0005-eventos-por-atualizacao-como-dados.md) | Eventos por atualizacao como pacotes de dados | aceito |
