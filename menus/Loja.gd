@@ -1,17 +1,17 @@
 extends Control
 
-export var valor_galo_normal = 200.00
-export var valor_galo_especial = 500.00
-export var valor_racao = 100.00
+@export var valor_galo_normal = 200.00
+@export var valor_galo_especial = 500.00
+@export var valor_racao = 100.00
 
-onready var seu_dinheiro = $SeuDinheiro
-onready var mensagem = $ItemList/VBoxContainer/HBoxContainer5/Mensagem
-onready var linha_cheat = $CheatCodes
-onready var botao_cheat = $Cheat
+@onready var seu_dinheiro = $SeuDinheiro
+@onready var mensagem = $ItemList/VBoxContainer/HBoxContainer5/Mensagem
+@onready var linha_cheat = $CheatCodes
+@onready var botao_cheat = $Cheat
 
-onready var preco_galo_normal_texto = $ItemList/VBoxContainer/HBoxContainer/Preco
-onready var preco_galo_especial_texto = $ItemList/VBoxContainer/HBoxContainer2/Preco
-onready var preco_racao_texto = $ItemList/VBoxContainer/HBoxContainer3/Preco
+@onready var preco_galo_normal_texto = $ItemList/VBoxContainer/HBoxContainer/Preco
+@onready var preco_galo_especial_texto = $ItemList/VBoxContainer/HBoxContainer2/Preco
+@onready var preco_racao_texto = $ItemList/VBoxContainer/HBoxContainer3/Preco
 
 func _ready():
 	preco_galo_normal_texto.text = "R$ " + ("%.2f" % valor_galo_normal)
@@ -22,7 +22,7 @@ func _ready():
 	atualiza_mensagem("")
 
 func _on_Voltar_button_down():
-	get_tree().change_scene("res://menus/MenuIniciar.tscn")
+	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
 
 func _on_Galo_button_down():
 	if Dados.get_dinheiro() >= valor_galo_normal:

@@ -2,9 +2,9 @@ extends Panel
 
 signal selecionou(galo)
 
-onready var sprite = $Sprite
-onready var label_nome = $Nome
-onready var selecionado = $Seleciona
+@onready var sprite = $Sprite2D
+@onready var label_nome = $Nome
+@onready var selecionado = $Seleciona
 
 var galo : Galo = null
 var setou_dados = false

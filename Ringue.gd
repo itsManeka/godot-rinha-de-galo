@@ -2,15 +2,15 @@ extends Node2D
 
 class_name Ringue
 
-onready var jogador = $Jogador
-onready var inimigo = $Inimigo
-onready var label_tempo = $Tempo
-onready var aposta = $Apostas
-onready var timer_aposta = $TimerAposta
-onready var timer_terminou = $TimerTerminou
-onready var label_fim = $Fim
-onready var pessoas = $Pessoas
-onready var timer_empate = $Timer
+@onready var jogador = $Jogador
+@onready var inimigo = $Inimigo
+@onready var label_tempo = $Tempo
+@onready var aposta = $Apostas
+@onready var timer_aposta = $TimerAposta
+@onready var timer_terminou = $TimerTerminou
+@onready var label_fim = $Fim
+@onready var pessoas = $Pessoas
+@onready var timer_empate = $Timer
 
 var tempo = 60
 var terminou : bool = false
@@ -96,30 +96,30 @@ func _on_TimerAposta_timeout():
 	if terminou or is_rei_dos_galos:
 		return
 		
-	timer_aposta.wait_time = rand_range(1.5, 3.5)
+	timer_aposta.wait_time = randf_range(1.5, 3.5)
 	
 	if ataques_recebidos_jogador > ataques_recebidos_inimigo:
 		if randi()%3 > 0:
-			aposta.adiciona_aposta_galo(rand_range(2, 20))
+			aposta.adiciona_aposta_galo(randf_range(2, 20))
 		else:
-			aposta.adiciona_aposta_adv(rand_range(2, 20))
+			aposta.adiciona_aposta_adv(randf_range(2, 20))
 	else:
 		if randi()%3 > 0:
-			aposta.adiciona_aposta_adv(rand_range(2, 20))
+			aposta.adiciona_aposta_adv(randf_range(2, 20))
 		else:
-			aposta.adiciona_aposta_galo(rand_range(2, 20))
+			aposta.adiciona_aposta_galo(randf_range(2, 20))
 	
 func _on_TimerTerminou_timeout():
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
-		get_tree().change_scene("res://menus/LutaConcluida.tscn")
+		get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
 	else:
 		if resultado_luta == Global.resultado.PERDEU:
 			Global.set_dados_luta(resultado_luta, 0)
-			get_tree().change_scene("res://menus/LutaConcluida.tscn")
+			get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
 		else:
 			if Global.get_campeao() == 4:
 				Global.set_dados_luta(Global.resultado.REI_DOS_GALOS, 0)
-				get_tree().change_scene("res://menus/LutaConcluida.tscn")
+				get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
 			else:
-				get_tree().change_scene("res://menus/ReiDosGalos.tscn")
+				get_tree().change_scene_to_file("res://menus/ReiDosGalos.tscn")

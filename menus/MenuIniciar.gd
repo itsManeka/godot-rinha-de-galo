@@ -1,8 +1,8 @@
 extends Control
 
-onready var dinheiro = $Dinheiro
-onready var descricao = $Descricao
-onready var informacao = $Infos
+@onready var dinheiro = $Dinheiro
+@onready var descricao = $Descricao
+@onready var informacao = $Infos
 
 func _ready():
 	informacao.visible = false
@@ -10,18 +10,18 @@ func _ready():
 
 func _on_Rinha_button_down():
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
-	get_tree().change_scene("res://menus/SelecionarGalo.tscn")
+	get_tree().change_scene_to_file("res://menus/SelecionarGalo.tscn")
 
 func _on_Aviario_button_down():
-	get_tree().change_scene("res://menus/Aviario.tscn")
+	get_tree().change_scene_to_file("res://menus/Aviario.tscn")
 
 func _on_Comprar_button_down():
-	get_tree().change_scene("res://menus/Loja.tscn")
+	get_tree().change_scene_to_file("res://menus/Loja.tscn")
 
 func _on_Mestre_button_down():
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	Global.reseta_campeao()
-	get_tree().change_scene("res://menus/SelecionarGalo.tscn")
+	get_tree().change_scene_to_file("res://menus/SelecionarGalo.tscn")
 
 func _on_Aviario_mouse_entered():
 	descricao.text = "Visualize e gerêncie seus galos."

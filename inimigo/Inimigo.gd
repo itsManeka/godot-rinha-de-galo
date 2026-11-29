@@ -1,4 +1,4 @@
-extends KinematicBody2D
+extends CharacterBody2D
 
 class_name Inimigo
 
@@ -8,11 +8,11 @@ var ACELERACAO = 500
 var VELOCIDADE_MAXIMA = 70
 var FRICCAO = 500
 
-onready var sprite = $Sprite
-onready var animacao = $AnimationPlayer
-onready var timer_atacar = $TimerAtacar
-onready var timer_troca_estado = $TimerTrocaEstado
-onready var timer_perambular = $TimerPerambular
+@onready var sprite = $Sprite2D
+@onready var animacao = $AnimationPlayer
+@onready var timer_atacar = $TimerAtacar
+@onready var timer_troca_estado = $TimerTrocaEstado
+@onready var timer_perambular = $TimerPerambular
 
 signal recebeu_ataque
 
@@ -74,28 +74,36 @@ func _physics_process(delta):
 			animacao.play("parado")
 			
 			velocidade = velocidade.move_toward(Vector2.ZERO, FRICCAO * delta)
-			velocidade = move_and_slide(velocidade)
+			set_velocity(velocidade)
+			move_and_slide()
+			velocidade = velocity
 			
 		BUSCAR:
 			animacao.play("andando")
 			
 			var direcao = global_position.direction_to(jogador.global_position)
 			velocidade = velocidade.move_toward(direcao * VELOCIDADE_MAXIMA, ACELERACAO * delta)
-			velocidade = move_and_slide(velocidade)
+			set_velocity(velocidade)
+			move_and_slide()
+			velocidade = velocity
 		
 		PERAMBULAR:
 			animacao.play("andando")
 			
 			var direcao = global_position.direction_to(destino_perambular)
 			velocidade = velocidade.move_toward(direcao * VELOCIDADE_MAXIMA, ACELERACAO * delta)
-			velocidade = move_and_slide(velocidade)
+			set_velocity(velocidade)
+			move_and_slide()
+			velocidade = velocity
 			
 			if global_position == destino_perambular:
 				atualiza_perambular()
 
 func processa_recebeu_ataque(delta) -> bool:
 	velocidade = velocidade.move_toward(Vector2.ZERO, 200 * delta)
-	velocidade = move_and_slide(velocidade)
+	set_velocity(velocidade)
+	move_and_slide()
+	velocidade = velocity
 
 	if velocidade == Vector2.ZERO:
 		troca_estado([BUSCAR, PARADO, PERAMBULAR])
@@ -114,7 +122,7 @@ func troca_estado(estados):
 	if estado == PERAMBULAR:
 		atualiza_perambular()
 		
-	timer_troca_estado.start(rand_range(0.2, 0.7))
+	timer_troca_estado.start(randf_range(0.2, 0.7))
 
 func recebeu_ataque():
 	emit_signal("recebeu_ataque")
@@ -153,14 +161,14 @@ func _on_TimerPerambular_timeout():
 	atualiza_perambular()
 
 func atualiza_perambular():
-	timer_perambular.start(rand_range(0.5, 4))
+	timer_perambular.start(randf_range(0.5, 4))
 	if dentro_da_area:
-		destino_perambular = Vector2(rand_range(0, ProjectSettings.get_setting("display/window/size/width")),
-									 rand_range(0, ProjectSettings.get_setting("display/window/size/height")))
+		destino_perambular = Vector2(randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_width")),
+									 randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_height")))
 	else:
 		#centro do ringue
-		destino_perambular = Vector2(rand_range(92, 225),
-									 rand_range(50, 125))
+		destino_perambular = Vector2(randf_range(92, 225),
+									 randf_range(50, 125))
 
 func _on_TimerControleRingue_timeout():
 	if not dentro_da_area:

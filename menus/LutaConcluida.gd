@@ -1,8 +1,8 @@
 extends Control
 
-onready var titulo = $Titulo
-onready var valor = $GanhosValor
-onready var ganhos_label = $Ganhos
+@onready var titulo = $Titulo
+@onready var valor = $GanhosValor
+@onready var ganhos_label = $Ganhos
 
 func _ready():
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
@@ -34,4 +34,4 @@ func _ready():
 			titulo.text = "Derrota! Volte quando estiver mais forte."
 
 func _on_VoltarMenu_button_down():
-	get_tree().change_scene("res://menus/MenuIniciar.tscn")
+	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")

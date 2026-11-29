@@ -2,16 +2,16 @@ extends Node2D
 
 class_name Galo
 
-export(Texture) var sprite
-export var tamanho = 1.0
-export var velocidade_maxima = 80
-export var forca = 100
-export var resistencia = 20
-export(String) var raca = ""
-export(String, MULTILINE) var descricao = ""
-export(bool) var especial = false
+@export var sprite: Texture2D
+@export var tamanho = 1.0
+@export var velocidade_maxima = 80
+@export var forca = 100
+@export var resistencia = 20
+@export var raca: String = ""
+@export var descricao = "" # (String, MULTILINE)
+@export var especial: bool = false
 
-func get_sprite() -> Texture:
+func get_sprite() -> Texture2D:
 	return sprite
 
 func get_tamanho():

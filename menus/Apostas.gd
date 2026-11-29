@@ -3,8 +3,8 @@ extends Control
 var aposta_galo : float = 0.00
 var aposta_adv : float = 0.00
 
-onready var label_aposta_galo = $Panel/ApostaSeuGalo
-onready var label_aposta_adv = $Panel/ApostaGaloAdv
+@onready var label_aposta_galo = $Panel/ApostaSeuGalo
+@onready var label_aposta_adv = $Panel/ApostaGaloAdv
 
 func _ready():
 	aposta_galo = 20.00

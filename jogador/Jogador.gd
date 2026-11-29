@@ -1,4 +1,4 @@
-extends KinematicBody2D
+extends CharacterBody2D
 
 class_name Jogador
 
@@ -14,8 +14,8 @@ var velocidade = Vector2.ZERO
 
 var terminou : bool = false
 
-onready var sprite = $Sprite
-onready var animacao = $AnimationPlayer
+@onready var sprite = $Sprite2D
+@onready var animacao = $AnimationPlayer
 
 signal recebeu_ataque
 
@@ -66,7 +66,9 @@ func _physics_process(delta):
 
 func atacado(delta):
 	velocidade = velocidade.move_toward(Vector2.ZERO, 200 * delta)
-	velocidade = move_and_slide(velocidade)
+	set_velocity(velocidade)
+	move_and_slide()
+	velocidade = velocity
 	
 	if velocidade == Vector2.ZERO:
 		estado = MOVIMENTO
@@ -84,7 +86,9 @@ func movimento(delta):
 		animacao.play("parado")
 		velocidade = velocidade.move_toward(Vector2.ZERO, FRICCAO * delta)
 	
-	velocidade = move_and_slide(velocidade)
+	set_velocity(velocidade)
+	move_and_slide()
+	velocidade = velocity
 	
 	if Input.is_action_just_pressed("ataque"):
 		estado = ATAQUE
