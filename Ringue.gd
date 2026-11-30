@@ -33,6 +33,13 @@ func _ready() -> void:
 	jogador.inicia(self)
 	inimigo.inicia(self)
 
+	GameState.iniciar_luta(self)
+	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
+	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
+
+func _physics_process(_delta: float) -> void:
+	GameState.atualizar_posicoes()
+
 func _on_saiu_do_ringue(area: Area2D) -> void:
 	# Ringue sendo liberado na troca de cena: area_exited dispara com o Timer ja fora da arvore
 	if not is_inside_tree() or not timer_terminou.is_inside_tree():

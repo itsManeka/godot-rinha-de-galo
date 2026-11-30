@@ -20,9 +20,12 @@ func _ready() -> void:
 		if Dados.get_dinheiro() < 20.00:
 			botao_batalhar.disabled = true
 
+	GameState.publicar(PonteEstado.FASE_SELECAO)
+
 func _on_GridGalos_selecionou(galo: Galo) -> void:
 	galo_selecionado = galo
 	painel_galo.preenche(galo)
+	GameState.selecionou_galo(galo.get_raca())
 
 func _on_Batalhar_button_down() -> void:
 	Global.set_galo_selecionado(galo_selecionado)

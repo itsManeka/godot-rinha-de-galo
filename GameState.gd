@@ -1,0 +1,160 @@
+extends Node
+
+# Autoload fino da ponte de estado do smoke: guarda a fase corrente, monta o dicionario lendo `Dados`/`Global`/`Ringue`
+# e entrega a `PonteEstado.publish` (so age em web de debug). O montador puro e os campos publicados estao em
+# `PonteEstado.gd`. Cada cena chama `publicar(fase)` uma vez no fim do `_ready`; a luta ainda republica a posicao
+# (`atualizar_posicoes`), e so o `Ringue` chama isso quando `PonteEstado.deve_publicar` (custo zero fora da web debug).
+
+var fase: String = ""
+var raca_selecionada: String = ""
+var ultimo_estado: Dictionary = {}
+var ringue: Ringue = null
+
+var _chave_luta: Array[int] = []
+
+
+# Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).
+func publicar(fase_nova: String) -> void:
+	fase = fase_nova
+	if fase == PonteEstado.FASE_MENU:
+		raca_selecionada = ""
+	_publicar_atual()
+
+
+# A selecao de galo mudou (inclusive o galo pre-selecionado no `_ready` de `SelecionarGalo`)
+func selecionou_galo(raca_galo: String) -> void:
+	raca_selecionada = raca_galo
+	if fase == PonteEstado.FASE_SELECAO:
+		_publicar_atual()
+
+
+# Entrada na luta: guarda o ringue (fonte das posicoes) e publica a fase `luta`
+func iniciar_luta(ringue_atual: Ringue) -> void:
+	ringue = ringue_atual
+	fase = PonteEstado.FASE_LUTA
+	_chave_luta = _chave_atual()
+	_publicar_atual()
+
+
+# Chamado por frame pelo `Ringue` (so em web de debug). Publica quando o par de posicoes arredondadas ou o contador de
+# ataques muda; devolve se publicou.
+func atualizar_posicoes() -> bool:
+	if fase != PonteEstado.FASE_LUTA or not _ringue_valido():
+		return false
+	var chave: Array[int] = _chave_atual()
+	if chave == _chave_luta:
+		return false
+	_chave_luta = chave
+	_publicar_atual()
+	return true
+
+
+# Monta o estado publicado a partir da fase corrente e dos autoloads
+func montar() -> Dictionary:
+	var tipo: String = _tipo_luta_texto()
+	var com_campeao: bool = (
+		tipo == PonteEstado.TIPO_LUTA_REI
+		and [PonteEstado.FASE_REI, PonteEstado.FASE_LUTA, PonteEstado.FASE_RESULTADO].has(fase)
+	)
+	var campeao_atual: int = -1
+	var campeao_nome_atual: String = ""
+	if com_campeao:
+		campeao_atual = Global.get_campeao()
+		var nome_campeao: Variant = Global.get_nome_campeao()
+		if nome_campeao != null:
+			campeao_nome_atual = str(nome_campeao)
+
+	var jogador_x: float = 0.0
+	var jogador_y: float = 0.0
+	var jogador_ataques: int = 0
+	var inimigo_x: float = 0.0
+	var inimigo_y: float = 0.0
+	if fase == PonteEstado.FASE_LUTA and _ringue_valido():
+		var jogador_luta: Jogador = ringue.get_jogador()
+		var inimigo_luta: Inimigo = ringue.get_inimigo()
+		jogador_x = jogador_luta.global_position.x
+		jogador_y = jogador_luta.global_position.y
+		jogador_ataques = jogador_luta.ataques_iniciados
+		inimigo_x = inimigo_luta.global_position.x
+		inimigo_y = inimigo_luta.global_position.y
+
+	var resultado_atual: String = ""
+	if fase == PonteEstado.FASE_RESULTADO:
+		resultado_atual = _resultado_texto()
+
+	return PonteEstado.build(
+		fase,
+		Dados.get_dinheiro(),
+		campeao_atual,
+		campeao_nome_atual,
+		_raca_texto(),
+		jogador_x,
+		jogador_y,
+		jogador_ataques,
+		inimigo_x,
+		inimigo_y,
+		resultado_atual,
+		tipo
+	)
+
+
+func _publicar_atual() -> void:
+	ultimo_estado = montar()
+	PonteEstado.publish(ultimo_estado)
+
+
+func _ringue_valido() -> bool:
+	return is_instance_valid(ringue) and ringue.is_inside_tree()
+
+
+func _chave_atual() -> Array[int]:
+	var chave: Array[int] = []
+	if not _ringue_valido():
+		return chave
+	var jogador_luta: Jogador = ringue.get_jogador()
+	var inimigo_luta: Inimigo = ringue.get_inimigo()
+	chave.append(roundi(jogador_luta.global_position.x))
+	chave.append(roundi(jogador_luta.global_position.y))
+	chave.append(roundi(inimigo_luta.global_position.x))
+	chave.append(roundi(inimigo_luta.global_position.y))
+	chave.append(jogador_luta.ataques_iniciados)
+	return chave
+
+
+# Raca do galo do jogador: na selecao, o galo clicado na grade; depois, o galo que `Global` guarda; no menu, nenhum
+func _raca_texto() -> String:
+	if fase == PonteEstado.FASE_MENU or fase == "":
+		return ""
+	if fase == PonteEstado.FASE_SELECAO:
+		return raca_selecionada
+	var galo_global: Galo = Global.get_galo_selecionado()
+	if galo_global == null:
+		return ""
+	return galo_global.get_raca()
+
+
+# Tipo da luta iniciada; o menu ainda nao iniciou nenhuma (o `Global` guarda o da partida anterior)
+func _tipo_luta_texto() -> String:
+	if fase == PonteEstado.FASE_MENU or fase == "":
+		return ""
+	var tipo_global: Variant = Global.get_tipo_luta_iniciado()
+	match tipo_global:
+		Global.tipo_luta.RINHA:
+			return PonteEstado.TIPO_LUTA_RINHA
+		Global.tipo_luta.REI_DOS_GALOS:
+			return PonteEstado.TIPO_LUTA_REI
+	return ""
+
+
+func _resultado_texto() -> String:
+	var resultado_global: Variant = Global.get_resultado_luta()
+	match resultado_global:
+		Global.resultado.GANHOU:
+			return PonteEstado.RESULTADO_GANHOU
+		Global.resultado.PERDEU:
+			return PonteEstado.RESULTADO_PERDEU
+		Global.resultado.EMPATE:
+			return PonteEstado.RESULTADO_EMPATE
+		Global.resultado.REI_DOS_GALOS:
+			return PonteEstado.RESULTADO_REI
+	return ""

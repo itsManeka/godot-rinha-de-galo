@@ -7,6 +7,7 @@ extends Control
 func _ready() -> void:
 	informacao.visible = false
 	dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	GameState.publicar(PonteEstado.FASE_MENU)
 
 func _on_Rinha_button_down() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)

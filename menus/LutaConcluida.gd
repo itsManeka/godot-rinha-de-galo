@@ -33,5 +33,8 @@ func _ready() -> void:
 			ganhos_label.visible = false
 			titulo.text = "Derrota! Volte quando estiver mais forte."
 
+	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final
+	GameState.publicar(PonteEstado.FASE_RESULTADO)
+
 func _on_VoltarMenu_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")

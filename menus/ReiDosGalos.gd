@@ -18,6 +18,7 @@ func _ready() -> void:
 	sprite_galo.texture = galo_inimigo.get_sprite()
 	painel_galo.preenche(galo_inimigo)
 	nome.text = Global.get_nome_campeao()
+	GameState.publicar(PonteEstado.FASE_REI)
 
 func _on_Lutar_button_down() -> void:
 	get_tree().change_scene_to_file("res://Ringue.tscn")

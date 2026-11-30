@@ -21,6 +21,7 @@ config/icon="res://icon.png"
 Dados="*res://Dados.gd"
 Global="*res://Global.gd"
 GaloManager="*res://dados/GaloManager.tscn"
+GameState="*res://GameState.gd"
 
 [debug]
 

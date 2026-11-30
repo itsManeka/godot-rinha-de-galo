@@ -14,6 +14,9 @@ var velocidade: Vector2 = Vector2.ZERO
 
 var terminou : bool = false
 
+# Ataques iniciados pelo jogador (tecla `ataque`); so a ponte de estado le
+var ataques_iniciados: int = 0
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var animacao: AnimationPlayer = $AnimationPlayer
 
@@ -92,6 +95,7 @@ func movimento(delta: float) -> void:
 
 	if Input.is_action_just_pressed("ataque"):
 		estado = ATAQUE
+		ataques_iniciados += 1
 
 func ataque() -> void:
 	animacao.play("ataque")
