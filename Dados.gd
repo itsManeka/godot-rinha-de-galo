@@ -1,20 +1,51 @@
 extends Node
 
+# Estado do usuario (dinheiro, galos, racao) com autosave em JSON (f639). Cada mudanca chama salva(); o _ready so le.
+# Nada de Global/GameState no save: so o que SaveUsuario guarda.
+const CAMINHO_SAVE_PADRAO: String = "user://save.json"
+const RACA_INICIAL: String = "Rhode Island Red"
+
+var caminho_save: String = CAMINHO_SAVE_PADRAO
 var dinheiro: float = Balanceamento.padrao().dinheiro_inicial
 var galos: Array[Galo] = []
 var qtd_racao_especial: int = 0
 
 func _ready() -> void:
-	galos.append(GaloManager.get_galo_por_raca("Rhode Island Red"))
+	_estado_inicial()
+	var lido: Variant = SaveUsuario.le(caminho_save)
+	if typeof(lido) != TYPE_DICTIONARY: return
+	var estado: Dictionary = lido
+	dinheiro = estado["dinheiro"]
+	qtd_racao_especial = estado["racao"]
+	galos.clear()
+	var lista: Array = estado["galos"]
+	for item: Variant in lista:
+		galos.append(item as Galo)
+
+func _estado_inicial() -> void:
+	dinheiro = Balanceamento.padrao().dinheiro_inicial
+	qtd_racao_especial = 0
+	galos.clear()
+	galos.append(GaloManager.get_galo_por_raca(RACA_INICIAL))
+
+# Grava o estado atual. Falha de escrita nao derruba o jogo: avisa e segue com o valor em memoria.
+func salva() -> void:
+	var d: Dictionary = SaveUsuario.para_dicionario(dinheiro, galos, qtd_racao_especial)
+	var erro: Error = SaveUsuario.grava(caminho_save, d)
+	if erro != OK:
+		push_warning("Dados: falha ao gravar o save (%s): %s" % [caminho_save, error_string(erro)])
 
 func adiciona_galo(galo : Galo) -> void:
 	galos.append(galo)
+	salva()
 
 func deduz_dinheiro(valor: float) -> void:
 	dinheiro -= valor
+	salva()
 
 func soma_dinheiro(valor: float) -> void:
 	dinheiro += valor
+	salva()
 
 func get_dinheiro() -> float:
 	return dinheiro
@@ -27,6 +58,8 @@ func get_qtd_racao() -> int:
 
 func add_racao() -> void:
 	qtd_racao_especial += 1
+	salva()
 
 func deduz_racao() -> void:
 	qtd_racao_especial -= 1
+	salva()
