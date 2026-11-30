@@ -20,7 +20,7 @@ online assincrono.
 - **Rei dos Galos:** 5 campeoes em sequencia (Wendel, Viniboy, Wilk, Maneka, Laerte) com os galos especiais; R$ 5000.
 - **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes.
 - **Conteudo:** 12 racas (7 normais, 5 especiais) como `.tres` em `dados/galos/`, carregados pelo autoload `GaloManager`.
-- **Lacunas:** sem save, sem audio, sem testes, sem toque. Viewport 320x180 paisagem.
+- **Lacunas:** sem audio, sem toque. Viewport 320x180 paisagem.
 
 ### Restricoes que guiam as decisoes
 

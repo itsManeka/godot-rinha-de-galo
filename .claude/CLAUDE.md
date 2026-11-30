@@ -21,7 +21,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   Web usa o default da engine para Web.
 - **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
 - **Estado atual:** GUT 9 vendorizado em `addons/gut/` (plugin habilitado no `project.godot`; nao editar), testes em
-  `test/`, sem save, so teclado.
+  `test/`, save em `user://` (`dados/SaveUsuario.gd`), so teclado.
 - **CI:** `.github/workflows/ci.yml` (jobs `verify`, `export-web` e agregador `CI`); roda em PR, em push para `main` e
   `epic/**` e por `workflow_dispatch`. Godot 4.7.2 vem da action `.github/actions/setup-godot`.
 - **Referencia da jam:** Godot 3.6.3 (`godot3` em `workspace-config.json`) so para jogar o commit `e15d113`. Medidas
@@ -47,8 +47,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Smoke web | `node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export de debug> --spec=test/smoke/<roteiro>.smoke.json --out=<saida>` |
 | Bot nativo atual x referencia | `node <workspace>/.claude/scripts/game-bot.mjs . --spec=test/smoke/<roteiro>.smoke.json --out=<saida> --pular-passos-web --ref=4754c25` |
 
-Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save so e isolado
-quando existir (hoje nao ha save).
+Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save real
+(`user://save.json`) nao e gravado pela suite: o pre-run do GUT usa um temporario. Formato: `docs/save-usuario.md`.
 
 ## Estrutura
 
@@ -57,7 +57,7 @@ Ringue.gd/.tscn   luta: ring-out, timer de 60 s, apostas da plateia
 GameState.gd      autoload da ponte `window.__GAME_STATE__` (so web debug)
 PonteEstado.gd    montador puro da ponte (`class_name`, testado em GUT)
 jogador/ inimigo/ galos controlados (teclado e IA)
-dados/            Galo (Resource de raca), galos/*.tres (catalogo), GaloManager (autoload), balanceamento.tres (economia e luta), PagamentoLuta
+dados/            Galo (Resource de raca), galos/*.tres (catalogo), GaloManager (autoload), balanceamento.tres (economia e luta), PagamentoLuta, SaveUsuario (save JSON)
 menus/            MenuIniciar, SelecionarGalo, Apostas, LutaConcluida, ReiDosGalos, Aviario, Loja, grids/
 test/smoke/       roteiros `*.smoke.json` (rinha, rei-dos-galos) e `LEIAME.md` (prints que diferem do ref)
 assets/           sprites (galos/), botoes, ringue, fonte pixel

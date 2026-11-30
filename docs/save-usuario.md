@@ -1,0 +1,69 @@
+# Save do usuario
+
+Origem: [issue #11](https://github.com/itsManeka/godot-rinha-de-galo/issues/11).
+
+O autoload `Dados` guarda dinheiro, galos e racao em `user://save.json` e regrava o arquivo a cada mudanca
+(`adiciona_galo`, `deduz_dinheiro`, `soma_dinheiro`, `add_racao`, `deduz_racao` e a melhora de galo no Aviario).
+No boot, `Dados._ready` le o arquivo; sem save valido o jogo comeca no estado inicial.
+
+## Onde fica
+
+- Desktop (Windows): `%APPDATA%/Godot/app_userdata/Rinha de Galo/save.json`.
+- Web: ver a secao propria abaixo.
+
+## Formato
+
+JSON com a versao atual `VERSAO = 1` (`dados/SaveUsuario.gd`). Valores abaixo sao de exemplo:
+
+```json
+{
+  "versao": 1,
+  "dinheiro": 123.45,
+  "racao": 4,
+  "galos": [
+    { "raca": "Rhode Island Red", "forca": 13, "velocidade_maxima": 15, "resistencia": 12 }
+  ]
+}
+```
+
+- Cada galo guarda so a raca e os atributos mutaveis (`forca`, `velocidade_maxima`, `resistencia`). Sprite, descricao
+  e demais campos vem do catalogo de racas (`GaloManager`), nunca do arquivo.
+- Galos sao uma lista ordenada sem id: dois galos da mesma raca sao entradas distintas, na ordem do array.
+
+## Leitura e validacao
+
+- Arquivo ausente, vazio, JSON invalido, raiz que nao e objeto ou `versao` diferente de `1` = estado inicial. Nao ha
+  migracao entre versoes e nao ha crash.
+- Raca desconhecida descarta so aquele galo. Se nenhum galo sobrar, o save e invalido (estado inicial).
+- `dinheiro` negativo carrega como 0; `racao` negativa invalida o save.
+- Atributos aceitam inteiro exato (o JSON devolve numero como float; `80.0` vale, `80.5` nao).
+
+## Gravacao
+
+- A escrita vai para `user://save.json.tmp` e depois renomeia sobre o destino: uma falha no meio nao trunca o save
+  bom. Falha de escrita gera aviso e o jogo segue com o valor em memoria.
+- Um arquivo que o jogo nao conseguiu ler (versao desconhecida ou corrompido) e sobrescrito na proxima mudanca, sem
+  copia `.bak`.
+
+## O que nao e salvo
+
+- Progresso do Rei dos Galos e o estado da luta (`Global`, `GameState`, `PonteEstado`). Fechar o jogo no meio da
+  sessao descarta o progresso dela.
+
+## Argumento `--save=<caminho>`
+
+Em build de debug nativo, `-- --save=<caminho>` troca o arquivo do save (para jogador local de teste ou bot).
+Web, release, valor vazio e `res://` sao ignorados.
+
+## Testes
+
+A suite GUT redireciona o save para `user://gut_save_tmp.json` no pre-run (`test/gut_pre_run.gd`). O boot do jogo le
+o save real antes desse redirecionamento, mas nao grava nele.
+
+## Web
+
+- `user://` no navegador e o IndexedDB, isolado por origem (dominio).
+- Limpar os dados do site apaga o save.
+- Navegacao privada nao persiste entre sessoes.
+- Iframe de terceiros (como o do itch.io) pode ter o armazenamento bloqueado pela politica do navegador. Esse caso
+  ainda nao foi testado em navegador real.
