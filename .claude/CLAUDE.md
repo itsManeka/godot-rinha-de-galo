@@ -27,7 +27,9 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Referencia da jam:** Godot 3.6.3 (`godot3` em `workspace-config.json`) so para jogar o commit `e15d113`. Medidas
   e capturas da 3.6 em `test/referencia-3.6/`; a paridade com a 3.6 e medida pela captura e pelo comparador descritos
   em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
-- Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas).
+- Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
+  `GameState` (ponte do smoke; monta via `PonteEstado`, que nao e autoload).
+- Seed do RNG: so build debug, `?seed=N` (web) ou `-- --seed=N` (nativo); release ignora e sem seed segue `randomize()`.
 
 ## Comandos (Godot 4, apos a migracao)
 
@@ -41,6 +43,9 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Captura de paridade com a 3.6 | passos de [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md) |
 | Jogar a referencia da jam | `<godot3> --path .` num checkout do commit `e15d113` |
 | Export web (preset `Web`) | `<godot> --headless --path . --export-release "Web" export/web/index.html` |
+| Export web de debug (ponte e smoke) | `<godot> --headless --path . --export-debug "Web" <saida>/index.html` |
+| Smoke web | `node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export de debug> --spec=test/smoke/<roteiro>.smoke.json --out=<saida>` |
+| Bot nativo atual x referencia | `node <workspace>/.claude/scripts/game-bot.mjs . --spec=test/smoke/<roteiro>.smoke.json --out=<saida> --pular-passos-web --ref=4754c25` |
 
 Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save so e isolado
 quando existir (hoje nao ha save).
@@ -49,9 +54,12 @@ quando existir (hoje nao ha save).
 
 ```
 Ringue.gd/.tscn   luta: ring-out, timer de 60 s, apostas da plateia
+GameState.gd      autoload da ponte `window.__GAME_STATE__` (so web debug)
+PonteEstado.gd    montador puro da ponte (`class_name`, testado em GUT)
 jogador/ inimigo/ galos controlados (teclado e IA)
 dados/            Galo (racas e atributos), GaloManager (catalogo)
 menus/            MenuIniciar, SelecionarGalo, Apostas, LutaConcluida, ReiDosGalos, Aviario, Loja, grids/
+test/smoke/       roteiros `*.smoke.json` (rinha, rei-dos-galos) e `LEIAME.md` (prints que diferem do ref)
 assets/           sprites (galos/), botoes, ringue, fonte pixel
 ```
 
