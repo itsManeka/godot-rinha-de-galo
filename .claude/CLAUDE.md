@@ -57,7 +57,7 @@ Ringue.gd/.tscn   luta: ring-out, timer de 60 s, apostas da plateia
 GameState.gd      autoload da ponte `window.__GAME_STATE__` (so web debug)
 PonteEstado.gd    montador puro da ponte (`class_name`, testado em GUT)
 jogador/ inimigo/ galos controlados (teclado e IA)
-dados/            Galo (racas e atributos), GaloManager (catalogo)
+dados/            Galo (Resource: atributos de uma raca), galos/*.tres (catalogo), GaloManager (autoload que carrega o catalogo)
 menus/            MenuIniciar, SelecionarGalo, Apostas, LutaConcluida, ReiDosGalos, Aviario, Loja, grids/
 test/smoke/       roteiros `*.smoke.json` (rinha, rei-dos-galos) e `LEIAME.md` (prints que diferem do ref)
 assets/           sprites (galos/), botoes, ringue, fonte pixel
