@@ -103,3 +103,11 @@ func test_C87_loja_compra_racao_por_100() -> void:
 	loja.call("_on_Racao_button_down")
 	assert_eq(Dados.get_dinheiro(), 900.0, "C87: racao custa 100")
 	assert_eq(Dados.get_qtd_racao(), antes + 1, "C87: racao entra no estoque")
+
+
+func test_C104_compra_de_racao_escreve_mensagem_com_especial() -> void:
+	Dados.dinheiro = 1000.0
+	var loja: Control = _cena(CENA_LOJA) as Control
+	loja.call("_on_Racao_button_down")
+	var mensagem: Label = loja.get_node("ItemList/VBoxContainer/HBoxContainer5/Mensagem") as Label
+	assert_eq(mensagem.text, "Comprou ração especial.", "C104: mensagem da compra de racao")

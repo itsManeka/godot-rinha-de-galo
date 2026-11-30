@@ -52,7 +52,7 @@ func _on_Racao_button_down() -> void:
 		Dados.deduz_dinheiro(valor_racao)
 		Dados.add_racao()
 		atualiza_seu_dinheiro()
-		atualiza_mensagem("Comprou ração epecial.")
+		atualiza_mensagem("Comprou ração especial.")
 	else:
 		atualiza_mensagem("Dinheiro insuficiente.")
 

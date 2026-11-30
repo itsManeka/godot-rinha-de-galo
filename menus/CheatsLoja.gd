@@ -31,7 +31,7 @@ static func aplica(codigo: String, is_debug: bool) -> String:
 			return _compra_galo("Galo 3D")
 		"birl!":
 			Dados.add_racao()
-			return "Comprou ração epecial."
+			return "Comprou ração especial."
 		_:
 			return MSG_INVALIDO
 

@@ -81,6 +81,10 @@ func test_C96_birl_soma_exatamente_uma_racao_so_em_debug() -> void:
 	assert_eq(Dados.qtd_racao_especial, 6, "C96: debug soma exatamente 1")
 
 
+func test_C105_birl_em_debug_devolve_comprou_racao_especial() -> void:
+	assert_eq(CheatsLoja.aplica("birl!", true), "Comprou ração especial.", "C105: mensagem do birl! em debug")
+
+
 func test_C97_caixa_mista_aplica_em_debug_e_e_rejeitada_em_release() -> void:
 	Dados.dinheiro = 100.0
 	CheatsLoja.aplica("MacacoAgiota", false)

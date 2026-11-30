@@ -25,7 +25,7 @@ func _on_Mestre_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/SelecionarGalo.tscn")
 
 func _on_Aviario_mouse_entered() -> void:
-	descricao.text = "Visualize e gerêncie seus galos."
+	descricao.text = "Visualize e gerencie seus galos."
 
 func _on_Comprar_mouse_entered() -> void:
 	descricao.text = "Compre galos novos ou ração para aumentar o poder de seus galos."
