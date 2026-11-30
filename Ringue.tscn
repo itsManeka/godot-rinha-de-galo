@@ -19,6 +19,7 @@ radius = 64.0
 script = ExtResource( 3 )
 
 [node name="Chao" type="Sprite2D" parent="."]
+texture_repeat = 2
 texture = ExtResource( 5 )
 centered = false
 region_enabled = true
@@ -152,7 +153,7 @@ offset_left = 280.0
 offset_right = 310.0
 offset_bottom = 42.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 2
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource( 7 )
 theme_override_font_sizes/font_size = 50
 text = "60"
@@ -163,7 +164,7 @@ offset_top = 64.0
 offset_right = 178.0
 offset_bottom = 106.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 2
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource( 7 )
 theme_override_font_sizes/font_size = 50
 text = "K.O!"

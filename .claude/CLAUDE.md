@@ -12,10 +12,18 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 
 ## Stack
 
-- **Hoje (ate o E1):** Godot 3 (`config_version=4`, `KinematicBody2D`), sem testes, sem save, so teclado. Viewport
-  320x180 (janela 640x360).
-- **Alvo:** Godot 4.7.2, GDScript 4 tipado, GUT 9 headless (ADR 0001). Executavel fora do PATH:
-  `workspace-config.json` → `ecosystems.rinha-de-galo.tools` (dev-workspace) ou env `GODOT_PATH`.
+- **Engine:** Godot 4.7.2 (ADR 0001), GDScript 4 tipado. `project.godot` trata declaracao sem tipo como erro
+  (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
+  (dev-workspace) ou env `GODOT_PATH`.
+- **Viewport:** 320x180 paisagem; janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`, filtro de textura
+  Nearest (`default_texture_filter=0`).
+- **Renderer:** `project.godot` nao fixa `rendering_method`: o desktop usa o default da engine (Forward+) e o export
+  Web usa o default da engine para Web.
+- **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
+- **Estado atual:** sem GUT (alvo: GUT 9 headless, ADR 0001), sem save, so teclado.
+- **Referencia da jam:** Godot 3.6.3 (`godot3` em `workspace-config.json`) so para jogar o commit `e15d113`. Medidas
+  e capturas da 3.6 em `test/referencia-3.6/`; a paridade com a 3.6 e medida pela captura e pelo comparador descritos
+  em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas).
 
 ## Comandos (Godot 4, apos a migracao)
