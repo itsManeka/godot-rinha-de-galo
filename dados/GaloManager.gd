@@ -1,6 +1,6 @@
 extends Node
 
-# Catalogo de racas: um .tres por raca em dados/galos/, na ordem do antigo GaloManager.tscn. Lista explicita de
+# Catalogo de racas: um .tres por raca em dados/galos/ (7 normais, depois 5 especiais). Lista explicita de
 # preload (o export web lista `.tres.remap`, nao `.tres`). Cada getter devolve uma copia (duplicate) do catalogo.
 var catalogo: Array[Galo] = [
 	preload("res://dados/galos/rhode_island_red.tres"),
