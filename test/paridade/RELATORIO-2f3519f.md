@@ -5,7 +5,7 @@ edicao manual: o bloco "Decisao do dono" abaixo.
 
 ## Decisao do dono (baseline aceito)
 
-O dono aceitou a paridade visual por olho na migracao para Godot 4 (commit `4754c25`, 2026-11-30), a partir dos pares e dos diffs: este relatorio e o
+O dono aceitou a paridade visual por olho na migracao para Godot 4 (issue #4, commit `4754c25`, 2026-11-30), a partir dos pares e dos diffs: este relatorio e o
 **baseline** da paridade. O veredito mecanico abaixo (**REPROVADO**: as 24 telas estaticas passam de 1%) continua
 visivel de proposito e nao foi alterado. Uso do baseline:
 
