@@ -4,6 +4,8 @@ var valor_galo_normal: float = Balanceamento.padrao().preco_galo
 var valor_galo_especial: float = Balanceamento.padrao().preco_galo_especial
 var valor_racao: float = Balanceamento.padrao().preco_racao
 
+var _cheats_habilitados: bool = false
+
 @onready var seu_dinheiro: Label = $SeuDinheiro
 @onready var mensagem: Label = $ItemList/VBoxContainer/HBoxContainer5/Mensagem
 @onready var linha_cheat: LineEdit = $CheatCodes
@@ -20,6 +22,7 @@ func _ready() -> void:
 
 	atualiza_seu_dinheiro()
 	atualiza_mensagem("")
+	aplica_visibilidade_cheats(OS.is_debug_build())
 
 func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
@@ -59,30 +62,17 @@ func atualiza_seu_dinheiro() -> void:
 func atualiza_mensagem(texto: String) -> void:
 	mensagem.text = texto
 
-func _on_Cheat_button_down() -> void:
-	match linha_cheat.text.to_lower():
-		"macacoagiota":
-			Dados.soma_dinheiro(Balanceamento.padrao().cheat_dinheiro)
-			atualiza_mensagem("Adicionou R$ %.2f." % Balanceamento.padrao().cheat_dinheiro)
-		"anungunrama":
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca("HellGalo"))
-			atualiza_mensagem("Comprou um HellGalo.")
-		"packdogalinho":
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca("e-Galo"))
-			atualiza_mensagem("Comprou um e-Galo.")
-		"cuidadocomacuca":
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca("Galo-sem-cabeça"))
-			atualiza_mensagem("Comprou um Galo-sem-cabeça.")
-		"ourobouros":
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca("Galo 16 Bits"))
-			atualiza_mensagem("Comprou um Galo 16 Bits.")
-		"etreal":
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca("Galo 3D"))
-			atualiza_mensagem("Comprou um Galo 3D.")
-		"birl!":
-			Dados.add_racao()
-			atualiza_mensagem("Comprou ração epecial.")
-		_:
-			atualiza_mensagem("Código inválido.")
+func aplica_visibilidade_cheats(is_debug: bool) -> void:
+	_cheats_habilitados = CheatsLoja.habilitado(is_debug)
+	if _cheats_habilitados:
+		return
+	if is_instance_valid(linha_cheat):
+		linha_cheat.queue_free()
+	if is_instance_valid(botao_cheat):
+		botao_cheat.queue_free()
 
+func _on_Cheat_button_down() -> void:
+	if not is_instance_valid(linha_cheat):
+		return
+	atualiza_mensagem(CheatsLoja.aplica(linha_cheat.text, _cheats_habilitados))
 	atualiza_seu_dinheiro()
