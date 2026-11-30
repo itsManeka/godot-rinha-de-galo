@@ -31,7 +31,19 @@ func _on_Comprar_mouse_entered() -> void:
 	descricao.text = "Compre galos novos ou ração para aumentar o poder de seus galos."
 
 func _on_Rinha_mouse_entered() -> void:
-	descricao.text = "Aposte R$20.00 e lute uma rinha com um galo aleatório. Ganhe 25% das apostas se vencer e 10% se terminar em empate."
+	descricao.text = texto_rinha()
+
+
+func texto_rinha() -> String:
+	var balanceamento: Balanceamento = Balanceamento.padrao()
+	return (
+		"Aposte R$%.2f e lute uma rinha com um galo aleatório. Ganhe %d%% das apostas se vencer e %d%% se terminar em empate."
+		% [
+			balanceamento.entrada_rinha,
+			int(round(balanceamento.fator_vitoria * 100)),
+			int(round(balanceamento.fator_empate * 100))
+		]
+	)
 
 func _on_Mestre_mouse_entered() -> void:
 	descricao.text = "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."

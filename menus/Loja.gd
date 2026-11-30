@@ -1,8 +1,8 @@
 extends Control
 
-@export var valor_galo_normal: float = 200.00
-@export var valor_galo_especial: float = 500.00
-@export var valor_racao: float = 100.00
+var valor_galo_normal: float = Balanceamento.padrao().preco_galo
+var valor_galo_especial: float = Balanceamento.padrao().preco_galo_especial
+var valor_racao: float = Balanceamento.padrao().preco_racao
 
 @onready var seu_dinheiro: Label = $SeuDinheiro
 @onready var mensagem: Label = $ItemList/VBoxContainer/HBoxContainer5/Mensagem

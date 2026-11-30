@@ -21,7 +21,16 @@ var ataques_recebidos_inimigo: int = 0
 
 var is_rei_dos_galos: bool = false
 
+# Valores de luta e plateia (f638). Teste injeta uma copia (duplicate) antes de entrar na arvore.
+var balanceamento: Balanceamento = null
+
 func _ready() -> void:
+	if balanceamento == null:
+		balanceamento = Balanceamento.padrao()
+	tempo = balanceamento.tempo_rinha
+	# O 1o disparo do TimerAposta continua o 2.0 da cena (Ringue.tscn); so o intervalo seguinte vem do recurso
+	timer_terminou.wait_time = balanceamento.tempo_ko
+
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		is_rei_dos_galos = true
 		pessoas.visible = false
@@ -59,7 +68,7 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 			resultado_luta = Global.resultado.GANHOU
 
 		label_fim.visible = true
-		timer_terminou.start(1.5)
+		timer_terminou.start(balanceamento.tempo_ko)
 
 func para_timers() -> void:
 	timer_aposta.stop()
@@ -95,7 +104,7 @@ func _on_timeout() -> void:
 		jogador.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
 		label_fim.visible = true
-		timer_terminou.start(1.5)
+		timer_terminou.start(balanceamento.tempo_ko)
 
 func _on_Jogador_recebeu_ataque() -> void:
 	ataques_recebidos_jogador += 1
@@ -107,18 +116,19 @@ func _on_TimerAposta_timeout() -> void:
 	if terminou or is_rei_dos_galos:
 		return
 
-	timer_aposta.wait_time = randf_range(1.5, 3.5)
+	var b: Balanceamento = balanceamento
+	timer_aposta.wait_time = randf_range(b.intervalo_aposta_min, b.intervalo_aposta_max)
 
 	if ataques_recebidos_jogador > ataques_recebidos_inimigo:
 		if randi()%3 > 0:
-			aposta.adiciona_aposta_galo(randf_range(2, 20))
+			aposta.adiciona_aposta_galo(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
 		else:
-			aposta.adiciona_aposta_adv(randf_range(2, 20))
+			aposta.adiciona_aposta_adv(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
 	else:
 		if randi()%3 > 0:
-			aposta.adiciona_aposta_adv(randf_range(2, 20))
+			aposta.adiciona_aposta_adv(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
 		else:
-			aposta.adiciona_aposta_galo(randf_range(2, 20))
+			aposta.adiciona_aposta_galo(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
 
 func _on_TimerTerminou_timeout() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:

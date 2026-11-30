@@ -1,6 +1,6 @@
 extends Node
 
-var dinheiro: float = 160.00
+var dinheiro: float = Balanceamento.padrao().dinheiro_inicial
 var galos: Array[Galo] = []
 var qtd_racao_especial: int = 0
 

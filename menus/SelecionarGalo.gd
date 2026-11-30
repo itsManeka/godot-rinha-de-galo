@@ -17,7 +17,7 @@ func _ready() -> void:
 	grid_galos.preenche(Dados.get_galos())
 
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
-		if Dados.get_dinheiro() < 20.00:
+		if Dados.get_dinheiro() < Balanceamento.padrao().entrada_rinha:
 			botao_batalhar.disabled = true
 
 	GameState.publicar(PonteEstado.FASE_SELECAO)
@@ -30,10 +30,13 @@ func _on_GridGalos_selecionou(galo: Galo) -> void:
 func _on_Batalhar_button_down() -> void:
 	Global.set_galo_selecionado(galo_selecionado)
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
-		Dados.deduz_dinheiro(20.00)
+		cobra_entrada()
 		get_tree().change_scene_to_file("res://Ringue.tscn")
 	else:
 		get_tree().change_scene_to_file("res://menus/ReiDosGalos.tscn")
+
+func cobra_entrada() -> void:
+	Dados.deduz_dinheiro(Balanceamento.padrao().entrada_rinha)
 
 func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")

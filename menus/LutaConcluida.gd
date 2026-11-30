@@ -6,28 +6,30 @@ extends Control
 
 func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
-		var valor_aposta: Variant = null
+		var valor_aposta: float = 0.0
+		var bal: Balanceamento = Balanceamento.padrao()
 
 		match Global.get_resultado_luta():
 			Global.resultado.EMPATE:
 				titulo.text = "Empate!"
-				valor_aposta = Global.get_valor_aposta() * 0.1
+				valor_aposta = PagamentoLuta.empate(Global.get_valor_aposta(), bal)
 
 			Global.resultado.GANHOU:
 				titulo.text = "Vitória!"
-				valor_aposta = Global.get_valor_aposta() * 0.25
+				valor_aposta = PagamentoLuta.vitoria(Global.get_valor_aposta(), bal)
 
 			Global.resultado.PERDEU:
 				titulo.text = "Derrota!"
-				valor_aposta = 0
+				valor_aposta = PagamentoLuta.derrota(Global.get_valor_aposta(), bal)
 
 		valor.text = ("%.2f" % valor_aposta)
 		Dados.soma_dinheiro(valor_aposta)
 	else:
 		if Global.get_resultado_luta() == Global.resultado.REI_DOS_GALOS:
 			titulo.text = "Você venceu os campeões e agora é o Rei dos Galos!"
-			valor.text = ("%.2f" % 5000.00)
-			Dados.soma_dinheiro(5000.00)
+			var premio: float = PagamentoLuta.rei_dos_galos(Balanceamento.padrao())
+			valor.text = ("%.2f" % premio)
+			Dados.soma_dinheiro(premio)
 		else:
 			valor.visible = false
 			ganhos_label.visible = false

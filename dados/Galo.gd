@@ -36,6 +36,7 @@ func is_especial() -> bool:
 	return especial
 
 func aplica_racao() -> void:
-	velocidade_maxima += int(velocidade_maxima * 0.1)
-	forca += int(forca * 0.1)
-	resistencia += int(resistencia * 0.1)
+	var fator: float = Balanceamento.padrao().fator_racao
+	velocidade_maxima += int(velocidade_maxima * fator)
+	forca += int(forca * fator)
+	resistencia += int(resistencia * fator)

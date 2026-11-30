@@ -4,9 +4,10 @@ class_name Inimigo
 
 var dados_galo : Galo = null
 
-var ACELERACAO: int = 500
+var ACELERACAO: float = Balanceamento.padrao().aceleracao
 var VELOCIDADE_MAXIMA: int = 70
-var FRICCAO: int = 500
+var FRICCAO: float = Balanceamento.padrao().friccao
+var FREIO_AO_SER_ATACADO: float = Balanceamento.padrao().freio_ao_ser_atacado
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var animacao: AnimationPlayer = $AnimationPlayer
@@ -100,7 +101,7 @@ func _physics_process(delta: float) -> void:
 				atualiza_perambular()
 
 func processa_recebeu_ataque(delta: float) -> bool:
-	velocidade = velocidade.move_toward(Vector2.ZERO, 200 * delta)
+	velocidade = velocidade.move_toward(Vector2.ZERO, FREIO_AO_SER_ATACADO * delta)
 	set_velocity(velocidade)
 	move_and_slide()
 	velocidade = velocity
@@ -122,7 +123,8 @@ func troca_estado(estados: Array) -> void:
 	if estado == PERAMBULAR:
 		atualiza_perambular()
 
-	timer_troca_estado.start(randf_range(0.2, 0.7))
+	var bal: Balanceamento = Balanceamento.padrao()
+	timer_troca_estado.start(randf_range(bal.troca_de_estado_min, bal.troca_de_estado_max))
 
 func recebeu_ataque() -> void:
 	emit_signal("foi_atacado")
@@ -140,7 +142,7 @@ func ataque_finalizado() -> void:
 func _on_area_entered(_area: Area2D) -> void:
 	entrou_area_jogador = true
 
-	timer_atacar.start(0.1)
+	timer_atacar.start(Balanceamento.padrao().atacar)
 
 func _on_area_exited(_area: Area2D) -> void:
 	entrou_area_jogador = false
@@ -161,14 +163,15 @@ func _on_TimerPerambular_timeout() -> void:
 	atualiza_perambular()
 
 func atualiza_perambular() -> void:
-	timer_perambular.start(randf_range(0.5, 4))
+	var bal: Balanceamento = Balanceamento.padrao()
+	timer_perambular.start(randf_range(bal.perambular_min, bal.perambular_max))
 	if dentro_da_area:
 		destino_perambular = Vector2(randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_width")),
 									 randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_height")))
 	else:
 		#centro do ringue
-		destino_perambular = Vector2(randf_range(92, 225),
-									 randf_range(50, 125))
+		destino_perambular = Vector2(randf_range(bal.centro_ringue_x_min, bal.centro_ringue_x_max),
+									 randf_range(bal.centro_ringue_y_min, bal.centro_ringue_y_max))
 
 func _on_TimerControleRingue_timeout() -> void:
 	if not dentro_da_area:

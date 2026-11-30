@@ -4,9 +4,10 @@ class_name Jogador
 
 var dados_galo : Galo = null
 
-var ACELERACAO: int = 500
+var ACELERACAO: float = Balanceamento.padrao().aceleracao
 var VELOCIDADE_MAXIMA: int = 80
-var FRICCAO: int = 500
+var FRICCAO: float = Balanceamento.padrao().friccao
+var FREIO_AO_SER_ATACADO: float = Balanceamento.padrao().freio_ao_ser_atacado
 
 var resistencia: int = 0
 var forca: int = 0
@@ -68,7 +69,7 @@ func _physics_process(delta: float) -> void:
 			atacado(delta)
 
 func atacado(delta: float) -> void:
-	velocidade = velocidade.move_toward(Vector2.ZERO, 200 * delta)
+	velocidade = velocidade.move_toward(Vector2.ZERO, FREIO_AO_SER_ATACADO * delta)
 	set_velocity(velocidade)
 	move_and_slide()
 	velocidade = velocity

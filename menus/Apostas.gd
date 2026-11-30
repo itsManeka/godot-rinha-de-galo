@@ -7,8 +7,9 @@ var aposta_adv : float = 0.00
 @onready var label_aposta_adv: Label = $Panel/ApostaGaloAdv
 
 func _ready() -> void:
-	aposta_galo = 20.00
-	aposta_adv = 20.00
+	var balanceamento: Balanceamento = Balanceamento.padrao()
+	aposta_galo = balanceamento.pote_inicial_esquerda
+	aposta_adv = balanceamento.pote_inicial_direita
 
 	atualiza_texto_aposta()
 
