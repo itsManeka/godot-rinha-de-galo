@@ -74,6 +74,27 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
    (RNG/fisica) e as telas `Ringue_*` so sao registradas: o par e o diff em `<comparacao>` sao lidos a olho.
    `git diff --stat -- test/referencia-3.6` tem de continuar vazio.
 
+## Resultado esperado (commit da migracao, `2f3519f`)
+
+O relatorio versionado e `RELATORIO-2f3519f.md`. Repetindo os passos acima nesse commit, o comparador sai com
+**exit 1**, e esse e o resultado esperado:
+
+- Categoria 1: 168 de 168 campos iguais nas duas resolucoes.
+- `inimigo.raca` com a seed 633 = `"Plymouth Rock"`, como na 3.6. A sequencia de RNG se reproduz.
+- Categoria 2 (fisica e RNG da luta): 32 de 108 campos diferem. Fica so registrada.
+- As 12 telas estaticas ficam acima do limiar de 1%, entre 1,5% e 18,9%. A diferenca vem da quebra e do passo de
+  linha do `RichTextLabel` e da sombra dos botoes na 4.7.2.
+- Agregado sha256 dos 15 PNGs de cada resolucao (o comando do `cap`: `sha256sum *.png | sha256sum`):
+  `320x180` comeca com `a53f8795b8f1bbda` e `640x360` com `cc461027e6082254`.
+
+Por decisao do dono (f634, 2026-11-30), a paridade visual foi **aceita por olho** a partir da leitura dos pares e dos
+diffs. O limiar de 1% das telas estaticas passou a ser so registro, como ja era nas telas `Ringue_*`. Daqui em diante o
+exit 1 so indica regressao se:
+
+- a categoria 1 tiver alguma falha;
+- uma tela estatica passar da porcentagem registrada no relatorio versionado;
+- o agregado mudar sem mudanca de cena, tema ou fonte.
+
 ## Diferencas de `medidas.json` em relacao a referencia 3.6
 
 Mesmas chaves, mais dois campos novos (a 3.6 nao os tem):
@@ -91,6 +112,10 @@ O JSON sai com chaves ordenadas e indentado (`JSON.stringify`); compare por valo
 
 Duas rodadas com o mesmo comando (commit `84099a0`, Godot 4.7.2, Windows, Vulkan Forward+) deram `medidas.json`
 identico nas duas resolucoes e os 30 PNGs com o mesmo sha256.
+
+A captura com janela precisa do **monitor ativo**. Com a tela em repouso, o ritmo de quadros cai cerca de 7 vezes e a
+rodada nao termina. Para rodar sem ninguem na maquina, segure a tela ligada durante a execucao (no Windows:
+`SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED)` no processo que dispara o Godot).
 
 O log de encerramento traz linhas `ERROR:`/`WARNING:` do motor sobre vazamento no fim (`RID allocations ... leaked at
 exit`, `resources still in use at exit`, `ObjectDB instances were leaked`): o mesmo ruido aparece em
