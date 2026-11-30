@@ -5,7 +5,7 @@ edicao manual: o bloco "Decisao do dono" abaixo.
 
 ## Decisao do dono (baseline aceito)
 
-O dono aceitou a paridade visual por olho na f634 (2026-11-30), a partir dos pares e dos diffs: este relatorio e o
+O dono aceitou a paridade visual por olho na migracao para Godot 4 (commit `4754c25`, 2026-11-30), a partir dos pares e dos diffs: este relatorio e o
 **baseline** da paridade. O veredito mecanico abaixo (**REPROVADO**: as 24 telas estaticas passam de 1%) continua
 visivel de proposito e nao foi alterado. Uso do baseline:
 
@@ -14,8 +14,8 @@ node test/paridade/comparar.mjs --ref=test/referencia-3.6 --novo=<captura> --out
 ```
 
 Com `--aceito`, as falhas listadas na secao "Falhas" deste arquivo deixam de reprovar; falha nova, ou tela estatica com
-mais pixels acima do limiar que a % registrada na tabela "Prints", reprova (exit 1). Registro da decisao: f634 do epic
-`epic/rinha-e1-migracao-e-base` (issue/PR do epic).
+mais pixels acima do limiar que a % registrada na tabela "Prints", reprova (exit 1). Registro da decisao: PR do
+branch `epic/rinha-e1-migracao-e-base`.
 
 ## Resumo
 

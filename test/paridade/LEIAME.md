@@ -87,7 +87,7 @@ O relatorio versionado e `RELATORIO-2f3519f.md`. Repetindo os passos acima nesse
 - Agregado sha256 dos 15 PNGs de cada resolucao (o comando do `cap`: `sha256sum *.png | sha256sum`):
   `320x180` comeca com `a53f8795b8f1bbda` e `640x360` com `cc461027e6082254`.
 
-Por decisao do dono (f634, 2026-11-30), a paridade visual foi **aceita por olho** a partir da leitura dos pares e dos
+Por decisao do dono (migracao para Godot 4, commit `4754c25`, 2026-11-30), a paridade visual foi **aceita por olho** a partir da leitura dos pares e dos
 diffs. O limiar de 1% das telas estaticas passou a ser so registro, como ja era nas telas `Ringue_*`. Daqui em diante o
 exit 1 so indica regressao se:
 
@@ -110,7 +110,7 @@ node test/paridade/comparar.mjs --ref=test/referencia-3.6 --novo=<saida> --out=<
 - Exit 2: `--aceito` ilegivel ou que nao e um relatorio do comparador (sem a secao "Falhas").
 - Sem `--aceito` o comportamento e o de sempre (exit 1 enquanto houver tela acima de 1%).
 
-Para repetir sem a captura da f634 (so existe fora do repo), reproduza os passos 1 a 5 acima no commit `2f3519f`.
+Para repetir sem a captura original (so existe fora do repo), reproduza os passos 1 a 5 acima no commit `2f3519f`.
 
 ## Diferencas de `medidas.json` em relacao a referencia 3.6
 

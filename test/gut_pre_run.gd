@@ -2,7 +2,7 @@ extends GutHookScript
 
 # Pre-run do GUT (.gutconfig.json), antes de qualquer teste. Leva os autoloads `Dados` e `Global` ao estado
 # inicial, para que a suite nao dependa do que o boot ou um teste anterior deixou neles.
-# Ponto de extensao (f639-save-user): quando o save em user:// existir, redirecione aqui o caminho do save
+# Ponto de extensao: quando o save em user:// existir, redirecione aqui o caminho do save
 # para um arquivo temporario, antes do reset, para que nenhum teste grave o save real.
 
 
