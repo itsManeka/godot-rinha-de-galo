@@ -52,4 +52,4 @@ theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource( 6 )
 theme_override_font_sizes/font_size = 16
-text = "Inicio"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]
+text = "Início"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]

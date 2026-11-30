@@ -80,7 +80,7 @@ theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource( 1 )
 theme_override_font_sizes/font_size = 15
-text = "Forca:"
+text = "Força:"
 
 [node name="Coluna2" type="VBoxContainer" parent="VBoxContainer/HBoxContainer"]
 offset_left = 67.0
@@ -143,7 +143,7 @@ theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource( 1 )
 theme_override_font_sizes/font_size = 15
-text = "Resistença:"
+text = "Resistência:"
 
 [node name="Coluna5" type="VBoxContainer" parent="VBoxContainer/HBoxContainer"]
 offset_left = 169.0
