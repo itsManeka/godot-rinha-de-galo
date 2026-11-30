@@ -1,0 +1,36 @@
+{
+  "path": "index.html?seed=42",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "rei-menu", "moving": false },
+    { "click": [508, 162] },
+    { "wait": 1500 },
+    {
+      "expect": {
+        "fase": "selecao",
+        "tipo_luta": "rei",
+        "campeao": { "eq": -1 }
+      },
+      "timeout_ms": 5000
+    },
+    { "shots": 2, "every": 300, "name": "rei-selecao", "moving": false },
+    { "click": [558, 316] },
+    { "wait": 1500 },
+    {
+      "expect": {
+        "fase": "rei",
+        "campeao": { "eq": 0 },
+        "campeao_nome": "Wendel"
+      },
+      "timeout_ms": 5000
+    },
+    { "shots": 2, "every": 300, "name": "rei-campeao", "moving": false },
+    { "click": [566, 316] },
+    { "wait": 1500 },
+    { "expect": { "fase": "luta", "tipo_luta": "rei" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "luta-rei-inicio", "moving": false }
+  ]
+}
