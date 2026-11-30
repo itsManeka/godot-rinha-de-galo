@@ -12,7 +12,7 @@ class_name Ringue
 @onready var pessoas: Node2D = $Pessoas
 @onready var timer_empate: Timer = $Timer
 
-var tempo: int = 60
+var tempo: int = 0  # valor real vem do Balanceamento no _ready
 var terminou : bool = false
 var resultado_luta: Variant = null
 
