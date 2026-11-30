@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/galos/galo_rhode_island_red.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_script")
+sprite = ExtResource("2_sprite")
+tamanho = 0.8
+forca = 90
+raca = "Rhode Island Red"
+descricao = "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se sentir-se ameaçado ou não reconhecer o intruso."

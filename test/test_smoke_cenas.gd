@@ -1,53 +1,49 @@
 extends GutTest
 
-# Smoke de cena (MenuIniciar) e catalogo de racas (GaloManager, autoload). O numero de racas nunca e literal:
-# vem dos nos filhos declarados em dados/GaloManager.tscn. Trava o estado atual (Node2D); f637 reescreve para Resource.
+# Smoke de cena (MenuIniciar), Galo (Resource) e catalogo de racas carregado no boot (GaloManager, autoload sem cena).
+# O catalogo completo (tabela de atributos, sorteio) e coberto em test_galo_catalogo.gd.
 
-const CENA_CATALOGO := "res://dados/GaloManager.tscn"
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
+const RACAS_NO_CATALOGO := 12
 
 
-# Conta os `[node ... parent="."]` do .tscn (filhos diretos do catalogo), lendo o texto da cena.
-func _contar_racas_na_cena() -> int:
-	var texto: String = FileAccess.get_file_as_string(CENA_CATALOGO)
-	var total: int = 0
-	for linha: String in texto.split("\n"):
-		if linha.begins_with("[node ") and linha.contains(" parent="):
-			total += 1
-	return total
+func test_C68_galo_new_e_resource_sem_arvore_com_defaults() -> void:
+	var galo: Galo = Galo.new()
+	var objeto: Object = galo
+	assert_true(objeto is Resource, "Galo e Resource")
+	assert_false(objeto is Node, "Galo nao e Node")
+	assert_eq(galo.get_tamanho(), 1.0, "tamanho padrao")
+	assert_eq(galo.get_velocidade_maxima(), 80, "velocidade padrao")
+	assert_eq(galo.get_forca(), 100, "forca padrao")
+	assert_eq(galo.get_resistencia(), 20, "resistencia padrao")
+	galo.raca = "Teste"
+	assert_eq(galo.get_raca(), "Teste", "get_raca devolve a raca")
 
 
-func _instanciar_catalogo() -> Node:
-	var cena: PackedScene = load(CENA_CATALOGO) as PackedScene
-	assert_not_null(cena, "cena do catalogo carrega")
-	return autofree(cena.instantiate()) as Node
+func test_C68_galo_duplicate_e_independente_do_original() -> void:
+	var original: Galo = Galo.new()
+	original.raca = "Original"
+	var copia: Galo = original.duplicate() as Galo
+	assert_ne(copia, original, "copia e outra instancia")
+	copia.raca = "Copia"
+	copia.forca = 999
+	assert_eq(original.get_raca(), "Original", "mudar a copia nao muda a raca do original")
+	assert_eq(original.get_forca(), 100, "mudar a copia nao muda a forca do original")
 
 
-func test_catalogo_tem_as_racas_declaradas_na_cena() -> void:
-	var esperado: int = _contar_racas_na_cena()
-	assert_gt(esperado, 0, "a cena declara ao menos uma raca")
-	assert_eq(GaloManager.get_child_count(), esperado, "racas do autoload = nos filhos de GaloManager.tscn")
+func test_C69_catalogo_ja_tem_as_racas_e_dados_usa_rhode_island_red() -> void:
+	assert_eq(GaloManager.catalogo.size(), RACAS_NO_CATALOGO, "catalogo do autoload tem 12 racas")
+	var galos: Array[Galo] = Dados.get_galos()
+	assert_gt(galos.size(), 0, "Dados tem galo inicial")
+	assert_eq(galos[0].get_raca(), "Rhode Island Red", "Dados._ready achou a raca no catalogo ja carregado")
 
 
-func test_catalogo_remover_raca_da_copia_local_reprova_a_contagem() -> void:
-	var copia: Node = _instanciar_catalogo()
-	assert_eq(copia.get_child_count(), _contar_racas_na_cena(), "copia intacta bate com a cena")
-	var removido: Node = copia.get_child(0)
-	copia.remove_child(removido)
-	removido.free()
-	assert_ne(copia.get_child_count(), _contar_racas_na_cena(), "copia sem uma raca nao bate mais com a cena")
-
-
-func test_get_galo_por_raca_resolve_cada_raca_da_cena() -> void:
-	var copia: Node = _instanciar_catalogo()
-	for filho: Node in copia.get_children():
-		var modelo: Galo = filho as Galo
-		assert_not_null(modelo, "no %s e um Galo" % filho.name)
+func test_get_galo_por_raca_resolve_cada_raca_do_catalogo() -> void:
+	for modelo: Galo in GaloManager.catalogo:
 		var nome_raca: String = modelo.get_raca()
 		var resolvido: Galo = GaloManager.get_galo_por_raca(nome_raca)
 		assert_not_null(resolvido, "get_galo_por_raca resolve a raca '%s'" % nome_raca)
 		if resolvido != null:
-			autofree(resolvido)
 			assert_eq(resolvido.get_raca(), nome_raca, "raca resolvida e a pedida: '%s'" % nome_raca)
 
 

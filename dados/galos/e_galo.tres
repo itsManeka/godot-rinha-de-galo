@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/galos/e_galo.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_script")
+sprite = ExtResource("2_sprite")
+tamanho = 0.8
+forca = 120
+resistencia = 30
+raca = "e-Galo"
+descricao = "Os e-Galos são comumente conhecidos pelo seu visual chamativo, com cores fortes e escuras, seja nas roupas ou nos acessórios. Geralmente, essas aves possuem cabelos coloridos, muitas vezes pintados em duas cores ou mais, com degradês.
+Costuma-se lucrar muito com esse tipo de ave através do pack do galinho."
+especial = true

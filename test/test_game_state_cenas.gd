@@ -60,7 +60,7 @@ func _cena(caminho: String) -> Node:
 func _galo(raca: String) -> Galo:
 	var galo: Galo = GaloManager.get_galo_por_raca(raca)
 	assert_not_null(galo, "raca %s existe no catalogo" % raca)
-	return autofree(galo) as Galo
+	return galo
 
 
 func _ringue() -> Ringue:

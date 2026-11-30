@@ -18,9 +18,9 @@ config/icon="res://icon.png"
 
 [autoload]
 
+GaloManager="*res://dados/GaloManager.gd"
 Dados="*res://Dados.gd"
 Global="*res://Global.gd"
-GaloManager="*res://dados/GaloManager.tscn"
 GameState="*res://GameState.gd"
 
 [debug]
