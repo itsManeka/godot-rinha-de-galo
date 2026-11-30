@@ -8,6 +8,19 @@ const RACA_INEXISTENTE: String = "Raca Que Nao Existe"
 const DINHEIRO: float = 123.45
 const RACAO: int = 7
 
+# Arquivos e pastas inofensivos que os testes da guarda de caminho podem criar se a guarda falhar (limpos no after_each).
+const ESCAPE: String = "user://t_escape.json"
+const ABS_NOME: String = "user://t_abs.json"
+const PASTA_SUB: String = "user://t_sub"
+const PASTA_BS: String = "user://t_bs"
+const EXTRAS_GUARDA: Array[String] = [
+	"user://t_escape.json",
+	"user://t_abs.json",
+	"user://t_bs/x.json",
+	"user://t_bs\\x.json",
+]
+const PASTAS_GUARDA: Array[String] = ["user://t_sub", "user://t_bs"]
+
 var _caminhos: Array[String] = []
 
 
@@ -18,6 +31,11 @@ func after_each() -> void:
 	_caminhos.clear()
 	_apaga("res://x.json")
 	_apaga("res://x.json.tmp")
+	for extra: String in EXTRAS_GUARDA:
+		_apaga(extra)
+		_apaga(extra + ".tmp")
+	for pasta: String in PASTAS_GUARDA:
+		_apaga(pasta)
 
 
 func _apaga(caminho: String) -> void:
@@ -271,6 +289,155 @@ func test_dois_galos_da_mesma_raca_voltam_na_ordem_do_array() -> void:
 	var g1: Galo = lidos[1]
 	assert_eq(g0.get_forca(), base.get_forca() + 1, "primeiro galo")
 	assert_eq(g1.get_forca(), base.get_forca() + 2, "segundo galo")
+
+
+# Save valido com 1 galo cujos 3 atributos valem `valor` (ou so o campo `so_campo`, se informado).
+func _com_atributos(valor: Variant, so_campo: String = "") -> Dictionary:
+	var d: Dictionary = _valido()
+	var galos: Array = d["galos"]
+	var entrada: Dictionary = galos[0]
+	for campo: String in ["forca", "velocidade_maxima", "resistencia"]:
+		if so_campo == "" or so_campo == campo:
+			entrada[campo] = valor
+	return d
+
+
+func _primeiro_galo(r: Variant) -> Galo:
+	var estado: Dictionary = _dicionario_ou_vazio(r)
+	var lista: Array = estado.get("galos", [])
+	if lista.is_empty():
+		return null
+	var g: Galo = lista[0]
+	return g
+
+
+func test_atributo_negativo_forca_invalida_o_save() -> void:
+	assert_true(SaveUsuario.de_dicionario(_com_atributos(-5, "forca")) == null, "forca -5 = null")
+
+
+func test_atributo_negativo_velocidade_invalida_o_save() -> void:
+	assert_true(SaveUsuario.de_dicionario(_com_atributos(-5, "velocidade_maxima")) == null, "velocidade_maxima -5 = null")
+
+
+func test_atributo_negativo_resistencia_invalida_o_save() -> void:
+	assert_true(SaveUsuario.de_dicionario(_com_atributos(-5, "resistencia")) == null, "resistencia -5 = null")
+
+
+func test_atributo_acima_do_teto_e_cortado_no_teto() -> void:
+	var g: Galo = _primeiro_galo(SaveUsuario.de_dicionario(_com_atributos(9007199254740992)))
+	assert_not_null(g, "save nao invalidado pelo atributo enorme")
+	if g == null:
+		return
+	assert_eq(g.get_forca(), SaveUsuario.MAX_ATRIBUTO, "forca cortada no teto")
+	assert_eq(g.get_velocidade_maxima(), SaveUsuario.MAX_ATRIBUTO, "velocidade_maxima cortada no teto")
+	assert_eq(g.get_resistencia(), SaveUsuario.MAX_ATRIBUTO, "resistencia cortada no teto")
+
+
+func test_atributo_no_teto_e_zero_sao_aceitos_sem_mudanca() -> void:
+	var g: Galo = _primeiro_galo(SaveUsuario.de_dicionario(_com_atributos(SaveUsuario.MAX_ATRIBUTO)))
+	assert_not_null(g, "teto exato aceito")
+	if g != null:
+		assert_eq(g.get_forca(), SaveUsuario.MAX_ATRIBUTO, "teto exato inalterado")
+	var z: Galo = _primeiro_galo(SaveUsuario.de_dicionario(_com_atributos(0)))
+	assert_not_null(z, "atributo 0 aceito")
+	if z != null:
+		assert_eq(z.get_forca(), 0, "forca 0 inalterada")
+		assert_eq(z.get_resistencia(), 0, "resistencia 0 inalterada")
+
+
+func test_dinheiro_enorme_e_cortado_no_teto() -> void:
+	var d: Dictionary = _valido()
+	d["dinheiro"] = 1e308
+	var r: Dictionary = _dicionario_ou_vazio(SaveUsuario.de_dicionario(d))
+	assert_false(r.is_empty(), "dinheiro enorme nao invalida o save")
+	assert_true(r.get("dinheiro") == SaveUsuario.MAX_DINHEIRO, "dinheiro 1e308 cortado em MAX_DINHEIRO")
+
+
+func test_racao_enorme_e_cortada_no_teto() -> void:
+	var d: Dictionary = _valido()
+	d["racao"] = 9007199254740992
+	var r: Dictionary = _dicionario_ou_vazio(SaveUsuario.de_dicionario(d))
+	assert_false(r.is_empty(), "racao enorme nao invalida o save")
+	assert_eq(r.get("racao"), SaveUsuario.MAX_RACAO, "racao cortada em MAX_RACAO")
+
+
+func test_lista_com_mais_galos_que_o_teto_e_cortada_antes_do_loop() -> void:
+	var d: Dictionary = _valido()
+	var lista: Array = []
+	for i in SaveUsuario.MAX_GALOS + 1:
+		lista.append(_entrada(RACA, 90))
+	d["galos"] = lista
+	var r: Dictionary = _dicionario_ou_vazio(SaveUsuario.de_dicionario(d))
+	assert_false(r.is_empty(), "lista grande nao invalida o save")
+	var lidos: Array = r.get("galos", [])
+	assert_eq(lidos.size(), SaveUsuario.MAX_GALOS, "so MAX_GALOS galos processados")
+
+
+func test_round_trip_no_teto_pelo_arquivo_volta_igual() -> void:
+	var g: Galo = _galo(0, 0, 0)
+	g.forca = SaveUsuario.MAX_ATRIBUTO
+	g.velocidade_maxima = SaveUsuario.MAX_ATRIBUTO
+	g.resistencia = SaveUsuario.MAX_ATRIBUTO
+	var c: String = _caminho("teto")
+	var d: Dictionary = SaveUsuario.para_dicionario(SaveUsuario.MAX_DINHEIRO, [g], SaveUsuario.MAX_RACAO)
+	assert_eq(SaveUsuario.grava(c, d), OK, "gravou o estado no teto")
+	var r: Variant = SaveUsuario.le(c)
+	assert_not_null(r, "leu o estado no teto")
+	var estado: Dictionary = _dicionario_ou_vazio(r)
+	assert_eq(estado.get("dinheiro"), SaveUsuario.MAX_DINHEIRO, "dinheiro no teto volta igual")
+	assert_eq(estado.get("racao"), SaveUsuario.MAX_RACAO, "racao no teto volta igual")
+	var lido: Galo = _primeiro_galo(r)
+	assert_not_null(lido, "galo voltou")
+	if lido != null:
+		assert_eq(lido.get_forca(), SaveUsuario.MAX_ATRIBUTO, "forca no teto volta igual")
+		assert_eq(lido.get_velocidade_maxima(), SaveUsuario.MAX_ATRIBUTO, "velocidade no teto volta igual")
+		assert_eq(lido.get_resistencia(), SaveUsuario.MAX_ATRIBUTO, "resistencia no teto volta igual")
+
+
+func test_caminho_valido_aceita_so_user_sem_ponto_ponto_nem_barra_invertida() -> void:
+	assert_true(SaveUsuario.caminho_valido("user://x.json"), "user:// valido")
+	assert_false(SaveUsuario.caminho_valido("USER://x.json"), "USER:// recusado (esquema exato)")
+	assert_false(SaveUsuario.caminho_valido("User://x.json"), "User:// recusado (esquema exato)")
+	assert_false(SaveUsuario.caminho_valido(""), "vazio recusado")
+	assert_false(SaveUsuario.caminho_valido("res://x.json"), "res:// recusado")
+	assert_false(SaveUsuario.caminho_valido("RES://x.json"), "RES:// recusado")
+	assert_false(SaveUsuario.caminho_valido("C:/Windows/x.ini"), "absoluto Windows recusado")
+	assert_false(SaveUsuario.caminho_valido("/etc/passwd"), "absoluto Unix recusado")
+	assert_false(SaveUsuario.caminho_valido("x.json"), "relativo recusado")
+	assert_false(SaveUsuario.caminho_valido("../../outro.json"), "relativo com .. recusado")
+	assert_false(SaveUsuario.caminho_valido("user://../x"), "segmento .. recusado")
+	assert_false(SaveUsuario.caminho_valido("user://a/../x"), "segmento .. no meio recusado")
+	assert_false(SaveUsuario.caminho_valido("user://a\\x.json"), "barra invertida recusada")
+
+
+func test_grava_e_le_recusam_caminho_absoluto_fora_de_user() -> void:
+	var absoluto: String = ProjectSettings.globalize_path(ABS_NOME)
+	assert_ne(SaveUsuario.grava(absoluto, _valido()), OK, "gravacao em caminho absoluto recusada")
+	assert_false(FileAccess.file_exists(ABS_NOME), "nenhum arquivo criado pelo caminho absoluto")
+	_escreve_cru(ABS_NOME, JSON.stringify(_valido()))
+	assert_not_null(SaveUsuario.le(ABS_NOME), "fixture legivel pelo caminho user://")
+	assert_null(SaveUsuario.le(absoluto), "leitura por caminho absoluto = null")
+
+
+func test_grava_e_le_recusam_segmento_ponto_ponto() -> void:
+	DirAccess.make_dir_absolute(PASTA_SUB)
+	var escape: String = PASTA_SUB + "/../t_escape.json"
+	assert_ne(SaveUsuario.grava(escape, _valido()), OK, "gravacao com .. recusada")
+	assert_false(FileAccess.file_exists(ESCAPE), "nenhum arquivo criado fora da pasta")
+	_escreve_cru(ESCAPE, JSON.stringify(_valido()))
+	assert_not_null(SaveUsuario.le(ESCAPE), "fixture legivel pelo caminho limpo")
+	assert_null(SaveUsuario.le(escape), "leitura com .. = null")
+
+
+func test_grava_e_le_recusam_barra_invertida() -> void:
+	DirAccess.make_dir_absolute(PASTA_BS)
+	var com_barra: String = PASTA_BS + "\\x.json"
+	assert_ne(SaveUsuario.grava(com_barra, _valido()), OK, "gravacao com barra invertida recusada")
+	assert_false(FileAccess.file_exists(PASTA_BS + "/x.json"), "nenhum arquivo criado na pasta")
+	assert_false(FileAccess.file_exists(com_barra), "nenhum arquivo com barra criado")
+	_escreve_cru(PASTA_BS + "/x.json", JSON.stringify(_valido()))
+	assert_not_null(SaveUsuario.le(PASTA_BS + "/x.json"), "fixture legivel pelo caminho limpo")
+	assert_null(SaveUsuario.le(com_barra), "leitura com barra invertida = null")
 
 
 func test_escrita_atomica_falha_sem_crash_e_preserva_o_save_antigo() -> void:

@@ -153,10 +153,12 @@ func test_aviario_melhorar_grava_atributos_melhorados_e_racao_menor() -> void:
 	aviario._on_Melhorar_button_down()
 	var galos: Array = _galos_do_arquivo()
 	assert_eq(galos.size(), 1, "arquivo com o galo")
-	if galos.size() == 1:
-		var g: Dictionary = galos[0]
-		assert_gt(int(g["forca"]), base.get_forca(), "forca melhorada esta no arquivo")
-		assert_gt(int(g["velocidade_maxima"]), base.get_velocidade_maxima(), "velocidade melhorada esta no arquivo")
+	if galos.size() != 1:
+		fail_test("arquivo sem o galo melhorado: nada a conferir")
+		return
+	var g: Dictionary = galos[0]
+	assert_gt(int(g["forca"]), base.get_forca(), "forca melhorada esta no arquivo")
+	assert_gt(int(g["velocidade_maxima"]), base.get_velocidade_maxima(), "velocidade melhorada esta no arquivo")
 	var d: Dictionary = _arquivo()
 	assert_eq(d.get("racao"), 0.0, "racao decrementada no arquivo")
 

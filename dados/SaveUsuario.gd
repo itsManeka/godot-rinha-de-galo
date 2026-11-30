@@ -9,6 +9,11 @@ extends RefCounted
 const VERSAO: int = 1
 # Maior inteiro que o float do JSON representa sem perda; acima disso int(f) nao e confiavel.
 const LIMITE_INTEIRO: float = 9007199254740992.0
+# Tetos de um save lido: valor acima e cortado no teto (nao invalida, senao o proximo autosave apagaria o save).
+const MAX_ATRIBUTO: int = 1000000000
+const MAX_DINHEIRO: float = 1e12
+const MAX_RACAO: int = 1000000
+const MAX_GALOS: int = 1000
 
 
 static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictionary:
@@ -36,8 +41,10 @@ static func de_dicionario(dados: Variant) -> Variant:
 	if dinheiro == null: return null
 	var racao: Variant = _inteiro(d.get("racao"))
 	if racao == null or racao < 0: return null
+	if racao > MAX_RACAO: racao = MAX_RACAO
 	if typeof(d.get("galos")) != TYPE_ARRAY: return null
 	var itens: Array = d["galos"]
+	if itens.size() > MAX_GALOS: itens = itens.slice(0, MAX_GALOS)
 	var galos: Array[Galo] = []
 	for item: Variant in itens:
 		if typeof(item) != TYPE_DICTIONARY: return null
@@ -47,19 +54,28 @@ static func de_dicionario(dados: Variant) -> Variant:
 		var velocidade: Variant = _inteiro(e.get("velocidade_maxima"))
 		var resist: Variant = _inteiro(e.get("resistencia"))
 		if forca == null or velocidade == null or resist == null: return null
+		if forca < 0 or velocidade < 0 or resist < 0: return null
 		var galo: Galo = GaloManager.get_galo_por_raca(e["raca"])
 		if galo == null: continue
 		galo.forca = int(forca)
 		galo.velocidade_maxima = int(velocidade)
 		galo.resistencia = int(resist)
+		galo.forca = mini(galo.forca, MAX_ATRIBUTO)
+		galo.velocidade_maxima = mini(galo.velocidade_maxima, MAX_ATRIBUTO)
+		galo.resistencia = mini(galo.resistencia, MAX_ATRIBUTO)
 		galos.append(galo)
 	if galos.is_empty(): return null
 	var din: float = dinheiro
+	din = minf(din, MAX_DINHEIRO)
 	return {"dinheiro": maxf(din, 0.0), "racao": int(racao), "galos": galos}
 
 
+# So `user://` (esquema exato, minusculo: a Godot nao reconhece outra caixa), sem segmento `..` e sem `\`; res://, absoluto, relativo e vazio = false.
 static func caminho_valido(caminho: String) -> bool:
-	return caminho != "" and not caminho.begins_with("res://")
+	if not caminho.begins_with("user://"): return false
+	if caminho.contains("\\"): return false
+	if caminho.substr(7).split("/").has(".."): return false
+	return true
 
 
 # Gravacao atomica: escreve em <caminho>.tmp e renomeia sobre o destino, entao um save bom nunca e truncado

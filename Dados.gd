@@ -26,7 +26,7 @@ func _ready() -> void:
 	for item: Variant in lista:
 		galos.append(item as Galo)
 
-# Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e `res://` nao substituem o save.
+# Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e caminho fora de `user://` (regra de `SaveUsuario.caminho_valido`) nao substituem o save.
 func caminho_do_arg(is_web: bool, is_debug: bool, args: PackedStringArray) -> Variant:
 	var bruto: Variant = DebugArgs.fonte(is_web, is_debug, args, "save")
 	if typeof(bruto) != TYPE_STRING: return null

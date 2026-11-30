@@ -106,6 +106,34 @@ func test_arg_save_nulo_vazio_ou_res_nao_substitui() -> void:
 	assert_null(Dados.caminho_do_arg(false, true, PackedStringArray(["--save=res://x.json"])), "res:// recusado")
 
 
+func _arg(valor: String) -> Variant:
+	return Dados.caminho_do_arg(false, true, PackedStringArray(["--save=" + valor]))
+
+
+func test_arg_save_absoluto_windows_e_recusado() -> void:
+	assert_null(_arg("C:/Windows/x.ini"), "caminho absoluto Windows recusado")
+
+
+func test_arg_save_relativo_com_ponto_ponto_e_recusado() -> void:
+	assert_null(_arg("../../outro.json"), "relativo com .. recusado")
+
+
+func test_arg_save_res_em_maiuscula_e_recusado() -> void:
+	assert_null(_arg("RES://x"), "RES:// recusado")
+
+
+func test_arg_save_user_com_ponto_ponto_e_recusado() -> void:
+	assert_null(_arg("user://../x"), "user://.. recusado")
+
+
+func test_arg_save_absoluto_unix_e_recusado() -> void:
+	assert_null(_arg("/etc/passwd"), "caminho absoluto Unix recusado")
+
+
+func test_arg_save_user_em_maiuscula_e_recusado() -> void:
+	assert_null(_arg("USER://x.json"), "USER:// recusado (esquema exato)")
+
+
 func test_arg_save_em_web_ou_release_e_ignorado() -> void:
 	var args: PackedStringArray = PackedStringArray(["--save=user://x.json"])
 	assert_null(Dados.caminho_do_arg(true, true, args), "web ignora --save")

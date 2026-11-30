@@ -36,7 +36,11 @@ JSON com a versao atual `VERSAO = 1` (`dados/SaveUsuario.gd`). Valores abaixo sa
   migracao entre versoes e nao ha crash.
 - Raca desconhecida descarta so aquele galo. Se nenhum galo sobrar, o save e invalido (estado inicial).
 - `dinheiro` negativo carrega como 0; `racao` negativa invalida o save.
-- Atributos aceitam inteiro exato (o JSON devolve numero como float; `80.0` vale, `80.5` nao).
+- Atributos aceitam inteiro exato (o JSON devolve numero como float; `80.0` vale, `80.5` nao). Atributo negativo
+  (`forca`, `velocidade_maxima`, `resistencia`) invalida o save.
+- Tetos: valor acima do teto e cortado nele, sem invalidar o save (invalidar faria o jogo cair no estado inicial e o
+  proximo autosave apagaria o save): atributo em `MAX_ATRIBUTO` (1 000 000 000), `dinheiro` em `MAX_DINHEIRO`
+  (1e12), `racao` em `MAX_RACAO` (1 000 000). A lista de galos processa so os primeiros `MAX_GALOS` (1000).
 
 ## Gravacao
 
@@ -53,7 +57,12 @@ JSON com a versao atual `VERSAO = 1` (`dados/SaveUsuario.gd`). Valores abaixo sa
 ## Argumento `--save=<caminho>`
 
 Em build de debug nativo, `-- --save=<caminho>` troca o arquivo do save (para jogador local de teste ou bot).
-Web, release, valor vazio e `res://` sao ignorados.
+Web, release, valor vazio e qualquer caminho que nao seja `user://` sao ignorados. Vale so `user://` (esquema exato
+`user://`, minusculo), sem segmento `..` e sem `\`: `res://`, caminho absoluto (`C:/...`, `/...`) e relativo sao
+recusados. A mesma regra vale na leitura e na gravacao (`SaveUsuario.caminho_valido`), nao so no argumento.
+
+O `game-bot.mjs` (Godot nativo) roda numa copia do projeto com pasta de usuario propria (`custom_user_dir_name`),
+entao nao toca o save real nem precisa de `--save`.
 
 ## Testes
 
