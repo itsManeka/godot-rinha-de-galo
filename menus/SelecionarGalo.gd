@@ -28,12 +28,22 @@ func _on_GridGalos_selecionou(galo: Galo) -> void:
 	GameState.selecionou_galo(galo.get_raca())
 
 func _on_Batalhar_button_down() -> void:
+	var destino: Variant = prepara_batalha()
+	if destino == null:
+		return
+	get_tree().change_scene_to_file(destino as String)
+
+# Decide e prepara a batalha sem trocar de cena (testavel). Devolve a cena destino, ou null sem galo selecionado.
+# Rinha: cobra a entrada. Rei dos Galos: avanca o campeao (-1 -> 0 na 1a vez) antes de abrir ReiDosGalos.
+func prepara_batalha() -> Variant:
+	if galo_selecionado == null:
+		return null
 	Global.set_galo_selecionado(galo_selecionado)
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		cobra_entrada()
-		get_tree().change_scene_to_file("res://Ringue.tscn")
-	else:
-		get_tree().change_scene_to_file("res://menus/ReiDosGalos.tscn")
+		return "res://Ringue.tscn"
+	Global.proximo_campeao()
+	return "res://menus/ReiDosGalos.tscn"
 
 func cobra_entrada() -> void:
 	Dados.deduz_dinheiro(Balanceamento.padrao().entrada_rinha)

@@ -18,10 +18,7 @@ func _on_TextureButton_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
 
 func _on_Melhorar_button_down() -> void:
-	if Dados.get_qtd_racao() > 0:
-		Dados.deduz_racao()
-		galo_selecionado.aplica_racao()
-		Dados.salva()
+	if Dados.melhora_galo(galo_selecionado):
 		atualiza_quantidade_racao()
 		painel_galo.preenche(galo_selecionado)
 

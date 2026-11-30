@@ -9,8 +9,7 @@ var galo_inimigo : Galo = null
 var campeao: int = -1
 
 func _ready() -> void:
-	Global.proximo_campeao()
-
+	# So leitura: o avanco do campeao ocorre antes de abrir esta cena (SelecionarGalo e Ringue)
 	campeao = Global.get_campeao()
 	galo_inimigo = Global.get_galo_campeao()
 	Global.set_galo_inimigo(galo_inimigo)

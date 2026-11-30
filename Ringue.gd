@@ -131,16 +131,20 @@ func _on_TimerAposta_timeout() -> void:
 			aposta.adiciona_aposta_galo(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
 
 func _on_TimerTerminou_timeout() -> void:
+	get_tree().change_scene_to_file(prepara_destino())
+
+# Decide o destino do fim da luta e aplica os efeitos (dados da luta, avanco do campeao) sem trocar de cena (testavel).
+# Rei dos Galos: vencer o campeao != 4 avanca o campeao aqui, antes de abrir ReiDosGalos.
+func prepara_destino() -> String:
+	const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
-		get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
-	else:
-		if resultado_luta == Global.resultado.PERDEU:
-			Global.set_dados_luta(resultado_luta, 0)
-			get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
-		else:
-			if Global.get_campeao() == 4:
-				Global.set_dados_luta(Global.resultado.REI_DOS_GALOS, 0)
-				get_tree().change_scene_to_file("res://menus/LutaConcluida.tscn")
-			else:
-				get_tree().change_scene_to_file("res://menus/ReiDosGalos.tscn")
+		return CENA_RESULTADO
+	if resultado_luta == Global.resultado.PERDEU:
+		Global.set_dados_luta(resultado_luta, 0)
+		return CENA_RESULTADO
+	if Global.get_campeao() == 4:
+		Global.set_dados_luta(Global.resultado.REI_DOS_GALOS, 0)
+		return CENA_RESULTADO
+	Global.proximo_campeao()
+	return "res://menus/ReiDosGalos.tscn"

@@ -75,3 +75,12 @@ func add_racao() -> void:
 func deduz_racao() -> void:
 	qtd_racao_especial -= 1
 	salva()
+
+# Melhora o galo com 1 racao: sem galo ou sem racao nao faz nada e devolve false. Grava o save uma vez.
+func melhora_galo(galo: Galo) -> bool:
+	if galo == null or qtd_racao_especial <= 0:
+		return false
+	qtd_racao_especial -= 1
+	galo.aplica_racao()
+	salva()
+	return true

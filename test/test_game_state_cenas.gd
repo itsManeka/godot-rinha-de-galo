@@ -116,6 +116,7 @@ func test_C41_fase_selecao_ao_instanciar_selecionar_galo() -> void:
 
 func test_C42_fase_rei_ao_instanciar_rei_dos_galos() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.proximo_campeao()
 	_cena(CENA_REI)
 	assert_eq(_estado()["fase"], "rei", "C42: ReiDosGalos publica a fase rei")
 
@@ -160,7 +161,8 @@ func test_C17_campeao_e_nome_por_fase() -> void:
 	_cena(CENA_SELECAO)
 	assert_eq(_estado()["campeao"], -1, "C17: selecao do Rei -> campeao -1")
 	assert_eq(_estado()["campeao_nome"], "", "C17: selecao do Rei -> campeao_nome vazio")
-	# 1a tela do Rei: Wendel (depois de proximo_campeao)
+	# 1a tela do Rei: Wendel (o avanco acontece antes de abrir a cena, no Batalhar)
+	Global.proximo_campeao()
 	_cena(CENA_REI)
 	assert_eq(_estado()["campeao"], 0, "C17: 1a tela do Rei -> campeao 0")
 	assert_eq(_estado()["campeao_nome"], "Wendel", "C17: 1a tela do Rei -> Wendel")
