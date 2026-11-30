@@ -20,7 +20,12 @@ var tipo_luta_iniciado: Variant = null
 var campeao: int = -1
 
 func _ready() -> void:
-	randomize()
+	var semente: Variant = SeedSource.decide(SeedSource.read_raw(), OS.is_debug_build())
+	if semente == null:
+		randomize()
+	else:
+		var valor_semente: int = semente
+		seed(valor_semente)
 
 func set_dados_luta(resultado_: Variant, aposta: float) -> void:
 	resultado_luta = resultado_

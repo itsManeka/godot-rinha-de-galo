@@ -1,0 +1,97 @@
+class_name PonteEstado
+extends RefCounted
+
+# Ponte de estado para o smoke (`window.__GAME_STATE__`). Montador puro: recebe valores simples e devolve o dicionario,
+# sem ler a arvore de cena. `publish` e o unico ponto com `JavaScriptBridge` do jogo e so age em web de debug; em
+# headless, desktop e release e no-op. Contrato em `.claude/dev-stacks/godot.md` (workspace).
+#
+# Campos publicados: `fase` (menu|selecao|luta|resultado|rei), `dinheiro` (float), `campeao` (int, -1 sem campeao),
+# `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
+# `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
+# `tipo_luta` (rinha|rei|""). So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
+
+const FASE_MENU := "menu"
+const FASE_SELECAO := "selecao"
+const FASE_LUTA := "luta"
+const FASE_RESULTADO := "resultado"
+const FASE_REI := "rei"
+
+const RESULTADO_GANHOU := "ganhou"
+const RESULTADO_PERDEU := "perdeu"
+const RESULTADO_EMPATE := "empate"
+const RESULTADO_REI := "rei"
+
+const TIPO_LUTA_RINHA := "rinha"
+const TIPO_LUTA_REI := "rei"
+
+const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI]
+const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
+const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
+
+# Chaves (caminho com ponto) que a ponte publica e que um `expect` de roteiro de smoke pode ler: fonte unica do
+# validador dos roteiros; `build` tem de publicar cada uma delas
+const CHAVES_PUBLICADAS: Array[String] = [
+	"fase",
+	"dinheiro",
+	"campeao",
+	"campeao_nome",
+	"galo",
+	"jogador.x",
+	"jogador.y",
+	"jogador.ataques",
+	"inimigo.x",
+	"inimigo.y",
+	"resultado",
+	"tipo_luta",
+]
+
+# Quantas vezes `publish` chegou ao `JavaScriptBridge.eval` (so os testes leem: prova que headless nao chama a ponte)
+static var avaliacoes_js: int = 0
+
+
+# Monta o estado publicado. Fase, resultado e tipo de luta fora das constantes viram "" (nunca vao ao `eval`).
+static func build(
+	fase_atual: String,
+	dinheiro_atual: float = 0.0,
+	campeao_atual: int = -1,
+	campeao_nome_atual: String = "",
+	galo_raca: String = "",
+	jogador_x: float = 0.0,
+	jogador_y: float = 0.0,
+	jogador_ataques: int = 0,
+	inimigo_x: float = 0.0,
+	inimigo_y: float = 0.0,
+	resultado_luta: String = "",
+	tipo_luta_atual: String = ""
+) -> Dictionary:
+	return {
+		"fase": fase_atual if FASES.has(fase_atual) else "",
+		"dinheiro": dinheiro_atual,
+		"campeao": campeao_atual,
+		"campeao_nome": campeao_nome_atual,
+		"galo": galo_raca,
+		"jogador": {"x": roundi(jogador_x), "y": roundi(jogador_y), "ataques": jogador_ataques},
+		"inimigo": {"x": roundi(inimigo_x), "y": roundi(inimigo_y)},
+		"resultado": resultado_luta if RESULTADOS.has(resultado_luta) else "",
+		"tipo_luta": tipo_luta_atual if TIPOS_LUTA.has(tipo_luta_atual) else "",
+	}
+
+
+# Validador de chave de `expect` do roteiro de smoke: true se a ponte publica essa chave
+static func chave_publicada(chave: String) -> bool:
+	return CHAVES_PUBLICADAS.has(chave)
+
+
+# Decisor puro da trava de publicacao: so web de debug publica (release ignora; headless/desktop nao tem web)
+static func deve_publicar(is_web: bool, is_debug: bool) -> bool:
+	return is_web and is_debug
+
+
+# Publica o estado em `window.__GAME_STATE__` so em web de debug; em qualquer outro ambiente nao faz nada
+static func publish(estado: Dictionary) -> void:
+	if not deve_publicar(OS.has_feature("web"), OS.is_debug_build()):
+		return
+	# O estado so leva valor interno (int, float e strings constantes ou raca do catalogo). Campo de texto livre
+	# exige rever a montagem deste eval.
+	avaliacoes_js += 1
+	JavaScriptBridge.eval("window.__GAME_STATE__ = %s" % JSON.stringify(estado), true)
