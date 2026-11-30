@@ -87,6 +87,11 @@ static func deve_publicar(is_web: bool, is_debug: bool) -> bool:
 	return is_web and is_debug
 
 
+# Texto exato entregue ao `eval`: o estado entra serializado por `JSON.stringify` (escapa aspas, barra e newline)
+static func payload_js(estado: Dictionary) -> String:
+	return "window.__GAME_STATE__ = %s" % JSON.stringify(estado)
+
+
 # Publica o estado em `window.__GAME_STATE__` so em web de debug; em qualquer outro ambiente nao faz nada
 static func publish(estado: Dictionary) -> void:
 	if not deve_publicar(OS.has_feature("web"), OS.is_debug_build()):
@@ -94,4 +99,4 @@ static func publish(estado: Dictionary) -> void:
 	# O estado so leva valor interno (int, float e strings constantes ou raca do catalogo). Campo de texto livre
 	# exige rever a montagem deste eval.
 	avaliacoes_js += 1
-	JavaScriptBridge.eval("window.__GAME_STATE__ = %s" % JSON.stringify(estado), true)
+	JavaScriptBridge.eval(payload_js(estado), true)

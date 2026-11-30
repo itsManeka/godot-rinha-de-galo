@@ -29,7 +29,7 @@
     { "expect": { "jogador.ataques": { "gte": 1 } }, "timeout_ms": 3000 },
     { "down": "ArrowRight" },
     { "wait": 600 },
-    { "expect": { "jogador.x": { "gt": 104 } }, "timeout_ms": 3000 },
+    { "expect": { "jogador.x": { "gt": 110 } }, "timeout_ms": 3000 },
     { "shots": 2, "every": 300, "name": "luta-rinha-seta", "moving": false },
     { "wait": 65000 },
     {

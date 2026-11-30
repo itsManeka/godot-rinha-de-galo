@@ -110,6 +110,46 @@ func test_C7_build_retorna_dictionary_tipado_e_script_compila() -> void:
 	assert_eq(typeof((estado as Dictionary)["jogador"]), TYPE_DICTIONARY, "C7: jogador e Dictionary")
 
 
+# Nome adversarial em `campeao_nome` e em `galo`: o payload do `eval` mantem o valor e nao tem newline cru
+func _verifica_nome_adversarial(nome: String, rotulo: String) -> void:
+	var estado: Dictionary = PonteEstado.build("luta", 0.0, 0, nome, nome)
+	var payload: String = PonteEstado.payload_js(estado)
+	var prefixo: String = "window.__GAME_STATE__ = "
+	assert_true(payload.begins_with(prefixo), "%s: payload comeca com a atribuicao" % rotulo)
+	var lido: Variant = JSON.parse_string(payload.substr(prefixo.length()))
+	assert_typeof(lido, TYPE_DICTIONARY, "%s: o resto do payload e JSON valido" % rotulo)
+	if lido is Dictionary:
+		assert_eq((lido as Dictionary)["campeao_nome"], nome, "%s: campeao_nome volta igual" % rotulo)
+		assert_eq((lido as Dictionary)["galo"], nome, "%s: galo volta igual" % rotulo)
+	assert_false(payload.contains("\n"), "%s: payload sem newline cru" % rotulo)
+	# Serializacao do `JSON.stringify` (compacta, sem espaco depois de ":"), nao o `str()` do Dictionary (`"chave": v`)
+	assert_false(payload.contains("\": "), "%s: payload serializado por JSON.stringify" % rotulo)
+
+
+func test_nome_adversarial_aspas() -> void:
+	_verifica_nome_adversarial("Wen\"del", "aspas")
+
+
+func test_nome_adversarial_barra_invertida() -> void:
+	_verifica_nome_adversarial("Wen\\del", "barra invertida")
+
+
+func test_nome_adversarial_fecha_script() -> void:
+	_verifica_nome_adversarial("</script><b>x", "fecha script")
+
+
+func test_nome_adversarial_newline() -> void:
+	_verifica_nome_adversarial("Wen\ndel", "newline")
+
+
+func test_nome_adversarial_u2028() -> void:
+	_verifica_nome_adversarial("Wen del", "U+2028")
+
+
+func test_nome_adversarial_u2029() -> void:
+	_verifica_nome_adversarial("Wen del", "U+2029")
+
+
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	# (a) os 4 resultados validos passam
 	for valido: String in ["ganhou", "perdeu", "empate", "rei"]:
