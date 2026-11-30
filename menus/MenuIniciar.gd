@@ -36,7 +36,7 @@ func _on_Mestre_mouse_entered() -> void:
 	descricao.text = "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."
 
 func _on_RichTextLabel_meta_clicked(meta: Variant) -> void:
-	OS.shell_open(meta)
+	OS.shell_open(str(meta))
 
 func _on_Fechar_button_down() -> void:
 	informacao.visible = false

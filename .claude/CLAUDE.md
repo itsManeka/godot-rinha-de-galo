@@ -34,8 +34,9 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Rodar sem janela | `<godot> --headless --path . --quit-after <frames>` |
 | Jogar (janela) | `<godot> --path .` |
 | Jogar a referencia da jam | `<godot3> --path .` num checkout do commit `e15d113` |
+| Export web (preset `Web`) | `<godot> --headless --path . --export-release "Web" export/web/index.html` |
 
-O oraculo (`.verify.mjs`), os testes GUT e o export web nascem no E1; atualize esta tabela quando existirem.
+O oraculo (`.verify.mjs`) e os testes GUT nascem no E1; atualize esta tabela quando existirem.
 
 ## Estrutura
 
