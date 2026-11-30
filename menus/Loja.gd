@@ -62,8 +62,8 @@ func atualiza_mensagem(texto: String) -> void:
 func _on_Cheat_button_down() -> void:
 	match linha_cheat.text.to_lower():
 		"macacoagiota":
-			Dados.soma_dinheiro(500.00)
-			atualiza_mensagem("Adicionou R$ 500.00.")
+			Dados.soma_dinheiro(Balanceamento.padrao().cheat_dinheiro)
+			atualiza_mensagem("Adicionou R$ %.2f." % Balanceamento.padrao().cheat_dinheiro)
 		"anungunrama":
 			Dados.adiciona_galo(GaloManager.get_galo_por_raca("HellGalo"))
 			atualiza_mensagem("Comprou um HellGalo.")

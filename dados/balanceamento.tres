@@ -15,6 +15,7 @@ fator_vitoria = 0.25
 fator_empate = 0.1
 premio_rei_dos_galos = 5000.0
 fator_racao = 0.1
+cheat_dinheiro = 500.0
 aposta_plateia_min = 2.0
 aposta_plateia_max = 20.0
 intervalo_aposta_min = 1.5

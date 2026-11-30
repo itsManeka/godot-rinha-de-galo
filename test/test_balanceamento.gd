@@ -27,6 +27,11 @@ func test_C74_economia_exata_do_tres() -> void:
 	assert_eq(b.fator_racao, 0.1, "fator da racao")
 
 
+func test_C88_cheat_dinheiro_500_no_tres_e_no_default() -> void:
+	assert_eq(Balanceamento.padrao().cheat_dinheiro, 500.0, "cheat_dinheiro do .tres (handoff)")
+	assert_eq(Balanceamento.new().cheat_dinheiro, 500.0, "default do @export")
+
+
 func test_C75_luta_movimento_e_ia_exatos_do_tres() -> void:
 	var b: Balanceamento = _bal()
 	assert_not_null(b, "padrao() carregou o .tres")

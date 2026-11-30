@@ -18,10 +18,7 @@ const PADROES: Array = [
 ]
 
 # Excecoes fechadas: caminho relativo a res:// -> linhas permitidas. Qualquer outro arquivo com literal falha.
-const EXCECOES := {
-	# Cheat macacoagiota (+500.00 na Loja): dono e a f640-cheats-e-typos.
-	"menus/Loja.gd": [65, 66],
-}
+const EXCECOES := {}
 
 
 func _violacoes(caminho: String, texto: String) -> Array[String]:
@@ -94,17 +91,19 @@ func test_texto_vazio_e_linha_limpa_passam() -> void:
 	assert_eq(_violacoes("jogador/Jogador.gd", limpa).size(), 0, "linha que le do recurso passa")
 
 
-func test_excecao_e_so_loja_linhas_65_66() -> void:
-	assert_eq(EXCECOES.keys(), ["menus/Loja.gd"], "lista de excecoes fechada")
-	assert_eq(EXCECOES["menus/Loja.gd"], [65, 66], "so as linhas do cheat")
-	var linhas: Array[String] = []
-	for i in 64:
-		linhas.append("")
-	linhas.append("Dados.soma_dinheiro(500.00)")
-	linhas.append("atualiza_mensagem(\"Adicionou R$ 500.00.\")")
-	linhas.append("Dados.soma_dinheiro(500.00)")
-	var texto: String = "\n".join(PackedStringArray(linhas))
-	var na_loja: Array[String] = _violacoes("menus/Loja.gd", texto)
-	assert_eq(na_loja, ["menus/Loja.gd:67 (500.00)"], "na Loja so a linha 67 falha")
-	var fora: Array[String] = _violacoes("menus/Outra.gd", texto)
-	assert_eq(fora.size(), 3, "arquivo fora da lista com literal falha nas 3 linhas")
+func test_C89_excecoes_vazia_e_sem_500_00_em_menus() -> void:
+	assert_true(EXCECOES.is_empty(), "EXCECOES vazia: nenhum arquivo isento da guarda")
+	var arquivos: Array[String] = []
+	_arquivos_gd("res://menus", arquivos)
+	assert_gt(arquivos.size(), 0, "achou os .gd de menus")
+	var com_literal: Array[String] = []
+	for arq in arquivos:
+		if FileAccess.get_file_as_string(arq).find("500.00") >= 0:
+			com_literal.append(arq)
+	assert_eq(com_literal.size(), 0, "500.00 em menus/*.gd: %s" % "; ".join(PackedStringArray(com_literal)))
+
+
+func test_literal_fora_do_tres_falha_em_qualquer_arquivo() -> void:
+	var texto: String = "Dados.soma_dinheiro(500.00)"
+	assert_eq(_violacoes("menus/Loja.gd", texto), ["menus/Loja.gd:1 (500.00)"], "sem excecao a Loja falha")
+	assert_eq(_violacoes("menus/Outra.gd", texto).size(), 1, "outro arquivo com literal falha")

@@ -22,6 +22,7 @@ static var _padrao: Balanceamento = null
 @export var fator_empate: float = 0.1
 @export var premio_rei_dos_galos: float = 5000.0
 @export var fator_racao: float = 0.1
+@export var cheat_dinheiro: float = 500.0
 
 @export_group("Plateia")
 @export var aposta_plateia_min: float = 2.0
