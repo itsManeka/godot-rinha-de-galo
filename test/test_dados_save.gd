@@ -163,6 +163,60 @@ func test_aviario_melhorar_grava_atributos_melhorados_e_racao_menor() -> void:
 	assert_eq(d.get("racao"), 0.0, "racao decrementada no arquivo")
 
 
+func test_melhora_galo_nulo_devolve_false_sem_gastar_racao_nem_gravar() -> void:
+	Dados.qtd_racao_especial = 3
+	assert_false(Dados.melhora_galo(null), "galo nulo nao melhora")
+	assert_eq(Dados.qtd_racao_especial, 3, "racao intacta com galo nulo")
+	assert_false(FileAccess.file_exists(CAMINHO), "nenhum save gravado com galo nulo")
+
+
+func test_aviario_melhorar_sem_galo_selecionado_nao_gasta_racao() -> void:
+	Dados.qtd_racao_especial = 3
+	var cena: PackedScene = load(CENA_AVIARIO) as PackedScene
+	var aviario: Control = cena.instantiate() as Control
+	add_child_autofree(aviario)
+	aviario.galo_selecionado = null
+	aviario._on_Melhorar_button_down()
+	assert_eq(Dados.qtd_racao_especial, 3, "racao intacta sem galo selecionado")
+	var label: Label = aviario.get_node("Quantidade") as Label
+	assert_eq(label.text, "Quantidade: 3", "label segue com a racao 3")
+	assert_false(FileAccess.file_exists(CAMINHO), "nada gravado sem galo selecionado")
+
+
+func test_melhora_galo_valido_gasta_uma_racao_melhora_atributos_e_grava_uma_vez() -> void:
+	var dobro: Node = partial_double(load("res://Dados.gd")).new()
+	autofree(dobro)
+	dobro.caminho_save = CAMINHO
+	dobro.qtd_racao_especial = 3
+	var galo: Galo = _galo(RACA, 0)
+	var forca_antes: int = galo.get_forca()
+	var velocidade_antes: int = galo.get_velocidade_maxima()
+	var resistencia_antes: int = galo.get_resistencia()
+	assert_true(dobro.melhora_galo(galo), "galo valido com racao melhora")
+	assert_eq(dobro.qtd_racao_especial, 2, "uma racao gasta")
+	var melhorou: bool = (
+		galo.get_forca() > forca_antes
+		or galo.get_velocidade_maxima() > velocidade_antes
+		or galo.get_resistencia() > resistencia_antes
+	)
+	assert_true(melhorou, "algum atributo maior que antes")
+	assert_eq(get_call_count(dobro, "salva"), 1, "o save e escrito uma vez")
+
+
+func test_melhora_galo_sem_racao_devolve_false_sem_mudar_atributos_nem_gravar() -> void:
+	Dados.qtd_racao_especial = 0
+	var galo: Galo = _galo(RACA, 0)
+	var forca_antes: int = galo.get_forca()
+	var velocidade_antes: int = galo.get_velocidade_maxima()
+	var resistencia_antes: int = galo.get_resistencia()
+	assert_false(Dados.melhora_galo(galo), "sem racao nao melhora")
+	assert_eq(galo.get_forca(), forca_antes, "forca identica")
+	assert_eq(galo.get_velocidade_maxima(), velocidade_antes, "velocidade identica")
+	assert_eq(galo.get_resistencia(), resistencia_antes, "resistencia identica")
+	assert_eq(Dados.qtd_racao_especial, 0, "racao segue 0")
+	assert_false(FileAccess.file_exists(CAMINHO), "nenhum save gravado sem racao")
+
+
 func test_ready_com_save_valido_restaura_dinheiro_racao_e_galos_com_sprite() -> void:
 	_grava_save_valido()
 	_suja_estado()
