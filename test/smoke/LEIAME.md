@@ -24,3 +24,16 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
+
+## Diferencas esperadas contra a ancora `4754c25` (textos e cheats)
+
+Depois da ancora, os textos de algumas telas foram corrigidos; contra `--ref=4754c25` esses prints diferem so pelo texto:
+
+- Loja: item "Ração Especial" (era "Racao Especial") e mensagem "Comprou ração especial." (era "epecial").
+- Aviario: botao "Usar ração" (era "Usar racao").
+- PainelGalo: "Força:" e "Resistência:" (eram "Forca:" e "Resistença:").
+- LutaConcluida: botao "Início" (era "Inicio").
+- Menu: descricao do Aviario "Visualize e gerencie seus galos." (era "gerêncie").
+
+Cheat codes da Loja (campo `CheatCodes` e botao `Cheat`) so existem em build debug: o `game-bot` nativo e o export de
+debug do `game-smoke` os mostram; num export de release (`--export-release "Web"`) a Loja abre sem os dois nos.

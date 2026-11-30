@@ -18,7 +18,8 @@ online assincrono.
 - **Apostas:** decorativas. A plateia enche um pote sozinha; o jogador leva 25% (vitoria), 10% (empate) ou nada.
   Entrada de R$ 20.
 - **Rei dos Galos:** 5 campeoes em sequencia (Wendel, Viniboy, Wilk, Maneka, Laerte) com os galos especiais; R$ 5000.
-- **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes.
+- **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes so em build debug
+  (em release o campo e o botao de cheat nem aparecem).
 - **Conteudo:** 12 racas (7 normais, 5 especiais) como `.tres` em `dados/galos/`, carregados pelo autoload `GaloManager`.
 - **Lacunas:** sem audio, sem toque. Viewport 320x180 paisagem.
 

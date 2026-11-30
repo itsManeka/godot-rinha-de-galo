@@ -5,7 +5,7 @@ extends GutTest
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 
 
-func test_C106_aviario_descricao_usa_gerencie_e_nao_gerencie_com_acento() -> void:
+func test_C106_aviario_descricao_usa_gerencie_sem_circunflexo() -> void:
 	var cena: PackedScene = load(CENA_MENU) as PackedScene
 	var menu: Control = cena.instantiate() as Control
 	add_child_autofree(menu)
