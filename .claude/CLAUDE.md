@@ -20,7 +20,10 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Renderer:** `project.godot` nao fixa `rendering_method`: o desktop usa o default da engine (Forward+) e o export
   Web usa o default da engine para Web.
 - **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
-- **Estado atual:** sem GUT (alvo: GUT 9 headless, ADR 0001), sem save, so teclado.
+- **Estado atual:** GUT 9 vendorizado em `addons/gut/` (plugin habilitado no `project.godot`; nao editar), testes em
+  `test/`, sem save, so teclado.
+- **CI:** `.github/workflows/ci.yml` (jobs `verify`, `export-web` e agregador `CI`); roda em PR, em push para `main` e
+  `epic/**` e por `workflow_dispatch`. Godot 4.7.2 vem da action `.github/actions/setup-godot`.
 - **Referencia da jam:** Godot 3.6.3 (`godot3` em `workspace-config.json`) so para jogar o commit `e15d113`. Medidas
   e capturas da 3.6 em `test/referencia-3.6/`; a paridade com a 3.6 e medida pela captura e pelo comparador descritos
   em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
@@ -33,10 +36,14 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Importar | `<godot> --headless --path . --import` |
 | Rodar sem janela | `<godot> --headless --path . --quit-after <frames>` |
 | Jogar (janela) | `<godot> --path .` |
+| Oraculo completo (import, compile, GUT, run de 10 s) | `node .verify.mjs <wave>` (exit 0 ok, 1 falha, 2 ambiente) |
+| So os testes GUT | `<godot> --headless --fixed-fps 600 --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit` (como no `.verify.mjs`; le o `.gutconfig.json`, cujo `pre_run_script` roda antes da suite) |
+| Captura de paridade com a 3.6 | passos de [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md) |
 | Jogar a referencia da jam | `<godot3> --path .` num checkout do commit `e15d113` |
 | Export web (preset `Web`) | `<godot> --headless --path . --export-release "Web" export/web/index.html` |
 
-O oraculo (`.verify.mjs`) e os testes GUT nascem no E1; atualize esta tabela quando existirem.
+Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save so e isolado
+quando existir (hoje nao ha save).
 
 ## Estrutura
 
