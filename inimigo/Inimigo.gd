@@ -5,6 +5,7 @@ class_name Inimigo
 var dados_galo : Galo = null
 
 var ACELERACAO: float = Balanceamento.padrao().aceleracao
+# Fora do Balanceamento: o _ready sobrescreve com a velocidade do galo (dados_galo).
 var VELOCIDADE_MAXIMA: int = 70
 var FRICCAO: float = Balanceamento.padrao().friccao
 var FREIO_AO_SER_ATACADO: float = Balanceamento.padrao().freio_ao_ser_atacado

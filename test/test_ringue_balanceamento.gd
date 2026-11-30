@@ -50,5 +50,7 @@ func test_C89_intervalo_da_aposta_sai_do_recurso_duplicado() -> void:
 	bal.aposta_plateia_min = 3.0
 	bal.aposta_plateia_max = 3.0
 	var ringue: Ringue = _ringue(bal)
+	var total_antes: float = ringue.aposta.get_total_aposta()
 	ringue._on_TimerAposta_timeout()
 	assert_eq(ringue.timer_aposta.wait_time, 0.5, "TimerAposta reprogramado dentro do intervalo do recurso (0.5)")
+	assert_almost_eq(ringue.aposta.get_total_aposta() - total_antes, 3.0, 0.0001, "aposta da plateia vem do recurso (3.0)")
