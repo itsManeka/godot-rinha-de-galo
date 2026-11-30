@@ -11,6 +11,10 @@ var galos: Array[Galo] = []
 var qtd_racao_especial: int = 0
 
 func _ready() -> void:
+	# `--save=<caminho>` (so build debug nativo) troca o arquivo do save; o boot so le, nunca grava.
+	var outro: Variant = caminho_do_arg(OS.has_feature("web"), OS.is_debug_build(), OS.get_cmdline_user_args())
+	if outro != null:
+		caminho_save = outro
 	_estado_inicial()
 	var lido: Variant = SaveUsuario.le(caminho_save)
 	if typeof(lido) != TYPE_DICTIONARY: return
@@ -21,6 +25,14 @@ func _ready() -> void:
 	var lista: Array = estado["galos"]
 	for item: Variant in lista:
 		galos.append(item as Galo)
+
+# Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e `res://` nao substituem o save.
+func caminho_do_arg(is_web: bool, is_debug: bool, args: PackedStringArray) -> Variant:
+	var bruto: Variant = DebugArgs.fonte(is_web, is_debug, args, "save")
+	if typeof(bruto) != TYPE_STRING: return null
+	var caminho: String = bruto
+	if not SaveUsuario.caminho_valido(caminho): return null
+	return caminho
 
 func _estado_inicial() -> void:
 	dinheiro = Balanceamento.padrao().dinheiro_inicial
