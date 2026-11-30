@@ -1,6 +1,6 @@
 extends GutTest
 
-# Nome hostil na ponte de estado (f637 T7; C71, C72). `campeao_nome` e `galo` levam aspas, barra invertida, quebra de
+# Nome hostil na ponte de estado (C71, C72, C73). `campeao_nome` e `galo` levam aspas, barra invertida, quebra de
 # linha e `</script>`. O payload vai ao `JavaScriptBridge.eval` como uma unica atribuicao: o trecho depois do prefixo
 # tem de ser um JSON so (sem sobra) e devolver os textos exatos. O eval nao passa por HTML, entao o `</script>` que
 # sobra no JSON fica dentro de uma string JS e nao encerra nada; o teste confere que ele esta la e que a string volta
@@ -51,3 +51,20 @@ func test_C72_galo_e_campeao_hostis_no_mesmo_payload_mantem_atribuicao_e_textos(
 	assert_eq(d["campeao_nome"], HOSTIL, "C72: campeao_nome volta exatamente igual no mesmo payload")
 	assert_eq(d["fase"], "luta", "C72: fase depois dos campos hostis continua correta")
 	assert_eq(d["tipo_luta"], "rei", "C72: tipo_luta depois dos campos hostis continua correto")
+
+
+# U+2028/U+2029: separadores de linha que o JS anterior ao ES2019 recusava dentro de string literal. O eval roda em JS
+# moderno, entao basta o payload continuar um JSON so e o texto voltar inteiro.
+func test_C73_separadores_de_linha_unicode_voltam_iguais_no_payload() -> void:
+	var separadores := "a b c"
+	var estado: Dictionary = PonteEstado.build("luta", 0.0, 0, separadores, separadores, 0.0, 0.0, 0, 0.0, 0.0, "", "rei")
+	var payload: String = PonteEstado.payload_js(estado)
+	assert_eq(payload.count(PREFIXO), 1, "C73: uma unica atribuicao no payload")
+	var parser := JSON.new()
+	assert_eq(parser.parse(_trecho_json(payload)), OK, "C73: o trecho com U+2028/U+2029 e um JSON so")
+	var lido: Variant = parser.data
+	assert_typeof(lido, TYPE_DICTIONARY, "C73: o trecho e um objeto")
+	if not (lido is Dictionary):
+		return
+	assert_eq((lido as Dictionary)["galo"], separadores, "C73: galo com U+2028/U+2029 volta exatamente igual")
+	assert_eq((lido as Dictionary)["campeao_nome"], separadores, "C73: campeao_nome com U+2028/U+2029 volta igual")
