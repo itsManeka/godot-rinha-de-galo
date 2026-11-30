@@ -1,6 +1,21 @@
 # Relatorio de paridade: referencia 3.6 x captura 4.7.2
 
-Gerado por `test/paridade/comparar.mjs`; nao edite a mao (rodar de novo com a mesma entrada da o mesmo arquivo).
+Gerado por `test/paridade/comparar.mjs`; nao edite a mao (rodar de novo com a mesma entrada da o mesmo arquivo). Unica
+edicao manual: o bloco "Decisao do dono" abaixo.
+
+## Decisao do dono (baseline aceito)
+
+O dono aceitou a paridade visual por olho na f634 (2026-11-30), a partir dos pares e dos diffs: este relatorio e o
+**baseline** da paridade. O veredito mecanico abaixo (**REPROVADO**: as 24 telas estaticas passam de 1%) continua
+visivel de proposito e nao foi alterado. Uso do baseline:
+
+```
+node test/paridade/comparar.mjs --ref=test/referencia-3.6 --novo=<captura> --out=<pasta fora do repo> --aceito=test/paridade/RELATORIO-2f3519f.md
+```
+
+Com `--aceito`, as falhas listadas na secao "Falhas" deste arquivo deixam de reprovar; falha nova, ou tela estatica com
+mais pixels acima do limiar que a % registrada na tabela "Prints", reprova (exit 1). Registro da decisao: f634 do epic
+`epic/rinha-e1-migracao-e-base` (issue/PR do epic).
 
 ## Resumo
 

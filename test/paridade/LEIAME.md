@@ -95,6 +95,23 @@ exit 1 so indica regressao se:
 - uma tela estatica passar da porcentagem registrada no relatorio versionado;
 - o agregado mudar sem mudanca de cena, tema ou fonte.
 
+### Baseline aceito (`--aceito`)
+
+O `RELATORIO-2f3519f.md` e o baseline aceito pelo dono. Para a regressao so acusar o que mudou, passe-o ao comparador:
+
+```
+node test/paridade/comparar.mjs --ref=test/referencia-3.6 --novo=<saida> --out=<comparacao> --aceito=test/paridade/RELATORIO-2f3519f.md
+```
+
+- Exit 0: todas as falhas do run ja estao na secao "Falhas" do baseline e nenhuma tela estatica passou da % de pixels
+  registrada na tabela "Prints" dele (folga de 0,0001 ponto percentual, o arredondamento do relatorio; sha256 igual ao
+  do baseline dispensa a conta). O veredito mecanico continua impresso e gravado no `--relatorio`.
+- Exit 1: falha nova (tela ou campo da categoria 1 fora do baseline) ou tela que piorou; a saida cita `[<res>] <tela>`.
+- Exit 2: `--aceito` ilegivel ou que nao e um relatorio do comparador (sem a secao "Falhas").
+- Sem `--aceito` o comportamento e o de sempre (exit 1 enquanto houver tela acima de 1%).
+
+Para repetir sem a captura da f634 (so existe fora do repo), reproduza os passos 1 a 5 acima no commit `2f3519f`.
+
 ## Diferencas de `medidas.json` em relacao a referencia 3.6
 
 Mesmas chaves, mais dois campos novos (a 3.6 nao os tem):

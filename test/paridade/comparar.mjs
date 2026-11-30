@@ -3,7 +3,7 @@
 //
 // Uso:
 //   node test/paridade/comparar.mjs --ref=<dir referencia-3.6> --novo=<dir da captura 4.7.2>
-//        --out=<dir fora do repo> [--relatorio=<arquivo .md>]
+//        --out=<dir fora do repo> [--relatorio=<arquivo .md>] [--aceito=<relatorio .md aceito>]
 //
 // Le os dois medidas.json por VALOR parseado (nao por bytes) e classifica cada campo em 3 categorias:
 //   1. igualdade exata obrigatoria (determinada por codigo): diferenca ou ausencia no 4.7.2 = falha;
@@ -13,7 +13,12 @@
 // Compara os 30 PNGs (15 telas x 2 resolucoes): grava o par lado a lado e o diff em --out e mede a % de pixels
 // com algum canal acima de 24/255. Telas estaticas reprovam acima de 1%; Ringue_* so registra a metrica.
 //
-// Exit 0 = aprovado; 1 = categoria 1 ou tela estatica reprovada; 2 = uso incorreto. A referencia so e lida.
+// Com --aceito=<relatorio>, o relatorio aceito pelo dono vira baseline: cada falha ja listada na secao "Falhas" dele nao
+// reprova mais; falha nova (nao listada) ou tela estatica com % de pixels acima da % registrada no baseline reprova.
+// Sem a flag o comportamento e o de sempre. O veredito mecanico continua impresso e gravado no relatorio.
+//
+// Exit 0 = aprovado (ou, com --aceito, nenhuma falha nova/pior); 1 = categoria 1 ou tela estatica reprovada (com
+// --aceito: so as novas/piores); 2 = uso incorreto. A referencia so e lida.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -42,6 +47,8 @@ const IMAGENS = [
 const ehEstatica = (nome) => !nome.startsWith("Ringue_");
 const LIMIAR_CANAL = 24;
 const LIMIAR_PCT = 1;
+// O relatorio grava a % com 4 casas: alem dessa folga de arredondamento, a tela piorou em relacao ao baseline.
+const FOLGA_PCT_BASELINE = 0.0001;
 const ROTEIROS_CONHECIDOS = ["ataque_a_cada_30_frames", "sem_entrada"];
 const CAT3_SEGMENTOS = new Set(["origem", "modo", "legenda", "aviso_prints", "inicio_contagem"]);
 const RAIZ_REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -598,7 +605,59 @@ function tabela(cabecalho, linhas) {
   return out;
 }
 
-function montarRelatorio(medidas, pngs, aprovado) {
+/**
+ * Le um relatorio gerado por este script e devolve o baseline: as linhas da secao "Falhas" e, por tela,
+ * a % de pixels acima do limiar e o sha256 da captura 4.7.2 (tabela "Prints").
+ */
+export function lerBaseline(texto) {
+  const falhas = new Set();
+  const telas = new Map();
+  let secao = "";
+  let res = "";
+  let achouFalhas = false;
+  for (const linha of texto.split(/\r?\n/)) {
+    const h2 = /^## (.+)$/.exec(linha);
+    if (h2) {
+      secao = h2[1].trim();
+      res = "";
+      if (secao === "Falhas") achouFalhas = true;
+      continue;
+    }
+    if (secao === "Falhas") {
+      if (linha.startsWith("- ")) falhas.add(linha.slice(2).trim());
+    } else if (secao === "Prints") {
+      const h3 = /^### (\d+x\d+)\s*$/.exec(linha);
+      if (h3) {
+        res = h3[1];
+        continue;
+      }
+      const t = /^\| `([^`]+\.png)` \| [^|]*\| ([0-9.]+)% \([^)]*\) \|.*\| `([0-9a-f]{64})` \| `([0-9a-f]{64})` \|/.exec(linha);
+      if (t && res) telas.set(`${res}/${t[1]}`, { pct: Number(t[2]), shaNovo: t[4] });
+    }
+  }
+  if (!achouFalhas) throw new Error('secao "## Falhas" ausente: nao e um relatorio do comparar.mjs');
+  return { falhas, telas };
+}
+
+/** Falhas do run atual que o baseline nao cobre (nova ou pior). `pngs` so as reprovadas; `falhasMedidas` ja com [res]. */
+export function falhasNovas(baseline, falhasMedidas, pngsReprovadas) {
+  const novas = [];
+  for (const f of falhasMedidas) {
+    if (!baseline.falhas.has(f)) novas.push(`${f} (nova: nao esta no baseline)`);
+  }
+  for (const p of pngsReprovadas) {
+    const texto = `[${p.res}] ${p.nome}.png: ${p.veredito}`;
+    const base = baseline.telas.get(`${p.res}/${p.nome}.png`);
+    if (!baseline.falhas.has(texto) || !base) {
+      novas.push(`${texto} (nova: nao esta no baseline)`);
+    } else if (p.sha_novo !== base.shaNovo && p.pct !== undefined && p.pct > base.pct + FOLGA_PCT_BASELINE) {
+      novas.push(`[${p.res}] ${p.nome}.png: piorou, ${p.pct.toFixed(4)}% contra ${base.pct.toFixed(4)}% no baseline`);
+    }
+  }
+  return novas;
+}
+
+function montarRelatorio(medidas, pngs, aprovado, aceite) {
   const L = [];
   const todos = medidas[0];
   const cmd =
@@ -621,7 +680,13 @@ function montarRelatorio(medidas, pngs, aprovado) {
       `- ${res}: telas estaticas que passam o limiar de ${LIMIAR_PCT}%: ${est.filter((p) => !p.reprova).length} de ${est.length}.`,
     );
   }
-  L.push(`- Veredito: **${aprovado ? "APROVADO" : "REPROVADO"}**.`, "");
+  L.push(`- Veredito: **${aprovado ? "APROVADO" : "REPROVADO"}**.`);
+  if (aceite) {
+    L.push(
+      `- Baseline aceito: \`${aceite.arquivo}\`; falhas novas ou piores: ${aceite.novas.length}${aceite.novas.length === 0 ? " (exit 0)" : " (exit 1)"}.`,
+    );
+  }
+  L.push("");
 
   const falhas = [
     ...medidas.flatMap((m) => m.falhas.map((f) => `[${m.res}] ${f}`)),
@@ -725,7 +790,7 @@ function montarRelatorio(medidas, pngs, aprovado) {
     `   ${cmd}`,
     "   ```",
     "",
-    "3. Exit 0 = categoria 1 igual e telas estaticas dentro do limiar; exit 1 = reprovado (lista na secao Falhas). As telas `Ringue_*` e a leitura dos glifos/contorno sao julgadas pelo par e pelo diff em `--out`.",
+    "3. Exit 0 = categoria 1 igual e telas estaticas dentro do limiar; exit 1 = reprovado (lista na secao Falhas). Com `--aceito=<relatorio aceito>`, exit 0 tambem quando todas as falhas ja estao nesse relatorio e nenhuma tela piorou. As telas `Ringue_*` e a leitura dos glifos/contorno sao julgadas pelo par e pelo diff em `--out`.",
     "4. A referencia nao muda: `git diff --stat -- test/referencia-3.6` tem de sair vazio.",
     "",
   );
@@ -747,7 +812,7 @@ function args(argv) {
 function main() {
   const a = args(process.argv.slice(2));
   const uso =
-    "uso: node test/paridade/comparar.mjs --ref=<dir referencia-3.6> --novo=<dir captura> --out=<dir fora do repo> [--relatorio=<arquivo .md>]";
+    "uso: node test/paridade/comparar.mjs --ref=<dir referencia-3.6> --novo=<dir captura> --out=<dir fora do repo> [--relatorio=<arquivo .md>] [--aceito=<relatorio .md aceito>]";
   if (a.erro || !a.ref || !a.novo || !a.out) {
     console.error(a.erro ? `${a.erro}\n${uso}` : uso);
     return 2;
@@ -763,6 +828,16 @@ function main() {
   for (const d of [dirRef, dirNovo]) {
     if (!existsSync(d)) {
       console.error(`diretorio inexistente: ${d}`);
+      return 2;
+    }
+  }
+
+  let baseline = null;
+  if (a.aceito !== undefined) {
+    try {
+      baseline = lerBaseline(readFileSync(resolve(a.aceito), "utf8"));
+    } catch (e) {
+      console.error(`--aceito ilegivel (${a.aceito}): ${e.message}`);
       return 2;
     }
   }
@@ -795,11 +870,28 @@ function main() {
       `PNG [${p.res}] ${p.nome}: ${p.pct === undefined ? "-" : `${p.pct.toFixed(4)}%`} ${p.estatica ? "estatica" : "Ringue"} ${p.veredito}`,
     );
   }
+  let aceite = null;
+  if (baseline) {
+    const falhasMedidas = medidas.flatMap((m) => m.falhas.map((f) => `[${m.res}] ${f}`));
+    const novas = falhasNovas(baseline, falhasMedidas, reprovadas);
+    const rel = relative(RAIZ_REPO, resolve(a.aceito)).split("\\").join("/");
+    aceite = { arquivo: rel.startsWith("..") || isAbsolute(rel) ? a.aceito : rel, novas };
+    for (const n of novas) console.log(`FALHA NOVA vs baseline: ${n}`);
+  }
   if (a.relatorio) {
     const destino = resolve(a.relatorio);
     mkdirSync(dirname(destino), { recursive: true });
-    writeFileSync(destino, montarRelatorio(medidas, pngs, aprovado), "utf8");
+    writeFileSync(destino, montarRelatorio(medidas, pngs, aprovado, aceite), "utf8");
     console.log(`relatorio: ${a.relatorio}`);
+  }
+  if (aceite) {
+    const ok = aceite.novas.length === 0;
+    console.log(
+      ok
+        ? `EXIT 0 (aceito pelo baseline ${aceite.arquivo}; veredito mecanico: ${aprovado ? "APROVADO" : "REPROVADO"})`
+        : `EXIT 1 (${aceite.novas.length} falha(s) nova(s) ou pior(es) que o baseline ${aceite.arquivo})`,
+    );
+    return ok ? 0 : 1;
   }
   console.log(aprovado ? "EXIT 0 (aprovado)" : "EXIT 1 (reprovado)");
   return aprovado ? 0 : 1;
