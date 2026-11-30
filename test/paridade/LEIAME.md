@@ -13,6 +13,8 @@ o Godot e o GUT nao tentarem carrega-lo.
 | Caminho | O que e |
 |---|---|
 | `CapturaRef.gd.txt` | autoload de captura (GDScript 4 tipado; o `project.godot` do jogo trata declaracao sem tipo como erro) |
+| `comparar.mjs` | comparador Node puro (sem `package.json`, sem dependencia): `medidas.json` por valor em 3 categorias + 30 PNGs (par, diff, metrica) |
+| `RELATORIO-<sha>.md` | relatorio gerado pelo comparador para a captura do commit `<sha>` (nao edite a mao) |
 
 PNGs e `medidas.json` gerados **nao sao versionados**: grave-os fora do repo (parametro `--out`, abaixo). A
 referencia versionada e a da 3.6, em `test/referencia-3.6/`.
@@ -59,8 +61,18 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
    Cada execucao fecha sozinha com exit 0. A saida fica em `<saida>/<WxH>/` (15 PNGs e `medidas.json`). `--out` deve
    ser caminho absoluto. Sem `--out` a autoload nao captura nada.
 
-6. Compare com `test/referencia-3.6/<WxH>/` pelos valores parseados do `medidas.json` (categorias da comparacao no
-   plano da migracao) e pelos prints lado a lado.
+6. Compare com `test/referencia-3.6/` (so leitura) pelo comparador, a partir da raiz do repo. `<saida>` e a pasta do
+   passo 5 (com `320x180/` e `640x360/`) e `<comparacao>` e uma pasta **fora** do repo para o par e o diff de cada
+   imagem (o comparador recusa `--out` dentro do repo: PNG ali faria o `--import` gerar `.import`):
+
+   ```
+   node test/paridade/comparar.mjs --ref=test/referencia-3.6 --novo=<saida> --out=<comparacao> --relatorio=test/paridade/RELATORIO-<sha-curto>.md
+   ```
+
+   Exit 0 = categoria 1 (valores determinados por codigo) igual e telas estaticas com no maximo 1% dos pixels acima de
+   24/255; exit 1 = reprovado (a secao "Falhas" do relatorio lista o que); exit 2 = uso incorreto. A categoria 2
+   (RNG/fisica) e as telas `Ringue_*` so sao registradas: o par e o diff em `<comparacao>` sao lidos a olho.
+   `git diff --stat -- test/referencia-3.6` tem de continuar vazio.
 
 ## Diferencas de `medidas.json` em relacao a referencia 3.6
 
