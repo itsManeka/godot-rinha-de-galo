@@ -23,17 +23,17 @@ function run(bin, args, timeoutMs = 120_000) {
   return { status: r.status, out, error: r.error };
 }
 
-// Vazamento no encerramento (`ERROR: ... leaked at exit` / `resources still in use at exit`): o catalogo atual
-// (autoloads Dados/GaloManager com `Galo` Node2D) vaza ja no boot, em todo passo (design atual, a issue #8 reescreve
-// para Resource). Vira aviso (`warn`), nao reprova; qualquer outro `ERROR:` continua reprovando.
-const EXIT_LEAK = /^ERROR: .*(leaked at exit|still in use at exit)/;
+// Vazamento no encerramento: `ERROR: ... leaked at exit` / `still in use at exit` (recurso) ou `WARNING: ... leaked at
+// exit` / `RID ... was leaked` (Node/RID, no Godot 4.7 sai como WARNING). Reprova o passo em qualquer nivel.
+const LEAK = /(leaked at exit|still in use at exit|RID.* was leaked)/;
 
+// Aviso (`warn`) = WARNING: que nao e vazamento; vazamento aparece so como falha, sem duplicar.
 function warningsIn(out) {
-  return out.split(/\r?\n/).filter((l) => l.startsWith('WARNING:') || EXIT_LEAK.test(l));
+  return out.split(/\r?\n/).filter((l) => l.startsWith('WARNING:') && !LEAK.test(l));
 }
 
 function errorsIn(out) {
-  return out.split(/\r?\n/).filter((l) => !EXIT_LEAK.test(l) && /(SCRIPT ERROR|^ERROR:|Parse Error)/.test(l));
+  return out.split(/\r?\n/).filter((l) => /(SCRIPT ERROR|^ERROR:|Parse Error)/.test(l) || LEAK.test(l));
 }
 
 // Saida do GUT vermelho: o que falhou (linhas [Failed]/Failing/Parse Error/SCRIPT ERROR, com 1 linha de contexto, ate
@@ -95,7 +95,8 @@ if (fs.existsSync(path.join(root, 'addons', 'gut'))) {
   // Reprovam exit != 0, erro de script ou N = 0.
   // A guarda N = 0 / "total nao encontrado" protege so contra mudanca de formato do resumo: `test/` vazia ja sai
   // com exit 1 pelo proprio GUT.
-  // Orfaos do catalogo atual (`Galo`) sao so aviso do GUT nesta fase (WARNING/ORPHANS), nao reprovam.
+  // Orfaos do GUT (`WARNING: ... ORPHANS`) ficam como aviso aqui; vazamento no encerramento (ERROR ou WARNING
+  // `leaked at exit`/`RID ... was leaked`) reprova pelo errorsIn, no passo `run` e nos demais.
   const gutPlain = gut.out.replace(/\x1b\[[0-9;]*m/g, '');
   const gutTotal = /^Tests\s+(\d+)\s*$/m.exec(gutPlain);
   const gutCount = gutTotal ? Number(gutTotal[1]) : null;
