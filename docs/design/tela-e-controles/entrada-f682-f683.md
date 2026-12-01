@@ -27,7 +27,8 @@ segura), esta marcado como tal.
 ## (ii) Alvo minimo
 
 - **Alvo de toque:** 24x24 px logicos (48 dp), com separacao de 4 px logicos (8 dp) entre alvos.
-- **Controle secundario** (pausa, menus de canto): 14x14 px logicos (28 pt).
+- **Sem excecao para controle secundario:** pausa e botoes de canto dos menus (`?`, `X`) tambem tem area tocavel de
+  24x24 px logicos; o desenho pode ser menor (a pausa usa icone 16x16 dentro da area).
 - **Valido para:** 320x180 em escala inteira x2, janela de celular em paisagem com 360 a 430 px CSS de altura
   (ADR 0006).
 - **Fonte:** pesquisa de controles de toque em luta top-down, no workspace
@@ -47,10 +48,9 @@ O desenho pode ficar menor que o alvo, desde que a area tocavel chegue a 24x24 p
 3. **Area segura.** Controles e HUD ficam dentro da area segura: nada sob o notch nem no indicador de Home (y > 168,
    ADR 0006, decisao 6). Os valores de faixa insegura do mockup (24 px logicos nas laterais, 12 px embaixo) sao
    ilustrativos, nao medidos.
-4. **HUD de apostas e contador deslocados para dentro da area segura.** Achado do mockup. O HUD de apostas aparece
-   como 0-68 x 0-48 no ADR 0006 e como 0-72 x 0-56 no `Apostas.tscn`. O contador aparece como 280-312 x 8-36 no ADR
-   0006 e como 280-310 x 0-42 no `Ringue.tscn`. Os dois invadem a faixa insegura lateral. Conferir os valores na
-   implementacao.
+4. **HUD de apostas e contador deslocados para dentro da area segura.** Achado do mockup. A fonte dos valores e o
+   `.tscn`: HUD de apostas 0-72 x 0-56 (`menus/Apostas.tscn`) e contador `Tempo` 280-310 x 0-42 (`Ringue.tscn`). Os
+   dois invadem a faixa insegura lateral.
 5. **Escala da UI independente da escala do mundo** (ADR 0006, decisao 7). O mundo pode ser renderizado com outra
    resolucao, por exemplo num `SubViewport` com resolucao propria, sem que a UI mude de escala. Nenhuma
    implementacao amarra o tamanho dos controles de toque ou do HUD a resolucao do render do mundo.

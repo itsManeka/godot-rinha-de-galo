@@ -42,9 +42,12 @@ e a lista de telas que consome este ADR esta em
      espaco para os controles.
    - **Suposicao a medir no aparelho:** a faixa de 360-430 px CSS de altura e estimativa. A barra do navegador reduz a
      altura util no web e pode mudar o fator; a verificacao no aparelho fica para a implementacao.
+   - **1 px CSS = 1 dp e aproximacao:** com `devicePixelRatio` fracionario (ex.: 2,75) o px CSS nao cai num numero
+     inteiro de pixels fisicos; o tamanho real do alvo tambem se confere no aparelho.
 4. **Alvo de toque e controles secundarios:**
    - Alvo minimo de acao: **24x24 px logicos** (48 dp), separacao de **4 px logicos** (8 dp).
-   - Controle secundario (pausa): minimo **14x14 px logicos** (28 pt, com k = 2), no topo da tela.
+   - Todo alvo tocavel, inclusive a pausa e os botoes de canto dos menus, tem area de **24x24 px logicos**; o desenho
+     pode ser menor que a area (pausa: icone 16x16 dentro da area 24x24, no topo da tela).
    - Fonte: `knowledge-base/game-design/controles-de-toque-em-luta-top-down.md`, secao Alvo de toque minimo.
 5. **Aspecto diferente de 16:9: barras (letterbox/pillarbox) com o quadro em escala inteira como referencia.** Com
    `aspect=keep`, a area que sobra vira barra. A expansao do mundo para preencher a janela fica registrada como
@@ -54,8 +57,9 @@ e a lista de telas que consome este ADR esta em
    laterais e 12 px embaixo (valores de ilustracao, nao medidos):
    - Stick, ataque, slot de esquiva e pausa ficam dentro da moldura da area segura, nada sob o notch e nada no
      indicador de Home (y > 168).
-   - **Achado do mockup:** o HUD de apostas (0-68 x 0-48) e o contador (280-312 x 8-36) invadem a faixa insegura
-     lateral. Precisam ser deslocados para dentro da area segura na implementacao.
+   - **Achado do mockup:** o HUD de apostas (0-72 x 0-56, `menus/Apostas.tscn`) e o contador `Tempo` (280-310 x 0-42,
+     `Ringue.tscn`) invadem a faixa insegura lateral. Precisam ser deslocados para dentro da area segura na
+     implementacao. Os valores sao os dos `.tscn` no HEAD; a zona do stick flutuante comeca em y 58, abaixo do HUD.
    - O ringue (centro ~(165,87), raio ~73) fica livre de controles.
 7. **Escala da UI independente da escala do mundo.** A escala da UI (controles, HUD, menus) e independente da escala do
    mundo. O mundo pode vir a ser renderizado com outra resolucao, por exemplo num `SubViewport` com resolucao propria,

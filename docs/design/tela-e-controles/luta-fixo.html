@@ -66,15 +66,15 @@ ul { margin: 14px 0 0; padding-left: 20px; max-width: 1100px; color: #b8b6c2; }
 
   <!-- pausa -->
   <div class="e pausa" style="--x:254;--y:4;--w:16;--h:16">II</div>
-  <div class="e min" style="--x:255;--y:5;--w:14;--h:14"></div>
-  <div class="tr" style="--x:252;--y:6">pausa 14x14 (28 pt)</div>
+  <div class="e min" style="--x:250;--y:0;--w:24;--h:24"></div>
+  <div class="tr" style="--x:248;--y:6">pausa: area 24x24, icone 16x16</div>
 </div>
 
 <ul>
-  <li><span class="sw"></span> retangulo tracejado amarelo = alvo minimo em px logicos x2: 24x24 (48 dp) nos controles frequentes, 14x14 (28 pt) na pausa.</li>
+  <li><span class="sw"></span> retangulo tracejado amarelo = alvo minimo em px logicos x2: 24x24 (48 dp) em todo controle, inclusive a pausa (icone 16x16 dentro da area).</li>
   <li>Stick fixo: o polegar sempre volta ao mesmo ponto (previsivel), mas cobre area fixa do campo; centro em (48,138), raio da base 20.</li>
   <li>Separacao slot-ataque: 6 px logicos (minimo 4). Golpe carregado = segurar o ataque (sem slot proprio).</li>
-  <li>Moldura pontilhada = area segura de referencia. Ringue (centro ~(165,87), raio ~73) e HUD (0-68 x 0-48; 280-312 x 8-36) livres.</li>
+  <li>Moldura pontilhada = area segura de referencia. Ringue (centro ~(165,87), raio ~73) e HUD (apostas 0-72 x 0-56; contador 280-310 x 0-42, dos <code>.tscn</code>) livres; zona do stick a partir de y 58.</li>
 </ul>
 </body>
 </html>
