@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ParametrosGalo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prova/ParametrosGalo.gd" id="1_params"]
+
+[resource]
+script = ExtResource("1_params")
+corpo_altura = 0.55
+corpo_largura = 0.32
+corpo_comprimento = 0.7
+pescoco_altura = 0.5
+pescoco_raio = 0.08
+cabeca_raio = 0.12
+bico_comprimento = 0.18
+crista_altura = 0.14
+perna_altura = 0.6
+perna_raio = 0.035
+cauda_comprimento = 0.35
+cauda_altura = 0.35
+cor_corpo = Color(0.25, 0.3, 0.5, 1)
+cor_cabeca = Color(0.3, 0.35, 0.55, 1)
+cor_bico = Color(0.95, 0.75, 0.2, 1)
+cor_crista = Color(0.85, 0.15, 0.15, 1)
+cor_perna = Color(0.9, 0.7, 0.2, 1)
+cor_cauda = Color(0.15, 0.2, 0.35, 1)
