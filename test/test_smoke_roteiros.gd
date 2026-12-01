@@ -180,6 +180,37 @@ func test_C28_cada_roteiro_termina_em_expect_de_fase_final() -> void:
 	assert_eq(_literal(exigencia_rei.get("tipo_luta", null)), "rei", "rei: o ultimo expect e tipo_luta rei")
 
 
+func test_C136_loja_valida_passos_expect_de_dinheiro_e_esta_no_leiame() -> void:
+	var nome: String = "loja"
+	var spec: Dictionary = _carregar(nome)
+	assert_gt(spec.size(), 0, "loja: o roteiro deve existir e parsear como objeto JSON")
+	assert_true("seed=" in str(spec.get("path", "")), "loja: o path deve carregar seed=")
+	assert_eq(spec.get("viewport", null), [640.0, 360.0], "loja: viewport 640x360")
+	var passos: Array = _passos(nome)
+	assert_gt(passos.size(), 0, "loja: tem passos")
+	for passo: Dictionary in passos:
+		var acoes: int = 0
+		for acao in ACOES_RUNNER:
+			if passo.has(acao):
+				acoes += 1
+		assert_eq(acoes, 1, "loja: cada passo declara exatamente uma acao do runner")
+	var com_dinheiro: int = 0
+	for i in _indices_expect(nome):
+		assert_eq(_problemas_expect(_exigencia(nome, i)).size(), 0, "loja steps[%d]: chave da ponte e operador validos" % i)
+		assert_gt(i, 0, "loja: o expect nao pode ser o 1o passo")
+		if i > 0:
+			assert_true((passos[i - 1] as Dictionary).has("wait"), "loja steps[%d]: wait imediatamente antes do expect" % i)
+		var exigencia: Dictionary = _exigencia(nome, i)
+		if _literal(exigencia.get("fase", null)) == "loja" and exigencia.has("dinheiro"):
+			com_dinheiro += 1
+	assert_gte(com_dinheiro, 1, "loja: ha expect de fase loja com dinheiro")
+	var i_loja: int = _indice_expect_fase(nome, "loja")
+	assert_gte(i_loja, 0, "loja: ha expect fase loja")
+	assert_eq(_operador(_exigencia(nome, i_loja).get("dinheiro", null), "eq"), 160.0, "loja: dinheiro eq 160 ao abrir")
+	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
+	assert_true("loja.smoke.json" in leiame, "loja: o roteiro esta listado no LEIAME.md")
+
+
 func test_C29_rinha_afirma_dinheiro_160_na_selecao_antes_de_batalhar() -> void:
 	var i_selecao: int = _indice_expect_fase("rinha", "selecao")
 	assert_gte(i_selecao, 0, "rinha: ha expect fase selecao")

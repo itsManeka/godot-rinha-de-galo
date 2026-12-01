@@ -150,6 +150,14 @@ func test_nome_adversarial_u2029() -> void:
 	_verifica_nome_adversarial("Wen del", "U+2029")
 
 
+func test_C134_fase_loja_e_valida_e_fase_parecida_continua_vazia() -> void:
+	assert_eq(PonteEstado.FASE_LOJA, "loja", "C134: a constante da fase e loja")
+	assert_eq(PonteEstado.build("loja")["fase"], "loja", "C134: fase loja publicada")
+	assert_eq(PonteEstado.build("lojaa")["fase"], "", "C134: fase fora da lista continua virando vazio")
+	assert_eq(PonteEstado.build("Loja")["fase"], "", "C134: caixa diferente tambem vira vazio")
+	assert_eq(PonteEstado.build("")["fase"], "", "C134: fase vazia continua vazia")
+
+
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	# (a) os 4 resultados validos passam
 	for valido: String in ["ganhou", "perdeu", "empate", "rei"]:

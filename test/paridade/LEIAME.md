@@ -38,13 +38,23 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
    cp <repo>/test/paridade/CapturaRef.gd.txt <copia>/CapturaRef.gd
    ```
 
-3. Em `<copia>/project.godot`, na secao `[autoload]`, acrescente depois da linha de `GaloManager`:
+3. Em `<copia>/project.godot`, na secao `[autoload]`, acrescente depois da linha de `GameState` (a ultima autoload):
 
    ```
    CapturaRef="*res://CapturaRef.gd"
    ```
 
-   A ordem importa: a captura roda `seed(633)` no `_ready` e precisa vir depois de `Global`, que chama `randomize()`.
+   A ordem importa: a captura roda `Global.aplicar_semente(633)` no `_ready` e precisa vir depois de `Global` (que
+   sorteia ou fixa a seed no `_ready`) e de `GameState`. Registrada antes de `Global`, a seed seria sobrescrita. Regra
+   geral: depois de todas as autoloads que o `project.godot` da copia ja tem.
+
+   `Global.aplicar_semente` (e nao `seed()` puro) fixa tambem o `Global.rng_plateia` (RNG das apostas da plateia, f642),
+   que senao seria sorteado a cada rodada. Efeito no comparador: nenhum campo da categoria 1 depende da plateia; o
+   `pote_final`, o `pote_usado` dos ganhos e os PNGs dos `Ringue_*`/`LutaConcluida_*` (categoria 2 e telas
+   registradas) passam a se repetir entre rodadas, mas nao voltam a bater com a 3.6, que nao tinha RNG separado. O
+   agregado sha256 do baseline `2f3519f` nao foi medido com esta captura: se a plateia entrar nos PNGs, uma captura
+   nova pode diferir dele sem regressao; confira o par e o diff antes de tratar como falha.
+   A referencia `test/referencia-3.6/` nao e tocada.
 
 4. Importe a copia (gera `.godot/` e o cache de classes; sem isso o log acusa classe nao declarada):
 
@@ -55,8 +65,15 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
 5. Rode uma vez por resolucao (`<WxH>` = `320x180` ou `640x360`; `<sha-curto>` so informativo, vai em `commit`):
 
    ```
-   <godot> --path <copia> --fixed-fps 60 --resolution <WxH> -- --out=<saida> --tag=<WxH> --commit=<sha-curto>
+   <godot> --path <copia> --fixed-fps 60 --resolution <WxH> -- --save=user://captura_ref.json --out=<saida> --tag=<WxH> --commit=<sha-curto>
    ```
+
+   `--save=user://captura_ref.json` e obrigatorio: a captura aperta botoes que gravam o save (`Dados.salva`) e, sem
+   `--save`, o jogo usa o save real (`user://save.json`). Sem ele a captura imprime o erro e sai com exit 2 sem tocar em
+   nada. O `--save` vale so em build debug nativo (o Godot lancado pela linha de comando e debug) e so aceita caminho
+   `user://` (sem `..` nem `\`); outro caminho e ignorado e a captura recusa rodar. A captura reinicia o estado
+   (`Dados._estado_inicial()`: R$ 160,00, 1 Rhode Island Red, 0 racao) mesmo que o arquivo exista de uma rodada
+   anterior; o arquivo `captura_ref.json` fica em `%APPDATA%/Godot/app_userdata/Rinha de Galo/` e pode ser apagado depois.
 
    Cada execucao fecha sozinha com exit 0. A saida fica em `<saida>/<WxH>/` (15 PNGs e `medidas.json`). `--out` deve
    ser caminho absoluto. Sem `--out` a autoload nao captura nada.

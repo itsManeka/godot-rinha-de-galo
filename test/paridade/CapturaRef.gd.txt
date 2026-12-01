@@ -2,8 +2,10 @@ extends Node
 
 # Autoload de captura de paridade (porte para Godot 4 de test/referencia-3.6/captura/CapturaRef.gd.txt).
 # Existe so na copia descartavel do commit migrado (nunca no project.godot do repo; .txt para o Godot nao a carregar).
-# Registrada DEPOIS de Global no project.godot da copia, para o seed() abaixo sobrescrever o randomize() de Global._ready.
-# Argumentos de usuario (depois de "--"): --out=<pasta absoluta> (obrigatorio para salvar), --tag=<nome da pasta,
+# Registrada DEPOIS de GameState (a ultima autoload do project.godot) na copia, para Global.aplicar_semente() abaixo
+# sobrescrever a seed que Global._ready decidiu. Galo e um Resource (RefCounted): nao tem free(), o catalogo devolve copias.
+# Argumentos de usuario (depois de "--"): --save=user://captura_ref.json (obrigatorio: isola o save do jogo, a captura
+# recusa rodar sem ele), --out=<pasta absoluta> (obrigatorio para salvar), --tag=<nome da pasta,
 # ex. 320x180>, --commit=<sha curto do commit capturado> (opcional, so informativo).
 # Roteiro: _roda() = prints das telas (_prints()) + medidas da luta (_medidas()), depois grava medidas.json.
 # Tipagem completa: o project.godot da copia trata declaracao sem tipo como erro.
@@ -41,7 +43,8 @@ var _hits_i: int = 0
 
 
 func _ready() -> void:
-	seed(SEED_FIXA)
+	# Global.aplicar_semente fixa a RNG global e recria Global.rng_plateia com a mesma seed (so seed() deixaria a plateia sorteada).
+	Global.aplicar_semente(SEED_FIXA)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_dir = arg.substr(6)
@@ -52,6 +55,13 @@ func _ready() -> void:
 	if out_dir == "":
 		print("CapturaRef: sem --out, nao capturo")
 		return
+	# A captura aperta botoes que gravam o save (Dados.salva): sem --save=user://<nome> ela sobrescreveria o save real.
+	# Dados._ready (autoload anterior) ja leu o arquivo do --save; o estado inicial limpo vem de _estado_inicial().
+	if Dados.caminho_save == Dados.CAMINHO_SAVE_PADRAO:
+		push_error("CapturaRef: passe --save=user://captura_ref.json (o save real nao pode ser tocado); nao capturo")
+		get_tree().quit(2)
+		return
+	Dados._estado_inicial()
 	_roda.call_deferred()
 
 
@@ -198,7 +208,7 @@ func _golpe_inimigo() -> void:
 func _luta(ataque_a_cada: int) -> void:
 	# cena neutra antes do seed: a cena anterior nao pode consumir rand entre seed() e o sorteio do galo inimigo
 	await _abre("res://menus/MenuIniciar.tscn")
-	seed(SEED_FIXA)
+	Global.aplicar_semente(SEED_FIXA)
 	await _abre_ringue()
 	var r: Node = get_tree().current_scene
 	_hits_j = 0
@@ -246,7 +256,7 @@ func _luta(ataque_a_cada: int) -> void:
 # (b) empurrao lido logo apos recebeu_ataque, numa luta recem-aberta (nenhum frame de fisica entre chamada e leitura).
 func _empurrao(quem: String, resistencia_forcada: bool) -> void:
 	await _abre("res://menus/MenuIniciar.tscn")
-	seed(SEED_FIXA)
+	Global.aplicar_semente(SEED_FIXA)
 	await _abre_ringue()
 	var r: Node = get_tree().current_scene
 	var alvo: Node2D = r.inimigo if quem == "jogador" else r.jogador
@@ -295,10 +305,10 @@ func _iniciais() -> void:
 	var script_dados: GDScript = load("res://Dados.gd") as GDScript
 	var dados_padrao: Node = script_dados.new()
 	var dinheiro_padrao: float = dados_padrao.dinheiro
-	e["dinheiro_inicial"] = {"valor": dinheiro_padrao, "esperado": 160.00, "confere": dinheiro_padrao == 160.00, "origem": "Dados.gd:3", "modo": "runtime (script Dados.gd instanciado sem _ready, le o default da var)"}
+	e["dinheiro_inicial"] = {"valor": dinheiro_padrao, "esperado": 160.00, "confere": dinheiro_padrao == 160.00, "origem": "Dados.gd:9 (Balanceamento.padrao().dinheiro_inicial)", "modo": "runtime (script Dados.gd instanciado sem _ready, le o default da var)"}
 	dados_padrao.free()
-	var galo0: Node = Dados.get_galos()[0]
-	e["galo_inicial"] = {"raca": galo0.get_raca(), "forca": galo0.get_forca(), "velocidade_maxima": galo0.get_velocidade_maxima(), "resistencia": galo0.get_resistencia(), "origem": "Dados.gd:8; forca em dados/GaloManager.tscn:25; velocidade e resistencia = default de dados/Galo.gd:7,9", "modo": "runtime"}
+	var galo0: Galo = Dados.get_galos()[0]
+	e["galo_inicial"] = {"raca": galo0.get_raca(), "forca": galo0.get_forca(), "velocidade_maxima": galo0.get_velocidade_maxima(), "resistencia": galo0.get_resistencia(), "origem": "Dados.gd:37-41 (_estado_inicial: copia de Rhode Island Red do GaloManager); atributos de dados/galos/rhode_island_red.tres, com default de dados/Galo.gd:7-9 onde o .tres nao define", "modo": "runtime"}
 
 	# entrada de 20.00: botao Batalhar desabilitado se dinheiro < 20 (SelecionarGalo.gd:20) e deduz 20 (:30)
 	_estado(Global.tipo_luta.RINHA)
@@ -329,26 +339,25 @@ func _iniciais() -> void:
 	_res = e
 
 
-func _atributos(g: Node) -> Dictionary:
+func _atributos(g: Galo) -> Dictionary:
 	return {"velocidade_maxima": g.get_velocidade_maxima(), "forca": g.get_forca(), "resistencia": g.get_resistencia()}
 
 
 # (f) racao: duas aplicacoes seguidas, para mostrar o truncamento de int()
 func _racao() -> void:
-	var g: Node = GaloManager.get_galo_por_raca("Rhode Island Red")
+	var g: Galo = GaloManager.get_galo_por_raca("Rhode Island Red")
 	var antes: Dictionary = _atributos(g)
 	g.aplica_racao()
 	var depois1: Dictionary = _atributos(g)
 	g.aplica_racao()
 	var depois2: Dictionary = _atributos(g)
-	g.free()
 	_res = {
 		"raca": "Rhode Island Red",
 		"antes": antes, "depois_1a_racao": depois1, "depois_2a_racao": depois2,
 		"esperado_1a": {"velocidade_maxima": 88, "forca": 99, "resistencia": 22},
 		"esperado_2a_com_truncamento": {"velocidade_maxima": 96, "forca": 108, "resistencia": 24},
 		"conta_2a": "forca 99 + int(99*0.1 = 9.9) = 99 + 9 = 108 (sem truncar seria 108.9); velocidade 88 + int(8.8) = 96; resistencia 22 + int(2.2) = 24",
-		"origem": "dados/Galo.gd:38-41", "modo": "runtime (duplicata do Rhode Island Red de GaloManager)",
+		"origem": "dados/Galo.gd:38-42 (fator de Balanceamento.padrao().fator_racao)", "modo": "runtime (duplicata do Rhode Island Red de GaloManager)",
 	}
 
 

@@ -8,6 +8,7 @@ const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
 const CENA_REI := "res://menus/ReiDosGalos.tscn"
 const CENA_LUTA := "res://Ringue.tscn"
 const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
+const CENA_LOJA := "res://menus/Loja.tscn"
 
 const RACA_JOGADOR := "Rhode Island Red"
 const RACA_INIMIGO := "Galo 16 Bits"
@@ -19,6 +20,7 @@ var _tipo_luta: Variant = null
 var _resultado_luta: Variant = null
 var _valor_aposta: float = 0.0
 var _campeao: int = -1
+var _racao: int = 0
 
 
 func before_each() -> void:
@@ -29,6 +31,7 @@ func before_each() -> void:
 	_resultado_luta = Global.resultado_luta
 	_valor_aposta = Global.valor_aposta
 	_campeao = Global.campeao
+	_racao = Dados.qtd_racao_especial
 	Dados.dinheiro = 160.0
 	Global.reseta_campeao()
 	GameState.fase = ""
@@ -47,6 +50,7 @@ func after_each() -> void:
 	Global.resultado_luta = _resultado_luta
 	Global.valor_aposta = _valor_aposta
 	Global.campeao = _campeao
+	Dados.qtd_racao_especial = _racao
 
 
 func _cena(caminho: String) -> Node:
@@ -132,6 +136,27 @@ func test_C44_fase_resultado_ao_instanciar_luta_concluida() -> void:
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
 	_cena(CENA_RESULTADO)
 	assert_eq(_estado()["fase"], "resultado", "C44: LutaConcluida publica a fase resultado")
+
+
+func test_C134_fase_loja_ao_instanciar_loja() -> void:
+	_cena(CENA_LOJA)
+	assert_eq(_estado()["fase"], "loja", "C134: Loja publica a fase loja no _ready")
+	assert_eq(_estado()["dinheiro"], 160.0, "C134: Loja publica o saldo corrente ao abrir")
+
+
+func test_C135_compra_republica_dinheiro_menor_e_recusa_nao_altera() -> void:
+	var preco: float = Balanceamento.padrao().preco_racao
+	var loja: Control = _cena(CENA_LOJA) as Control
+	var antes: float = _estado()["dinheiro"]
+	assert_eq(antes, 160.0, "C135: saldo publicado antes da compra")
+	loja._on_Racao_button_down()
+	assert_eq(_estado()["dinheiro"], antes - preco, "C135: compra republica o saldo menos o preco da racao")
+	assert_lt(_estado()["dinheiro"], antes, "C135: saldo publicado ficou menor")
+	# compra recusada: o saldo (60) nao cobre outra racao (100)
+	var apos_compra: float = _estado()["dinheiro"]
+	loja._on_Racao_button_down()
+	assert_eq(_estado()["dinheiro"], apos_compra, "C135: compra recusada nao altera o dinheiro publicado")
+	assert_eq(Dados.get_dinheiro(), apos_compra, "C135: compra recusada nao debita Dados")
 
 
 func test_C16_dinheiro_e_o_saldo_corrente_de_dados() -> void:

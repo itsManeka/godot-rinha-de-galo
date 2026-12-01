@@ -58,6 +58,8 @@ func _on_Racao_button_down() -> void:
 
 func atualiza_seu_dinheiro() -> void:
 	seu_dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	# Ponte do smoke: a fase `loja` e o saldo corrente (no _ready e depois de cada compra/cheat)
+	GameState.publicar(PonteEstado.FASE_LOJA)
 
 func atualiza_mensagem(texto: String) -> void:
 	mensagem.text = texto
