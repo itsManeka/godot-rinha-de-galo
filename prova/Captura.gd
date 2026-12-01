@@ -2,7 +2,7 @@ class_name Captura
 extends Node
 
 # Captura da prova 3D pixelado (f678 T4): grava PNGs do galo 3D (rotacao 360, andar/golpe dos dois lados, 3 racas lado a
-# lado e a silhueta delas), cada um em tamanho real (1x, a resolucao interna de Prova.RESOLUCAO) e ampliado 4x com Nearest.
+# lado, a silhueta delas, o diorama e o icone), cada um em tamanho real (1x, a resolucao interna de Prova.RESOLUCAO) e ampliado 4x com Nearest.
 # Roda so com janela/GPU local (o renderer dummy do --headless nao rasteriza):
 #   <godot> --path <repo> res://prova/Captura.tscn -- --saida=<dir absoluto fora do repo>
 # Tudo deterministico: sem RNG, sem timestamp. Os helpers estaticos sao puros e testados headless.
@@ -123,6 +123,8 @@ static func bases(n_rotacao: int, n_animacao: int) -> PackedStringArray:
 				lista.append(nome_animacao(animacao, lado, i))
 	lista.append("racas")
 	lista.append("silhueta_racas")
+	lista.append("diorama")
+	lista.append("icone")
 	return lista
 
 
@@ -151,6 +153,7 @@ func _ready() -> void:
 	await _capturar_rotacao()
 	await _capturar_animacoes()
 	await _capturar_racas()
+	await _capturar_diorama()
 	print("Captura: %d arquivos em %s" % [nomes(N_ROTACAO, N_ANIMACAO).size(), _saida])
 	get_tree().quit(0)
 
@@ -253,3 +256,20 @@ func _capturar_racas() -> void:
 	var img: Image = await _foto()
 	_gravar(img, "racas")
 	_gravar(silhueta(img), "silhueta_racas")
+
+
+# Diorama completo (3D + painel 2D) num quadro 320x180 e o icone do galo (32x32, enquadrado pelo helper do Diorama).
+func _capturar_diorama() -> void:
+	var quadro: SubViewport = SubViewport.new()
+	quadro.size = Prova.QUADRO
+	quadro.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(quadro)
+	var cena: PackedScene = load("res://prova/Diorama.tscn") as PackedScene
+	var diorama: Diorama = cena.instantiate() as Diorama
+	quadro.add_child(diorama)
+	for _i: int in 4:
+		await RenderingServer.frame_post_draw
+	_gravar(quadro.get_texture().get_image(), "diorama")
+	_gravar(Diorama.enquadrar_icone(diorama.imagem_icone()), "icone")
+	remove_child(quadro)
+	quadro.free()

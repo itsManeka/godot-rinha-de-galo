@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prova/Diorama.gd" id="1_diorama"]
+
+[node name="Diorama" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_diorama")
+
+[node name="Fundo" type="ColorRect" parent="."]
+offset_right = 320.0
+offset_bottom = 180.0
+color = Color(0.55, 0.75, 0.9, 1)
+
+[node name="Mundo3D" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="Quadro3D" type="TextureRect" parent="."]
+offset_right = 320.0
+offset_bottom = 180.0
+expand_mode = 1
+
+[node name="IconeMundo" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+size = Vector2i(32, 32)
+render_target_update_mode = 4
+
+[node name="Painel" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 128.0
+offset_bottom = 48.0
+
+[node name="FundoPainel" type="ColorRect" parent="Painel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.1, 0.15, 0.85)
+
+[node name="Icone" type="TextureRect" parent="Painel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 36.0
+offset_bottom = 36.0
+expand_mode = 1
+
+[node name="Texto" type="Label" parent="Painel"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 4.0
+offset_right = 116.0
+offset_bottom = 36.0
+theme_override_font_sizes/font_size = 8
+text = "Galo Comum
+Preco: 120"

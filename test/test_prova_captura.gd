@@ -75,7 +75,7 @@ func test_C152_nomes_de_arquivo_sao_deterministicos_e_sem_timestamp() -> void:
 	var primeira: PackedStringArray = Captura.nomes(12, 8)
 	var segunda: PackedStringArray = Captura.nomes(12, 8)
 	assert_eq(primeira, segunda, "duas chamadas deram listas diferentes")
-	assert_eq(primeira.size(), 94, "47 quadros x (1x + 4x)")
+	assert_eq(primeira.size(), 98, "49 quadros x (1x + 4x)")
 	assert_eq(primeira[0], "rotacao_00_1x.png", "primeiro nome mudou")
 	assert_eq(primeira[1], "rotacao_00_4x.png", "segundo nome mudou")
 	var regex: RegEx = RegEx.create_from_string("^[a-z_]+(_[0-9]{2})?_[14]x\\.png$")
