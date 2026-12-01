@@ -44,6 +44,7 @@ static var _padrao: Balanceamento = null
 @export var troca_de_estado_max: float = 0.7
 @export var perambular_min: float = 0.5
 @export var perambular_max: float = 4.0
+@export var perambular_chegada: float = 3.0
 @export var atacar: float = 0.1
 @export var centro_ringue_x_min: float = 92.0
 @export var centro_ringue_x_max: float = 225.0

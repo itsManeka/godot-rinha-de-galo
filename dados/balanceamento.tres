@@ -29,6 +29,7 @@ troca_de_estado_min = 0.2
 troca_de_estado_max = 0.7
 perambular_min = 0.5
 perambular_max = 4.0
+perambular_chegada = 3.0
 atacar = 0.1
 centro_ringue_x_min = 92.0
 centro_ringue_x_max = 225.0
