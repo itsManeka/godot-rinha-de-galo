@@ -24,7 +24,14 @@ var is_rei_dos_galos: bool = false
 # Valores de luta e plateia (f638). Teste injeta uma copia (duplicate) antes de entrar na arvore.
 var balanceamento: Balanceamento = null
 
+# Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
+var rng: RandomNumberGenerator = null
+
 func _ready() -> void:
+	if rng == null:
+		# Herda a seed global (smoke `?seed=N` reproduzivel); teste injeta um rng com seed fixa
+		rng = RandomNumberGenerator.new()
+		rng.seed = randi()
 	if balanceamento == null:
 		balanceamento = Balanceamento.padrao()
 	tempo = balanceamento.tempo_rinha
@@ -119,16 +126,11 @@ func _on_TimerAposta_timeout() -> void:
 	var b: Balanceamento = balanceamento
 	timer_aposta.wait_time = randf_range(b.intervalo_aposta_min, b.intervalo_aposta_max)
 
-	if ataques_recebidos_jogador > ataques_recebidos_inimigo:
-		if randi()%3 > 0:
-			aposta.adiciona_aposta_galo(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
-		else:
-			aposta.adiciona_aposta_adv(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
+	var valor: float = randf_range(b.aposta_plateia_min, b.aposta_plateia_max)
+	if ApostaPlateia.lado(ataques_recebidos_jogador, ataques_recebidos_inimigo, rng) == ApostaPlateia.Lado.GALO:
+		aposta.adiciona_aposta_galo(valor)
 	else:
-		if randi()%3 > 0:
-			aposta.adiciona_aposta_adv(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
-		else:
-			aposta.adiciona_aposta_galo(randf_range(b.aposta_plateia_min, b.aposta_plateia_max))
+		aposta.adiciona_aposta_adv(valor)
 
 func _on_TimerTerminou_timeout() -> void:
 	get_tree().change_scene_to_file(prepara_destino())
