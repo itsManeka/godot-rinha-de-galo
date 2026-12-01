@@ -312,3 +312,30 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 			i_movimento = i
 	assert_gt(i_ataque, i_space, "rinha: expect jogador.ataques gte 1 depois do Space")
 	assert_gt(i_movimento, i_seta, "rinha: expect de jogador.x/jogador.y depois da seta")
+
+
+# C137: a rajada de golpes espera por estado (expect de jogador.ataques apos cada golpe), sem wait fixo de 400 ms
+# e com a soma dos wait do trecho de golpes <= 2750 ms (5 x (150 + 400) do HEAD)
+func test_C137_golpes_do_rinha_esperam_estado_sem_wait_de_400_e_soma_nao_sobe() -> void:
+	var nome: String = "rinha"
+	var passos: Array = _passos(nome)
+	var i_inicio: int = _indice_down(nome, "Space")
+	var i_fim: int = _indice_down(nome, "ArrowRight")
+	assert_gte(i_inicio, 0, "rinha: ha golpe (down Space)")
+	assert_gt(i_fim, i_inicio, "rinha: a seta vem depois dos golpes")
+	var soma_wait: int = 0
+	var golpes: int = 0
+	var expects_ataques: int = 0
+	for i in range(i_inicio, i_fim):
+		var passo: Dictionary = passos[i]
+		if passo.has("wait"):
+			var espera: int = int(passo["wait"])
+			assert_ne(espera, 400, "C137: nenhum wait fixo de 400 ms entre golpes (steps[%d])" % i)
+			soma_wait += espera
+		if passo.get("down", "") == "Space":
+			golpes += 1
+		if passo.has("expect") and (passo["expect"] as Dictionary).has("jogador.ataques"):
+			expects_ataques += 1
+	assert_true(soma_wait <= 2750, "C137: soma dos wait dos golpes (%d ms) nao passa de 2750 ms" % soma_wait)
+	assert_eq(golpes, 5, "C137: cinco golpes no trecho")
+	assert_eq(expects_ataques, golpes, "C137: um expect de jogador.ataques por golpe (espera por estado)")

@@ -16,6 +16,11 @@ transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints pre
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
+Rajada de golpes da Rinha (`Space` x5): cada golpe e `down` (150 ms), `up`, `wait` 380 ms e um `expect` de
+`jogador.ataques` com `gte` = numero do golpe. A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
+galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `expect` confirma o golpe pela ponte, sem
+`wait` fixo de 400 ms.
+
 ## Prints que se espera diferir (`game-bot --ref`)
 
 A luta e o resultado dependem de sorteio (galo adversario, IA, apostas): o `pairs[].same` desses prints nao e exigido.
