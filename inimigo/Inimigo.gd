@@ -98,8 +98,12 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			velocidade = velocity
 
-			if global_position == destino_perambular:
+			if chegou_ao_destino(global_position, destino_perambular, Balanceamento.padrao().perambular_chegada):
 				atualiza_perambular()
+
+# Chegada por distancia minima (estrito <): a igualdade exata de float nunca dispara com o move_and_slide.
+static func chegou_ao_destino(pos: Vector2, destino: Vector2, limiar: float) -> bool:
+	return pos.distance_to(destino) < limiar
 
 func processa_recebeu_ataque(delta: float) -> bool:
 	velocidade = velocidade.move_toward(Vector2.ZERO, FREIO_AO_SER_ATACADO * delta)
