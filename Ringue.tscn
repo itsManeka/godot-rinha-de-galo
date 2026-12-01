@@ -186,3 +186,5 @@ one_shot = true
 [connection signal="timeout" from="Timer" to="." method="_on_timeout"]
 [connection signal="timeout" from="TimerAposta" to="." method="_on_TimerAposta_timeout"]
 [connection signal="timeout" from="TimerTerminou" to="." method="_on_TimerTerminou_timeout"]
+[connection signal="foi_atacado" from="Jogador" to="." method="_on_Jogador_foi_atacado"]
+[connection signal="foi_atacado" from="Inimigo" to="." method="_on_Inimigo_foi_atacado"]

@@ -106,10 +106,10 @@ func _on_timeout() -> void:
 		label_fim.visible = true
 		timer_terminou.start(balanceamento.tempo_ko)
 
-func _on_Jogador_recebeu_ataque() -> void:
+func _on_Jogador_foi_atacado() -> void:
 	ataques_recebidos_jogador += 1
 
-func _on_Inimigo_recebeu_ataque() -> void:
+func _on_Inimigo_foi_atacado() -> void:
 	ataques_recebidos_inimigo += 1
 
 func _on_TimerAposta_timeout() -> void:
