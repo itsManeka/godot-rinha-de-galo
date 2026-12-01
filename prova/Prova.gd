@@ -1,0 +1,117 @@
+extends Node
+
+## Cena da prova de rota Blender: o galo 3D (`prova/modelos/galo.glb`) sobre uma arena simples, vista de cima
+## inclinada, renderizada num SubViewport de 640x360 e mostrada ampliada na janela. Cena isolada: nao usa nenhuma cena
+## do jogo. O material do galo (sombreamento por vertice, textura com filtro linear e mipmap) e aplicado aqui, por
+## script, sobre o `.glb` importado.
+
+const CAMINHO_GALO: String = "res://prova/modelos/galo.glb"
+const MUNDO_TAMANHO: Vector2i = Vector2i(640, 360)
+const CAMERA_POSICAO: Vector3 = Vector3(0.0, 4.4, 3.6)
+const CAMERA_INCLINACAO_GRAUS: float = -50.0
+const LUZ_ROTACAO_GRAUS: Vector3 = Vector3(-55.0, -35.0, 0.0)
+const TAMANHO_GALO: float = 2.0
+const GIRO_GALO_GRAUS: float = 90.0
+
+var galo: Node3D = null
+
+@onready var _mundo: SubViewport = $Mundo
+@onready var _camera: Camera3D = $Mundo/Camera
+@onready var _luz: DirectionalLight3D = $Mundo/Luz
+@onready var _ponto_galo: Node3D = $Mundo/PontoGalo
+@onready var _tela: TextureRect = $Tela
+
+
+func _ready() -> void:
+	_mundo.size = MUNDO_TAMANHO
+	_camera.position = CAMERA_POSICAO
+	_camera.rotation_degrees = Vector3(CAMERA_INCLINACAO_GRAUS, 0.0, 0.0)
+	_luz.rotation_degrees = LUZ_ROTACAO_GRAUS
+	_montar_galo()
+	_montar_tela()
+
+
+## Copia o material importado do `.glb` (textura embutida) e fixa sombreamento por vertice e filtro linear com mipmap.
+static func criar_material(base: Material) -> StandardMaterial3D:
+	var material: StandardMaterial3D = null
+	if base is StandardMaterial3D:
+		material = (base as StandardMaterial3D).duplicate() as StandardMaterial3D
+	else:
+		material = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return material
+
+
+## Materiais em uso nas superficies do galo.
+func materiais_do_galo() -> Array[BaseMaterial3D]:
+	var achados: Array[BaseMaterial3D] = []
+	for malha: MeshInstance3D in _malhas():
+		if malha.mesh == null:
+			continue
+		for s: int in malha.mesh.get_surface_count():
+			var material: BaseMaterial3D = malha.get_active_material(s) as BaseMaterial3D
+			if material != null:
+				achados.append(material)
+	return achados
+
+
+## Quadro atual do mundo 3D (640x360), antes da ampliacao.
+func imagem_mundo() -> Image:
+	return _mundo.get_texture().get_image()
+
+
+func _montar_tela() -> void:
+	_tela.texture = _mundo.get_texture()
+	_tela.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_tela.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tela.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tela.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+
+
+func _montar_galo() -> void:
+	var cena: PackedScene = load(CAMINHO_GALO) as PackedScene
+	if cena == null:
+		push_error("galo.glb nao carregou: %s" % CAMINHO_GALO)
+		return
+	galo = cena.instantiate() as Node3D
+	galo.rotation_degrees = Vector3(0.0, GIRO_GALO_GRAUS, 0.0)
+	_ponto_galo.add_child(galo)
+	for malha: MeshInstance3D in _malhas():
+		if malha.mesh == null:
+			continue
+		for s: int in malha.mesh.get_surface_count():
+			malha.set_surface_override_material(s, criar_material(malha.get_active_material(s)))
+	var caixa: AABB = _caixa_do_galo()
+	var maior: float = maxf(caixa.size.x, maxf(caixa.size.y, caixa.size.z))
+	if maior > 0.0:
+		galo.scale = Vector3.ONE * (TAMANHO_GALO / maior)
+	# apoia o galo no centro da arena: base no ponto, centro horizontal sobre o ponto
+	caixa = _caixa_do_galo()
+	var centro: Vector3 = caixa.position + caixa.size / 2.0
+	var alvo: Vector3 = _ponto_galo.global_position
+	galo.position += Vector3(alvo.x - centro.x, alvo.y - caixa.position.y, alvo.z - centro.z)
+
+
+func _malhas() -> Array[MeshInstance3D]:
+	var achadas: Array[MeshInstance3D] = []
+	if galo == null:
+		return achadas
+	if galo is MeshInstance3D:
+		achadas.append(galo as MeshInstance3D)
+	for filho: Node in galo.find_children("*", "MeshInstance3D", true, false):
+		achadas.append(filho as MeshInstance3D)
+	return achadas
+
+
+func _caixa_do_galo() -> AABB:
+	var caixa: AABB = AABB()
+	var primeira: bool = true
+	for malha: MeshInstance3D in _malhas():
+		var parte: AABB = malha.global_transform * malha.get_aabb()
+		if primeira:
+			caixa = parte
+			primeira = false
+		else:
+			caixa = caixa.merge(parte)
+	return caixa

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://prova/Captura.gd" id="1_captura"]
+
+[node name="Captura" type="Node"]
+script = ExtResource("1_captura")
