@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Luta - stick flutuante, canhoto (espelhado)</title>
+<style>
+/*
+  Cores do tema.tres (Color(r,g,b) x255 -> hex):
+  #3c3a44 = BotaoNormal bg        tema.tres:8
+  #4b4855 = BotaoNormal borda     tema.tres:13
+  #2a2831 = BotaoPressionado bg   tema.tres:44
+  #25252a = BarraTrilho bg        tema.tres:76
+  #1e1e23 = BarraTrilho borda     tema.tres:81
+  #62606a = BarraPegadorDestaque  tema.tres:100 (pino, contornos de zona/slot; fundo da zona = mesma cor com alfa)
+  token ausente: #ffd24a (retangulo do alvo minimo, anotacao do mockup)
+  token ausente: #e8e6ef (texto), #b8b6c2 (texto secundario)
+  token ausente: 50% (botao de ataque e stick circulares; o tema so tem raio 2 de botao retangular)
+  Escala: 1 px logico = var(--k) px CSS, k INTEIRO (x2).
+*/
+:root { --k: 2; }
+body { margin: 0; padding: 20px; background: #25252a; color: #e8e6ef; font: 14px/1.4 system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p.leg { margin: 0 0 14px; max-width: 1100px; color: #b8b6c2; }
+.q { position: relative; width: calc(var(--k) * 320px); height: calc(var(--k) * 180px); outline: 1px solid #4b4855; }
+.q img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.e { position: absolute; box-sizing: border-box; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px); }
+.t { position: absolute; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); }
+.tr { position: absolute; right: calc((320 - var(--x)) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); }
+.t, .tr { font-size: 11px; line-height: 1.1; background: rgba(37, 37, 42, 0.88); color: #e8e6ef; padding: 1px 3px; white-space: nowrap; }
+.seg { border: 1px dotted #b8b6c2; }
+.zona { border: 2px dashed #62606a; background: rgba(98, 96, 106, 0.25); }
+.base { border-radius: 50%; background: #2a2831; border: 2px solid #4b4855; opacity: 0.45; }
+.pino { border-radius: 50%; background: #62606a; border: 2px solid #4b4855; opacity: 0.55; }
+.atq { border-radius: 50%; background: #3c3a44; border: 2px solid #4b4855; color: #e8e6ef; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+.slot { border: 2px dashed #62606a; }
+.pausa { background: #3c3a44; border: 2px solid #4b4855; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+.min { border: 2px dashed #ffd24a; }
+ul { margin: 14px 0 0; padding-left: 20px; max-width: 1100px; color: #b8b6c2; }
+.sw { display: inline-block; width: 14px; height: 10px; border: 2px dashed #ffd24a; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Luta em paisagem - canhoto (layout espelhado)</h1>
+<p class="leg">Mesmo layout do stick flutuante espelhado na horizontal: stick a direita, ataque e slot a esquerda. Quadro 320x180 logicos, escala x2. O fundo (captura do ringue) NAO espelha.</p>
+
+<div class="q">
+  <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Captura do ringue em 320x180 (nao espelhada)">
+
+  <!-- area segura de referencia (insets de safe-area.html: 24 laterais, 12 embaixo) -->
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- zona do stick flutuante, espelhada; recortada na borda do ringue (x 238) -->
+  <div class="e zona" style="--x:242;--y:50;--w:54;--h:119"></div>
+  <div class="t" style="--x:244;--y:52">zona do stick</div>
+  <div class="e base" style="--x:252;--y:118;--w:40;--h:40"></div>
+  <div class="e pino" style="--x:264;--y:130;--w:16;--h:16"></div>
+  <div class="e min" style="--x:260;--y:126;--w:24;--h:24"></div>
+  <div class="tr" style="--x:296;--y:158">alvo min 24x24 (48 dp)</div>
+
+  <!-- ataque (esquerda) -->
+  <div class="e atq" style="--x:24;--y:140;--w:28;--h:28">ataque</div>
+  <div class="e min" style="--x:26;--y:142;--w:24;--h:24"></div>
+  <div class="t" style="--x:24;--y:169">alvo min 24x24 (48 dp)</div>
+
+  <!-- slot reservado -->
+  <div class="e slot" style="--x:58;--y:112;--w:24;--h:24"></div>
+  <div class="t" style="--x:58;--y:138">esquiva (futuro)</div>
+
+  <!-- pausa: continua no topo, no mesmo lugar (espelhar cairia sobre o HUD de apostas) -->
+  <div class="e pausa" style="--x:254;--y:4;--w:16;--h:16">II</div>
+  <div class="e min" style="--x:255;--y:5;--w:14;--h:14"></div>
+  <div class="tr" style="--x:252;--y:6">pausa 14x14 (28 pt)</div>
+</div>
+
+<ul>
+  <li><span class="sw"></span> retangulo tracejado amarelo = alvo minimo em px logicos x2: 24x24 (48 dp) nos controles frequentes, 14x14 (28 pt) na pausa.</li>
+  <li>Espelhamento por ancoras de lado: x' = 320 - x - largura. Separacao slot-ataque: 6 px logicos (minimo 4).</li>
+  <li>A pausa nao espelha: x 16-48 cairia sobre o HUD de apostas (0-68 x 0-48). O contador (280-312 x 8-36) tambem fica onde esta.</li>
+  <li>Zona do stick a direita recortada em x 242-296 para nao cobrir o ringue (borda direita ~238).</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Resolucao logica - 320x180 x candidata 480x270</title>
+<style>
+/*
+  Cores do tema.tres (Color(r,g,b) x255 -> hex):
+  #3c3a44 = BotaoNormal bg        tema.tres:8
+  #4b4855 = BotaoNormal borda     tema.tres:13
+  #25252a = BarraTrilho bg        tema.tres:76
+  #1e1e23 = BarraTrilho borda     tema.tres:81
+  #62606a = BarraPegadorDestaque  tema.tres:100
+  token ausente: #ffd24a (retangulo do alvo minimo, anotacao do mockup)
+  token ausente: #e8e6ef (texto), #b8b6c2 (texto secundario)
+  token ausente: #ffffff (linha do ringue desenhado na candidata; vem da captura, nao do tema)
+  Escala do jogo: INTEIRA. A FIGURA (janela + quadro) e reduzida a 40% so para caber; reducao da ilustracao, nao fator do jogo.
+*/
+body { margin: 0; padding: 20px; background: #25252a; color: #e8e6ef; font: 14px/1.4 system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p.leg { margin: 0 0 14px; max-width: 1100px; color: #b8b6c2; }
+.linha { display: flex; gap: 24px; align-items: flex-start; }
+.col h2 { font-size: 14px; margin: 0 0 6px; }
+.fig { overflow: hidden; }
+.esc { transform: scale(0.4); transform-origin: 0 0; }
+.dev { position: relative; width: 844px; background: #1e1e23; }
+.q { position: absolute; width: calc(var(--k) * 320px); height: calc(var(--k) * 180px); outline: 2px solid #62606a; }
+.q img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.e { position: absolute; box-sizing: border-box; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px); }
+.min { border: 4px dashed #ffd24a; }
+.bar { position: absolute; background: #3c3a44; opacity: 0.6; color: #e8e6ef; font-size: 28px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.rot { position: absolute; background: rgba(37, 37, 42, 0.9); color: #e8e6ef; font-size: 30px; padding: 2px 8px; left: 8px; bottom: 8px; }
+.cand { background: #3c3a44; }
+.hud { background: #25252a; border: 2px solid #4b4855; }
+.anel { border-radius: 50%; border: 3px solid #ffffff; }
+table { border-collapse: collapse; margin-top: 18px; }
+td, th { border: 1px solid #4b4855; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Resolucao logica: 320x180 em tres alturas de janela x candidata 480x270</h1>
+<p class="leg">Celular em paisagem, largura 844 px CSS. Para 320x180 o maior fator inteiro e x2 nas tres alturas; o que sobra vira barra. O retangulo tracejado amarelo e o alvo minimo de 48 dp desenhado na escala real: 24x24 px logicos em x2, 48x48 px logicos na candidata 480x270 (x1).</p>
+
+<div class="linha">
+  <div class="col">
+    <h2>Altura 360 - 320x180, x2</h2>
+    <div class="fig" style="width:338px;height:144px"><div class="esc"><div class="dev" style="height:360px">
+      <div class="q" style="--k:2;left:102px;top:0">
+        <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Ringue x2, altura 360">
+        <div class="e min" style="--x:270;--y:142;--w:24;--h:24"></div>
+        <div class="rot">x2 - alvo 24x24</div>
+      </div>
+      <div class="bar" style="left:0;top:0;width:102px;height:360px">102</div>
+      <div class="bar" style="right:0;top:0;width:102px;height:360px">102</div>
+    </div></div></div>
+  </div>
+
+  <div class="col">
+    <h2>Altura 390 - 320x180, x2</h2>
+    <div class="fig" style="width:338px;height:156px"><div class="esc"><div class="dev" style="height:390px">
+      <div class="q" style="--k:2;left:102px;top:15px">
+        <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Ringue x2, altura 390">
+        <div class="e min" style="--x:270;--y:142;--w:24;--h:24"></div>
+        <div class="rot">x2 - alvo 24x24</div>
+      </div>
+      <div class="bar" style="left:0;top:0;width:102px;height:390px">102</div>
+      <div class="bar" style="right:0;top:0;width:102px;height:390px">102</div>
+      <div class="bar" style="left:102px;top:0;width:640px;height:15px;font-size:12px">15</div>
+      <div class="bar" style="left:102px;bottom:0;width:640px;height:15px;font-size:12px">15</div>
+    </div></div></div>
+  </div>
+
+  <div class="col">
+    <h2>Altura 430 - 320x180, x2</h2>
+    <div class="fig" style="width:338px;height:172px"><div class="esc"><div class="dev" style="height:430px">
+      <div class="q" style="--k:2;left:102px;top:35px">
+        <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Ringue x2, altura 430">
+        <div class="e min" style="--x:270;--y:142;--w:24;--h:24"></div>
+        <div class="rot">x2 - alvo 24x24</div>
+      </div>
+      <div class="bar" style="left:0;top:0;width:102px;height:430px">102</div>
+      <div class="bar" style="right:0;top:0;width:102px;height:430px">102</div>
+      <div class="bar" style="left:102px;top:0;width:640px;height:35px;font-size:20px">35</div>
+      <div class="bar" style="left:102px;bottom:0;width:640px;height:35px;font-size:20px">35</div>
+    </div></div></div>
+  </div>
+</div>
+
+<div class="linha" style="margin-top:28px">
+  <div class="col">
+    <h2>Altura 390 - candidata 480x270, x1 (esquematico, sem captura nativa)</h2>
+    <div class="fig" style="width:338px;height:156px"><div class="esc"><div class="dev" style="height:390px">
+      <div class="q cand" style="--k:1;left:182px;top:60px;width:480px;height:270px">
+        <div class="e hud" style="--x:0;--y:0;--w:102;--h:72"></div>
+        <div class="e hud" style="--x:420;--y:12;--w:48;--h:42"></div>
+        <div class="e anel" style="--x:138;--y:21;--w:219;--h:219"></div>
+        <div class="e min" style="--x:396;--y:204;--w:48;--h:48"></div>
+        <div class="rot">x1 - alvo 48x48</div>
+      </div>
+      <div class="bar" style="left:0;top:0;width:182px;height:390px">182</div>
+      <div class="bar" style="right:0;top:0;width:182px;height:390px">182</div>
+      <div class="bar" style="left:182px;top:0;width:480px;height:60px">60</div>
+      <div class="bar" style="left:182px;bottom:0;width:480px;height:60px">60</div>
+    </div></div></div>
+  </div>
+
+  <div class="col">
+    <table>
+      <tr><th>Janela (altura px CSS)</th><th>Quadro</th><th>k inteiro</th><th>Alvo 48 dp em px logicos</th><th>Barras (vertical / lateral)</th></tr>
+      <tr><td>360</td><td>320x180</td><td>2</td><td>24</td><td>0 / 102+102</td></tr>
+      <tr><td>390</td><td>320x180</td><td>2</td><td>24</td><td>15+15 / 102+102</td></tr>
+      <tr><td>430</td><td>320x180</td><td>2</td><td>24</td><td>35+35 / 102+102</td></tr>
+      <tr><td>390</td><td>480x270</td><td>1</td><td>48</td><td>60+60 / 182+182</td></tr>
+    </table>
+    <p class="leg" style="margin-top:12px">Resolucao logica maior (480x270) nao ganha espaco para os controles no celular: o k cai para 1 e o alvo minimo passa a 48 px logicos, o dobro. Candidata desenhada so como esquema proporcional (HUD, ringue, alvo); a captura nativa so existe em 320x180.</p>
+  </div>
+</div>
+</body>
+</html>
