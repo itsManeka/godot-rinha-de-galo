@@ -1,0 +1,87 @@
+# 0007 — Esquema de toque da luta: stick flutuante ou fixo, ataque a direita, espelho para canhoto
+
+- **Status:** aceito
+- **Data:** 2026-12-01
+- **Decisores:** itsManeka + Claude
+
+## Contexto
+
+A luta hoje so roda no teclado (`ui_left`/`ui_right`/`ui_up`/`ui_down` para mover, `ataque` para atacar). Levar a
+luta ao celular e ao navegador exige um esquema de toque que mantenha o mesmo modelo de entrada: o movimento e
+digital (oito direcoes, o vetor e normalizado em `jogador/Jogador.gd:83-84`), e o ataque e um botao proprio.
+
+Restricoes que moldam a decisao:
+
+- O consumidor do movimento e o ataque (`jogador/Jogador.gd:83-98`) le as acoes de input e nao precisa saber de toque.
+- A tela e 320x180 logicos em escala inteira x2 no celular, em paisagem ([ADR 0006](0006-orientacao-e-resolucao-logica.md)).
+  Os controles precisam caber nas faixas seguras e nao cobrir o ringue.
+- O alvo minimo de toque e 48 dp, que vira 24x24 px logicos em x2, com 8 dp (4 px logicos) de separacao.
+- Esquiva e golpe carregado sao acoes futuras; o layout precisa reservar espaco para elas sem refazer a tela.
+- Canhotos precisam de uma forma de inverter o layout, e o playtest no aparelho decide o padrao de movimento.
+
+A pesquisa de controles de toque em luta top-down (`knowledge-base/game-design/controles-de-toque-em-luta-top-down.md`,
+na raiz do workspace) embasa os numeros e as alternativas aqui descritas.
+
+Os mockups de referencia estao em [luta-flutuante.png](../design/tela-e-controles/png/luta-flutuante.png),
+[luta-fixo.png](../design/tela-e-controles/png/luta-fixo.png) e [luta-canhoto.png](../design/tela-e-controles/png/luta-canhoto.png).
+A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../design/tela-e-controles/entrada-f682-f683.md).
+
+## Decisao
+
+1. **Movimento: dois modos alternaveis nas opcoes.**
+   - **Stick flutuante:** surge onde o polegar esquerdo pousa, numa zona a esquerda da tela. Enquanto ninguem toca, a
+     base fica visivel em baixa opacidade, para indicar onde o stick aparece.
+   - **Stick fixo:** base no canto inferior esquerdo, sempre visivel.
+   - O padrao e decidido jogando no aparelho. **Padrao provisorio: flutuante.** Ate o playtest no aparelho, a
+     implementacao entrega os dois modos e o flutuante como padrao.
+2. **Direcao digital.** O stick nao e analogico para o jogo: ele decide entre **parado** e **um de 8 setores de 45
+   graus**. A implementacao usa zona morta radial e histerese na borda dos setores, para que o dedo parado na fronteira
+   nao alterne entre duas direcoes.
+   - **Zona morta: valor inicial a calibrar no playtest.** Nenhum numero deste ADR e o valor final; ele sai do
+     playtest no aparelho e fica registrado no codigo da camada de toque.
+3. **Ataque: botao visivel no canto inferior direito**, dentro da area segura do [ADR 0006](0006-orientacao-e-resolucao-logica.md),
+   com alvo minimo de **24x24 px logicos (48 dp)**. Golpe carregado (futuro) e **segurar o botao de ataque**, sem slot novo.
+4. **Esquiva (futuro): configuravel nas opcoes entre dois formatos:**
+   - **slot** de 24x24 px logicos acima e a esquerda do ataque, a 6 px logicos de distancia; ou
+   - **gesto**.
+   A area do slot fica reservada no layout nos dois casos, para que nenhuma outra UI ocupe esse espaco.
+5. **Canhoto: opcao salva, liga/desliga.** Quando ligada, espelha o layout: stick a direita, ataque e esquiva a esquerda.
+   **A pausa nao espelha**: ela continua no topo, no mesmo lugar, porque na esquerda cairia sobre o HUD de apostas.
+6. **Pausa: no topo**, com alvo minimo de **14x14 px logicos (28 pt)**.
+7. **Injecao de entrada.** A camada de toque so pressiona e solta as acoes `ui_left`, `ui_right`, `ui_up`, `ui_down`
+   e `ataque`. O consumidor em `jogador/Jogador.gd:83-98` permanece sem mudanca. Uma acao ja pressionada pelo teclado
+   ou pelo controle fisico nunca e assumida nem solta pela camada de toque.
+8. **Multitoque.**
+   - Um dedo por zona: o stick acompanha o id do proprio toque, e o ataque aceita outro dedo ao mesmo tempo.
+   - Dedo extra numa zona ja ocupada e ignorado.
+   - Pausa, perda de foco e fim da luta soltam todas as acoes.
+9. **Visibilidade.** Os controles de toque so aparecem em dispositivo de toque, depois de um toque real, ou com a flag
+   de debug ligada. Teclado e controle fisico nao mostram os controles.
+
+## Consequencias
+
+- **Positivas:** o movimento continua no mesmo contrato digital do teclado, sem mudar o consumidor; o layout reserva
+  o espaco das acoes futuras; o canhoto e atendido com uma opcao, sem editor de layout; o padrao so muda depois do
+  playtest, sem refazer a tela.
+- **Negativas / trade-offs:** dois modos de movimento exigem dois layouts testados; o espelho precisa ancorar os
+  controles por lado para nao quebrar a pausa; a zona morta so tem valor real depois do playtest.
+- **Riscos aceitos:**
+  - Os valores de zona morta, histerese e tamanho do stick sao iniciais e saem do playtest no aparelho.
+  - A faixa de altura da janela (360-430 px CSS) e uma suposicao herdada do [ADR 0006](0006-orientacao-e-resolucao-logica.md).
+  - Sem fonte primaria para o posicionamento de esquiva em luta mobile; a posicao do slot e uma inferencia de layout.
+- **Implementacao derivada:** a camada de toque segue este ADR; a escala e a area segura seguem o [ADR 0006](0006-orientacao-e-resolucao-logica.md).
+  Os nomes dos modos nas opcoes sao de apresentacao e podem mudar sem alterar a decisao.
+
+## Alternativas consideradas
+
+- **So stick fixo:** descartado como padrao provisorio. O polegar sempre volta ao mesmo lugar, o que e previsivel, mas
+  exige acertar o centro sem olhar e nao aproveita a area de toque quando ninguem toca. Continua disponivel como modo
+  alternavel.
+- **So stick flutuante, sem opcao:** descartado. Com o dono decidindo entre os dois modos, a escolha fica nas opcoes e
+  o padrao sai do playtest.
+- **Stick analogico (radial escalado):** descartado. O movimento do jogo e digital; a escala analogica nao muda o
+  resultado e aumenta o custo de calibracao.
+- **Pausa espelhada no canhoto:** descartada. Cairia sobre o HUD de apostas no canto superior esquerdo.
+- **Esquiva com botao proprio sempre visivel:** descartada como unico formato. Com a opcao de gesto, o jogador escolhe
+  o formato que prefere, e a area do slot fica reservada nos dois casos.
+- **Golpe carregado com slot proprio:** descartado. Segurar o botao de ataque ja cobre o caso e nao ocupa espaco novo.

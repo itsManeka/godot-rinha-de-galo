@@ -10,3 +10,4 @@ Uma decisao por arquivo (`NNNN-titulo.md`), com contexto, decisao, consequencias
 | [0004](0004-oraculo-de-jogo-em-3-camadas.md) | Gate de "pronto" em 3 camadas (GUT, smoke/bot, dono joga) | aceito |
 | [0005](0005-eventos-por-atualizacao-como-dados.md) | Eventos por atualizacao como pacotes de dados | aceito |
 | [0006](0006-orientacao-e-resolucao-logica.md) | Paisagem, 320x180 logicos em escala inteira (x2 no celular); UI independente do mundo | aceito |
+| [0007](0007-esquema-de-toque-da-luta.md) | Toque da luta: stick flutuante/fixo alternavel, ataque a direita, espelho para canhoto | aceito |
