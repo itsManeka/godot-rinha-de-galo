@@ -177,6 +177,8 @@ func test_aviario_melhorar_sem_galo_selecionado_nao_gasta_racao() -> void:
 	add_child_autofree(aviario)
 	aviario.galo_selecionado = null
 	aviario._on_Melhorar_button_down()
+	var erros: Array = gut.error_tracker.get_errors_for_test()
+	assert_eq(erros.size(), 0, "sem erro de engine ao melhorar sem galo")
 	assert_eq(Dados.qtd_racao_especial, 3, "racao intacta sem galo selecionado")
 	var label: Label = aviario.get_node("Quantidade") as Label
 	assert_eq(label.text, "Quantidade: 3", "label segue com a racao 3")
