@@ -48,7 +48,7 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
    sorteia ou fixa a seed no `_ready`) e de `GameState`. Registrada antes de `Global`, a seed seria sobrescrita. Regra
    geral: depois de todas as autoloads que o `project.godot` da copia ja tem.
 
-   `Global.aplicar_semente` (e nao `seed()` puro) fixa tambem o `Global.rng_plateia` (RNG das apostas da plateia, f642),
+   `Global.aplicar_semente` (e nao `seed()` puro) fixa tambem o `Global.rng_plateia` (RNG separado das apostas da plateia),
    que senao seria sorteado a cada rodada. Efeito no comparador: nenhum campo da categoria 1 depende da plateia; o
    `pote_final`, o `pote_usado` dos ganhos e os PNGs dos `Ringue_*`/`LutaConcluida_*` (categoria 2 e telas
    registradas) passam a se repetir entre rodadas, mas nao voltam a bater com a 3.6, que nao tinha RNG separado. O
