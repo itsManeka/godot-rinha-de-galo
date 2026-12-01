@@ -172,9 +172,10 @@ func _prints() -> void:
 	get_tree().current_scene._on_GridGalos_selecionou(Dados.get_galos()[0])
 	await _foto("Aviario")
 
-	# ReiDosGalos (campeao 0: _ready chama proximo_campeao a partir de -1)
+	# ReiDosGalos (campeao 0, como a 3.6): o _ready so le o campeao (#7), entao o avanco vem antes de abrir a cena
 	_estado(Global.tipo_luta.REI_DOS_GALOS)
 	Global.reseta_campeao()
+	Global.proximo_campeao()
 	await _abre("res://menus/ReiDosGalos.tscn")
 	await _foto("ReiDosGalos")
 	medidas["campeao_reidosgalos"] = Global.get_campeao()
