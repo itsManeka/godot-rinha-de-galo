@@ -15,8 +15,10 @@ online assincrono.
 
 - **Luta:** mover, atacar e empurrar (`forca - resistencia`); ring-out perde; rinha tem 60 s e empate. IA e uma
   maquina de estados aleatoria igual para todas as racas. So teclado.
-- **Apostas:** decorativas. A plateia enche um pote sozinha; o jogador leva 25% (vitoria), 10% (empate) ou nada.
-  Entrada de R$ 20.
+- **Apostas:** decorativas. A plateia enche um pote sozinha e aposta no favorito (quem apanhou menos ate o momento:
+  2/3 nele, 1/3 na zebra; placar empatado, 50/50); o jogador leva 25% (vitoria), 10% (empate) ou nada. Entrada de
+  R$ 20. O sorteio da plateia usa um RNG proprio no `Global`, que continua entre as lutas e e reproduzivel com a seed
+  de debug.
 - **Rei dos Galos:** 5 campeoes em sequencia (Wendel, Viniboy, Wilk, Maneka, Laerte) com os galos especiais; R$ 5000.
 - **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes so em build debug
   (em release o campo e o botao de cheat nem aparecem).

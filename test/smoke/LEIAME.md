@@ -7,7 +7,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 
 | Roteiro | Fluxo |
 |---|---|
-| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space`, seta) -> resultado |
+| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x5, seta) -> resultado |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 
 Convencoes: viewport `[640, 360]` (clique = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de

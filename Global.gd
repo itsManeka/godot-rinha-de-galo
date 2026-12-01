@@ -19,13 +19,26 @@ var galo_inimigo: Galo = null
 var tipo_luta_iniciado: Variant = null
 var campeao: int = -1
 
+# Seed efetiva do boot (decidida ou sorteada).
+var semente_rng: int = 0
+
+# RNG da plateia (f642): vive no Global para a sequencia continuar entre lutas; o Ringue so a usa, sem consumir a RNG global.
+var rng_plateia: RandomNumberGenerator = RandomNumberGenerator.new()
+
 func _ready() -> void:
-	var semente: Variant = SeedSource.decide(SeedSource.read_raw(), OS.is_debug_build())
+	aplicar_semente(SeedSource.decide(SeedSource.read_raw(), OS.is_debug_build()))
+
+# Em runtime so o _ready chama: recriar rng_plateia reinicia a sequencia da plateia (os testes chamam direto).
+func aplicar_semente(semente: Variant) -> void:
 	if semente == null:
 		randomize()
+		semente_rng = randi()
 	else:
 		var valor_semente: int = semente
 		seed(valor_semente)
+		semente_rng = valor_semente
+	rng_plateia = RandomNumberGenerator.new()
+	rng_plateia.seed = semente_rng
 
 func set_dados_luta(resultado_: Variant, aposta: float) -> void:
 	resultado_luta = resultado_

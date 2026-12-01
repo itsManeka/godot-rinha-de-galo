@@ -6,15 +6,22 @@ extends GutTest
 const CENA_RINGUE := "res://Ringue.tscn"
 
 var _galo_anterior: Galo = null
+var _semente_anterior: int = 0
+var _rng_plateia_anterior: RandomNumberGenerator = null
 
 
 func before_each() -> void:
 	_galo_anterior = Global.get_galo_selecionado()
+	_semente_anterior = Global.semente_rng
+	_rng_plateia_anterior = Global.rng_plateia
 	Global.set_galo_selecionado(GaloManager.catalogo[0])
 
 
 func after_each() -> void:
 	Global.set_galo_selecionado(_galo_anterior)
+	Global.semente_rng = _semente_anterior
+	Global.rng_plateia = _rng_plateia_anterior
+	randomize()
 
 
 func _ringue() -> Ringue:
@@ -76,14 +83,31 @@ func test_C128_zero_a_zero_no_ringue_e_cinquenta_cinquenta() -> void:
 
 
 func test_C129_rng_nao_injetada_herda_a_seed_global() -> void:
-	seed(777)
+	Global.aplicar_semente(777)
+	var referencia := RandomNumberGenerator.new()
+	referencia.seed = 777
+	var esperado: Array[String] = []
+	for i in 6:
+		esperado.append("GALO" if ApostaPlateia.lado(0, 0, referencia) == ApostaPlateia.Lado.GALO else "ADV")
 	var ringue_a: Ringue = _ringue_com_rng(null)
-	var seed_a: int = ringue_a.rng.seed
+	assert_same(ringue_a.rng, Global.rng_plateia, "Ringue A usa o rng da plateia do Global")
 	var lados_a: String = _lados(ringue_a, 3)
-	seed(777)
 	var ringue_b: Ringue = _ringue_com_rng(null)
-	assert_eq(ringue_b.rng.seed, seed_a, "mesma seed global gera a mesma rng.seed no Ringue")
-	assert_eq(_lados(ringue_b, 3), lados_a, "mesma seed global gera a mesma sequencia de lados")
+	assert_same(ringue_b.rng, Global.rng_plateia, "Ringue B usa o rng da plateia do Global")
+	var lados_b: String = _lados(ringue_b, 3)
+	assert_eq(lados_a + "," + lados_b, ",".join(PackedStringArray(esperado)), "A+B continuam a sequencia da seed 777 (6 sorteios)")
+	assert_eq(lados_b, ",".join(PackedStringArray(esperado.slice(3, 6))), "B vem dos sorteios 4-6, nao reinicia")
+
+
+func test_C131_ready_do_ringue_nao_consome_a_rng_global() -> void:
+	# Referencia: Ringue com rng injetada (o _ready dos filhos pode sortear; o ramo rng == null nao pode somar nada).
+	# Pressupoe que os filhos consomem a RNG global na mesma ordem nos dois ramos (mesma cena, mesmo `seed`).
+	seed(4242)
+	_ringue_com_rng(_rng_fixa())
+	var esperado: int = randi()
+	seed(4242)
+	_ringue_com_rng(null)
+	assert_eq(randi(), esperado, "o _ready do Ringue nao consome a RNG global")
 
 
 func test_C130_rng_injetada_nao_e_sobrescrita_pelo_ready() -> void:

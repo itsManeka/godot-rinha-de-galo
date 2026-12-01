@@ -29,9 +29,8 @@ var rng: RandomNumberGenerator = null
 
 func _ready() -> void:
 	if rng == null:
-		# Herda a seed global (smoke `?seed=N` reproduzivel); teste injeta um rng com seed fixa
-		rng = RandomNumberGenerator.new()
-		rng.seed = randi()
+		# RNG da plateia do Global: continua entre lutas e e reproduzivel com `?seed=N`, sem consumir a RNG global; teste injeta um rng com seed fixa
+		rng = Global.rng_plateia
 	if balanceamento == null:
 		balanceamento = Balanceamento.padrao()
 	tempo = balanceamento.tempo_rinha
@@ -126,6 +125,7 @@ func _on_TimerAposta_timeout() -> void:
 	var b: Balanceamento = balanceamento
 	timer_aposta.wait_time = randf_range(b.intervalo_aposta_min, b.intervalo_aposta_max)
 
+	# Intervalo e valor seguem na RNG global; so o lado da aposta usa `rng` (reproduzivel pela rng da plateia)
 	var valor: float = randf_range(b.aposta_plateia_min, b.aposta_plateia_max)
 	if ApostaPlateia.lado(ataques_recebidos_jogador, ataques_recebidos_inimigo, rng) == ApostaPlateia.Lado.GALO:
 		aposta.adiciona_aposta_galo(valor)
