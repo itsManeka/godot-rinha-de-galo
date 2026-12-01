@@ -9,3 +9,4 @@ Uma decisao por arquivo (`NNNN-titulo.md`), com contexto, decisao, consequencias
 | [0003](0003-escopo-do-multiplayer.md) | Multiplayer = versus local + online assincrono; sem tempo real | aceito |
 | [0004](0004-oraculo-de-jogo-em-3-camadas.md) | Gate de "pronto" em 3 camadas (GUT, smoke/bot, dono joga) | aceito |
 | [0005](0005-eventos-por-atualizacao-como-dados.md) | Eventos por atualizacao como pacotes de dados | aceito |
+| [0006](0006-orientacao-e-resolucao-logica.md) | Paisagem, 320x180 logicos em escala inteira (x2 no celular); UI independente do mundo | aceito |
