@@ -55,7 +55,7 @@ env `GODOT_PATH`.
 
 | Epic | Conteudo | Por que nesta posicao | Estado |
 |---|---|---|---|
-| E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | planejado |
+| E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | concluido |
 | E2. Mobile, tela, prova do 3D e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; **prova visual de 3D low-poly renderizado como pixel art** contra o sprite 2D girado (modelo por codigo no Godot ou Blender em batch), decidida pelo dono por imagem e em celular real, vira ADR de direcao visual; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular e fixa a dimensao da luta antes do E3 | planejado |
 | E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (hitbox no frame de impacto); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres` | A diversao nasce aqui | planejado |
 | E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch** | Fecha o nucleo offline e mede retorno | planejado |
@@ -67,6 +67,12 @@ env `GODOT_PATH`.
 | E10. Online — conta e rotina | Via ChumGames: login, save na nuvem, ranking, desafio diario, calendario de eventos pelo servidor, validacao de economia | Rotina diaria; depende de epic no ChumGames | planejado |
 | E11. Online — competicao | PvP assincrono (galo defende pela IA de temperamento), temporadas, apostas sociais na luta do dia | Competicao sem tempo real | planejado |
 | E12. Versus local | 2 jogadores no mesmo teclado/controle; tela dividida de toque no celular | Barato depois do `Controlador` do E3; pode subir na ordem | planejado |
+
+**Estado do E1 (fechamento):** entregou a migracao para 4.7.2, o oraculo `final` (GUT, export web, smoke dos roteiros
+`rinha`, `rei-dos-galos` e `loja`), o save em `user://` e as correcoes da jam. Fecha no merge do PR do epic: #4, #5, #7,
+#8, #9, #10, #11, #12, #13, #14 e #15. Pendentes: #17 (toque, E2); #6 (acerto por frame) e #18 (inimigo sem reacao),
+E3; #16 (economia), E4; #19 (export binario perde offset do PainelGalo) e #20 (comparador de paridade), sem epic
+definido ainda.
 
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma `/feature` so de dados e arte no formato do E5. Evento
 que pede codigo novo vira issue do sistema de eventos.
