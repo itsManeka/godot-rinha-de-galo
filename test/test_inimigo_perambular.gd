@@ -8,6 +8,12 @@ const SEMENTE := 42
 const DELTA := 1.0 / 60.0
 const EPSILON := 0.01
 
+var _limiar_original: float = Balanceamento.padrao().perambular_chegada
+
+
+func after_each() -> void:
+	Balanceamento.padrao().perambular_chegada = _limiar_original
+
 
 func _limiar() -> float:
 	return Balanceamento.padrao().perambular_chegada
@@ -57,12 +63,9 @@ func test_C125_longe_do_limiar_mantem_destino_e_timer_parado() -> void:
 
 func test_C126_limiar_lido_do_balanceamento_e_nao_de_literal() -> void:
 	var bal: Balanceamento = Balanceamento.padrao()
-	var original: float = bal.perambular_chegada
 	bal.perambular_chegada = 50.0
 	var destino: Vector2 = Vector2(120.0, 100.0)
 	var inimigo: Inimigo = _inimigo_perambulando(Vector2(100.0, 100.0), destino)
 	seed(SEMENTE)
 	inimigo._physics_process(DELTA)
-	bal.perambular_chegada = original
 	assert_ne(inimigo.destino_perambular, destino, "a 20 px com limiar 50 do Balanceamento o destino trocou")
-	assert_eq(bal.perambular_chegada, original, "limiar do Balanceamento restaurado")

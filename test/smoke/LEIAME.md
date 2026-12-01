@@ -25,6 +25,10 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `resultado-rinha`
 - `luta-rei-inicio`
 
+No `game-smoke` (web, `?seed=42`) os mesmos prints de luta tambem nao se repetem entre rodadas: a posicao dos galos
+no instante do print depende do timing do navegador (o inimigo perambula desde o inicio da luta). Compare a luta pelo
+estado da ponte (`fase`, `ataques`, `resultado`, `dinheiro`), nao pelo PNG.
+
 ## Diferencas esperadas contra a ancora `4754c25` (textos e cheats)
 
 Depois da ancora, os textos de algumas telas foram corrigidos; contra `--ref=4754c25` esses prints diferem so pelo texto:
