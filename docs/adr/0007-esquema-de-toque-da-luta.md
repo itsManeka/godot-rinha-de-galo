@@ -47,8 +47,10 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
    A area do slot fica reservada no layout nos dois casos, para que nenhuma outra UI ocupe esse espaco.
 5. **Canhoto: opcao salva, liga/desliga.** Quando ligada, espelha o layout: stick a direita, ataque e esquiva a esquerda.
    **A pausa nao espelha**: ela continua no topo, no mesmo lugar, porque na esquerda cairia sobre o HUD de apostas.
-6. **Pausa: no topo**, com area tocavel de **24x24 px logicos (48 dp)** em x 250-274, y 0-24 (6 px do contador
-   `Tempo`, que comeca em x 280); o icone fica menor (16x16) dentro da area.
+6. **Pausa: no topo, a esquerda do contador `Tempo`**, com area tocavel de **24x24 px logicos (48 dp)** a pelo menos
+   4 px logicos do contador; o icone fica menor (16x16) dentro da area. Nos mockups (contador na posicao atual, x 280)
+   a area fica em x 250-274, y 0-24; quando o contador for recuado para dentro da area segura (ADR 0006, decisao 6), a
+   pausa recua junto.
 7. **Injecao de entrada.** A camada de toque so pressiona e solta as acoes `ui_left`, `ui_right`, `ui_up`, `ui_down`
    e `ataque`. O consumidor em `jogador/Jogador.gd:83-98` permanece sem mudanca. Uma acao ja pressionada pelo teclado
    ou pelo controle fisico nunca e assumida nem solta pela camada de toque.
