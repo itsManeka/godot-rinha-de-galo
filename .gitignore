@@ -5,3 +5,5 @@
 # Saida de build (so o .gdignore e versionado, para o Godot nao importar o build)
 export/*
 !export/.gdignore
+# Blender: .blend intermediario nao e versionado
+tools/blender/*.blend
