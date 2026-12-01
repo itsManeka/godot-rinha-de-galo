@@ -1,20 +1,20 @@
-extends Node2D
+extends Resource
 
 class_name Galo
 
-export(Texture) var sprite
-export var tamanho = 1.0
-export var velocidade_maxima = 80
-export var forca = 100
-export var resistencia = 20
-export(String) var raca = ""
-export(String, MULTILINE) var descricao = ""
-export(bool) var especial = false
+@export var sprite: Texture2D
+@export var tamanho: float = 1.0
+@export var velocidade_maxima: int = 80
+@export var forca: int = 100
+@export var resistencia: int = 20
+@export var raca: String = ""
+@export_multiline var descricao: String = ""
+@export var especial: bool = false
 
-func get_sprite() -> Texture:
+func get_sprite() -> Texture2D:
 	return sprite
 
-func get_tamanho():
+func get_tamanho() -> float:
 	return tamanho
 
 func get_velocidade_maxima() -> int:
@@ -26,16 +26,17 @@ func get_forca() -> int:
 func get_resistencia() -> int:
 	return resistencia
 
-func get_raca():
+func get_raca() -> String:
 	return raca
 
-func get_descricao():
+func get_descricao() -> String:
 	return descricao
 
-func is_especial():
+func is_especial() -> bool:
 	return especial
 
-func aplica_racao():
-	velocidade_maxima += int(velocidade_maxima * 0.1)
-	forca += int(forca * 0.1)
-	resistencia += int(resistencia * 0.1)
+func aplica_racao() -> void:
+	var fator: float = Balanceamento.padrao().fator_racao
+	velocidade_maxima += int(velocidade_maxima * fator)
+	forca += int(forca * fator)
+	resistencia += int(resistencia * fator)

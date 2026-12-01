@@ -1,0 +1,16 @@
+{
+  "path": "index.html?seed=42",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "click": [244, 162] },
+    { "wait": 1500 },
+    { "expect": { "fase": "loja", "dinheiro": { "eq": 160 } }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "loja-aberta", "moving": false },
+    { "click": [402, 166] },
+    { "wait": 800 },
+    { "expect": { "fase": "loja", "dinheiro": { "eq": 60 } }, "timeout_ms": 3000 }
+  ]
+}

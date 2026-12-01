@@ -1,23 +1,52 @@
-extends Node2D
+extends Node
 
-func get_galo_aleatorio():
-	return get_child(randi() % get_child_count()).duplicate()
+# Catalogo de racas: um .tres por raca em dados/galos/ (7 normais, depois 5 especiais). Lista explicita de
+# preload (o export web lista `.tres.remap`, nao `.tres`). Cada getter devolve uma copia (duplicate) do catalogo.
+var catalogo: Array[Galo] = [
+	preload("res://dados/galos/rhode_island_red.tres"),
+	preload("res://dados/galos/indio_gigante.tres"),
+	preload("res://dados/galos/shamo.tres"),
+	preload("res://dados/galos/brahma.tres"),
+	preload("res://dados/galos/asil.tres"),
+	preload("res://dados/galos/plymouth_rock.tres"),
+	preload("res://dados/galos/american_game.tres"),
+	preload("res://dados/galos/hell_galo.tres"),
+	preload("res://dados/galos/e_galo.tres"),
+	preload("res://dados/galos/galo_sem_cabeca.tres"),
+	preload("res://dados/galos/galo_16_bits.tres"),
+	preload("res://dados/galos/galo_3d.tres"),
+]
 
-func get_galo_por_raca(raca):
-	for galo in get_children():
+
+# Sorteia um da lista e devolve uma copia; lista vazia devolve null (sem loop).
+static func _sortear(lista: Array[Galo]) -> Galo:
+	if lista.is_empty():
+		return null
+	return lista[randi() % lista.size()].duplicate() as Galo
+
+
+func _filtrar(especial: bool) -> Array[Galo]:
+	var filtrada: Array[Galo] = []
+	for galo: Galo in catalogo:
+		if galo.is_especial() == especial:
+			filtrada.append(galo)
+	return filtrada
+
+
+func get_galo_aleatorio() -> Galo:
+	return _sortear(catalogo)
+
+
+func get_galo_por_raca(raca: String) -> Galo:
+	for galo: Galo in catalogo:
 		if galo.get_raca() == raca:
-			return galo.duplicate()
+			return galo.duplicate() as Galo
+	return null
 
-func get_galo_aleatorio_normal():
-	var galo: Galo = null
-	while true:
-		galo = get_galo_aleatorio()
-		if !galo.is_especial():
-			return galo
 
-func get_galo_aleatorio_especial():
-	var galo: Galo = null
-	while true:
-		galo = get_galo_aleatorio()
-		if galo.is_especial():
-			return galo
+func get_galo_aleatorio_normal() -> Galo:
+	return _sortear(_filtrar(false))
+
+
+func get_galo_aleatorio_especial() -> Galo:
+	return _sortear(_filtrar(true))

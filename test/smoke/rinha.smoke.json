@@ -1,0 +1,66 @@
+{
+  "path": "index.html?seed=42",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "rinha-menu", "moving": false },
+    { "click": [360, 162] },
+    { "wait": 1500 },
+    {
+      "expect": {
+        "fase": "selecao",
+        "tipo_luta": "rinha",
+        "dinheiro": { "eq": 160 },
+        "galo": { "ne": "" }
+      },
+      "timeout_ms": 5000
+    },
+    { "shots": 2, "every": 300, "name": "rinha-selecao", "moving": false },
+    { "click": [558, 316] },
+    { "wait": 1500 },
+    { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "luta-rinha-inicio", "moving": false },
+    { "down": "Space" },
+    { "wait": 150 },
+    { "up": "Space" },
+    { "wait": 380 },
+    { "expect": { "jogador.ataques": { "gte": 1 } }, "timeout_ms": 3000 },
+    { "down": "Space" },
+    { "wait": 150 },
+    { "up": "Space" },
+    { "wait": 380 },
+    { "expect": { "jogador.ataques": { "gte": 2 } }, "timeout_ms": 3000 },
+    { "down": "Space" },
+    { "wait": 150 },
+    { "up": "Space" },
+    { "wait": 380 },
+    { "expect": { "jogador.ataques": { "gte": 3 } }, "timeout_ms": 3000 },
+    { "down": "Space" },
+    { "wait": 150 },
+    { "up": "Space" },
+    { "wait": 380 },
+    { "expect": { "jogador.ataques": { "gte": 4 } }, "timeout_ms": 3000 },
+    { "down": "Space" },
+    { "wait": 150 },
+    { "up": "Space" },
+    { "wait": 380 },
+    { "expect": { "jogador.ataques": { "gte": 5 } }, "timeout_ms": 3000 },
+    { "down": "ArrowRight" },
+    { "wait": 600 },
+    { "expect": { "jogador.x": { "gt": 110 } }, "timeout_ms": 3000 },
+    { "shots": 2, "every": 300, "name": "luta-rinha-seta", "moving": false },
+    { "wait": 65000 },
+    {
+      "expect": {
+        "fase": "resultado",
+        "tipo_luta": "rinha",
+        "resultado": { "ne": "" }
+      },
+      "timeout_ms": 70000
+    },
+    { "shots": 2, "every": 300, "name": "resultado-rinha", "moving": false },
+    { "up": "ArrowRight" }
+  ]
+}

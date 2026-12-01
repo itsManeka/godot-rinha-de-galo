@@ -1,16 +1,15 @@
 extends Control
 
-onready var painel_galo = $PainelGalo
-onready var sprite_personagem = $Personagem
-onready var sprite_galo = $Galo
-onready var nome = $Nome
+@onready var painel_galo: Panel = $PainelGalo
+@onready var sprite_personagem: Sprite2D = $Personagem
+@onready var sprite_galo: Sprite2D = $Galo
+@onready var nome: Label = $Nome
 
 var galo_inimigo : Galo = null
-var campeao = -1
+var campeao: int = -1
 
-func _ready():
-	Global.proximo_campeao()
-	
+func _ready() -> void:
+	# So leitura: o avanco do campeao ocorre antes de abrir esta cena (SelecionarGalo e Ringue)
 	campeao = Global.get_campeao()
 	galo_inimigo = Global.get_galo_campeao()
 	Global.set_galo_inimigo(galo_inimigo)
@@ -18,6 +17,7 @@ func _ready():
 	sprite_galo.texture = galo_inimigo.get_sprite()
 	painel_galo.preenche(galo_inimigo)
 	nome.text = Global.get_nome_campeao()
+	GameState.publicar(PonteEstado.FASE_REI)
 
-func _on_Lutar_button_down():
-	get_tree().change_scene("res://Ringue.tscn")
+func _on_Lutar_button_down() -> void:
+	get_tree().change_scene_to_file("res://Ringue.tscn")

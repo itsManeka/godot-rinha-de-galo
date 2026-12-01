@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/galos/galo_3d.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_script")
+sprite = ExtResource("2_sprite")
+velocidade_maxima = 85
+forca = 160
+resistencia = 45
+raca = "Galo 3D"
+descricao = "Um galo digno dos grandes modeladores 3D.
+Extremamente forte por ultrapassar as dimensões desse jogo.
+Não se sabe muita informação sobre esse galo."
+especial = true

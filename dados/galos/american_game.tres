@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/galos/galo_american_game.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_script")
+sprite = ExtResource("2_sprite")
+tamanho = 0.8
+velocidade_maxima = 90
+resistencia = 25
+raca = "American Game"
+descricao = "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos."

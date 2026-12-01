@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="Balanceamento" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Balanceamento.gd" id="1_bal"]
+
+[resource]
+script = ExtResource("1_bal")
+dinheiro_inicial = 160.0
+entrada_rinha = 20.0
+pote_inicial_esquerda = 20.0
+pote_inicial_direita = 20.0
+preco_galo = 200.0
+preco_galo_especial = 500.0
+preco_racao = 100.0
+fator_vitoria = 0.25
+fator_empate = 0.1
+premio_rei_dos_galos = 5000.0
+fator_racao = 0.1
+cheat_dinheiro = 500.0
+aposta_plateia_min = 2.0
+aposta_plateia_max = 20.0
+intervalo_aposta_min = 1.5
+intervalo_aposta_max = 3.5
+tempo_rinha = 60
+tempo_ko = 1.5
+aceleracao = 500.0
+friccao = 500.0
+freio_ao_ser_atacado = 200.0
+troca_de_estado_min = 0.2
+troca_de_estado_max = 0.7
+perambular_min = 0.5
+perambular_max = 4.0
+perambular_chegada = 3.0
+atacar = 0.1
+centro_ringue_x_min = 92.0
+centro_ringue_x_max = 225.0
+centro_ringue_y_min = 50.0
+centro_ringue_y_max = 125.0
