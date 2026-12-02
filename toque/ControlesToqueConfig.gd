@@ -1,0 +1,131 @@
+class_name ControlesToqueConfig
+extends RefCounted
+
+## Constantes e layout puro dos controles de toque da luta (ADR 0007 d1-d8, ADR 0008:58, ADR 0006 d6).
+## Fonte unica: nenhum script de cena guarda numero de tamanho, posicao ou separacao dos controles.
+## Funcoes puras (sem no, sem arvore): recebem os insets de `SafeArea` `{esq, topo, dir, base}` em px logicos
+## e devolvem `Rect2` em px logicos (quadro 320x180).
+
+enum ModoStick { FIXO, FLUTUANTE }
+
+## Quadro logico da UI (ADR 0006).
+const LOGICO: Vector2 = Vector2(320, 180)
+## Fator de escala em que o quadro logico vale 1 px logico = 2 px de janela (ADR 0006).
+const FATOR_PADRAO: float = 2.0
+## Alvo tocavel minimo em dp (ADR 0007 d3): 48 dp; em px logicos vale `48 dp / k` (ADR 0008:58).
+const ALVO_DP: float = 48.0
+## Alvo no fator padrao: 24 px logicos.
+const ALVO: float = ALVO_DP / FATOR_PADRAO
+## Separacao entre alvos e entre alvo e a borda da area segura: 4 px logicos = 8 dp (ADR 0007 d4).
+const SEPARACAO: float = 4.0
+## Distancia entre o slot reservado do E3 e o botao de ataque (ADR 0007 d4).
+const DISTANCIA_SLOT_ATAQUE: float = 6.0
+## Deslocamento do slot para a esquerda do ataque (o slot fica acima e a esquerda).
+const DESLOCAMENTO_SLOT_X: float = 12.0
+
+## Anel da luta (`Ringue.tscn`, AreaRingue): centro e raio.
+const ANEL_CENTRO: Vector2 = Vector2(160, 88)
+const ANEL_RAIO: float = 80.0
+## Faixa do indicador de Home: nenhum controle passa daqui (ADR 0006 d6).
+const LIMITE_HOME_Y: float = 168.0
+
+## Stick virtual (valores iniciais, calibragem no playtest: ADR 0007 d2).
+const DEADZONE_RATIO: float = 0.2
+const JOYSTICK_SIZE: float = ALVO
+const TIP_SIZE: float = ALVO / 2.0
+const CLAMPZONE_SIZE: float = ALVO / 2.0
+## Modo padrao do stick: flutuante (ADR 0007 d1).
+const MODO_PADRAO: ModoStick = ModoStick.FLUTUANTE
+## Canhoto desligado por padrao (ADR 0007 d5).
+const CANHOTO_PADRAO: bool = false
+
+
+## Alvo em px logicos para o fator de escala `fator` (`48 dp / k`). Fator invalido (<= 0) rende 0.
+static func alvo_para_fator(fator: float) -> float:
+	if fator <= 0.0:
+		return 0.0
+	return ALVO_DP / fator
+
+
+## Area segura em px logicos a partir dos insets.
+static func area_segura(insets: Dictionary) -> Rect2:
+	var esq: float = float(insets.get("esq", 0))
+	var topo: float = float(insets.get("topo", 0))
+	var dir: float = float(insets.get("dir", 0))
+	var base: float = float(insets.get("base", 0))
+	return Rect2(esq, topo, LOGICO.x - esq - dir, LOGICO.y - topo - base)
+
+
+## Linha inferior que os controles nao ultrapassam: fim da area segura, limitado ao indicador de Home.
+static func limite_inferior(insets: Dictionary) -> float:
+	var seguro: Rect2 = area_segura(insets)
+	return minf(seguro.end.y, LIMITE_HOME_Y)
+
+
+## Botao de ataque: canto inferior direito da area segura (destro).
+static func rect_ataque(insets: Dictionary) -> Rect2:
+	var seguro: Rect2 = area_segura(insets)
+	return Rect2(
+		seguro.end.x - SEPARACAO - ALVO,
+		limite_inferior(insets) - SEPARACAO - ALVO,
+		ALVO,
+		ALVO
+	)
+
+
+## Slot reservado e vazio do E3 (esquiva/golpe carregado): acima e a esquerda do ataque (destro).
+static func rect_slot_e3(insets: Dictionary) -> Rect2:
+	var ataque: Rect2 = rect_ataque(insets)
+	return Rect2(
+		ataque.position.x - DESLOCAMENTO_SLOT_X,
+		ataque.position.y - DISTANCIA_SLOT_ATAQUE - ALVO,
+		ALVO,
+		ALVO
+	)
+
+
+## Zona do stick: canto inferior esquerdo da area segura (destro).
+static func rect_stick(insets: Dictionary) -> Rect2:
+	var seguro: Rect2 = area_segura(insets)
+	return Rect2(
+		seguro.position.x + SEPARACAO,
+		limite_inferior(insets) - SEPARACAO - ALVO,
+		ALVO,
+		ALVO
+	)
+
+
+## Espelha `rect` em x dentro da area segura (canhoto). Y nao muda.
+static func espelhar(rect: Rect2, insets: Dictionary) -> Rect2:
+	var seguro: Rect2 = area_segura(insets)
+	var novo_x: float = seguro.position.x + seguro.end.x - rect.position.x - rect.size.x
+	return Rect2(novo_x, rect.position.y, rect.size.x, rect.size.y)
+
+
+## Layout completo `{stick, ataque, slot}` (`Rect2`). Canhoto: stick a direita, ataque e slot a esquerda.
+## A regiao da pausa nao entra aqui e nunca espelha (`Ringue.regiao_pausa()`).
+static func layout(insets: Dictionary, canhoto: bool = CANHOTO_PADRAO) -> Dictionary:
+	var stick: Rect2 = rect_stick(insets)
+	var ataque: Rect2 = rect_ataque(insets)
+	var slot: Rect2 = rect_slot_e3(insets)
+	if canhoto:
+		stick = espelhar(stick, insets)
+		ataque = espelhar(ataque, insets)
+		slot = espelhar(slot, insets)
+	return {"stick": stick, "ataque": ataque, "slot": slot}
+
+
+## True se `rect` toca o circulo do anel (distancia do ponto do rect mais proximo do centro < raio).
+static func intersecta_anel(rect: Rect2) -> bool:
+	var mais_perto: Vector2 = Vector2(
+		clampf(ANEL_CENTRO.x, rect.position.x, rect.end.x),
+		clampf(ANEL_CENTRO.y, rect.position.y, rect.end.y)
+	)
+	return mais_perto.distance_to(ANEL_CENTRO) < ANEL_RAIO
+
+
+## Menor distancia entre dois retangulos (0 se tocam ou se sobrepoem).
+static func distancia_entre(a: Rect2, b: Rect2) -> float:
+	var dx: float = maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
+	var dy: float = maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))
+	return Vector2(dx, dy).length()

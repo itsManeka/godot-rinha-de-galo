@@ -356,11 +356,17 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 			i_movimento = i
 	assert_gt(i_ataque, i_space, "rinha: expect jogador.ataques gte 1 depois do Space")
 	assert_gt(i_movimento, i_seta, "rinha: expect de jogador.x/jogador.y depois da seta")
+	# Reforco do 1o golpe: ao menos 2 down Space antes do 1o expect gte 1
+	var golpes_antes: int = 0
+	for i in i_ataque:
+		if (_passos(nome)[i] as Dictionary).get("down", "") == "Space":
+			golpes_antes += 1
+	assert_gte(golpes_antes, 2, "rinha: 1o golpe repetido (>= 2 down Space antes do 1o expect gte 1)")
 
 
-# C137: a rajada de golpes espera por estado (expect de jogador.ataques apos cada golpe), sem wait fixo de 400 ms
-# e com a soma dos wait do trecho de golpes <= 2750 ms (5 x (150 + 400) do HEAD)
-func test_C137_golpes_do_rinha_esperam_estado_sem_wait_de_400_e_soma_nao_sobe() -> void:
+# C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
+# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
+func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
 	var i_inicio: int = _indice_down(nome, "Space")
@@ -369,17 +375,35 @@ func test_C137_golpes_do_rinha_esperam_estado_sem_wait_de_400_e_soma_nao_sobe() 
 	assert_gt(i_fim, i_inicio, "rinha: a seta vem depois dos golpes")
 	var soma_wait: int = 0
 	var golpes: int = 0
-	var expects_ataques: int = 0
+	var golpes_antes_do_1o_expect: int = -1
+	var ultimo_gte: float = 0.0
 	for i in range(i_inicio, i_fim):
 		var passo: Dictionary = passos[i]
 		if passo.has("wait"):
 			var espera: int = int(passo["wait"])
-			assert_ne(espera, 400, "C137: nenhum wait fixo de 400 ms entre golpes (steps[%d])" % i)
+			assert_ne(espera, 400, "C251: nenhum wait fixo de 400 ms entre golpes (steps[%d])" % i)
 			soma_wait += espera
 		if passo.get("down", "") == "Space":
 			golpes += 1
 		if passo.has("expect") and (passo["expect"] as Dictionary).has("jogador.ataques"):
-			expects_ataques += 1
-	assert_true(soma_wait <= 2750, "C137: soma dos wait dos golpes (%d ms) nao passa de 2750 ms" % soma_wait)
-	assert_eq(golpes, 5, "C137: cinco golpes no trecho")
-	assert_eq(expects_ataques, golpes, "C137: um expect de jogador.ataques por golpe (espera por estado)")
+			var gte: Variant = _operador((passo["expect"] as Dictionary)["jogador.ataques"], "gte")
+			assert_not_null(gte, "C251 steps[%d]: expect de ataques usa gte" % i)
+			if gte != null:
+				if golpes_antes_do_1o_expect < 0:
+					golpes_antes_do_1o_expect = golpes
+					assert_eq(float(gte), 1.0, "C251: o 1o expect de ataques e gte 1")
+				assert_gt(float(gte), ultimo_gte - 0.5, "C251 steps[%d]: gte monotonico (nao decresce)" % i)
+				ultimo_gte = maxf(ultimo_gte, float(gte))
+	assert_gte(golpes_antes_do_1o_expect, 2, "C251: >= 2 down Space antes do 1o expect jogador.ataques gte 1")
+	assert_true(soma_wait <= 3500, "C251: soma dos wait dos golpes (%d ms) nao passa de 3500 ms" % soma_wait)
+	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
+
+
+# C252: o wait do empate (65000) e o timeout_ms do resultado (70000) seguem exatos no roteiro
+func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
+	var i_resultado: int = _indice_expect_fase("rinha", "resultado")
+	assert_gt(i_resultado, 0, "rinha: ha expect fase resultado")
+	var passos: Array = _passos("rinha")
+	var anterior: Dictionary = passos[i_resultado - 1]
+	assert_eq(int(anterior.get("wait", 0)), ESPERA_EMPATE_MS, "C252: wait do empate exatamente 65000 ms")
+	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")

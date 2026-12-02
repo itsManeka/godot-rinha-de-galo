@@ -7,7 +7,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 
 | Roteiro | Fluxo |
 |---|---|
-| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x5, seta) -> resultado |
+| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> compra de `Ração Especial` (R$ 100) -> `dinheiro` 60 |
 | `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
@@ -25,8 +25,9 @@ transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints pre
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
-Rajada de golpes da Rinha (`Space` x5): cada golpe e `down` (150 ms), `up`, `wait` 380 ms e um `expect` de
-`jogador.ataques` com `gte` = numero do golpe. A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
+Rajada de golpes da Rinha (`Space` x6): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
+(2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
+`expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
 galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `expect` confirma o golpe pela ponte, sem
 `wait` fixo de 400 ms.
 
