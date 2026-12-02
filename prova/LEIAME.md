@@ -36,6 +36,52 @@ gerar um `.glb` novo no repo, rode `<godot> --headless --path . --import`.
 `tools/blender/galo.py` e o fallback por script (sem a malha de IA) e `tools/blender/render.py` renderiza 4 PNG
 (frente, lado, 3/4, de cima) de um `.glb` para revisao; detalhes em `tools/blender/LEIAME.md`.
 
+## Exportar e jogar a prova no navegador (celular)
+
+O preset `Web prova` (feature tag `prova`) abre `res://prova/Prova.tscn` em vez do menu (`run/main_scene.prova` no
+`project.godot`) e, ao contrario do `Web`, leva `prova/*` no pck. Sempre **debug** e sempre para uma pasta **fora do
+repo**: o `--export-release` deixa a ponte de estado e o overlay de FPS mudos, e `export/` dentro de `res://` entra no
+pck seguinte.
+
+```
+<godot> --headless --path . --import
+<godot> --headless --path . --export-debug "Web prova" <pasta fora do repo>/index.html
+```
+
+Para jogar no celular, o `playtest-remoto.mjs` do workspace serve essa pasta por um tunel HTTPS temporario. Sem `--dir`
+ele exporta em release (preset `Web`, sem a prova), entao passe a pasta do export debug acima. A URL e publica enquanto o
+tunel vive: so suba com autorizacao do dono e derrube ao fim.
+
+```
+node <workspace>/.claude/scripts/playtest-remoto.mjs up <repo> --dir=<pasta do export debug> --autorizado
+node <workspace>/.claude/scripts/playtest-remoto.mjs down <repo>
+```
+
+O overlay (canto superior esquerdo) mostra `FPS atual  min minimo` e, na segunda linha, o modo. Cada toque na tela avanca
+um modo; do ultimo volta ao primeiro:
+
+| Modo | Camera | Clip |
+|---|---|---|
+| jogo parado | do jogo (de cima) | nenhum |
+| jogo + andar | do jogo | `andar` |
+| jogo + golpe | do jogo | `golpe` |
+| close + andar | 3/4 de perto | `andar` |
+| close + golpe | 3/4 de perto | `golpe` |
+
+Medida no aparelho: em cada modo, espere ~15 s e anote `atual` e `minimo` do overlay, com modelo e sistema do aparelho.
+
+### Smoke
+
+```
+node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export> --spec=prova/smoke/prova-3d.smoke.json --out=<pasta fora do repo>
+```
+
+O roteiro fica fora de `test/smoke/` porque o smoke automatico joga aquela pasta sobre o preset `Web`, que nao leva a
+prova. Ele confere a fase `prova` e `fps.atual` > 0 (a ponte so publica `fps.*` com o
+overlay ligado) em cada um dos 5 modos, tocando a tela. `--validar <roteiro>` confere so o schema. O 3D roda em WebGL2
+por software (SwiftShader) no Chromium headless: o `fps.atual` ali nao vale como medida, so prova que o jogo sobe e a
+ponte publica.
+
 ## Capturar as imagens
 
 Com janela, nunca `--headless` (o renderer dummy nao desenha): `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`

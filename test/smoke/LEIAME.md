@@ -13,6 +13,13 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
 | `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, cliques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
 
+O roteiro da prova 3D (`prova/smoke/prova-3d.smoke.json`) fica fora desta pasta: o smoke automatico joga tudo daqui
+sobre o export do preset `Web` (sem `prova/`). Rode-o a mao contra o export debug do preset `Web prova`:
+
+```
+node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export Web prova> --spec=prova/smoke/prova-3d.smoke.json --out=<pasta fora do repo>
+```
+
 Convencoes: viewport `[640, 360]` (clique = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do

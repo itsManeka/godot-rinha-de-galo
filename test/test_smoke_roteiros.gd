@@ -180,6 +180,50 @@ func test_C28_cada_roteiro_termina_em_expect_de_fase_final() -> void:
 	assert_eq(_literal(exigencia_rei.get("tipo_luta", null)), "rei", "rei: o ultimo expect e tipo_luta rei")
 
 
+func test_C229_prova_3d_so_tem_passos_suportados_e_expect_de_chave_publicada() -> void:
+	# O roteiro mora em prova/smoke/ (fora de test/smoke/, que o smoke automatico joga sobre o preset `Web`)
+	var nome: String = "prova-3d"
+	var spec: Dictionary = {}
+	var arquivo := FileAccess.open("res://prova/smoke/prova-3d.smoke.json", FileAccess.READ)
+	if arquivo != null:
+		var parsed: Variant = JSON.parse_string(arquivo.get_as_text())
+		if typeof(parsed) == TYPE_DICTIONARY:
+			spec = parsed
+	assert_gt(spec.size(), 0, "prova-3d: o roteiro deve existir e parsear como objeto JSON")
+	assert_eq(str(spec.get("path", "")), "index.html", "prova-3d: path e index.html (a feature tag escolhe a cena)")
+	var passos: Array = spec.get("steps", [])
+	assert_gt(passos.size(), 0, "prova-3d: tem passos")
+	var toques: int = 0
+	var com_fps: int = 0
+	for i in passos.size():
+		var passo: Dictionary = passos[i]
+		var acoes: int = 0
+		for acao in ACOES_RUNNER:
+			if passo.has(acao):
+				acoes += 1
+		assert_eq(acoes, 1, "prova-3d steps[%d]: exatamente uma acao do runner" % i)
+		assert_false(passo.has("click") or passo.has("down") or passo.has("press"), "prova-3d steps[%d]: so toque, sem mouse nem tecla" % i)
+		if passo.has("tap"):
+			toques += 1
+		if passo.has("expect"):
+			var exigencia: Dictionary = passo["expect"]
+			assert_eq(_problemas_expect(exigencia).size(), 0, "prova-3d steps[%d]: %s" % [i, str(_problemas_expect(exigencia))])
+			assert_gt(i, 0, "prova-3d: o expect nao pode ser o 1o passo")
+			if i > 0:
+				assert_true((passos[i - 1] as Dictionary).has("wait"), "prova-3d steps[%d]: wait imediatamente antes do expect" % i)
+			if exigencia.has("fps.atual"):
+				com_fps += 1
+				assert_eq(_operador(exigencia["fps.atual"], "gt"), 0.0, "prova-3d steps[%d]: fps.atual com gt 0" % i)
+	var com_fase_prova: int = 0
+	for passo: Dictionary in passos:
+		if passo.has("expect") and _literal((passo["expect"] as Dictionary).get("fase", null)) == "prova":
+			com_fase_prova += 1
+	assert_gte(com_fase_prova, 1, "prova-3d: ha expect fase prova")
+	assert_eq(toques, 4, "prova-3d: 4 toques percorrem os 5 modos")
+	assert_eq(com_fps, 5, "prova-3d: um expect de fps.atual por modo")
+	assert_eq(_problemas_expect({"fps.fora": {"gt": 0}}).size(), 1, "chave fora de CHAVES_PUBLICADAS reprova")
+
+
 func test_C136_loja_valida_passos_expect_de_dinheiro_e_esta_no_leiame() -> void:
 	var nome: String = "loja"
 	var spec: Dictionary = _carregar(nome)
