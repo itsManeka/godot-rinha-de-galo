@@ -2,21 +2,26 @@ extends Node
 
 ## Cena da prova de rota Blender: o galo 3D (`prova/modelos/galo.glb`) sobre uma arena simples, vista de cima
 ## inclinada, renderizada num SubViewport de 640x360 e mostrada ampliada na janela. Cena isolada: nao usa nenhuma cena
-## do jogo. O material do galo (sombreamento por vertice, textura com filtro linear e mipmap) e aplicado aqui, por
-## script, sobre o `.glb` importado.
+## do jogo. O material do galo (sombreamento por pixel, textura com filtro linear e mipmap) e aplicado aqui, por
+## script, sobre o `.glb` importado. Duas cameras: `Camera` (a do jogo, de cima) e `CameraClose` (3/4 de perto, para a
+## imagem do gate). O galo e escalado para ~150 px de altura na camera do jogo.
 
 const CAMINHO_GALO: String = "res://prova/modelos/galo.glb"
 const MUNDO_TAMANHO: Vector2i = Vector2i(640, 360)
 const CAMERA_POSICAO: Vector3 = Vector3(0.0, 4.4, 3.6)
 const CAMERA_INCLINACAO_GRAUS: float = -50.0
+const CLOSE_DISTANCIA: float = 1.75
+const CLOSE_ELEVACAO_GRAUS: float = -20.0
+const CLOSE_GIRO_GRAUS: float = 40.0
 const LUZ_ROTACAO_GRAUS: Vector3 = Vector3(-55.0, -35.0, 0.0)
-const TAMANHO_GALO: float = 2.0
+const ALTURA_GALO: float = 1.87
 const GIRO_GALO_GRAUS: float = 90.0
 
 var galo: Node3D = null
 
 @onready var _mundo: SubViewport = $Mundo
 @onready var _camera: Camera3D = $Mundo/Camera
+@onready var _camera_close: Camera3D = $Mundo/CameraClose
 @onready var _luz: DirectionalLight3D = $Mundo/Luz
 @onready var _ponto_galo: Node3D = $Mundo/PontoGalo
 @onready var _tela: TextureRect = $Tela
@@ -28,17 +33,18 @@ func _ready() -> void:
 	_camera.rotation_degrees = Vector3(CAMERA_INCLINACAO_GRAUS, 0.0, 0.0)
 	_luz.rotation_degrees = LUZ_ROTACAO_GRAUS
 	_montar_galo()
+	_montar_camera_close()
 	_montar_tela()
 
 
-## Copia o material importado do `.glb` (textura embutida) e fixa sombreamento por vertice e filtro linear com mipmap.
+## Copia o material importado do `.glb` (textura embutida) e fixa sombreamento por pixel e filtro linear com mipmap.
 static func criar_material(base: Material) -> StandardMaterial3D:
 	var material: StandardMaterial3D = null
 	if base is StandardMaterial3D:
 		material = (base as StandardMaterial3D).duplicate() as StandardMaterial3D
 	else:
 		material = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return material
 
@@ -59,6 +65,33 @@ func materiais_do_galo() -> Array[BaseMaterial3D]:
 ## Quadro atual do mundo 3D (640x360), antes da ampliacao.
 func imagem_mundo() -> Image:
 	return _mundo.get_texture().get_image()
+
+
+## Centro da caixa do galo, em coordenadas do mundo.
+func centro_do_galo() -> Vector3:
+	var caixa: AABB = _caixa_do_galo()
+	return caixa.position + caixa.size / 2.0
+
+
+## Altura do galo em pixels do mundo 640x360 vista pela camera do jogo (8 cantos da caixa projetados).
+func altura_projetada_px() -> float:
+	var caixa: AABB = _caixa_do_galo()
+	var menor: float = INF
+	var maior: float = -INF
+	for i: int in 8:
+		var y: float = _camera.unproject_position(caixa.get_endpoint(i)).y
+		menor = minf(menor, y)
+		maior = maxf(maior, y)
+	return maior - menor
+
+
+## Camera 3/4 de perto, de cima para baixo (elevacao negativa), mirando o centro do galo.
+func _montar_camera_close() -> void:
+	var centro: Vector3 = centro_do_galo()
+	var elevacao: float = deg_to_rad(-CLOSE_ELEVACAO_GRAUS)
+	var giro: float = deg_to_rad(CLOSE_GIRO_GRAUS)
+	var direcao: Vector3 = Vector3(sin(giro) * cos(elevacao), sin(elevacao), cos(giro) * cos(elevacao))
+	_camera_close.look_at_from_position(centro + direcao * CLOSE_DISTANCIA, centro)
 
 
 func _montar_tela() -> void:
@@ -83,9 +116,8 @@ func _montar_galo() -> void:
 		for s: int in malha.mesh.get_surface_count():
 			malha.set_surface_override_material(s, criar_material(malha.get_active_material(s)))
 	var caixa: AABB = _caixa_do_galo()
-	var maior: float = maxf(caixa.size.x, maxf(caixa.size.y, caixa.size.z))
-	if maior > 0.0:
-		galo.scale = Vector3.ONE * (TAMANHO_GALO / maior)
+	if caixa.size.y > 0.0:
+		galo.scale = Vector3.ONE * (ALTURA_GALO / caixa.size.y)
 	# apoia o galo no centro da arena: base no ponto, centro horizontal sobre o ponto
 	caixa = _caixa_do_galo()
 	var centro: Vector3 = caixa.position + caixa.size / 2.0

@@ -89,14 +89,39 @@ func test_C143_nenhum_material_da_prova_usa_nearest_e_a_textura_tem_filtro_linea
 		)
 
 
-func test_C144_material_do_galo_tem_shading_mode_per_vertex() -> void:
+func test_C175_material_do_galo_e_per_pixel_com_albedo_e_filtro_linear_com_mipmap() -> void:
 	var prova: Node = _nova_prova()
 	var do_galo: Array[BaseMaterial3D] = prova.call("materiais_do_galo")
 	assert_gt(do_galo.size(), 0, "o galo tem material")
 	for material: BaseMaterial3D in do_galo:
 		assert_eq(
-			material.shading_mode, BaseMaterial3D.SHADING_MODE_PER_VERTEX, "material do galo deve ser per_vertex"
+			material.shading_mode, BaseMaterial3D.SHADING_MODE_PER_PIXEL, "material do galo deve ser per_pixel"
 		)
+		assert_not_null(material.albedo_texture, "material do galo com textura de albedo")
+		assert_eq(
+			material.texture_filter,
+			BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,
+			"filtro do galo deve ser linear com mipmap"
+		)
+
+
+func test_C176_camera_close_3_4_de_cima_e_bem_mais_perto_que_a_do_jogo() -> void:
+	var prova: Node = _nova_prova()
+	var jogo: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
+	var close: Camera3D = prova.get_node("Mundo/CameraClose") as Camera3D
+	var centro: Vector3 = prova.call("centro_do_galo")
+	var elevacao: float = close.rotation_degrees.x
+	assert_between(elevacao, -35.0, -10.0, "elevacao da camera close: %f" % elevacao)
+	var d_close: float = close.global_position.distance_to(centro)
+	var d_jogo: float = jogo.global_position.distance_to(centro)
+	assert_lt(d_close, d_jogo * 0.4, "distancia close %f deve ser < 40%% da do jogo %f" % [d_close, d_jogo])
+	assert_true(jogo.current, "a camera do jogo segue a corrente")
+
+
+func test_C177_altura_do_galo_na_camera_do_jogo_fica_entre_120_e_180_px() -> void:
+	var prova: Node = _nova_prova()
+	var altura: float = prova.call("altura_projetada_px")
+	assert_between(altura, 120.0, 180.0, "altura projetada do galo em px: %f" % altura)
 
 
 func test_C145_prova_sem_jitter_warp_afim_dither_contorno_ou_posterize() -> void:

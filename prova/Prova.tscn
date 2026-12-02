@@ -60,6 +60,9 @@ directional_shadow_max_distance = 20.0
 current = true
 fov = 55.0
 
+[node name="CameraClose" type="Camera3D" parent="Mundo"]
+fov = 55.0
+
 [node name="Piso" type="MeshInstance3D" parent="Mundo"]
 mesh = SubResource("PlaneMesh_piso")
 
