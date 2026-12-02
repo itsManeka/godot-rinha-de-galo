@@ -31,7 +31,7 @@ const DESLOCAMENTO_INICIAL_STICK: Vector2 = Vector2(0.5, 0.5)
 ## Um toque real visto numa luta vale para as seguintes da mesma sessao (cada luta instancia a cena de novo).
 static var _toque_real_na_sessao: bool = false
 
-## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `sem_dispositivo_de_toque`.
+## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `nenhum_dispositivo_declarado`.
 var fonte_flag_debug: Callable = Callable()
 var fonte_dispositivo_toque: Callable = Callable()
 
@@ -49,6 +49,8 @@ var _ativo: bool = true
 var _setor: int = StickDirecao.PARADO
 ## Acoes pressionadas por esta camada (e nao pelo teclado): so essas ela solta.
 var _nossas: Dictionary = {}
+## Toque no ataque ainda nao visto por um tick de physics (consumida em `_physics_process`).
+var _ataque_pendente: bool = false
 
 @onready var stick: VirtualJoystick = $Stick
 @onready var botao_ataque: TouchScreenButton = $Ataque
@@ -78,7 +80,7 @@ static func ler_flag_debug() -> bool:
 
 ## Sem toque real visto, o dispositivo nao mostra os controles (ADR 0007 d9): celular com controle fisico nao os ganha.
 ## `is_touchscreen_available` do motor nao serve (e true com o mouse emulado); quem quiser outra fonte injeta a sua.
-static func sem_dispositivo_de_toque() -> bool:
+static func nenhum_dispositivo_declarado() -> bool:
 	return false
 
 
@@ -93,7 +95,8 @@ func _ready() -> void:
 	if not fonte_flag_debug.is_valid():
 		fonte_flag_debug = ler_flag_debug
 	if not fonte_dispositivo_toque.is_valid():
-		fonte_dispositivo_toque = sem_dispositivo_de_toque
+		fonte_dispositivo_toque = nenhum_dispositivo_declarado
+	ControlesToqueAparencia.pre_aquecer()
 	for fundo: Panel in [fundo_ataque, slot_e3]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fundo.texture_filter = ControlesToqueAparencia.FILTRO
@@ -144,8 +147,16 @@ func _configurar_ataque() -> void:
 	var forma: RectangleShape2D = RectangleShape2D.new()
 	forma.size = Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO)
 	botao_ataque.shape = forma
-	botao_ataque.pressed.connect(_mostrar_ataque.bind(true))
+	botao_ataque.pressed.connect(_ao_apertar_ataque)
 	botao_ataque.released.connect(_mostrar_ataque.bind(false))
+
+
+## Toque no ataque: marca a trava e mostra o botao apertado. A trava garante que um toque mais curto que 1 tick de
+## physics ainda pressione `ataque` em um tick (o `Jogador` le `is_action_just_pressed`).
+func _ao_apertar_ataque() -> void:
+	if _ativo:
+		_ataque_pendente = true
+	_mostrar_ataque(true)
 
 
 ## Troca a textura do botao de ataque (normal/pressionado). A arte fica no `Panel` (retangulo da T1), nao na textura do
@@ -228,7 +239,9 @@ func _physics_process(_delta: float) -> void:
 	_aplicar(UI_ESQUERDA, direcao.x < 0)
 	_aplicar(UI_BAIXO, direcao.y > 0)
 	_aplicar(UI_CIMA, direcao.y < 0)
-	_aplicar(ACAO_ATAQUE, Input.is_action_pressed(ACAO_ATAQUE_TOQUE))
+	var quer_ataque: bool = _ataque_pendente or Input.is_action_pressed(ACAO_ATAQUE_TOQUE)
+	_ataque_pendente = false
+	_aplicar(ACAO_ATAQUE, quer_ataque)
 
 
 ## Pressiona so se ninguem a segura; solta so o que esta camada pressionou (ADR 0007 d7).
@@ -253,6 +266,7 @@ func soltar_tudo() -> void:
 	for privada: String in ACOES_PRIVADAS:
 		Input.action_release(privada)
 	_mostrar_ataque(false)
+	_ataque_pendente = false
 	_setor = StickDirecao.PARADO
 
 

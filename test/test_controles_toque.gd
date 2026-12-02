@@ -27,6 +27,16 @@ class FakeRingue:
 		controles.set_terminou(true)
 
 
+## Conta os ticks de physics em que `ataque` acabou de ser pressionada (o que `Jogador._physics_process` le).
+class SondaAtaque:
+	extends Node
+	var vistos: int = 0
+
+	func _physics_process(_delta: float) -> void:
+		if Input.is_action_just_pressed("ataque"):
+			vistos += 1
+
+
 func _monta(
 	flag: bool = true,
 	dispositivo: bool = false,
@@ -361,6 +371,41 @@ func test_C244_slot_do_e3_existe_vazio_e_no_rect_da_t1() -> void:
 	_toque(0, esperado.get_center(), true)
 	await _espera()
 	assert_eq(_pressionadas().size(), 0, "tocar o slot nao aciona nenhuma acao")
+
+
+func test_toque_curto_no_ataque_dentro_de_um_tick_e_visto_pelo_jogador() -> void:
+	_monta()
+	await _espera()
+	# Sonda ANTES da camada de toque na arvore, como o Jogador no Ringue.tscn (Jogador antes de ControlesToque, sem
+	# process_physics_priority): ela le `is_action_just_pressed` um tick depois da camada, como o Jogador.
+	var sonda: SondaAtaque = SondaAtaque.new()
+	_sub.add_child(sonda)
+	_sub.move_child(sonda, 0)
+	await _espera()
+	assert_eq(sonda.vistos, 0, "sem toque nenhum ataque e visto")
+	_toque(1, _centro_ataque(), true)
+	_toque(1, _centro_ataque(), false)
+	await _espera()
+	assert_eq(sonda.vistos, 1, "toque que aperta e solta antes do proximo tick de physics e visto 1 vez como ataque novo")
+	assert_false(Input.is_action_pressed("ataque"), "depois do toque curto o ataque volta a ser solto")
+	await _espera()
+	assert_eq(sonda.vistos, 1, "o toque curto nao vira ataque repetido")
+
+
+func test_toque_segurado_no_ataque_e_visto_pelo_jogador_na_ordem_do_ringue() -> void:
+	_monta()
+	await _espera()
+	var sonda: SondaAtaque = SondaAtaque.new()
+	_sub.add_child(sonda)
+	_sub.move_child(sonda, 0)
+	await _espera()
+	_toque(1, _centro_ataque(), true)
+	await _espera()
+	assert_eq(sonda.vistos, 1, "toque segurado, com a sonda antes da camada, e visto 1 vez como ataque novo")
+	assert_true(Input.is_action_pressed("ataque"), "segurado: o ataque segue pressionado")
+	_toque(1, _centro_ataque(), false)
+	await _espera()
+	assert_eq(sonda.vistos, 1, "soltar nao gera ataque novo")
 
 
 func test_propriedades_do_stick_e_do_botao_vem_da_config() -> void:

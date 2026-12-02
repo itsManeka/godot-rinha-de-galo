@@ -44,6 +44,23 @@ static func textura(peca: Peca) -> ImageTexture:
 	return _cache[peca]
 
 
+## Gera e guarda TODAS as pecas do enum (idempotente): nenhuma textura e gerada no meio da luta (o 1o aperto do ataque
+## custava ~25 ms). Chamada no `_ready` dos controles.
+static func pre_aquecer() -> void:
+	for peca: Peca in Peca.values():
+		textura(peca)
+
+
+## A peca ja esta no cache (consulta; nao gera).
+static func pronta(peca: Peca) -> bool:
+	return _cache.has(peca)
+
+
+## Esvazia o cache (teste).
+static func esquecer_cache() -> void:
+	_cache.clear()
+
+
 ## Caixa que desenha `tex` esticada no retangulo do no (sem margens de 9-patch).
 static func caixa(tex: Texture2D) -> StyleBoxTexture:
 	var estilo: StyleBoxTexture = StyleBoxTexture.new()

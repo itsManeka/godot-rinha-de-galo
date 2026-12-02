@@ -92,6 +92,21 @@ func test_C246_cada_estado_do_no_tem_textura_nao_vazia() -> void:
 	_confere_textura(_textura_do_painel(_cena.slot_e3), "slot do E3")
 
 
+func test_ready_dos_controles_gera_todas_as_pecas_antes_do_primeiro_aperto() -> void:
+	ControlesToqueAparencia.esquecer_cache()
+	for peca: int in Peca.values():
+		assert_false(ControlesToqueAparencia.pronta(peca), "cache vazio: %s ainda nao gerada" % Peca.keys()[peca])
+	var nova: ControlesToque = CENA.instantiate() as ControlesToque
+	nova.fonte_flag_debug = func() -> bool: return true
+	nova.fonte_dispositivo_toque = func() -> bool: return false
+	add_child_autofree(nova)
+	for peca: int in Peca.values():
+		assert_true(ControlesToqueAparencia.pronta(peca), "_ready gerou %s sem nenhum aperto" % Peca.keys()[peca])
+	ControlesToqueAparencia.pre_aquecer()
+	assert_true(ControlesToqueAparencia.pronta(Peca.ATAQUE_PRESSIONADO), "pre_aquecer e idempotente")
+	ControlesToqueAparencia.esquecer_cache()
+
+
 func test_ataque_apertado_troca_a_textura_e_soltar_volta_a_normal() -> void:
 	var normal: Texture2D = _textura_do_painel(_cena.fundo_ataque)
 	assert_eq(normal, ControlesToqueAparencia.textura(Peca.ATAQUE_NORMAL), "em repouso: textura normal")
