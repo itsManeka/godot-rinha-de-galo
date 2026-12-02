@@ -33,6 +33,9 @@ func recalcular_safe_area() -> void:
 		novos = SafeAreaFonte.insets_atuais()
 	safe_insets = novos
 	safe_area_mudou.emit(safe_insets)
+	# Republica (janela redimensionada ou safe area nova); antes da 1a fase nao ha o que publicar
+	if fase != "":
+		_publicar_atual()
 
 
 # Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).
@@ -104,6 +107,13 @@ func montar() -> Dictionary:
 	if fase == PonteEstado.FASE_RESULTADO:
 		resultado_atual = _resultado_texto()
 
+	var janela: Vector2i = DisplayServer.window_get_size()
+	var logico: Vector2i = Vector2i(
+		int(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
+		int(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
+	)
+	var escala: int = int(SafeAreaFonte.fator_escala(Vector2(janela), Vector2(logico)))
+
 	return PonteEstado.build(
 		fase,
 		Dados.get_dinheiro(),
@@ -116,7 +126,16 @@ func montar() -> Dictionary:
 		inimigo_x,
 		inimigo_y,
 		resultado_atual,
-		tipo
+		tipo,
+		janela.x,
+		janela.y,
+		logico.x,
+		logico.y,
+		escala,
+		int(safe_insets.get("esq", 0)),
+		int(safe_insets.get("topo", 0)),
+		int(safe_insets.get("dir", 0)),
+		int(safe_insets.get("base", 0))
 	)
 
 
