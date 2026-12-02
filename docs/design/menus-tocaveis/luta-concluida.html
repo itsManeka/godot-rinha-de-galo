@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LutaConcluida - resultado da luta e Início</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/*
+  CSS local desta tela (base.css fica intacto). Origens:
+  #4aff00 = cor do GanhosValor      menus/LutaConcluida.tscn:31 (Color 0.290196, 1, 0)
+  #fcfcf7 = texto do jogo            token ausente (Label sem override = branco do tema)
+  token ausente: #7fd4ff (contorno de foco), brightness(0.65) (pressionado): mesmos tokens do base.css
+*/
+/* contorno do Titulo: outline_size 8 (LutaConcluida.tscn:40), aproximado por -webkit-text-stroke 8 */
+.contorno-8 { -webkit-text-stroke: calc(8 * var(--k) * 1px) #000000; paint-order: stroke fill; color: #fcfcf7; }
+.contorno-txt { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; }
+.btn.contorno-txt { color: #fcfcf7; }
+/* recorte de estados (fora do quadro: so ilustra, sem .alvo) */
+.estados { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(10 * var(--k) * 1px); margin-top: 14px; padding: calc(8 * var(--k) * 1px); width: calc(320 * var(--k) * 1px); box-sizing: border-box; background: #887a5e; outline: 1px solid #4b4855; font-family: "Alterebro", monospace; }
+.estados .it { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--k) * 1px); }
+.estados .cap { font: 11px/1.1 system-ui, sans-serif; background: rgba(37, 37, 42, 0.88); color: #e8e6ef; padding: 1px 3px; white-space: nowrap; }
+.estados .btn { width: calc(88 * var(--k) * 1px); height: calc(24 * var(--k) * 1px); --fs: 16; }
+</style>
+</head>
+<body>
+<h1>LutaConcluida</h1>
+<p class="leg">Quadro 320x180 logicos (x2) com a area segura de referencia (x 24-296, y 0-168). Contorno amarelo tracejado = area de toque (&gt;= 24x24, folga &gt;= 4); contorno rosa tracejado = posicao de hoje na cena. Uma so acao: Início (D1, opcao A: LutaConcluida segue so com Início).</p>
+
+<div class="q" id="luta-concluida">
+  <!-- area insegura: laterais 24, base 12 (mesmo caso de safe-area.html) -->
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- Titulo: fonte 40, largura 272 (x 24-296), quebra automatica (LutaConcluida.tscn:43-45, autowrap_mode 3) -->
+  <div class="j quebra c contorno-8" style="--x:24;--y:14;--w:272;--fs:40">Você venceu os campeões e agora é o Rei dos Galos!</div>
+
+  <!-- Ganhos (R$): e valor, fonte 20 (LutaConcluida.tscn:12-33 no tema da cena) -->
+  <div class="j contorno-txt" style="--x:40;--y:112;--w:140;--fs:20">Ganhos (R$):</div>
+  <div class="j d contorno-txt" style="--x:180;--y:112;--w:96;--fs:20;color:#4aff00">20.00</div>
+
+  <!-- VoltarMenu ("Início"): unica acao (D1 A); area 88x24, centralizada, y 144-168 (hoje 48x20 em 136,144) -->
+  <div class="e btn alvo contorno-txt" data-nome="Início" style="--x:116;--y:144;--w:88;--h:24;--fs:16">Início</div>
+
+  <!-- posicao de hoje (LutaConcluida.tscn): so referencia, nunca alvo -->
+  <div class="e atual" style="--x:16;--y:24;--w:296;--h:72"></div>
+  <div class="e atual" style="--x:104;--y:115;--w:64;--h:17"></div>
+  <div class="e atual" style="--x:176;--y:115;--w:40;--h:17"></div>
+  <div class="e atual" style="--x:136;--y:144;--w:48;--h:20"></div>
+</div>
+
+<h2 style="font-size:16px;margin:18px 0 4px">Estados (recorte)</h2>
+<p class="leg">Botao do tema: normal, pressionado e foco. O foco e o escurecimento sao proposta (token ausente no tema).</p>
+<div class="estados">
+  <div class="it"><div class="btn contorno-txt">Início</div><span class="cap">normal</span></div>
+  <div class="it"><div class="btn contorno-txt pressionado">Início</div><span class="cap">pressionado</span></div>
+  <div class="it"><div class="btn contorno-txt foco" style="margin:calc(2 * var(--k) * 1px)">Início</div><span class="cap">foco</span></div>
+</div>
+
+<ul class="notas">
+  <li>Titulo em x 24-296 (hoje 16-312), fonte 40 mantida; quebra automatica do texto do <code>.tscn</code> (sem quebra de linha manual). Na cena, o texto e trocado pelo <code>.gd</code> (Vitória!, Empate!, Derrota!; <code>LutaConcluida.gd:14-36</code>): a f684 confere o comprimento de cada um.</li>
+  <li>Ganhos (R$) e valor em fonte 20, na faixa y 112-129 (hoje 115-132), entre x 40 e 276; sem alvo.</li>
+  <li>Início: area 88x24 em (116,144), centralizada (hoje 48x20 em 136,144; <code>LutaConcluida.tscn:46-54</code>). Altura 24 pela regra de alvo; unica acao, sem <code>Voltar</code> (D1, opcao A). D7 trata <code>Voltar</code>; Início nao e <code>Voltar</code>, por isso fica centralizado. Owner confirma no T9.</li>
+  <li>Acao em <code>button_down</code> (<code>LutaConcluida.gd:41</code>) segue para a f684 decidir <code>pressed</code> x <code>button_down</code>.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Loja: mockup para toque</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      /* CSS local desta pagina (classes que o base.css nao tem) */
+      .recorte {
+        display: flex;
+        gap: 24px;
+        margin-top: 18px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .recorte .celula {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .recorte .cap {
+        font: 11px/1.1 system-ui, sans-serif;
+        color: #b8b6c2;
+      }
+      .recorte .linha-estado {
+        position: relative;
+        width: calc(160 * var(--k) * 1px);
+        height: calc(24 * var(--k) * 1px);
+      }
+      h2 {
+        font-size: 15px;
+        margin: 22px 0 6px;
+      }
+      /* Panel da lista: StyleBoxFlat Loja.tscn:7-12 (bg 0.909804,0.901961,0.8 = #e8e6cc, raio 3) */
+      .painel-loja {
+        background: #e8e6cc;
+        border-radius: calc(3 * var(--k) * 1px);
+      }
+      /* linha de compra: fundo = Button do tema (tema.tres:8,13), nome fs 12 a esquerda, preco fs 16 a direita */
+      .linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 calc(4 * var(--k) * 1px);
+        background: #3c3a44;
+        border: calc(1 * var(--k) * 1px) solid #4b4855;
+        border-radius: calc(2 * var(--k) * 1px);
+        box-shadow: 0 0 calc(2 * var(--k) * 1px) rgba(0, 0, 0, 0.3);
+        color: #e8e6ef;
+        font-family: "Alterebro", monospace;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .linha .nome {
+        font-size: calc(12 * var(--k) * 1px);
+      }
+      /* Preco: font_color Color(0.341176,0.741176,0.137255) = #57bd23, Loja.tscn:95 */
+      .linha .preco {
+        font-size: calc(16 * var(--k) * 1px);
+        color: #57bd23;
+      }
+      .linha.pressionado {
+        background: #2a2831;
+        border-color: #4b4855;
+      }
+      .linha.foco {
+        outline: calc(2 * var(--k) * 1px) solid #7fd4ff;
+        outline-offset: calc(1 * var(--k) * 1px);
+      }
+      .linha.desativado {
+        background: rgba(60, 58, 68, 0.5);
+        border-color: rgba(75, 72, 85, 0.5);
+        box-shadow: none;
+        color: rgba(232, 230, 239, 0.5);
+      }
+      /* Mensagem: font_color Color(0.768627,0.67451,0.301961) = #c4ac4d, Loja.tscn:177; sem contorno de texto no fundo claro */
+      .msg {
+        color: #8a6d1c;
+        text-align: center;
+        font-size: calc(16 * var(--k) * 1px);
+      }
+      .msg.erro {
+        color: #a33;
+      }
+      /* Dinheiro: font_color Color(0.266667,0.807843,0.0431373) = #44ce0b, Loja.tscn:55 */
+      .dinheiro {
+        color: #44ce0b;
+      }
+      /* LineEdit: token ausente no tema.tres (nao ha estilo de LineEdit); campo claro com borda do botao */
+      .campo {
+        display: flex;
+        align-items: center;
+        padding: 0 calc(4 * var(--k) * 1px);
+        background: #e8e6ef;
+        color: #3c3a44;
+        border: calc(1 * var(--k) * 1px) solid #4b4855;
+        border-radius: calc(2 * var(--k) * 1px);
+        font-family: "Alterebro", monospace;
+        font-size: calc(16 * var(--k) * 1px);
+        line-height: 1;
+        box-sizing: border-box;
+      }
+      .campo.foco {
+        outline: calc(2 * var(--k) * 1px) solid #7fd4ff;
+        outline-offset: calc(1 * var(--k) * 1px);
+      }
+      /* teclado virtual: so ilustrativo (hipotese, altura nao medida); token ausente */
+      .teclado {
+        background: rgba(20, 20, 26, 0.92);
+        pointer-events: none;
+      }
+      .teclado::after {
+        content: "teclado virtual (hipotese)";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 8px;
+        text-align: center;
+        font: 11px/1.1 system-ui, sans-serif;
+        color: #b8b6c2;
+      }
+      .vendedor {
+        background: url("../../../assets/vendedor_galos.png") 0 0 / 100% 100% no-repeat;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Loja</h1>
+    <p class="leg">
+      Quadro 320x180 logicos em escala x2. Contorno rosa tracejado = posicao de hoje (<code>menus/Loja.tscn</code>);
+      contorno tracejado amarelo = alvo de toque. Os 3 itens sao linhas inteiras de 24 de altura com preco ao lado;
+      <code>Voltar</code> fica no inferior esquerdo (D7); <code>CheatCodes</code> e <code>Ok</code> ficam no celular com
+      alvo &gt;= 24 (D2). Vendedor = sprite atual como placeholder.
+    </p>
+
+    <div class="q" id="loja">
+      <!-- area insegura e area segura (caso de referencia: x 24-296, y 0-168) -->
+      <div class="e insegura" style="--x: 0; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e insegura" style="--x: 296; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e insegura" style="--x: 24; --y: 168; --w: 272; --h: 12"></div>
+      <div class="e seg" style="--x: 24; --y: 0; --w: 272; --h: 168"></div>
+
+      <!-- Vendedor: sprite 64x64, escala 1.5 (hoje 3, centro 64,96 = x -32..160, y 0..192, estoura a area segura) -->
+      <div class="e vendedor" style="--x: 28; --y: 30; --w: 96; --h: 96"></div>
+
+      <!-- Seu Dinheiro: texto, sem alvo (fonte 16) -->
+      <div class="j d" style="--x: 128; --y: 6; --w: 96; --fs: 16">Seu Dinheiro (R$):</div>
+      <div class="j d dinheiro" style="--x: 228; --y: 6; --w: 68; --fs: 16">100.00</div>
+
+      <!-- Panel da lista: x 128-296, y 22-142 -->
+      <div class="e painel-loja" style="--x: 128; --y: 22; --w: 168; --h: 120"></div>
+      <!-- 3 linhas-alvo: 24 de altura, folga 4 -->
+      <div class="e linha alvo" data-nome="Galo Aleatorio" style="--x: 132; --y: 26; --w: 160; --h: 24">
+        <span class="nome">Galo Aleatório</span><span class="preco">R$ 200,00</span>
+      </div>
+      <div class="e linha alvo" data-nome="Galo Especial" style="--x: 132; --y: 54; --w: 160; --h: 24">
+        <span class="nome">Galo Especial Aleatório</span><span class="preco">R$ 500,00</span>
+      </div>
+      <div class="e linha alvo" data-nome="Racao Especial" style="--x: 132; --y: 82; --w: 160; --h: 24">
+        <span class="nome">Ração Especial</span><span class="preco">R$ 100,00</span>
+      </div>
+      <!-- Mensagem: area propria x 132-292, y 110-138, so texto, sem alvo -->
+      <div class="e msg" style="--x: 132; --y: 114; --w: 160; --h: 20">
+        <div class="j c" style="--x: 0; --y: 0; --w: 160; --fs: 16; color: #8a6d1c">Comprou um Galo 3D.</div>
+      </div>
+
+      <!-- faixa inferior (y 144-168): Voltar, CheatCodes (campo) e Ok -->
+      <div class="e btn alvo" data-nome="Voltar" style="--x: 24; --y: 144; --w: 56; --h: 24; --fs: 16">Voltar</div>
+      <div class="e campo alvo" data-nome="CheatCodes" style="--x: 88; --y: 144; --w: 104; --h: 24">cheat codes</div>
+      <div class="e btn alvo" data-nome="Ok" style="--x: 196; --y: 144; --w: 32; --h: 24; --fs: 16">Ok</div>
+
+      <!-- posicao de hoje (Loja.tscn): so contorno, nunca alvo -->
+      <div class="e atual" style="--x: 265; --y: 149; --w: 37; --h: 19"></div>
+      <div class="e atual" style="--x: 5; --y: 152; --w: 72; --h: 24"></div>
+      <div class="e atual" style="--x: 80; --y: 152; --w: 21; --h: 24"></div>
+      <div class="e atual" style="--x: 156; --y: 25; --w: 90; --h: 20"></div>
+      <div class="e atual" style="--x: 156; --y: 49; --w: 90; --h: 20"></div>
+      <div class="e atual" style="--x: 156; --y: 73; --w: 90; --h: 20"></div>
+    </div>
+
+    <h2>Campo com o teclado virtual aberto (hipotese, comportamento nao medido)</h2>
+    <p class="leg">
+      Ao tocar em <code>CheatCodes</code> o teclado cobre a metade de baixo. Proposta: o campo e o <code>Ok</code>
+      sobem para a faixa visivel (y 64-88), acima do teclado; a <code>Mensagem</code> continua visivel acima deles. A
+      f684 mede a altura real do teclado no aparelho.
+    </p>
+    <div class="q" id="loja-teclado">
+      <div class="e insegura" style="--x: 0; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e insegura" style="--x: 296; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e seg" style="--x: 24; --y: 0; --w: 272; --h: 168"></div>
+
+      <div class="j d" style="--x: 128; --y: 6; --w: 96; --fs: 16">Seu Dinheiro (R$):</div>
+      <div class="j d dinheiro" style="--x: 228; --y: 6; --w: 68; --fs: 16">100.00</div>
+      <div class="e painel-loja" style="--x: 128; --y: 22; --w: 168; --h: 30"></div>
+      <div class="j c" style="--x: 132; --y: 30; --w: 160; --fs: 16; color: #8a6d1c">Código inválido.</div>
+
+      <div class="e campo foco alvo" data-nome="CheatCodes" style="--x: 32; --y: 64; --w: 176; --h: 24">macacoagiota</div>
+      <div class="e btn alvo" data-nome="Ok" style="--x: 216; --y: 64; --w: 32; --h: 24; --fs: 16">Ok</div>
+
+      <div class="e teclado" style="--x: 0; --y: 96; --w: 320; --h: 84"></div>
+    </div>
+
+    <h2>Estados de uma linha de compra</h2>
+    <div class="recorte">
+      <div class="celula">
+        <div class="linha-estado">
+          <div class="linha" style="position: absolute; inset: 0"><span class="nome">Ração Especial</span><span class="preco">R$ 100,00</span></div>
+        </div>
+        <div class="cap">normal</div>
+      </div>
+      <div class="celula">
+        <div class="linha-estado">
+          <div class="linha pressionado" style="position: absolute; inset: 0"><span class="nome">Ração Especial</span><span class="preco">R$ 100,00</span></div>
+        </div>
+        <div class="cap">pressionado (tema.tres:44)</div>
+      </div>
+      <div class="celula">
+        <div class="linha-estado">
+          <div class="linha foco" style="position: absolute; inset: 0"><span class="nome">Ração Especial</span><span class="preco">R$ 100,00</span></div>
+        </div>
+        <div class="cap">foco (teclado/controle)</div>
+      </div>
+      <div class="celula">
+        <div class="linha-estado">
+          <div class="linha desativado" style="position: absolute; inset: 0"><span class="nome">Ração Especial</span><span class="preco">R$ 100,00</span></div>
+        </div>
+        <div class="cap">desativado (dinheiro insuficiente), hipotese: hoje so a mensagem avisa</div>
+      </div>
+    </div>
+
+    <ul class="notas">
+      <li>
+        Itens: linhas de x 132-292 (160x24), y 26, 54 e 82, folga 4 (hoje botoes 90x20 com minimo 90x15 em x 156-246 e
+        linhas a cada 24, <code>Loja.tscn:70-157</code>); preco dentro da linha, fonte 16; nome fonte 12.
+      </li>
+      <li>
+        Mensagem: area propria x 132-292, y 114-134, so texto (hoje <code>Loja.tscn:164-179</code>, dentro do mesmo
+        VBox, 143x20).
+      </li>
+      <li>
+        CheatCodes: x 88-192, y 144-168 (hoje x 5-77, y 152-176, <code>Loja.tscn:181-188</code>); <code>Ok</code> x
+        196-228, 32x24 (hoje 21x24, x 80-101, <code>:189-195</code>). Em build release os dois somem
+        (<code>Loja.gd:67-74</code>); o layout nao depende deles.
+      </li>
+      <li>
+        Voltar: x 24-80, y 144-168 (hoje x 265-302, y 149-168, <code>Loja.tscn:20-27</code>); D7: inferior esquerdo.
+      </li>
+      <li>
+        Vendedor: x 28-124, y 30-126, escala 1.5 (hoje escala 3 em 64,96: x -32-160, y 0-192, <code>Loja.tscn:28-31</code>).
+        Escala nao inteira com filtro Nearest: a f684 pode preferir 1 ou 2 e reposicionar.
+      </li>
+      <li>Seu Dinheiro: so texto, fonte 16, x 128-296, y 6 (hoje x 153-305, y 8, <code>Loja.tscn:33-57</code>).</li>
+    </ul>
+  </body>
+</html>

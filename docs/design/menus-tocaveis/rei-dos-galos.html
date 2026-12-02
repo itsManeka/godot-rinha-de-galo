@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ReiDosGalos - campeao, painel do galo, Voltar e Lutar</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/*
+  CSS local desta tela (base.css fica intacto). Origens:
+  #fcfcf7 = texto do jogo (Label sem override = branco do tema)
+  token ausente: #7fd4ff (contorno de foco), brightness(0.65) (pressionado): mesmos tokens do base.css
+  Sprites: assets/personagens.png (96x128, 3x2 frames de 32x64, Personagem escala 2.5 em menus/ReiDosGalos.tscn:41-47)
+           assets/galos/hell_galo.png (96x96, 3x3 frames de 32x32, Galo escala 2 e frame 6 em menus/ReiDosGalos.tscn:48-54)
+*/
+.contorno-txt { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; }
+.btn.contorno-txt { color: #fcfcf7; }
+/* painel do galo: largura reduzida de 208 para 176 para caber ao lado dos sprites (x 120-296) */
+.painel-galo .raca { --w: 176; }
+.painel-galo .descricao { width: calc(168 * var(--k) * 1px); }
+/* sprites do rei e do galo campeao (placeholder: frame 0 do Personagem; frame 6 do Galo) */
+.sprite-rei {
+  background: url("../../../assets/personagens.png") 0 0 / calc(240 * var(--k) * 1px) calc(320 * var(--k) * 1px) no-repeat;
+  image-rendering: pixelated;
+}
+.sprite-galo {
+  background: url("../../../assets/galos/hell_galo.png") 0 calc(-128 * var(--k) * 1px) / calc(192 * var(--k) * 1px) calc(192 * var(--k) * 1px) no-repeat;
+  image-rendering: pixelated;
+}
+/* recorte de estados (fora do quadro: so ilustra, sem .alvo) */
+.estados { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(10 * var(--k) * 1px); margin-top: 14px; padding: calc(8 * var(--k) * 1px); width: calc(320 * var(--k) * 1px); box-sizing: border-box; background: #887a5e; outline: 1px solid #4b4855; font-family: "Alterebro", monospace; }
+.estados .it { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--k) * 1px); }
+.estados .cap { font: 11px/1.1 system-ui, sans-serif; background: rgba(37, 37, 42, 0.88); color: #e8e6ef; padding: 1px 3px; white-space: nowrap; }
+.estados .btn { width: calc(56 * var(--k) * 1px); height: calc(24 * var(--k) * 1px); --fs: 16; }
+</style>
+</head>
+<body>
+<h1>ReiDosGalos</h1>
+<p class="leg">Quadro 320x180 logicos (x2) com a area segura de referencia (x 24-296, y 0-168). Contorno amarelo tracejado = area de toque (&gt;= 24x24, folga &gt;= 4); contorno rosa tracejado = posicao de hoje na cena (ReiDosGalos.tscn). Voltar e novo nesta tela (o menu nao tinha saida). Sprites sao placeholder (galo = sprite atual, ate o icone 3D).</p>
+
+<div class="q" id="rei-dos-galos">
+  <!-- area insegura: laterais 24, base 12 (mesmo caso de safe-area.html) -->
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- Personagem (campeao): Sprite2D escala 2.5 = 80x160; centro movido de (40,96) para (64,88) para ficar em x 24-104, y 8-168 -->
+  <div class="e sprite-rei" style="--x:24;--y:8;--w:80;--h:160"></div>
+
+  <!-- Galo (hell_galo, frame 6): escala 2 = 64x64; centro movido de (80,138) para (88,112): x 56-120, y 80-144 (encosta no Voltar, sem sobrepor alvo) -->
+  <div class="e sprite-galo" style="--x:56;--y:80;--w:64;--h:64"></div>
+
+  <!-- PainelGalo: apresentacao, sem alvo; 176x128 em (120,4) (hoje 208x128 em (96,10), passa da area segura e do Lutar) -->
+  <div class="e painel-galo" style="--x:120;--y:4;--w:176;--h:128">
+    <div class="j raca" style="--fs:20">Hell Galo</div>
+    <div class="j" style="--x:10;--y:21;--fs:15">Tamanho:</div>
+    <div class="j" style="--x:10;--y:38;--fs:15">Força:</div>
+    <div class="j d" style="--x:58;--y:21;--w:25;--fs:15">1.0</div>
+    <div class="j d" style="--x:58;--y:38;--w:25;--fs:15">1.2</div>
+    <div class="j" style="--x:92;--y:21;--fs:15">Velocidade:</div>
+    <div class="j" style="--x:92;--y:38;--fs:15">Resistência:</div>
+    <div class="j d" style="--x:142;--y:21;--w:25;--fs:15">0.9</div>
+    <div class="j d" style="--x:142;--y:38;--w:25;--fs:15">1.1</div>
+    <div class="descricao">Campeao da rinha. Vença-o para seguir adiante. (texto de exemplo)</div>
+  </div>
+
+  <!-- Nome do campeao (Label Nome, ReiDosGalos.tscn:25-36): centralizado entre Voltar e Lutar, y 146-162; fonte 16 -->
+  <div class="j c contorno-txt" style="--x:128;--y:146;--w:104;--fs:16">Nome</div>
+
+  <!-- rodape y 144-168: Voltar a esquerda (dentro da area segura), acao primaria Lutar a direita -->
+  <div class="e btn alvo contorno-txt" data-nome="Voltar" style="--x:24;--y:144;--w:44;--h:24">Voltar</div>
+  <div class="e btn alvo contorno-txt" data-nome="Lutar" style="--x:240;--y:144;--w:56;--h:24">Lutar</div>
+
+  <!-- posicao de hoje (ReiDosGalos.tscn): so referencia, nunca alvo -->
+  <div class="e atual" style="--x:265;--y:149;--w:37;--h:19"></div>
+  <div class="e atual" style="--x:96;--y:10;--w:208;--h:128"></div><!-- PainelGalo: ReiDosGalos.tscn:37-39 + PainelGalo.tscn:30-33 -->
+
+  <div class="e atual" style="--x:8;--y:10;--w:72;--h:29"></div>
+  <div class="e atual" style="--x:0;--y:16;--w:80;--h:160"></div>
+  <div class="e atual" style="--x:48;--y:106;--w:64;--h:64"></div>
+</div>
+
+<h2 style="font-size:16px;margin:18px 0 4px">Estados (recorte)</h2>
+<p class="leg">Botao do tema: normal, pressionado e foco. O foco e o escurecimento sao proposta (token ausente no tema).</p>
+<div class="estados">
+  <div class="it"><div class="btn contorno-txt">Voltar</div><span class="cap">normal</span></div>
+  <div class="it"><div class="btn contorno-txt pressionado">Voltar</div><span class="cap">pressionado</span></div>
+  <div class="it"><div class="btn contorno-txt foco" style="margin:calc(2 * var(--k) * 1px)">Voltar</div><span class="cap">foco</span></div>
+</div>
+
+<ul class="notas">
+  <li>Voltar: novo nesta tela, inferior esquerdo em x 24-68, y 144-168 (44x24), igual ao rodape de SelecionarGalo; Lutar (acao primaria) em x 240-296, y 144-168 (56x24), antes 265-302 x 149-168 (37x19).</li>
+  <li>Personagem e Galo nao cabem em x 24-296 na posicao do .tscn (Personagem 80x160 a partir de (40,96) cruza x 0 e y 176; Galo 64x64 em (80,138) cruza y 170). Foram deslocados para dentro da area segura; o Galo encosta no Voltar, mas nao o sobrepoe.</li>
+  <li>PainelGalo reduzido de 208 para 176 de largura (x 120-296) para caber ao lado dos sprites; a <code>Descricao</code> fica 168 de largura e pode rolar (sem alvo proprio). Os valores de atributo e o texto sao de exemplo.</li>
+  <li>Nome do campeao saiu do canto superior esquerdo (x 8) para a faixa inferior central, dentro de x 24-296 (fonte 16 do <code>.tscn:33</code>).</li>
+  <li>Fundo da tela: ColorRect 320x180 cheio (<code>ReiDosGalos.tscn:11-14</code>), mostrado pela area fora da segura.</li>
+</ul>
+</body>
+</html>
