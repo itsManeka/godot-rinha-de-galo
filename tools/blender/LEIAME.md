@@ -14,6 +14,13 @@ Scripts bpy que geram os modelos 3D da prova de rota Blender (`prova/LEIAME.md`)
   trocando matiz e valor, sem perder as penas pintadas. Tudo local: sem rede, sem Kaggle, sem RNG. Mesmo esqueleto e
   mesmos clips. Saidas `prova/modelos/galo_alto.glb` e `galo_pesado.glb`; a tabela `VARIANTES` do script declara os
   fatores e a relacao (proporcao altura/largura do alto > comum > pesado), conferida por `test/test_prova_variantes.gd`.
+- `toque_arte.py`: texturas dos controles de toque da luta (ADR 0008): base e ponta do stick, botao de ataque (cada um
+  `normal` e `pressed`) e slot do E3, em `toque/arte/` (fora desta pasta, que tem `.gdignore`). Pecas facetadas de
+  poucos poligonos (8 lados), cada face numa cor lisa da paleta amostrada do atlas do galo (`prova/modelos/galo.glb`),
+  sombreadas flat sob a luz do `render.py`. Cada controle tem forma propria (base = anel com cavidade, ponta = cupula,
+  ataque = placa com espora, slot = cavidade vazia); `pressed` fica mais escuro, menor e mais baixo. Cycles em CPU com semente fixa e PNG regravado so com os pixels (o PNG do render leva
+  data e tempo de render): duas rodadas dao o mesmo sha256. O alvo no jogo continua 24x24 px logicos: o
+  `StyleBoxTexture` estica a imagem ao retangulo do no.
 - Insumos de IA versionados em `insumos/` (gerados uma vez, fora deste repo; os scripts so os leem):
 
   | Arquivo | Origem | sha256 |
@@ -36,7 +43,11 @@ Blender 5.x em batch, sem janela. Caminho do executavel: variavel `BLENDER_PATH`
 "$BLENDER_PATH" -b --python-exit-code 1 -P tools/blender/galo_trellis.py   # galo aprovado, com animacoes
 "$BLENDER_PATH" -b --python-exit-code 1 -P tools/blender/galo_trellis.py -- --variante alto    # galo_alto.glb
 "$BLENDER_PATH" -b --python-exit-code 1 -P tools/blender/galo_trellis.py -- --variante pesado  # galo_pesado.glb
+"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tools/blender/toque_arte.py   # toque/arte/*.png
+"$BLENDER_PATH" -b --factory-startup --python-exit-code 1 -P tools/blender/toque_arte.py -- --review <pasta>   # + imagens de revisao ao lado do galo
 ```
+
+Depois de gerar as texturas dos controles, rode `godot --headless --path . --import` e versione os `.import`.
 
 Sem `--out`, o destino e `prova/modelos/galo.glb`. Arquivos `.blend` intermediarios nao sao versionados
 (`tools/blender/*.blend` no `.gitignore`).

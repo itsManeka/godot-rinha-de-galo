@@ -27,11 +27,6 @@ const ACOES_PRIVADAS: Array[String] = [ACAO_ESQUERDA, ACAO_DIREITA, ACAO_CIMA, A
 const PARAM_DEBUG: String = "toque"
 ## Posicao da base do stick dentro da zona dele (centro).
 const DESLOCAMENTO_INICIAL_STICK: Vector2 = Vector2(0.5, 0.5)
-const CANTO_CAIXA: int = 4
-const COR_BASE: Color = Color(1, 1, 1, 0.25)
-const COR_PONTA: Color = Color(1, 1, 1, 0.5)
-const COR_APERTADO: Color = Color(1, 1, 1, 0.7)
-const COR_SLOT: Color = Color(1, 1, 1, 0.12)
 
 ## Um toque real visto numa luta vale para as seguintes da mesma sessao (cada luta instancia a cena de novo).
 static var _toque_real_na_sessao: bool = false
@@ -95,8 +90,9 @@ func _ready() -> void:
 		fonte_dispositivo_toque = sem_dispositivo_de_toque
 	for fundo: Panel in [fundo_ataque, slot_e3]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fundo_ataque.add_theme_stylebox_override("panel", _caixa(COR_BASE))
-	slot_e3.add_theme_stylebox_override("panel", _caixa(COR_SLOT))
+		fundo.texture_filter = ControlesToqueAparencia.FILTRO
+	slot_e3.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.SLOT))
+	_mostrar_ataque(false)
 	_configurar_stick()
 	_configurar_ataque()
 	aplicar_layout(_insets, canhoto)
@@ -118,10 +114,11 @@ func _configurar_stick() -> void:
 	stick.action_right = ACAO_DIREITA
 	stick.action_up = ACAO_CIMA
 	stick.action_down = ACAO_BAIXO
-	stick.add_theme_stylebox_override("normal_joystick", _caixa(COR_BASE, ControlesToqueConfig.JOYSTICK_SIZE))
-	stick.add_theme_stylebox_override("pressed_joystick", _caixa(COR_PONTA, ControlesToqueConfig.JOYSTICK_SIZE))
-	stick.add_theme_stylebox_override("normal_tip", _caixa(COR_PONTA, ControlesToqueConfig.TIP_SIZE))
-	stick.add_theme_stylebox_override("pressed_tip", _caixa(COR_APERTADO, ControlesToqueConfig.TIP_SIZE))
+	stick.texture_filter = ControlesToqueAparencia.FILTRO
+	stick.add_theme_stylebox_override("normal_joystick", ControlesToqueAparencia.caixa(ControlesToqueAparencia.BASE_NORMAL))
+	stick.add_theme_stylebox_override("pressed_joystick", ControlesToqueAparencia.caixa(ControlesToqueAparencia.BASE_PRESSIONADA))
+	stick.add_theme_stylebox_override("normal_tip", ControlesToqueAparencia.caixa(ControlesToqueAparencia.PONTA_NORMAL))
+	stick.add_theme_stylebox_override("pressed_tip", ControlesToqueAparencia.caixa(ControlesToqueAparencia.PONTA_PRESSIONADA))
 
 
 func _configurar_ataque() -> void:
@@ -133,15 +130,17 @@ func _configurar_ataque() -> void:
 	var forma: RectangleShape2D = RectangleShape2D.new()
 	forma.size = Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO)
 	botao_ataque.shape = forma
+	botao_ataque.pressed.connect(_mostrar_ataque.bind(true))
+	botao_ataque.released.connect(_mostrar_ataque.bind(false))
 
 
-## StyleBox simples provisorio (a aparencia 3D vem depois). `diametro` 0 = retangulo de canto arredondado; >0 = circulo desse diametro.
-func _caixa(cor: Color, diametro: float = 0.0) -> StyleBoxFlat:
-	var caixa: StyleBoxFlat = StyleBoxFlat.new()
-	caixa.bg_color = cor
-	var canto: int = CANTO_CAIXA if diametro <= 0.0 else int(diametro)
-	caixa.set_corner_radius_all(canto)
-	return caixa
+## Troca a textura do botao de ataque (normal/pressionado). A arte fica no `Panel` (retangulo da T1), nao na textura do
+## `TouchScreenButton`: ela desenharia no tamanho cru do PNG e `scale` tambem escalaria a forma tocavel.
+func _mostrar_ataque(apertado: bool) -> void:
+	if fundo_ataque == null:
+		return
+	var textura: Texture2D = ControlesToqueAparencia.ATAQUE_PRESSIONADO if apertado else ControlesToqueAparencia.ATAQUE_NORMAL
+	fundo_ataque.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(textura))
 
 
 ## Posiciona stick, ataque e slot a partir da area segura (insets logicos) e do canhoto. Recalcula sobre a base: idempotente.
@@ -229,6 +228,7 @@ func soltar_tudo() -> void:
 		_nossas[acao] = false
 	for privada: String in ACOES_PRIVADAS:
 		Input.action_release(privada)
+	_mostrar_ataque(false)
 	_setor = StickDirecao.PARADO
 
 

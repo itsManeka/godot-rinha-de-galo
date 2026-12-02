@@ -11,6 +11,7 @@ class_name Ringue
 @onready var label_fim: Label = $Fim
 @onready var pessoas: Node2D = $Pessoas
 @onready var timer_empate: Timer = $Timer
+@onready var controles: ControlesToque = $ControlesToque
 
 var tempo: int = 0  # valor real vem do Balanceamento no _ready
 var terminou : bool = false
@@ -74,6 +75,8 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 	var dir: float = float(insets.get("dir", 0))
 	aposta.position = _base_apostas + Vector2(esq, topo)
 	label_tempo.position = _base_tempo + Vector2(-dir, topo)
+	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior
+	controles.aplicar_layout(insets, controles.canhoto)
 
 # Regiao livre reservada a pausa: relativa ao Tempo deslocado (28 a 4 px a esquerda dele), de topo a topo + 24
 func regiao_pausa() -> Rect2:
@@ -97,6 +100,7 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 
 		inimigo.set_terminou(terminou)
 		jogador.set_terminou(terminou)
+		controles.set_terminou(terminou)
 
 		if area.get_parent() == jogador:
 			resultado_luta = Global.resultado.PERDEU
@@ -138,6 +142,7 @@ func _on_timeout() -> void:
 
 		inimigo.set_terminou(terminou)
 		jogador.set_terminou(terminou)
+		controles.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
 		label_fim.visible = true
 		timer_terminou.start(balanceamento.tempo_ko)
