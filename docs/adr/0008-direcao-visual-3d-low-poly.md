@@ -33,7 +33,8 @@ Piso de FPS fixado pelo dono antes da medida: atual >= 30 e minimo >= 20 em todo
 ### Medido
 
 - Aparelho: Samsung Galaxy S23 Ultra, Android 17 (topo de linha), navegador, export debug da prova.
-- FPS: atual entre 57 e 60 nos 5 modos; minimo de 47 so na inicializacao. Atende o piso de 30/20.
+- FPS: atual entre 57 e 60 nos 5 modos; minimo de 47 so na inicializacao (o `minimo` conta desde o boot, carregamento incluido; nao e
+  o regime estavel). Atende o piso de 30/20.
 - Leitura do dono no aparelho: "3D, le bem".
 - O `fps` do smoke em navegador headless (WebGL2 por software) nao conta como medida; so prova que a cena sobe.
 

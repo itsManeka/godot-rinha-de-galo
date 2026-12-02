@@ -16,7 +16,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
   (dev-workspace) ou env `GODOT_PATH`.
 - **Viewport:** 320x180 paisagem (ADR 0006); janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`,
-  `scale_mode=integer` (escala inteira; barras fora de 16:9), filtro Nearest. Web: `viewport-fit=cover` no preset.
+  `scale_mode=integer`, filtro Nearest; `viewport-fit=cover` no preset Web. Mundo 3D em `SubViewport` com resolucao
+  propria e filtro linear (adendo do ADR 0006, ADR 0008); resolucao e filtro da UI em aberto.
 - **Safe area:** `SafeArea.gd` (calculo puro) e `SafeAreaFonte.gd` (fonte: nativo, web via `env(safe-area-inset-*)`,
   desktop = 0). Override de debug em px logicos, so build debug: `-- --safe=esq,topo,dir,base` (nativo) ou `?safe=...` (web).
 - **Ponte:** `tela.*` (janela, quadro logico, escala) e `safe.*` (insets) em toda fase; chaves em `PonteEstado.CHAVES_PUBLICADAS`.
@@ -29,7 +30,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   paridade em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
-  selecao, luta, resultado, rei, loja).
+  selecao, luta, resultado, rei, loja, prova).
 - Seed do RNG: so build debug, `?seed=N` (web) ou `-- --seed=N` (nativo); release ignora e sem seed segue `randomize()`.
 
 ## Comandos (Godot 4)

@@ -45,6 +45,7 @@ func _ready() -> void:
 	_camera.rotation_degrees = Vector3(CAMERA_INCLINACAO_GRAUS, 0.0, 0.0)
 	_luz.rotation_degrees = LUZ_ROTACAO_GRAUS
 	_montar_galo()
+	_repetir_clips()
 	_montar_camera_close()
 	_montar_tela()
 	_montar_overlay_fps()
@@ -88,13 +89,21 @@ func _aplicar_modo() -> void:
 	if reprodutor_galo != null:
 		var clip: String = MODO_CLIPS[indice]
 		if clip != "" and reprodutor_galo.has_animation(clip):
-			# em memoria (o `.glb` nao muda): repete o clip para o dono medir FPS sem o clip acabar
-			reprodutor_galo.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 			reprodutor_galo.play(clip)
 		else:
 			reprodutor_galo.stop()
 	if overlay_fps != null:
 		overlay_fps.definir_modo(MODO_TEXTOS[indice])
+
+
+## Em memoria (o `.glb` nao muda): os clips dos modos repetem, para o dono medir FPS sem o clip acabar.
+func _repetir_clips() -> void:
+	var reprodutor_galo: AnimationPlayer = reprodutor()
+	if reprodutor_galo == null:
+		return
+	for clip: String in MODO_CLIPS:
+		if clip != "" and reprodutor_galo.has_animation(clip):
+			reprodutor_galo.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 
 
 ## Overlay de FPS: so em build debug (release nunca instancia).
