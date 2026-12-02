@@ -1,0 +1,29 @@
+{
+  "path": "index.html?seed=42&safe=24,0,24,12",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "paisagem-menu", "moving": false },
+    { "click": [360, 162] },
+    { "wait": 1500 },
+    { "expect": { "fase": "selecao", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "paisagem-selecao", "moving": false },
+    { "click": [558, 316] },
+    { "wait": 1500 },
+    {
+      "expect": {
+        "fase": "luta",
+        "tipo_luta": "rinha",
+        "tela.escala": { "eq": 2 },
+        "safe.esq": { "eq": 24 },
+        "safe.topo": { "eq": 0 },
+        "safe.dir": { "eq": 24 },
+        "safe.base": { "eq": 12 }
+      },
+      "timeout_ms": 5000
+    },
+    { "shots": 2, "every": 300, "name": "luta-paisagem-inicio", "moving": false }
+  ]
+}

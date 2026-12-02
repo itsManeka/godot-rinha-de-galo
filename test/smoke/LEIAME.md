@@ -10,6 +10,8 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x5, seta) -> resultado |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> compra de `Ração Especial` (R$ 100) -> `dinheiro` 60 |
+| `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, cliques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
 
 Convencoes: viewport `[640, 360]` (clique = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
@@ -30,6 +32,8 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
+- `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
+  `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)
 
 No `game-smoke` (web, `?seed=42`) os mesmos prints de luta tambem nao se repetem entre rodadas: a posicao dos galos
 no instante do print depende do timing do navegador (o inimigo perambula desde o inicio da luta). Compare a luta pelo
