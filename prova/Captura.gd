@@ -7,6 +7,12 @@ extends Node
 const PROVA: PackedScene = preload("res://prova/Prova.tscn")
 const COMPOSICAO: GDScript = preload("res://prova/Composicao.gd")
 const MONTAGEM: GDScript = preload("res://prova/Montagem.gd")
+const PROVA_SCRIPT: GDScript = preload("res://prova/Prova.gd")
+const SUFIXO_REAL: String = "_real.png"
+const SUFIXO_AMPLIADO: String = "_4x.png"
+const ESPACO_VARIANTES: float = 2.1
+const CLOSE_FOV_VARIANTES: float = 45.0
+const CLOSE_DISTANCIA_VARIANTES: float = 6.0
 const ARQUIVO_COMPOSTA: String = "composta.png"
 const CODIGO_SEM_SAIDA: int = 2
 const FATOR_REAL: int = 2
@@ -66,7 +72,112 @@ func _capturar(pasta: String) -> int:
 	var codigo_composta: int = await _capturar_composta(prova, quadro, pasta)
 	if codigo_composta != 0:
 		return codigo_composta
-	return await _capturar_animacoes(prova, pasta)
+	var codigo_animacoes: int = await _capturar_animacoes(prova, pasta)
+	if codigo_animacoes != 0:
+		return codigo_animacoes
+	return await _capturar_variantes(prova, pasta)
+
+
+## Variantes de raca (T6): comum, alto e pesado lado a lado na camera do jogo e numa camera 3/4 de perto, todos na
+## mesma escala (a do galo comum da prova), e a silhueta dos tres na camera do jogo. Grava `variantes_cor_*`,
+## `variantes_close_*` e `variantes_silhueta_*` (real e 4x) e imprime area e proporcao da silhueta de cada uma.
+func _capturar_variantes(prova: Node, pasta: String) -> int:
+	var comum: Node3D = prova.galo
+	var ponto: Node3D = prova.get_node("Mundo/PontoGalo") as Node3D
+	var camera: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
+	var escala: Vector3 = comum.scale
+	var chao: float = _caixa(comum).position.y
+	comum.visible = false
+	var galos: Dictionary = {}
+	for nome: String in Silhueta.CAMINHOS:
+		var cena: PackedScene = load(Silhueta.CAMINHOS[nome] as String) as PackedScene
+		if cena == null:
+			push_error("variante %s nao carregou" % nome)
+			return 1
+		var galo: Node3D = cena.instantiate() as Node3D
+		galo.rotation_degrees = Vector3(0.0, PROVA_SCRIPT.GIRO_GALO_GRAUS, 0.0)
+		galo.scale = escala
+		ponto.add_child(galo)
+		for malha: MeshInstance3D in galo.find_children("*", "MeshInstance3D", true, false):
+			for s: int in malha.mesh.get_surface_count():
+				malha.set_surface_override_material(s, PROVA_SCRIPT.criar_material(malha.get_active_material(s)))
+		var caixa: AABB = _caixa(galo)
+		var centro: Vector3 = caixa.position + caixa.size / 2.0
+		var x: float = ESPACO_VARIANTES * float(Silhueta.ORDEM_PROPORCAO.find(nome) - 1)
+		galo.position += Vector3(ponto.global_position.x + x - centro.x, chao - caixa.position.y, ponto.global_position.z - centro.z)
+		galos[nome] = galo
+	camera.make_current()
+	var quadro_jogo: Image = await _capturar_quadro(prova)
+	var silhueta: Image = _silhuetas(galos, camera)
+	var close: Camera3D = Camera3D.new()
+	prova.get_node("Mundo").add_child(close)
+	close.fov = CLOSE_FOV_VARIANTES
+	var meio: Vector3 = _caixa(galos["comum"] as Node3D).get_center()
+	close.look_at_from_position(meio + Vector3(sin(deg_to_rad(25.0)), 0.45, cos(deg_to_rad(25.0))) * CLOSE_DISTANCIA_VARIANTES, meio)
+	close.make_current()
+	var quadro_close: Image = await _capturar_quadro(prova)
+	camera.make_current()
+	close.queue_free()
+	for nome: String in galos:
+		(galos[nome] as Node3D).queue_free()
+	comum.visible = true
+	if quadro_jogo == null or quadro_close == null:
+		return 1
+	var destinos: Dictionary = {"variantes_cor": quadro_jogo, "variantes_close": quadro_close, "variantes_silhueta": silhueta}
+	for prefixo: String in destinos:
+		for fator: Array in [[SUFIXO_REAL, FATOR_REAL], [SUFIXO_AMPLIADO, FATOR_AMPLIADO]]:
+			var erro: Error = ampliar(destinos[prefixo] as Image, fator[1] as int).save_png(pasta.path_join(prefixo + (fator[0] as String)))
+			if erro != OK:
+				push_error("nao gravou %s (erro %d)" % [prefixo, erro])
+				return 1
+	return 0
+
+
+## Quadro do mundo depois de `QUADROS_ESPERA` quadros (null se vazio).
+func _capturar_quadro(prova: Node) -> Image:
+	for _quadro_espera: int in QUADROS_ESPERA:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var imagem: Image = prova.call("imagem_mundo") as Image
+	if imagem == null or imagem.is_empty():
+		push_error("quadro das variantes vazio")
+		return null
+	return imagem
+
+
+## Caixa global das malhas de `no`.
+static func _caixa(no: Node3D) -> AABB:
+	var caixa: AABB = AABB()
+	var primeira: bool = true
+	for malha: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		var parte: AABB = malha.global_transform * malha.get_aabb()
+		caixa = parte if primeira else caixa.merge(parte)
+		primeira = false
+	return caixa
+
+
+## Silhueta (branco sobre preto, 640x360) dos galos vistos pela `camera`; imprime area e proporcao de cada um.
+func _silhuetas(galos: Dictionary, camera: Camera3D) -> Image:
+	var todos_pontos: PackedVector2Array = PackedVector2Array()
+	var todos_indices: PackedInt32Array = PackedInt32Array()
+	for nome: String in galos:
+		var pontos: PackedVector2Array = PackedVector2Array()
+		var indices: PackedInt32Array = PackedInt32Array()
+		for malha: MeshInstance3D in (galos[nome] as Node3D).find_children("*", "MeshInstance3D", true, false):
+			for s: int in malha.mesh.get_surface_count():
+				var arrays: Array = malha.mesh.surface_get_arrays(s)
+				var base: int = pontos.size()
+				for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+					pontos.append(camera.unproject_position(malha.global_transform * v))
+				for i: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					indices.append(base + i)
+		var so_este: Dictionary = Silhueta.medir(Silhueta.rasterizar(pontos, indices, Vector2i(640, 360)))
+		print("variante %s na camera do jogo: area %d px, %dx%d px, altura/largura %.3f" % [nome, so_este["area"], so_este["largura"], so_este["altura"], so_este["proporcao"]])
+		var deslocamento: int = todos_pontos.size()
+		todos_pontos.append_array(pontos)
+		for i: int in indices:
+			todos_indices.append(deslocamento + i)
+	return Silhueta.rasterizar(todos_pontos, todos_indices, Vector2i(640, 360))
 
 
 ## Andar e golpe (T5): cada clip e amostrado em `QUADROS_ANIMACAO` instantes do `AnimationPlayer` (camera do jogo e
