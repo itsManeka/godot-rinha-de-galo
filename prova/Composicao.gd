@@ -71,9 +71,21 @@ static func tamanho(paineis: Array[Vector2i]) -> Vector2i:
 
 
 ## Monta a composta na ordem fixa close | jogo | sprite (paineis ja ampliados), centrados na vertical.
-@warning_ignore("integer_division")
 static func compor(close: Image, jogo: Image, sprite: Image) -> Image:
 	var paineis: Array[Image] = [close, jogo, sprite]
+	return juntar(paineis)
+
+
+## Comparacao lado a lado (f679 T8): quadro 3D da camera do jogo x sprite 2D atual, os dois no PAINEL_TAMANHO (mesma
+## altura de saida; cada lado na sua escala: 2x do mundo 3D, 4x do sprite). Largura = soma dos paineis + margens.
+static func comparar(quadro_mundo: Image, folha: Image) -> Image:
+	var paineis: Array[Image] = [painel_3d(quadro_mundo), painel_sprite(folha)]
+	return juntar(paineis)
+
+
+## Paineis lado a lado na ordem dada, sobre o fundo, centrados na vertical.
+@warning_ignore("integer_division")
+static func juntar(paineis: Array[Image]) -> Image:
 	var tamanhos: Array[Vector2i] = []
 	for painel: Image in paineis:
 		tamanhos.append(painel.get_size())

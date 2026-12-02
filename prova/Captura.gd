@@ -2,7 +2,7 @@ extends Node
 
 ## Captura local (com janela, nunca `--headless`) de UM quadro da cena da prova: grava `galo_real.png` (o quadro de
 ## 640x360 ampliado 2x, 1280x720, como aparece na tela) e `galo_4x.png` (o mesmo quadro ampliado 4x, so para
-## inspecao), `rotacao_real.png`/`rotacao_4x.png` (rotacao 360, ver `Montagem.gd`) e `composta.png` (close 3/4 | camera do jogo | sprite 2D atual, ver `Composicao.gd`) e `andar_*`/`golpe_*` (real e 4x, dois lados). Uso: `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`. A pasta fica fora do repo.
+## inspecao), `rotacao_real.png`/`rotacao_4x.png` (rotacao 360, ver `Montagem.gd`) e `composta.png` (close 3/4 | camera do jogo | sprite 2D atual, ver `Composicao.gd`), `comparacao.png` (camera do jogo | sprite 2D atual, mesma altura) e `andar_*`/`golpe_*` (real e 4x, dois lados). Uso: `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`. A pasta fica fora do repo.
 
 const PROVA: PackedScene = preload("res://prova/Prova.tscn")
 const DIORAMA: PackedScene = preload("res://prova/Diorama.tscn")
@@ -16,6 +16,7 @@ const ESPACO_VARIANTES: float = 2.1
 const CLOSE_FOV_VARIANTES: float = 45.0
 const CLOSE_DISTANCIA_VARIANTES: float = 6.0
 const ARQUIVO_COMPOSTA: String = "composta.png"
+const ARQUIVO_COMPARACAO: String = "comparacao.png"
 const CODIGO_SEM_SAIDA: int = 2
 const FATOR_REAL: int = 2
 const FATOR_AMPLIADO: int = 4
@@ -74,6 +75,9 @@ func _capturar(pasta: String) -> int:
 	var codigo_composta: int = await _capturar_composta(prova, quadro, pasta)
 	if codigo_composta != 0:
 		return codigo_composta
+	var codigo_comparacao: int = _capturar_comparacao(quadro, pasta)
+	if codigo_comparacao != 0:
+		return codigo_comparacao
 	var codigo_animacoes: int = await _capturar_animacoes(prova, pasta)
 	if codigo_animacoes != 0:
 		return codigo_animacoes
@@ -313,13 +317,10 @@ func _capturar_composta(prova: Node, quadro_jogo: Image, pasta: String) -> int:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var quadro_close: Image = prova.call("imagem_mundo") as Image
-	var textura: Texture2D = load(COMPOSICAO.CAMINHO_SPRITE) as Texture2D
-	if quadro_close == null or quadro_close.is_empty() or textura == null:
+	var folha: Image = folha_sprite()
+	if quadro_close == null or quadro_close.is_empty() or folha == null:
 		push_error("close ou sprite 2D indisponivel")
 		return 1
-	var folha: Image = textura.get_image()
-	if folha.is_compressed():
-		folha.decompress()
 	var erro: Error = gravar_composta(quadro_close, quadro_jogo, folha, pasta)
 	if erro != OK:
 		push_error("nao gravou composta.png (erro %d)" % erro)
@@ -336,3 +337,38 @@ static func gravar_composta(close_mundo: Image, jogo_mundo: Image, folha: Image,
 		return erro_pasta
 	var composta: Image = COMPOSICAO.compor_gate(close_mundo, jogo_mundo, folha) as Image
 	return composta.save_png(pasta.path_join(ARQUIVO_COMPOSTA))
+
+
+## Folha do sprite 2D atual (so lida de `assets/`); null se nao carregar.
+static func folha_sprite() -> Image:
+	var textura: Texture2D = load(COMPOSICAO.CAMINHO_SPRITE) as Texture2D
+	if textura == null:
+		return null
+	var folha: Image = textura.get_image()
+	if folha.is_compressed():
+		folha.decompress()
+	return folha
+
+
+## Comparacao (T8): grava `comparacao.png` com o quadro 3D da camera do jogo ao lado do sprite 2D atual, na mesma altura.
+func _capturar_comparacao(quadro_jogo: Image, pasta: String) -> int:
+	var folha: Image = folha_sprite()
+	if folha == null:
+		push_error("sprite 2D indisponivel para a comparacao")
+		return 1
+	var erro: Error = gravar_comparacao(quadro_jogo, folha, pasta)
+	if erro != OK:
+		push_error("nao gravou comparacao.png (erro %d)" % erro)
+		return 1
+	return 0
+
+
+## Grava `comparacao.png` em `pasta` (fora do repo: nunca em `res://`, os sprites 2D so sao lidos).
+static func gravar_comparacao(quadro_jogo: Image, folha: Image, pasta: String) -> Error:
+	if pasta.begins_with("res://"):
+		return ERR_UNAUTHORIZED
+	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	if erro_pasta != OK:
+		return erro_pasta
+	var comparada: Image = COMPOSICAO.comparar(quadro_jogo, folha) as Image
+	return comparada.save_png(pasta.path_join(ARQUIVO_COMPARACAO))

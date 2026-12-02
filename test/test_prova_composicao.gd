@@ -17,9 +17,10 @@ func _cheia(largura: int, altura: int, cor: Color) -> Image:
 func after_each() -> void:
 	# limpa a saida do teste; a limpeza de assets/x so age se uma mutacao deixou escapar a gravacao
 	for pasta: String in [PASTA_TESTE, PASTA_PROIBIDA]:
-		var caminho: String = pasta.path_join("composta.png")
-		if FileAccess.file_exists(caminho):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(caminho))
+		for arquivo: String in ["composta.png", "comparacao.png"]:
+			var caminho: String = pasta.path_join(arquivo)
+			if FileAccess.file_exists(caminho):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(caminho))
 		if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(pasta)):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pasta))
 
@@ -95,3 +96,21 @@ func test_C181_captura_grava_composta_png_com_o_tamanho_do_helper_e_sem_saida_o_
 	assert_eq(lida.get_size(), esperado, "tamanho da composta igual ao do helper")
 	assert_eq(CAPTURA.CODIGO_SEM_SAIDA, 2, "sem --saida o codigo de saida e 2")
 	assert_eq(CAPTURA.argumento_saida(PackedStringArray()), "", "sem --saida o argumento e vazio")
+
+
+func test_C161_comparacao_sprite_e_3d_mesma_altura_lado_a_lado_largura_soma_mais_margem() -> void:
+	var quadro: Image = _cheia(640, 360, Color.GREEN)
+	var folha: Image = _cheia(6, 6, Color.BLUE)
+	var comparada: Image = COMPOSICAO.comparar(quadro, folha)
+	var painel: Vector2i = COMPOSICAO.PAINEL_TAMANHO
+	var margem: int = COMPOSICAO.MARGEM
+	assert_eq(comparada.get_size(), Vector2i(2 * painel.x + 3 * margem, painel.y + 2 * margem), "largura = soma dos dois paineis + 3 margens; altura = a do painel + 2 margens")
+	var meio_y: int = margem + (painel.y >> 1)
+	assert_eq(comparada.get_pixel(margem + (painel.x >> 1), meio_y), Color.GREEN, "painel 3D a esquerda, com o quadro do mundo")
+	assert_eq(comparada.get_pixel(2 * margem + painel.x + (painel.x >> 1), meio_y), Color.BLUE, "sprite 2D a direita, na mesma altura")
+
+
+func test_C161_gravar_comparacao_recusa_pasta_dentro_do_projeto() -> void:
+	var erro: Error = CAPTURA.gravar_comparacao(_cheia(640, 360, Color.GREEN), _cheia(6, 6, Color.BLUE), PASTA_PROIBIDA)
+	assert_eq(erro, ERR_UNAUTHORIZED, "comparacao.png nunca grava dentro de res:// (assets so lidos)")
+	assert_false(FileAccess.file_exists(PASTA_PROIBIDA.path_join("comparacao.png")), "nada gravado em assets")
