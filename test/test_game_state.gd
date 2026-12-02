@@ -244,6 +244,15 @@ func test_C134_fase_loja_e_valida_e_fase_parecida_continua_vazia() -> void:
 	assert_eq(PonteEstado.build("")["fase"], "", "C134: fase vazia continua vazia")
 
 
+func test_fase_prova_e_valida_e_esta_na_lista_de_fases() -> void:
+	assert_eq(PonteEstado.FASE_PROVA, "prova", "a constante da fase e prova")
+	assert_true(PonteEstado.FASES.has(PonteEstado.FASE_PROVA), "prova esta em FASES")
+	assert_eq(PonteEstado.FASES.size(), 7, "6 fases do jogo + prova")
+	assert_eq(PonteEstado.build("prova")["fase"], "prova", "fase prova publicada")
+	assert_eq(PonteEstado.build("Prova")["fase"], "", "caixa diferente vira vazio")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "a fase nova nao muda as chaves publicadas")
+
+
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	# (a) os 4 resultados validos passam
 	for valido: String in ["ganhou", "perdeu", "empate", "rei"]:

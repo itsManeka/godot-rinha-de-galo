@@ -5,6 +5,7 @@ extends GutTest
 
 const PROVA: PackedScene = preload("res://prova/Prova.tscn")
 const CAPTURA: GDScript = preload("res://prova/Captura.gd")
+const PROVA_SCRIPT: GDScript = preload("res://prova/Prova.gd")
 const PASTA_PROVA: String = "res://prova"
 const EXTENSOES: Array[String] = [".gd", ".tscn", ".gdshader"]
 const PADROES_PROIBIDOS_NO_FILTRO: Array[String] = ["nearest"]
@@ -12,6 +13,18 @@ const PADROES_EFEITOS_PROIBIDOS: Array[String] = [
 	"jitter", "affine", "warp", "dither", "outline", "contorno", "posteriz", "vertex_snap"
 ]
 const PADROES_DO_JOGO: Array[String] = ["ringue", "jogador", "inimigo"]
+
+
+func after_each() -> void:
+	# a Prova publica a fase `prova` no autoload; nao deixa a fase vazar para os testes seguintes
+	GameState.fase = ""
+	GameState.ultimo_estado = {}
+
+
+func _toque() -> InputEventScreenTouch:
+	var toque: InputEventScreenTouch = InputEventScreenTouch.new()
+	toque.pressed = true
+	return toque
 
 
 func _nova_prova() -> Node:
@@ -167,6 +180,82 @@ func test_C148_prova_nao_referencia_cenas_do_jogo() -> void:
 	assert_eq(achados.size(), 0, "referencia ao jogo em prova/: %s" % "; ".join(PackedStringArray(achados)))
 	assert_eq(_achados_no_texto("x.gd", "", PADROES_DO_JOGO).size(), 0, "texto vazio nao referencia o jogo")
 	assert_eq(_achados_no_texto("x.gd", "load(\"res://Ringue/x.tscn\")", PADROES_DO_JOGO).size(), 1, "referencia acusada")
+
+
+func test_C225_proximo_modo_percorre_os_5_modos_na_ordem_e_volta_ao_primeiro() -> void:
+	var esperado: Array[int] = [
+		PROVA_SCRIPT.Modo.JOGO_PARADO,
+		PROVA_SCRIPT.Modo.JOGO_ANDAR,
+		PROVA_SCRIPT.Modo.JOGO_GOLPE,
+		PROVA_SCRIPT.Modo.CLOSE_ANDAR,
+		PROVA_SCRIPT.Modo.CLOSE_GOLPE,
+	]
+	assert_eq(PROVA_SCRIPT.CICLO.size(), 5, "o ciclo tem 5 modos")
+	var atual: int = esperado[0]
+	for i: int in range(1, 6):
+		atual = PROVA_SCRIPT.proximo_modo(atual)
+		assert_eq(atual, esperado[i % 5], "passo %d do ciclo deve ser o modo %d" % [i, esperado[i % 5]])
+	assert_eq(atual, PROVA_SCRIPT.Modo.JOGO_PARADO, "do ultimo modo volta ao primeiro")
+	assert_eq(PROVA_SCRIPT.proximo_modo(-7), PROVA_SCRIPT.Modo.JOGO_PARADO, "valor fora do ciclo volta ao primeiro")
+
+
+func test_C226_prova_instancia_o_overlay_e_mostra_o_texto_do_modo_atual() -> void:
+	var prova: Node = _nova_prova()
+	var overlay: FpsOverlay = prova.get("overlay_fps") as FpsOverlay
+	assert_not_null(overlay, "a Prova instancia o FpsOverlay em build debug")
+	assert_true(overlay.get_parent() == prova, "o overlay e filho da Prova")
+	assert_true(overlay.rotulo().text.contains("jogo parado"), "texto do modo inicial no overlay")
+	prova.call("_input", _toque())
+	assert_true(overlay.rotulo().text.contains("jogo + andar"), "texto do modo 2 no overlay")
+	assert_true(overlay.rotulo().text.contains("FPS"), "o FPS segue na 1a linha")
+
+
+func test_toque_avanca_o_modo_troca_camera_e_clip() -> void:
+	var prova: Node = _nova_prova()
+	var jogo: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
+	var close: Camera3D = prova.get_node("Mundo/CameraClose") as Camera3D
+	var reprodutor: AnimationPlayer = prova.call("reprodutor")
+	assert_true(jogo.current, "comeca na camera do jogo")
+	assert_false(reprodutor.is_playing(), "comeca parado")
+	prova.call("_input", _toque())
+	assert_eq(reprodutor.current_animation, "andar", "modo 2 toca andar")
+	prova.call("_input", _toque())
+	assert_eq(reprodutor.current_animation, "golpe", "modo 3 toca golpe")
+	assert_true(jogo.current, "modo 3 ainda na camera do jogo")
+	prova.call("_input", _toque())
+	assert_true(close.current, "modo 4 usa a camera close")
+	assert_eq(reprodutor.current_animation, "andar", "modo 4 toca andar")
+	prova.call("_input", _toque())
+	prova.call("_input", _toque())
+	assert_eq(prova.get("modo"), PROVA_SCRIPT.Modo.JOGO_PARADO, "5 toques depois de 4 voltam ao primeiro modo")
+	assert_true(jogo.current, "volta a camera do jogo")
+	assert_false(reprodutor.is_playing(), "volta parado")
+
+
+func test_toque_solto_e_mouse_emulado_nao_avancam_o_modo() -> void:
+	var prova: Node = _nova_prova()
+	var solto: InputEventScreenTouch = InputEventScreenTouch.new()
+	solto.pressed = false
+	prova.call("_input", solto)
+	var emulado: InputEventMouseButton = InputEventMouseButton.new()
+	emulado.pressed = true
+	emulado.button_index = MOUSE_BUTTON_LEFT
+	emulado.device = InputEvent.DEVICE_ID_EMULATION
+	prova.call("_input", emulado)
+	assert_eq(prova.get("modo"), PROVA_SCRIPT.Modo.JOGO_PARADO, "soltar o toque e o mouse emulado nao avancam")
+	var real: InputEventMouseButton = InputEventMouseButton.new()
+	real.pressed = true
+	real.button_index = MOUSE_BUTTON_LEFT
+	prova.call("_input", real)
+	assert_eq(prova.get("modo"), PROVA_SCRIPT.Modo.JOGO_ANDAR, "clique real avanca")
+
+
+func test_prova_publica_a_fase_prova_na_ponte() -> void:
+	_nova_prova()
+	assert_eq(GameState.fase, PonteEstado.FASE_PROVA, "a Prova publica a fase prova")
+	assert_eq(GameState.ultimo_estado["fase"], "prova", "a fase prova chega ao estado publicado")
+	var fps: Dictionary = GameState.ultimo_estado["fps"] as Dictionary
+	assert_true(fps.has("atual") and fps.has("minimo"), "fps.atual e fps.minimo estao no estado da prova")
 
 
 func test_captura_ampliar_multiplica_o_tamanho_sem_mudar_a_original() -> void:

@@ -18,8 +18,18 @@ const LUZ_ROTACAO_GRAUS: Vector3 = Vector3(-55.0, -35.0, 0.0)
 const ALTURA_GALO: float = 1.87
 const GIRO_GALO_GRAUS: float = 90.0
 
+# Modos do toque de debug da prova, na ordem do ciclo (cada toque avanca um; do ultimo volta ao primeiro)
+enum Modo { JOGO_PARADO, JOGO_ANDAR, JOGO_GOLPE, CLOSE_ANDAR, CLOSE_GOLPE }
+
+const CICLO: Array[int] = [Modo.JOGO_PARADO, Modo.JOGO_ANDAR, Modo.JOGO_GOLPE, Modo.CLOSE_ANDAR, Modo.CLOSE_GOLPE]
+const MODO_TEXTOS: Array[String] = ["jogo parado", "jogo + andar", "jogo + golpe", "close + andar", "close + golpe"]
+# Clip do `.glb` de cada modo ("" = sem animacao)
+const MODO_CLIPS: Array[String] = ["", "andar", "golpe", "andar", "golpe"]
+const MODO_CLOSE: Array[bool] = [false, false, false, true, true]
+
 var galo: Node3D = null
 var overlay_fps: FpsOverlay = null
+var modo: int = Modo.JOGO_PARADO
 
 @onready var _mundo: SubViewport = $Mundo
 @onready var _camera: Camera3D = $Mundo/Camera
@@ -38,6 +48,53 @@ func _ready() -> void:
 	_montar_camera_close()
 	_montar_tela()
 	_montar_overlay_fps()
+	# Ponte do smoke: sem uma fase publicada, `fps.*` nunca chega a `window.__GAME_STATE__`
+	GameState.publicar(PonteEstado.FASE_PROVA)
+	_aplicar_modo()
+
+
+## Controle de debug da prova (nao e a camada de toque do jogo): um toque, ou clique de mouse real, avanca o modo.
+## O mouse emulado a partir do toque e ignorado, senao cada toque avancaria dois modos.
+func _input(evento: InputEvent) -> void:
+	var avancar: bool = false
+	if evento is InputEventScreenTouch:
+		avancar = (evento as InputEventScreenTouch).pressed
+	elif evento is InputEventMouseButton:
+		var clique: InputEventMouseButton = evento as InputEventMouseButton
+		avancar = (
+			clique.pressed and clique.button_index == MOUSE_BUTTON_LEFT and clique.device != InputEvent.DEVICE_ID_EMULATION
+		)
+	if avancar:
+		modo = proximo_modo(modo)
+		_aplicar_modo()
+
+
+## Proximo modo do ciclo; do ultimo (ou de valor fora do ciclo) volta ao primeiro.
+static func proximo_modo(atual: int) -> int:
+	var indice: int = CICLO.find(atual)
+	if indice < 0 or indice >= CICLO.size() - 1:
+		return CICLO[0]
+	return CICLO[indice + 1]
+
+
+## Aplica o modo atual: camera (jogo ou close), clip do galo (parado = sem clip) e texto do overlay.
+func _aplicar_modo() -> void:
+	var indice: int = maxi(CICLO.find(modo), 0)
+	if MODO_CLOSE[indice]:
+		_camera_close.make_current()
+	else:
+		_camera.make_current()
+	var reprodutor_galo: AnimationPlayer = reprodutor()
+	if reprodutor_galo != null:
+		var clip: String = MODO_CLIPS[indice]
+		if clip != "" and reprodutor_galo.has_animation(clip):
+			# em memoria (o `.glb` nao muda): repete o clip para o dono medir FPS sem o clip acabar
+			reprodutor_galo.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+			reprodutor_galo.play(clip)
+		else:
+			reprodutor_galo.stop()
+	if overlay_fps != null:
+		overlay_fps.definir_modo(MODO_TEXTOS[indice])
 
 
 ## Overlay de FPS: so em build debug (release nunca instancia).
