@@ -68,6 +68,16 @@ func imagem_mundo() -> Image:
 	return _mundo.get_texture().get_image()
 
 
+## AnimationPlayer que o Godot cria ao importar as animacoes do `.glb` (`andar`, `golpe`); null sem galo ou sem clips.
+func reprodutor() -> AnimationPlayer:
+	if galo == null:
+		return null
+	var achados: Array[Node] = galo.find_children("*", "AnimationPlayer", true, false)
+	if achados.is_empty():
+		return null
+	return achados[0] as AnimationPlayer
+
+
 ## Centro da caixa do galo, em coordenadas do mundo.
 func centro_do_galo() -> Vector3:
 	var caixa: AABB = _caixa_do_galo()

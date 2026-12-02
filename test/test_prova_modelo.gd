@@ -11,6 +11,19 @@ const GALO_TRELLIS_PY: String = "res://tools/blender/galo_trellis.py"
 const INSUMO_GLB: String = "res://tools/blender/insumos/galo_trellis.glb"
 const INSUMO_CONCEPT: String = "res://tools/blender/insumos/concept_galo.png"
 
+const MONTAGEM: GDScript = preload("res://prova/Montagem.gd")
+const FONTES_DE_VARIACAO: Array[String] = [
+	"import random",
+	"from random",
+	"import time",
+	"from time",
+	"import datetime",
+	"from datetime",
+	"import uuid",
+	"import secrets",
+	"urandom"
+]
+
 var _stats: Dictionary = {}
 var _bruto: Dictionary = {}
 
@@ -87,6 +100,64 @@ func test_C139_componentes_conta_dois_triangulos_separados_e_um_quando_compartil
 	)
 	assert_eq(MalhaStats.componentes(coladas, PackedInt32Array([0, 1, 2, 3, 4, 5])), 1, "posicao compartilhada = 1")
 	assert_eq(MalhaStats.componentes(PackedVector3Array(), PackedInt32Array()), 0, "sem indices = 0 componentes")
+
+
+func test_C152_galo_trellis_nao_usa_aleatoriedade_e_duas_execucoes_dao_o_mesmo_sha256() -> void:
+	var script: String = FileAccess.get_file_as_string(GALO_TRELLIS_PY)
+	for proibido: String in FONTES_DE_VARIACAO:
+		assert_false(script.contains(proibido), "galo_trellis.py contem '%s' (saida nao deterministica)" % proibido)
+	# a rodada de verdade precisa do Blender: BLENDER_PATH (ou o `tools.blender` do workspace) aponta o executavel
+	var blender: String = OS.get_environment("BLENDER_PATH")
+	if blender == "":
+		pending("BLENDER_PATH ausente: so a varredura estatica de fontes de variacao rodou")
+		return
+	var script_abs: String = ProjectSettings.globalize_path(GALO_TRELLIS_PY)
+	var hashes: Array[String] = []
+	for i: int in 2:
+		var arquivo: String = OS.get_user_data_dir().path_join("determinismo_%d.glb" % i)
+		var saida: Array = []
+		var codigo: int = OS.execute(
+			blender, ["-b", "--python-exit-code", "1", "-P", script_abs, "--", "--out", arquivo], saida
+		)
+		assert_eq(codigo, 0, "blender saiu com %d na execucao %d" % [codigo, i + 1])
+		hashes.append(FileAccess.get_sha256(arquivo))
+		DirAccess.remove_absolute(arquivo)
+	assert_eq(hashes[0], hashes[1], "sha256 da 1a execucao difere da 2a (saida nao deterministica)")
+	assert_eq(
+		hashes[0],
+		FileAccess.get_sha256(ProjectSettings.globalize_path(GLB)),
+		"o .glb versionado nao e a saida atual de galo_trellis.py (regenere)"
+	)
+
+
+func test_C153_glb_tem_andar_e_golpe_com_duracao_e_canais_e_um_so_clip_serve_aos_dois_lados() -> void:
+	var animacoes: Dictionary = MalhaStats.animacoes(GLB)
+	assert_eq(animacoes.size(), 2, "clips no .glb (%s): so andar e golpe, sem copia por lado" % [animacoes.keys()])
+	for clip: String in MONTAGEM.CLIPS:
+		var item: Dictionary = animacoes.get(clip, {"duracao": 0.0, "canais": 0})
+		var duracao: float = item["duracao"]
+		var canais: int = item["canais"]
+		assert_gt(duracao, 0.0, "duracao do clip %s (%.3f s) nao passa de 0" % [clip, duracao])
+		assert_gt(canais, 0, "canais do clip %s (%d) vazios" % [clip, canais])
+		assert_eq(
+			MONTAGEM.clip_do_lado(clip, "direito"),
+			MONTAGEM.clip_do_lado(clip, "esquerdo"),
+			"os dois lados tocam o mesmo clip %s" % clip
+		)
+	assert_eq(
+		MONTAGEM.escala_do_lado("esquerdo").x,
+		-MONTAGEM.escala_do_lado("direito").x,
+		"o lado esquerdo e o direito espelhado em X"
+	)
+
+
+func test_C154_corpo_segue_com_ate_tres_componentes_e_maior_com_80_por_cento_depois_da_armature() -> void:
+	var juntas: int = MalhaStats.juntas(GLB)
+	assert_gte(juntas, 12, "juntas da armature (%d): sem esqueleto o teste nao prova nada" % juntas)
+	var componentes: int = _stats["componentes"]
+	assert_between(componentes, 1, 3, "componentes com armature (%d) fora de 1..3" % componentes)
+	var maior: float = _stats["maior_componente"]
+	assert_gte(maior, 0.8, "maior componente com armature em %.2f dos triangulos (< 0.80)" % maior)
 
 
 func test_C140_textura_embutida_tem_lado_entre_32_e_64_px() -> void:

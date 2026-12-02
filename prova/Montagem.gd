@@ -14,6 +14,35 @@ const ARQUIVO_REAL: String = "rotacao_real.png"
 const ARQUIVO_AMPLIADO: String = "rotacao_4x.png"
 
 
+## Andar e golpe (f679 T5): quadros amostrados de um clip, o mesmo para os dois lados (o no do galo e espelhado).
+const QUADROS_ANIMACAO: int = 8
+const LADOS: Array[String] = ["direito", "esquerdo"]
+const CLIPS: Array[String] = ["andar", "golpe"]
+const SUFIXO_REAL: String = "_real.png"
+const SUFIXO_AMPLIADO: String = "_4x.png"
+
+
+## `n` instantes de 0 a `duracao` exclusivo, passo igual: o ciclo de andar fecha em laco (o fim repete o 0), entao a
+## duracao nao entra como quadro.
+static func tempos(duracao: float, n: int) -> Array[float]:
+	var lista: Array[float] = []
+	for i: int in n:
+		lista.append(duracao * float(i) / float(n))
+	return lista
+
+
+## Escala do no do galo para o lado: o direito e o clip como esta, o esquerdo e o mesmo clip espelhado em X.
+static func escala_do_lado(lado: String) -> Vector3:
+	if lado == "esquerdo":
+		return Vector3(-1.0, 1.0, 1.0)
+	return Vector3.ONE
+
+
+## Clip tocado em cada lado: o mesmo nome (nunca uma segunda copia do clip para o lado esquerdo).
+static func clip_do_lado(clip: String, _lado: String) -> String:
+	return clip
+
+
 ## `n` angulos em graus, de 0 a 360 exclusivo, passo igual (o quadro 0 e 0 grau; 360 nao repete o 0).
 static func angulos(n: int) -> Array[float]:
 	var lista: Array[float] = []

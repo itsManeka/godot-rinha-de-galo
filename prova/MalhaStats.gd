@@ -65,6 +65,47 @@ static func estatisticas(caminho: String) -> Dictionary:
 	return resultado
 
 
+## JSON do chunk de cena de um `.glb` (cabecalho de 12 bytes + 8 do chunk JSON); vazio se o arquivo nao for glTF binario.
+static func json_do_glb(caminho: String) -> Dictionary:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(caminho)
+	if bytes.size() < 20 or bytes.slice(0, 4).get_string_from_ascii() != "glTF":
+		return {}
+	var tamanho: int = bytes.decode_u32(12)
+	var dados: Variant = JSON.parse_string(bytes.slice(20, 20 + tamanho).get_string_from_utf8())
+	if dados is Dictionary:
+		return dados
+	return {}
+
+
+## Animacoes do `.glb`: nome -> {"duracao": segundos (maior tempo das chaves), "canais": quantidade de canais}.
+## Sem animacoes (ou arquivo invalido) o resultado e vazio.
+static func animacoes(caminho: String) -> Dictionary:
+	var json: Dictionary = json_do_glb(caminho)
+	var saida: Dictionary = {}
+	var acessores: Array = json.get("accessors", [])
+	var lista: Array = json.get("animations", [])
+	for item: Variant in lista:
+		var animacao: Dictionary = item
+		var duracao: float = 0.0
+		var amostradores: Array = animacao.get("samplers", [])
+		for amostrador: Variant in amostradores:
+			var entrada: Dictionary = acessores[int((amostrador as Dictionary)["input"])]
+			var maximos: Array = entrada.get("max", [0.0])
+			duracao = maxf(duracao, float(maximos[0]))
+		var canais: Array = animacao.get("channels", [])
+		saida[str(animacao.get("name", ""))] = {"duracao": duracao, "canais": canais.size()}
+	return saida
+
+
+## Quantidade de juntas (ossos) da primeira pele do `.glb`; 0 sem esqueleto.
+static func juntas(caminho: String) -> int:
+	var peles: Array = json_do_glb(caminho).get("skins", [])
+	if peles.is_empty():
+		return 0
+	var juntas_da_pele: Array = (peles[0] as Dictionary).get("joints", [])
+	return juntas_da_pele.size()
+
+
 ## Fracao (0..1) dos triangulos que fica no menor componente conectado (ilha residual do insumo bruto reprova).
 ## Sem indices o resultado e 0.
 static func fracao_menor_componente(vertices: PackedVector3Array, indices: PackedInt32Array) -> float:

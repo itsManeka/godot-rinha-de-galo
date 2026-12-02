@@ -2,7 +2,7 @@ extends Node
 
 ## Captura local (com janela, nunca `--headless`) de UM quadro da cena da prova: grava `galo_real.png` (o quadro de
 ## 640x360 ampliado 2x, 1280x720, como aparece na tela) e `galo_4x.png` (o mesmo quadro ampliado 4x, so para
-## inspecao), `rotacao_real.png`/`rotacao_4x.png` (rotacao 360, ver `Montagem.gd`) e `composta.png` (close 3/4 | camera do jogo | sprite 2D atual, ver `Composicao.gd`). Uso: `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`. A pasta fica fora do repo.
+## inspecao), `rotacao_real.png`/`rotacao_4x.png` (rotacao 360, ver `Montagem.gd`) e `composta.png` (close 3/4 | camera do jogo | sprite 2D atual, ver `Composicao.gd`) e `andar_*`/`golpe_*` (real e 4x, dois lados). Uso: `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`. A pasta fica fora do repo.
 
 const PROVA: PackedScene = preload("res://prova/Prova.tscn")
 const COMPOSICAO: GDScript = preload("res://prova/Composicao.gd")
@@ -63,7 +63,66 @@ func _capturar(pasta: String) -> int:
 	var codigo_rotacao: int = await _capturar_rotacao(prova, pasta)
 	if codigo_rotacao != 0:
 		return codigo_rotacao
-	return await _capturar_composta(prova, quadro, pasta)
+	var codigo_composta: int = await _capturar_composta(prova, quadro, pasta)
+	if codigo_composta != 0:
+		return codigo_composta
+	return await _capturar_animacoes(prova, pasta)
+
+
+## Andar e golpe (T5): cada clip e amostrado em `QUADROS_ANIMACAO` instantes do `AnimationPlayer` (camera do jogo e
+## material da prova intactos) com o galo no lado direito (clip como esta) e no esquerdo (o mesmo clip, no espelhado
+## em X); grava `<clip>_real.png` e `<clip>_4x.png` com os quadros do direito e depois os do esquerdo.
+func _capturar_animacoes(prova: Node, pasta: String) -> int:
+	var reprodutor: AnimationPlayer = prova.call("reprodutor") as AnimationPlayer
+	if reprodutor == null:
+		push_error("galo sem AnimationPlayer: o .glb perdeu as animacoes?")
+		return 1
+	var camera: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
+	camera.make_current()
+	var ponto: Node3D = prova.get_node("Mundo/PontoGalo") as Node3D
+	for clip: String in MONTAGEM.CLIPS:
+		if not reprodutor.has_animation(clip):
+			push_error("clip %s ausente do .glb" % clip)
+			return 1
+		var duracao: float = reprodutor.get_animation(clip).length
+		var quadros: Array[Image] = []
+		for lado: String in MONTAGEM.LADOS:
+			ponto.scale = MONTAGEM.escala_do_lado(lado)
+			reprodutor.play(MONTAGEM.clip_do_lado(clip, lado))
+			for instante: float in MONTAGEM.tempos(duracao, MONTAGEM.QUADROS_ANIMACAO):
+				reprodutor.seek(instante, true)
+				reprodutor.pause()
+				for _quadro: int in QUADROS_ESPERA:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var imagem: Image = prova.call("imagem_mundo") as Image
+				if imagem == null or imagem.is_empty():
+					push_error("quadro vazio (%s, %s, %s s)" % [clip, lado, instante])
+					return 1
+				quadros.append(imagem)
+		var erro: Error = gravar_animacao(clip, quadros, pasta)
+		if erro != OK:
+			push_error("nao gravou a montagem de %s (erro %d)" % [clip, erro])
+			return 1
+	ponto.scale = Vector3.ONE
+	reprodutor.stop()
+	return 0
+
+
+## Grava as montagens do clip em `pasta` (fora do repo: nunca em `res://`): `<clip>_real.png` (quadros 640x360 como
+## renderizados) e `<clip>_4x.png` (cada quadro 4x maior), em grade de `MONTAGEM.COLUNAS` colunas.
+static func gravar_animacao(clip: String, quadros: Array[Image], pasta: String) -> Error:
+	if pasta.begins_with("res://"):
+		return ERR_UNAUTHORIZED
+	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	if erro_pasta != OK:
+		return erro_pasta
+	var real: Image = MONTAGEM.montar_ampliada(quadros, MONTAGEM.COLUNAS, MONTAGEM.FATOR_REAL) as Image
+	var erro: Error = real.save_png(pasta.path_join(clip + MONTAGEM.SUFIXO_REAL))
+	if erro != OK:
+		return erro
+	var grande: Image = MONTAGEM.montar_ampliada(quadros, MONTAGEM.COLUNAS, MONTAGEM.FATOR_AMPLIADO) as Image
+	return grande.save_png(pasta.path_join(clip + MONTAGEM.SUFIXO_AMPLIADO))
 
 
 ## Gira o galo (via `PontoGalo`, camera do jogo e material da prova intactos) um angulo por quadro e grava as duas
