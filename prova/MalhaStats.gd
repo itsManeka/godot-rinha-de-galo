@@ -9,12 +9,22 @@ const ESCALA_SOLDA: float = 10000.0
 
 ## Soma vertices e indices lidos de todas as superficies de todas as malhas do estado.
 static func estatisticas(caminho: String) -> Dictionary:
-	var resultado: Dictionary = {"malhas": 0, "vertices": 0, "indices": 0, "componentes": 0, "lado_textura": 0}
+	var resultado: Dictionary = {
+		"malhas": 0,
+		"vertices": 0,
+		"indices": 0,
+		"triangulos": 0,
+		"componentes": 0,
+		"maior_componente": 0.0,
+		"facetadas": 0.0,
+		"lado_textura": 0
+	}
 	var doc: GLTFDocument = GLTFDocument.new()
 	var estado: GLTFState = GLTFState.new()
 	if doc.append_from_file(caminho, estado) != OK:
 		return resultado
 	var vertices: PackedVector3Array = PackedVector3Array()
+	var normais: PackedVector3Array = PackedVector3Array()
 	var indices: PackedInt32Array = PackedInt32Array()
 	for no: GLTFNode in estado.get_nodes():
 		if no.mesh >= 0:
@@ -27,11 +37,17 @@ static func estatisticas(caminho: String) -> Dictionary:
 			var vs: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			vertices.append_array(vs)
+			var ns: Variant = arrays[Mesh.ARRAY_NORMAL]
+			if ns is PackedVector3Array:
+				normais.append_array(ns)
 			for i: int in ids:
 				indices.append(base + i)
 	resultado["vertices"] = vertices.size()
 	resultado["indices"] = indices.size()
+	resultado["triangulos"] = indices.size() / 3
 	resultado["componentes"] = componentes(vertices, indices)
+	resultado["maior_componente"] = fracao_maior_componente(vertices, indices)
+	resultado["facetadas"] = fracao_facetadas(normais, indices)
 	var imagens: Array[Texture2D] = estado.get_images()
 	if imagens.size() > 0:
 		var img: Image = imagens[0].get_image()
@@ -42,6 +58,38 @@ static func estatisticas(caminho: String) -> Dictionary:
 ## Componentes conectados da malha depois de soldar vertices na mesma posicao (os cortes de normal/UV duplicam
 ## vertices; sem soldar, uma malha unica pareceria varias). Sem indices o resultado e 0.
 static func componentes(vertices: PackedVector3Array, indices: PackedInt32Array) -> int:
+	return _triangulos_por_componente(vertices, indices).size()
+
+
+## Fracao (0..1) dos triangulos que fica no maior componente conectado (apos soldar por posicao). "Bolas coladas"
+## daria varios componentes de tamanho parecido e a fracao cairia; sem indices o resultado e 0.
+static func fracao_maior_componente(vertices: PackedVector3Array, indices: PackedInt32Array) -> float:
+	var total: int = indices.size() / 3
+	if total == 0:
+		return 0.0
+	var maior: int = 0
+	var contagem: Dictionary = _triangulos_por_componente(vertices, indices)
+	for raiz: int in contagem:
+		maior = maxi(maior, contagem[raiz])
+	return float(maior) / float(total)
+
+
+## Fracao (0..1) dos triangulos cujas 3 normais sao iguais (flat shading). Suavizar a malha faz a fracao cair.
+## Sem normais ou sem indices o resultado e 0.
+static func fracao_facetadas(normais: PackedVector3Array, indices: PackedInt32Array) -> float:
+	var total: int = indices.size() / 3
+	if total == 0 or normais.size() == 0:
+		return 0.0
+	var planos: int = 0
+	for t: int in total:
+		var n0: Vector3 = normais[indices[t * 3]]
+		if n0.is_equal_approx(normais[indices[t * 3 + 1]]) and n0.is_equal_approx(normais[indices[t * 3 + 2]]):
+			planos += 1
+	return float(planos) / float(total)
+
+
+## Triangulos por raiz de componente (vertices soldados por posicao, uniao-busca).
+static func _triangulos_por_componente(vertices: PackedVector3Array, indices: PackedInt32Array) -> Dictionary:
 	var id_por_posicao: Dictionary = {}
 	var soldado: PackedInt32Array = PackedInt32Array()
 	for v: Vector3 in vertices:
@@ -54,20 +102,18 @@ static func componentes(vertices: PackedVector3Array, indices: PackedInt32Array)
 	var pai: PackedInt32Array = PackedInt32Array()
 	for i: int in id_por_posicao.size():
 		pai.append(i)
-	var usado: Dictionary = {}
-	for t: int in indices.size() / 3:
+	var total: int = indices.size() / 3
+	for t: int in total:
 		var a: int = soldado[indices[t * 3]]
 		var b: int = soldado[indices[t * 3 + 1]]
 		var c: int = soldado[indices[t * 3 + 2]]
-		usado[a] = true
-		usado[b] = true
-		usado[c] = true
 		_unir(pai, a, b)
 		_unir(pai, b, c)
 	var raizes: Dictionary = {}
-	for k: int in usado:
-		raizes[_raiz(pai, k)] = true
-	return raizes.size()
+	for t: int in total:
+		var raiz: int = _raiz(pai, soldado[indices[t * 3]])
+		raizes[raiz] = int(raizes.get(raiz, 0)) + 1
+	return raizes
 
 
 static func _raiz(pai: PackedInt32Array, x: int) -> int:
