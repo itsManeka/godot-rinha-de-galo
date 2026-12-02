@@ -38,6 +38,8 @@ window/size/window_width_override=640
 window/size/window_height_override=360
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
+window/handheld/orientation=0
 
 [editor]
 
