@@ -61,6 +61,26 @@ ataque={
 "events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"command":false,"pressed":false,"keycode":32,"physical_keycode":0,"unicode":0,"echo":false,"script":null)
  ]
 }
+toque_esquerda={
+"deadzone": 0.5,
+"events": []
+}
+toque_direita={
+"deadzone": 0.5,
+"events": []
+}
+toque_cima={
+"deadzone": 0.5,
+"events": []
+}
+toque_baixo={
+"deadzone": 0.5,
+"events": []
+}
+toque_ataque={
+"deadzone": 0.5,
+"events": []
+}
 
 [input_devices]
 

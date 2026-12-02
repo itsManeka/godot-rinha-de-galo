@@ -1,0 +1,248 @@
+class_name ControlesToque
+extends Control
+
+## Controles de toque da luta (ADR 0007): stick virtual, botao de ataque e slot vazio do E3.
+## O VirtualJoystick e o TouchScreenButton nativos rastreiam o dedo, o multitoque e o modo do stick, mas escrevem so
+## nas acoes PRIVADAS `toque_*` (fora das `ui_*`). Este script le o vetor delas, quantiza em 8 setores com histerese
+## (`StickDirecao`) e so pressiona/solta `ui_*` e `ataque` quando o teclado ou o controle fisico nao as seguram (d7).
+## Visibilidade: toque real visto em `_input`, dispositivo de toque ou flag de debug; nunca `TOUCHSCREEN_ONLY`
+## (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
+
+const ACAO_ESQUERDA: String = "toque_esquerda"
+const ACAO_DIREITA: String = "toque_direita"
+const ACAO_CIMA: String = "toque_cima"
+const ACAO_BAIXO: String = "toque_baixo"
+const ACAO_ATAQUE_TOQUE: String = "toque_ataque"
+
+const UI_ESQUERDA: String = "ui_left"
+const UI_DIREITA: String = "ui_right"
+const UI_CIMA: String = "ui_up"
+const UI_BAIXO: String = "ui_down"
+const ACAO_ATAQUE: String = "ataque"
+## As 5 acoes que a camada de toque pode pressionar (ADR 0007 d7).
+const ACOES_JOGO: Array[String] = [UI_ESQUERDA, UI_DIREITA, UI_CIMA, UI_BAIXO, ACAO_ATAQUE]
+const ACOES_PRIVADAS: Array[String] = [ACAO_ESQUERDA, ACAO_DIREITA, ACAO_CIMA, ACAO_BAIXO, ACAO_ATAQUE_TOQUE]
+
+## Nome do parametro de debug: web `?toque=1`, nativo `-- --toque`. So build debug (ADR 0007 d9).
+const PARAM_DEBUG: String = "toque"
+## Posicao da base do stick dentro da zona dele (centro).
+const DESLOCAMENTO_INICIAL_STICK: Vector2 = Vector2(0.5, 0.5)
+const CANTO_CAIXA: int = 4
+const COR_BASE: Color = Color(1, 1, 1, 0.25)
+const COR_PONTA: Color = Color(1, 1, 1, 0.5)
+const COR_APERTADO: Color = Color(1, 1, 1, 0.7)
+const COR_SLOT: Color = Color(1, 1, 1, 0.12)
+
+## Um toque real visto numa luta vale para as seguintes da mesma sessao (cada luta instancia a cena de novo).
+static var _toque_real_na_sessao: bool = false
+
+## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `sem_dispositivo_de_toque`.
+var fonte_flag_debug: Callable = Callable()
+var fonte_dispositivo_toque: Callable = Callable()
+
+var canhoto: bool = ControlesToqueConfig.CANHOTO_PADRAO
+var modo: ControlesToqueConfig.ModoStick = ControlesToqueConfig.MODO_PADRAO
+
+var _insets: Dictionary = SafeArea.zerados()
+var _ativo: bool = true
+var _setor: int = StickDirecao.PARADO
+## Acoes pressionadas por esta camada (e nao pelo teclado): so essas ela solta.
+var _nossas: Dictionary = {}
+
+@onready var stick: VirtualJoystick = $Stick
+@onready var botao_ataque: TouchScreenButton = $Ataque
+@onready var fundo_ataque: Panel = $AtaqueFundo
+@onready var slot_e3: Panel = $SlotE3
+
+
+## Valor bruto do parametro de debug vira bool: ausente, vazio de build debug ou release -> false; `0` -> false.
+static func decide_flag(bruto: Variant, is_debug: bool) -> bool:
+	if not is_debug or bruto == null:
+		return false
+	return not (bruto is String and bruto == "0")
+
+
+## Le o parametro `toque`. Release: false. Web debug: query string. Nativo debug: argumento de usuario (`-- --toque`).
+static func ler_flag_debug() -> bool:
+	var is_debug: bool = OS.is_debug_build()
+	if not is_debug:
+		return false
+	var bruto: Variant = null
+	if OS.has_feature("web"):
+		bruto = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('%s')" % PARAM_DEBUG, true)
+	else:
+		bruto = DebugArgs.fonte(false, true, OS.get_cmdline_user_args(), PARAM_DEBUG)
+	return decide_flag(bruto, is_debug)
+
+
+## Sem toque real visto, o dispositivo nao mostra os controles (ADR 0007 d9): celular com controle fisico nao os ganha.
+## `is_touchscreen_available` do motor nao serve (e true com o mouse emulado); quem quiser outra fonte injeta a sua.
+static func sem_dispositivo_de_toque() -> bool:
+	return false
+
+
+## Esquece o toque real visto na sessao (teste).
+static func esquecer_toque_real() -> void:
+	_toque_real_na_sessao = false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = ControlesToqueConfig.LOGICO
+	if not fonte_flag_debug.is_valid():
+		fonte_flag_debug = ler_flag_debug
+	if not fonte_dispositivo_toque.is_valid():
+		fonte_dispositivo_toque = sem_dispositivo_de_toque
+	for fundo: Panel in [fundo_ataque, slot_e3]:
+		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fundo_ataque.add_theme_stylebox_override("panel", _caixa(COR_BASE))
+	slot_e3.add_theme_stylebox_override("panel", _caixa(COR_SLOT))
+	_configurar_stick()
+	_configurar_ataque()
+	aplicar_layout(_insets, canhoto)
+	_atualizar_visibilidade()
+
+
+## Todas as propriedades do stick e do botao saem de `ControlesToqueConfig` (nenhum default nativo vale).
+func _configurar_stick() -> void:
+	stick.joystick_mode = (
+		VirtualJoystick.JOYSTICK_FIXED if modo == ControlesToqueConfig.ModoStick.FIXO else VirtualJoystick.JOYSTICK_DYNAMIC
+	)
+	stick.joystick_size = ControlesToqueConfig.JOYSTICK_SIZE
+	stick.tip_size = ControlesToqueConfig.TIP_SIZE
+	stick.clampzone_ratio = ControlesToqueConfig.CLAMPZONE_SIZE / ControlesToqueConfig.JOYSTICK_SIZE
+	stick.deadzone_ratio = ControlesToqueConfig.DEADZONE_RATIO
+	stick.initial_offset_ratio = DESLOCAMENTO_INICIAL_STICK
+	stick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
+	stick.action_left = ACAO_ESQUERDA
+	stick.action_right = ACAO_DIREITA
+	stick.action_up = ACAO_CIMA
+	stick.action_down = ACAO_BAIXO
+	stick.add_theme_stylebox_override("normal_joystick", _caixa(COR_BASE, ControlesToqueConfig.JOYSTICK_SIZE))
+	stick.add_theme_stylebox_override("pressed_joystick", _caixa(COR_PONTA, ControlesToqueConfig.JOYSTICK_SIZE))
+	stick.add_theme_stylebox_override("normal_tip", _caixa(COR_PONTA, ControlesToqueConfig.TIP_SIZE))
+	stick.add_theme_stylebox_override("pressed_tip", _caixa(COR_APERTADO, ControlesToqueConfig.TIP_SIZE))
+
+
+func _configurar_ataque() -> void:
+	botao_ataque.action = ACAO_ATAQUE_TOQUE
+	botao_ataque.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
+	botao_ataque.passby_press = false
+	botao_ataque.shape_visible = false
+	botao_ataque.shape_centered = true
+	var forma: RectangleShape2D = RectangleShape2D.new()
+	forma.size = Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO)
+	botao_ataque.shape = forma
+
+
+## StyleBox simples provisorio (a aparencia 3D vem depois). `diametro` 0 = retangulo de canto arredondado; >0 = circulo desse diametro.
+func _caixa(cor: Color, diametro: float = 0.0) -> StyleBoxFlat:
+	var caixa: StyleBoxFlat = StyleBoxFlat.new()
+	caixa.bg_color = cor
+	var canto: int = CANTO_CAIXA if diametro <= 0.0 else int(diametro)
+	caixa.set_corner_radius_all(canto)
+	return caixa
+
+
+## Posiciona stick, ataque e slot a partir da area segura (insets logicos) e do canhoto. Recalcula sobre a base: idempotente.
+func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
+	_insets = insets
+	canhoto = canhoto_ligado
+	var pecas: Dictionary = ControlesToqueConfig.layout(insets, canhoto)
+	var r_stick: Rect2 = pecas["stick"]
+	var r_ataque: Rect2 = pecas["ataque"]
+	var r_slot: Rect2 = pecas["slot"]
+	stick.position = r_stick.position
+	stick.size = r_stick.size
+	fundo_ataque.position = r_ataque.position
+	fundo_ataque.size = r_ataque.size
+	botao_ataque.position = r_ataque.get_center()
+	slot_e3.position = r_slot.position
+	slot_e3.size = r_slot.size
+
+
+## Retangulos reais dos controles `{stick, ataque, slot}` (px logicos), para teste e para a integracao no Ringue.
+func rects() -> Dictionary:
+	return {
+		"stick": Rect2(stick.position, stick.size),
+		"ataque": Rect2(fundo_ataque.position, fundo_ataque.size),
+		"slot": Rect2(slot_e3.position, slot_e3.size),
+	}
+
+
+func _atualizar_visibilidade() -> void:
+	var por_flag: bool = fonte_flag_debug.call()
+	var por_dispositivo: bool = fonte_dispositivo_toque.call()
+	var vai_aparecer: bool = por_flag or por_dispositivo or _toque_real_na_sessao
+	if visible and not vai_aparecer:
+		soltar_tudo()
+	visible = vai_aparecer
+
+
+func _input(evento: InputEvent) -> void:
+	if not _toque_real_na_sessao and (evento is InputEventScreenTouch or evento is InputEventScreenDrag):
+		# O motor marca o toque emulado do mouse com o device de emulacao: clique de mouse nao e toque real.
+		if evento.device != InputEvent.DEVICE_ID_EMULATION:
+			_toque_real_na_sessao = true
+			_atualizar_visibilidade()
+	# Tecla ou controle fisico que passa a segurar uma acao que esta camada segurava: a acao deixa de ser nossa (d7).
+	if evento is InputEventKey or evento is InputEventJoypadButton or evento is InputEventJoypadMotion:
+		for acao: String in ACOES_JOGO:
+			if _nossas.get(acao, false) and evento.is_action_pressed(acao):
+				_nossas[acao] = false
+
+
+func _physics_process(_delta: float) -> void:
+	if not _ativo:
+		return
+	var vetor: Vector2 = Vector2(
+		Input.get_action_strength(ACAO_DIREITA) - Input.get_action_strength(ACAO_ESQUERDA),
+		Input.get_action_strength(ACAO_BAIXO) - Input.get_action_strength(ACAO_CIMA)
+	)
+	_setor = StickDirecao.setor(vetor, _setor)
+	var direcao: Vector2i = StickDirecao.direcao(_setor)
+	_aplicar(UI_DIREITA, direcao.x > 0)
+	_aplicar(UI_ESQUERDA, direcao.x < 0)
+	_aplicar(UI_BAIXO, direcao.y > 0)
+	_aplicar(UI_CIMA, direcao.y < 0)
+	_aplicar(ACAO_ATAQUE, Input.is_action_pressed(ACAO_ATAQUE_TOQUE))
+
+
+## Pressiona so se ninguem a segura; solta so o que esta camada pressionou (ADR 0007 d7).
+func _aplicar(acao: String, quer: bool) -> void:
+	var nossa: bool = _nossas.get(acao, false)
+	if quer:
+		if not Input.is_action_pressed(acao):
+			Input.action_press(acao)
+			_nossas[acao] = true
+	elif nossa:
+		Input.action_release(acao)
+		_nossas[acao] = false
+
+
+## Solta as 5 acoes de jogo que esta camada segura e zera o estado do stick (perda de foco, pausa, fim da luta).
+## Acao segurada pelo teclado nao e tocada. Tambem solta as acoes privadas lidas dos nos nativos.
+func soltar_tudo() -> void:
+	for acao: String in ACOES_JOGO:
+		if _nossas.get(acao, false):
+			Input.action_release(acao)
+		_nossas[acao] = false
+	for privada: String in ACOES_PRIVADAS:
+		Input.action_release(privada)
+	_setor = StickDirecao.PARADO
+
+
+## Espelha `Jogador.set_terminou`/`Inimigo.set_terminou`: o Ringue chama ao fim da luta; terminada, a camada solta tudo e para.
+func set_terminou(terminou: bool) -> void:
+	_ativo = not terminou
+	if terminou:
+		soltar_tudo()
+
+
+func _notification(que: int) -> void:
+	if (
+		que == NOTIFICATION_APPLICATION_FOCUS_OUT
+		or que == NOTIFICATION_WM_WINDOW_FOCUS_OUT
+		or que == NOTIFICATION_PAUSED
+	):
+		soltar_tudo()

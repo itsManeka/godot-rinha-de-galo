@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://toque/ControlesToque.gd" id="1_controles"]
+
+[node name="ControlesToque" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_controles")
+
+[node name="AtaqueFundo" type="Panel" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="SlotE3" type="Panel" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Stick" type="VirtualJoystick" parent="."]
+layout_mode = 0
+
+[node name="Ataque" type="TouchScreenButton" parent="."]
