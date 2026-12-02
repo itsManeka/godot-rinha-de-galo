@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mockups dos menus para toque</title>
+<style>
+/* cores: token ausente: #25252a (= tema.tres:76), #e8e6ef (texto), #ffd24a (link) */
+body { margin: 0; padding: 24px; background: #25252a; color: #e8e6ef; font: 15px/1.6 system-ui, sans-serif; }
+a { color: #ffd24a; }
+</style>
+</head>
+<body>
+<h1>Mockups dos menus para toque</h1>
+<p>Quadro 320x180 logicos em escala inteira (x2). Alvo de toque &gt;= 24x24 logicos, folga &gt;= 4 entre alvos, tudo dentro da area segura (x 24-296, y 0-168). Contorno rosa tracejado = posicao de hoje; foco e pressionado dos botoes de imagem sao proposta (token ausente no tema).</p>
+<ul>
+  <li><a href="menu-iniciar.html">menu-iniciar.html</a> - menu principal: 4 botoes de imagem, Sobre, descricao e dinheiro.</li>
+  <li><a href="sobre.html">sobre.html</a> - painel Sobre sobre o menu: Fechar, texto rolavel e links.</li>
+  <li><a href="selecionar-galo.html">selecionar-galo.html</a> - lista de galos, painel do galo, Voltar e Batalhar.</li>
+  <li><a href="aviario.html">aviario.html</a> - lista de galos, Voltar e Usar ra&ccedil;&atilde;o.</li>
+  <li><a href="loja.html">loja.html</a> - tres itens de compra, campo de c&oacute;digos, Voltar.</li>
+  <li><a href="luta-concluida.html">luta-concluida.html</a> - resultado da luta e In&iacute;cio.</li>
+  <li><a href="rei-dos-galos.html">rei-dos-galos.html</a> - campe&atilde;o, painel do galo, Lutar e Voltar.</li>
+</ul>
+<h2>Verificador</h2>
+<p><code>node verifica-alvos.mjs [arquivo.html ...]</code> (sem argumento, as 7 telas; usa o Playwright do workspace). Autoteste: <a href="autoteste-invalido.html">autoteste-invalido.html</a> (alvo 23x24 e folga 3, tem de reprovar) e <a href="autoteste-valido.html">autoteste-valido.html</a> (tem de passar; tambem confere a fonte alterebro).</p>
+</body>
+</html>

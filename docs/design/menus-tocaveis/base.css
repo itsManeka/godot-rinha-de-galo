@@ -1,0 +1,157 @@
+/*
+  Base compartilhada dos mockups de menu para toque (quadro 320x180 logicos, escala inteira).
+  Molde: docs/design/tela-e-controles/safe-area.html. Cada tela faz <link rel="stylesheet" href="base.css">.
+  Escala: 1 px logico = var(--k) px CSS, k INTEIRO (x2). Elementos do jogo posicionados por --x/--y/--w/--h
+  em px logicos; fonte do jogo = alterebro (nunca system-ui; system-ui so nas anotacoes .t/.tr).
+
+  Origem das cores (tema.tres e .tscn; Color(r,g,b) x255 -> hex):
+  #3c3a44 = BotaoNormal bg           tema.tres:8
+  #4b4855 = BotaoNormal borda        tema.tres:13
+  #464450 = BotaoHover bg            tema.tres:26
+  #595664 = BotaoHover borda         tema.tres:31
+  #2a2831 = BotaoPressionado bg      tema.tres:44   (borda = tema.tres:49 = #4b4855)
+  rgba(60,58,68,0.5) = BotaoDesativado bg      tema.tres:62
+  rgba(75,72,85,0.5) = BotaoDesativado borda   tema.tres:67
+  sombra do botao rgba(0,0,0,0.3), tamanho 2   tema.tres:18-19
+  #25252a = BarraTrilho bg            tema.tres:76   (borda #1e1e23 = tema.tres:81)
+  #524f58 = BarraPegador bg           tema.tres:88   (borda #1e1e23 = tema.tres:93)
+  #62606a = BarraPegadorDestaque bg   tema.tres:100
+  #887a5e = fundo da tela (MenuIniciar) menus/MenuIniciar.tscn:50 (Color 0.533333, 0.478431, 0.368627)
+  #c3a255 = fundo do GaloPanel        menus/grids/GaloPanel.tscn:8
+  #ffffff = borda do galo selecionado menus/grids/GaloPanel.tscn:20
+  #5c480c = fundo da lista e do PainelGalo  menus/grids/GridVerticalGalos.tscn:10, menus/PainelGalo.tscn:7
+  #fcfcf7 = borda da Descricao        menus/PainelGalo.tscn:23
+  #000000 = contorno do texto (font_outline_color) menus/grids/GaloPanel.tscn:46, menus/PainelGalo.tscn:69
+  token ausente: #ffd24a (retangulo da area do alvo, area segura), #e8e6ef (texto), #b8b6c2 (texto secundario),
+                 rgba(200,60,60,0.35) (area insegura)       (safe-area.html:14-17)
+  token ausente: #7fd4ff (contorno de foco; decisao de design D6, tema.tres nao tem foco)
+  token ausente: #ff8ad8 (contorno tracejado da posicao atual, classe .atual)
+  token ausente: brightness(0.65) (pressionado do botao de imagem; D6, sem arte de pressionado)
+  token ausente: largura 8 da barra de rolagem (tema.tres so define as caixas, nao a largura)
+  token ausente: stroke do contorno de texto = outline_size 4 (GaloPanel.tscn:47) aproximado por -webkit-text-stroke
+*/
+
+/* O Chromium recusa assets/fontes/alterebro-pixel-font.ttf (OTS: "cmap: Range glyph reference too high (206 > 205)";
+   a Godot aceita). alterebro-navegador.ttf = a mesma fonte regravada com fontTools (cmap normalizado, glifos
+   intactos), so para estes mockups; o jogo continua usando o .ttf original. */
+@font-face {
+  font-family: "Alterebro";
+  src: url("alterebro-navegador.ttf") format("truetype");
+}
+
+:root { --k: 2; }
+body { margin: 0; padding: 20px; background: #25252a; color: #e8e6ef; font: 14px/1.4 system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p.leg { margin: 0 0 14px; max-width: 1100px; color: #b8b6c2; }
+ul.notas { margin: 14px 0 0; padding-left: 20px; max-width: 1100px; color: #b8b6c2; }
+
+/* .q = quadro 320x180 (640x360 renderizado); fundo da tela; fonte do jogo por padrao */
+.q {
+  position: relative; overflow: hidden;
+  width: calc(var(--k) * 320px); height: calc(var(--k) * 180px);
+  outline: 1px solid #4b4855;
+  background: #887a5e;
+  font-family: "Alterebro", monospace; line-height: 1; color: #fcfcf7;
+  font-size: calc(16 * var(--k) * 1px);
+}
+.q img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+/* .e = posicao em px logicos (--x/--y/--w/--h) */
+.e {
+  position: absolute; box-sizing: border-box;
+  left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px);
+  width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px);
+}
+/* .j = texto do jogo (alterebro), tamanho logico em --fs, largura opcional --w */
+.j {
+  position: absolute; box-sizing: border-box; white-space: nowrap;
+  left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px);
+  width: calc(var(--w, 0) * var(--k) * 1px);
+  font-family: "Alterebro", monospace; font-size: calc(var(--fs, 16) * var(--k) * 1px); line-height: 1;
+}
+.j.c { text-align: center; }
+.j.d { text-align: right; }
+.j.quebra { white-space: normal; }
+.j.contorno, .contorno { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; }
+/* anotacoes: system-ui, fora do jogo */
+.t { position: absolute; left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); }
+.tr { position: absolute; right: calc((320 - var(--x)) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px); }
+.t, .tr { font: 11px/1.1 system-ui, sans-serif; background: rgba(37, 37, 42, 0.88); color: #e8e6ef; padding: 1px 3px; white-space: nowrap; }
+
+/* area segura (iguais as do molde); caso de referencia: x 24-296, y 0-168 */
+.insegura { background: rgba(200, 60, 60, 0.35); pointer-events: none; }
+.seg { border: 2px solid #ffd24a; pointer-events: none; }
+
+/* .alvo = area tocavel (>= 24x24 logicos, folga >= 4 entre alvos, dentro da area segura); o desenho pode ser menor */
+.alvo { outline: 1px dashed rgba(255, 210, 74, 0.7); outline-offset: 0; }
+.q.sem-areas .alvo { outline: none; }
+/* .atual = contorno da posicao de hoje do .tscn (para mostrar atual x proposta); nunca conta como alvo */
+.atual { outline: 2px dashed #ff8ad8; outline-offset: 0; background: transparent; pointer-events: none; }
+
+/* .btn: Button do tema (normal/pressionado/foco/desativado); preenche a area. .desenho = botao menor dentro da area */
+.btn, .desenho {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: #3c3a44; color: #e8e6ef;
+  border: calc(1 * var(--k) * 1px) solid #4b4855; border-radius: calc(2 * var(--k) * 1px);
+  box-shadow: 0 0 calc(2 * var(--k) * 1px) rgba(0, 0, 0, 0.3);
+  font-family: "Alterebro", monospace; font-size: calc(var(--fs, 16) * var(--k) * 1px); line-height: 1;
+}
+.desenho {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--dw) * var(--k) * 1px); height: calc(var(--dh) * var(--k) * 1px);
+  transform: translate(-50%, -50%);
+}
+.btn.hover { background: #464450; border-color: #595664; }
+.btn.pressionado, .pressionado > .desenho { background: #2a2831; border-color: #4b4855; }
+.btn.desativado { background: rgba(60, 58, 68, 0.5); border-color: rgba(75, 72, 85, 0.5); box-shadow: none; color: rgba(232, 230, 239, 0.5); }
+.btn.foco, .foco > .desenho, .btn-img.foco { outline: calc(2 * var(--k) * 1px) solid #7fd4ff; outline-offset: calc(1 * var(--k) * 1px); }
+/* TextureButton: so ha arte de normal; pressionado = escurecer, foco = contorno (D6) */
+.btn-img { display: block; box-sizing: border-box; image-rendering: pixelated; }
+.btn-img.pressionado { filter: brightness(0.65); }
+
+/* lista rolavel (ScrollContainer) com barra de rolagem do tema */
+.lista {
+  box-sizing: border-box; overflow: hidden; background: #5c480c;
+  border-radius: calc(6 * var(--k) * 1px); padding: calc(3 * var(--k) * 1px);
+}
+.lista .col { display: flex; flex-direction: column; gap: calc(var(--gap, 4) * var(--k) * 1px); }
+.lista .item { box-sizing: border-box; flex: none; height: calc(var(--ih, 24) * var(--k) * 1px); }
+.barra {
+  position: absolute; box-sizing: border-box; background: #25252a; border: calc(1 * var(--k) * 1px) solid #1e1e23;
+  border-radius: calc(3 * var(--k) * 1px);
+  left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px);
+  width: calc(8 * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px);
+}
+.barra .pegador {
+  position: absolute; box-sizing: border-box; left: 0; right: 0; background: #524f58; border: calc(1 * var(--k) * 1px) solid #1e1e23;
+  border-radius: calc(3 * var(--k) * 1px);
+  top: calc(var(--py) * var(--k) * 1px); height: calc(var(--ph) * var(--k) * 1px);
+}
+.barra .pegador.destaque { background: #62606a; }
+
+/* GridVerticalGalos: ScrollContainer de GaloPanel 48x48 (menus/grids/GridVerticalGalos.tscn, GaloPanel.tscn) */
+.grid-galos { box-sizing: border-box; overflow: hidden; background: #5c480c; border-radius: calc(6 * var(--k) * 1px); padding: calc(3 * var(--k) * 1px); }
+.grid-galos .col { display: flex; flex-direction: column; gap: calc(var(--gap, 4) * var(--k) * 1px); }
+.galo-panel {
+  position: relative; box-sizing: border-box; flex: none; width: calc(48 * var(--k) * 1px); height: calc(48 * var(--k) * 1px);
+  background: #c3a255; border-radius: calc(3 * var(--k) * 1px);
+}
+/* Sprite2D em (24,24) escala 1.5: frame 6 (linha 2, coluna 0) de uma folha 96x96 3x3; placeholder ate o icone 3D */
+.galo-panel .spr {
+  position: absolute; left: 0; top: 0; width: calc(48 * var(--k) * 1px); height: calc(48 * var(--k) * 1px);
+  background: url("../../../assets/galos/galo_rhode_island_red.png") 0 calc(-96 * var(--k) * 1px) / calc(144 * var(--k) * 1px) calc(144 * var(--k) * 1px) no-repeat;
+  image-rendering: pixelated;
+}
+.galo-panel .nome { position: absolute; left: 0; right: 0; top: calc(40 * var(--k) * 1px); text-align: center; font-size: calc(8 * var(--k) * 1px); line-height: 1; -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; color: #fcfcf7; }
+.galo-panel.sel::after { content: ""; position: absolute; inset: 0; box-sizing: border-box; border: calc(1 * var(--k) * 1px) solid #ffffff; border-radius: calc(2 * var(--k) * 1px); }
+
+/* PainelGalo: apresentacao, 208x128 (menus/PainelGalo.tscn); posicoes internas = offsets do .tscn */
+.painel-galo { box-sizing: border-box; background: #5c480c; border-radius: calc(6 * var(--k) * 1px); overflow: hidden; }
+.painel-galo .j { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; color: #fcfcf7; }
+.painel-galo .raca { --x: 0; --y: 0; --w: 208; --fs: 20; text-align: center; }
+.painel-galo .descricao {
+  position: absolute; box-sizing: border-box; left: calc(4 * var(--k) * 1px); top: calc(55 * var(--k) * 1px);
+  width: calc(200 * var(--k) * 1px); height: calc(70 * var(--k) * 1px); overflow: hidden;
+  border: calc(1 * var(--k) * 1px) solid #fcfcf7; border-radius: calc(2 * var(--k) * 1px); padding: calc(3 * var(--k) * 1px);
+  font-size: calc(15 * var(--k) * 1px); line-height: 1.1; white-space: normal; -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; color: #fcfcf7;
+}
