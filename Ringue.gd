@@ -27,7 +27,21 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
+# Folga da area da pausa (f681) a esquerda do Tempo: 24x24 logicos a 4 px dele (ADR 0007, decisao 6)
+const PAUSA_LADO: float = 24.0
+const PAUSA_FOLGA: float = 4.0
+
+# Posicao do HUD no .tscn (sem safe area); o deslocamento e sempre calculado sobre ela, nunca acumulado
+var _base_tempo: Vector2 = Vector2.ZERO
+var _base_apostas: Vector2 = Vector2.ZERO
+var _insets: Dictionary = SafeArea.zerados()
+
 func _ready() -> void:
+	_base_tempo = label_tempo.position
+	_base_apostas = aposta.position
+	GameState.safe_area_mudou.connect(aplicar_safe_area)
+	aplicar_safe_area(GameState.safe_insets)
+
 	if rng == null:
 		# RNG da plateia do Global: continua entre lutas e e reproduzivel com `?seed=N`, sem consumir a RNG global; teste injeta um rng com seed fixa
 		rng = Global.rng_plateia
@@ -51,6 +65,22 @@ func _ready() -> void:
 	GameState.iniciar_luta(self)
 	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
 	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
+
+# Desloca o HUD para dentro da area segura (insets logicos). Apostas: +esq, +topo; Tempo: -dir, +topo. A base nao move.
+func aplicar_safe_area(insets: Dictionary) -> void:
+	_insets = insets
+	var esq: float = float(insets.get("esq", 0))
+	var topo: float = float(insets.get("topo", 0))
+	var dir: float = float(insets.get("dir", 0))
+	aposta.position = _base_apostas + Vector2(esq, topo)
+	label_tempo.position = _base_tempo + Vector2(-dir, topo)
+
+# Regiao livre reservada a pausa: relativa ao Tempo deslocado (28 a 4 px a esquerda dele), de topo a topo + 24
+func regiao_pausa() -> Rect2:
+	var topo: float = float(_insets.get("topo", 0))
+	return Rect2(
+		label_tempo.position.x - PAUSA_LADO - PAUSA_FOLGA, topo, PAUSA_LADO, PAUSA_LADO
+	)
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()

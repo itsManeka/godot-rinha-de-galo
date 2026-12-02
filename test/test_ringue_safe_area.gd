@@ -1,0 +1,93 @@
+extends GutTest
+
+# HUD da luta (Apostas e Tempo) dentro da safe area (f683 T4). Valores esperados literais, vindos do .tscn:
+# Apostas em x 0 (0-72 x 0-56), Tempo em x 280 (280-310 x 0-42); folga da pausa 24x24 a 4 px a esquerda do Tempo.
+
+const CENA_RINGUE := "res://Ringue.tscn"
+
+var _galo_anterior: Galo = null
+var _insets_anteriores: Dictionary = {}
+
+
+func before_each() -> void:
+	_galo_anterior = Global.get_galo_selecionado()
+	_insets_anteriores = GameState.safe_insets
+	Global.set_galo_selecionado(GaloManager.catalogo[0])
+
+
+func after_each() -> void:
+	Global.set_galo_selecionado(_galo_anterior)
+	GameState.safe_insets = _insets_anteriores
+	randomize()
+
+
+func _insets(esq: int, topo: int, dir: int, base: int) -> Dictionary:
+	return {"esq": esq, "topo": topo, "dir": dir, "base": base}
+
+
+func _ringue(insets: Dictionary) -> Ringue:
+	GameState.safe_insets = insets
+	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
+	add_child_autofree(ringue)
+	return ringue
+
+
+func test_C208_insets_zero_deixa_o_hud_onde_o_tscn_o_poe() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	assert_eq(ringue.aposta.position, Vector2(0, 0), "C208 Apostas na posicao do .tscn com insets 0")
+	assert_eq(ringue.label_tempo.position, Vector2(280, 0), "C208 Tempo na posicao do .tscn com insets 0")
+
+
+func test_C209_insets_laterais_levam_o_hud_para_dentro_da_area_segura() -> void:
+	var ringue: Ringue = _ringue(_insets(24, 0, 24, 12))
+	assert_gte(ringue.aposta.position.x, 24.0, "C209 Apostas com x >= 24")
+	assert_lte(ringue.label_tempo.position.x + ringue.label_tempo.size.x, 296.0, "C209 borda direita do Tempo <= 296")
+
+
+func test_C210_inset_de_topo_desloca_so_em_y_e_o_de_base_nao_move_nada() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 10, 0, 0))
+	assert_eq(ringue.aposta.position, Vector2(0, 10), "C210 Apostas desce 10 so em y")
+	assert_eq(ringue.label_tempo.position, Vector2(280, 10), "C210 Tempo desce 10 so em y")
+	ringue.aplicar_safe_area(_insets(0, 0, 0, 30))
+	assert_eq(ringue.aposta.position, Vector2(0, 0), "C210 inset de base nao move Apostas")
+	assert_eq(ringue.label_tempo.position, Vector2(280, 0), "C210 inset de base nao move Tempo")
+
+
+func _hud_fora(ringue: Ringue, regiao: Rect2) -> bool:
+	return not regiao.intersects(ringue.label_tempo.get_rect()) and not regiao.intersects(ringue.aposta.get_rect())
+
+
+func test_C211_folga_da_pausa_com_insets_zero() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	var regiao: Rect2 = ringue.regiao_pausa()
+	assert_eq(regiao, Rect2(252, 0, 24, 24), "C211 regiao x 252-276 e y 0-24")
+	assert_eq(ringue.label_tempo.position.x - regiao.end.x, 4.0, "C211 folga de 4 px ate o Tempo")
+	assert_true(_hud_fora(ringue, regiao), "C211 nenhum no do HUD intersecta a regiao")
+
+
+func test_C212_folga_da_pausa_acompanha_o_tempo_deslocado() -> void:
+	var ringue: Ringue = _ringue(_insets(24, 0, 24, 12))
+	var regiao: Rect2 = ringue.regiao_pausa()
+	assert_eq(regiao, Rect2(228, 0, 24, 24), "C212 regiao x 228-252 e y 0-24")
+	assert_eq(ringue.label_tempo.position.x - regiao.end.x, 4.0, "C212 folga de 4 px ate o Tempo")
+	assert_true(_hud_fora(ringue, regiao), "C212 Apostas (borda direita 96) e Tempo fora da regiao")
+	ringue.aplicar_safe_area(_insets(24, 12, 24, 0))
+	assert_eq(ringue.regiao_pausa(), Rect2(228, 12, 24, 24), "C212 com topo 12 a regiao vai a y 12-36")
+
+
+func test_C213_mudanca_de_safe_area_depois_do_ready_reposiciona_sem_acumular() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	GameState.safe_area_mudou.emit(_insets(24, 6, 24, 0))
+	assert_eq(ringue.aposta.position, Vector2(24, 6), "C213 Apostas reposicionada pelo sinal")
+	assert_eq(ringue.label_tempo.position, Vector2(256, 6), "C213 Tempo reposicionado pelo sinal")
+	GameState.safe_area_mudou.emit(_insets(24, 6, 24, 0))
+	assert_eq(ringue.aposta.position, Vector2(24, 6), "C213 repetir o mesmo inset nao acumula")
+	GameState.safe_area_mudou.emit(_insets(0, 0, 0, 0))
+	assert_eq(ringue.aposta.position, Vector2(0, 0), "C213 voltar a 0 devolve Apostas")
+	assert_eq(ringue.label_tempo.position, Vector2(280, 0), "C213 voltar a 0 devolve Tempo")
+
+
+func test_C214_ready_com_o_game_state_do_gut_nao_quebra() -> void:
+	var ringue: Ringue = _ringue(SafeArea.zerados())
+	assert_true(ringue.is_inside_tree(), "C214 Ringue entrou na arvore com o GameState do GUT")
+	assert_eq(ringue.aposta.position, Vector2(0, 0), "C214 insets zerados do GameState nao deslocam")
