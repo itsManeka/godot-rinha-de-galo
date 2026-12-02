@@ -9,9 +9,12 @@ const SPRITE_COLUNAS: int = 3
 const SPRITE_LINHAS: int = 3
 const SPRITE_QUADRO: int = 4
 const FATOR_JOGO: int = 2
-const FATOR_SPRITE: int = 2
+## O jogo 2D roda em viewport 320x180 esticado para 1280x720 (4x); o mundo 3D e 640x360 ampliado 2x = 1280x720.
+const FATOR_SPRITE: int = 4
+const PAINEL_TAMANHO: Vector2i = Vector2i(1280, 720)
 const MARGEM: int = 16
 const FUNDO: Color = Color8(26, 26, 31)
+const FUNDO_SPRITE: Color = Color8(70, 74, 82)
 
 
 ## Copia da imagem ampliada `fator` vezes; `suave` = filtro linear, senao cada pixel vira um bloco fator x fator (sem
@@ -39,10 +42,17 @@ static func recortar_quadro(folha: Image, colunas: int, linhas: int, quadro: int
 	return folha.get_region(Rect2i(origem, Vector2i(largura, altura)))
 
 
-## Painel do sprite 2D: o quadro parado da folha, ampliado FATOR_SPRITE vezes sem suavizar.
-static func painel_sprite(folha: Image) -> Image:
+## Painel do sprite 2D: o quadro parado da folha, ampliado FATOR_SPRITE vezes sem suavizar, centrado sobre fundo
+## neutro num painel do tamanho dos paineis 3D.
+@warning_ignore("integer_division")
+static func painel_sprite(folha: Image, tamanho_painel: Vector2i = PAINEL_TAMANHO) -> Image:
 	var quadro: Image = recortar_quadro(folha, SPRITE_COLUNAS, SPRITE_LINHAS, SPRITE_QUADRO)
-	return ampliar(quadro, FATOR_SPRITE, false)
+	var grande: Image = ampliar(quadro, FATOR_SPRITE, false)
+	var painel: Image = Image.create(tamanho_painel.x, tamanho_painel.y, false, Image.FORMAT_RGBA8)
+	painel.fill(FUNDO_SPRITE)
+	var origem: Vector2i = (tamanho_painel - grande.get_size()) / 2
+	painel.blend_rect(grande, Rect2i(Vector2i.ZERO, grande.get_size()), origem)
+	return painel
 
 
 ## Painel 3D (close ou camera do jogo): o quadro do mundo ampliado FATOR_JOGO vezes com filtro linear.

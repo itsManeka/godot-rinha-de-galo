@@ -46,19 +46,25 @@ func test_C178_tamanho_do_helper_sem_paineis_e_com_um_painel() -> void:
 	assert_eq(COMPOSICAO.tamanho(um), Vector2i(5 + 2 * COMPOSICAO.MARGEM, 7 + 2 * COMPOSICAO.MARGEM), "um painel")
 
 
-func test_C179_sprite_usa_o_mesmo_fator_inteiro_do_jogo_sem_suavizar_e_o_3d_segue_linear() -> void:
-	assert_eq(COMPOSICAO.FATOR_SPRITE, COMPOSICAO.FATOR_JOGO, "fator do sprite = fator do painel do jogo")
+func test_C179_sprite_2d_sai_4x_na_altura_dos_paineis_3d_sem_suavizar_e_o_3d_segue_linear() -> void:
+	assert_eq(COMPOSICAO.FATOR_SPRITE, 4, "sprite ampliado 4x (viewport 2D 320x180 -> 1280x720)")
 	assert_eq(COMPOSICAO.FATOR_JOGO, 2, "painel do jogo ampliado 2x")
+	assert_eq(COMPOSICAO.PAINEL_TAMANHO, Vector2i(1280, 720), "painel do sprite com o tamanho dos paineis 3D")
+	assert_eq(COMPOSICAO.painel_sprite(_cheia(6, 6, Color.BLACK)).get_size(), COMPOSICAO.PAINEL_TAMANHO, "altura = a dos 3D")
 	# folha 6x6 (3x3 celulas de 2x2): o quadro 4 (centro) tem esquerda vermelha e direita azul
 	var folha: Image = _cheia(6, 6, Color.BLACK)
 	folha.set_pixel(2, 2, Color.RED)
 	folha.set_pixel(2, 3, Color.RED)
 	folha.set_pixel(3, 2, Color.BLUE)
 	folha.set_pixel(3, 3, Color.BLUE)
-	var painel: Image = COMPOSICAO.painel_sprite(folha)
-	assert_eq(painel.get_size(), Vector2i(4, 4), "quadro 2x2 ampliado 2x")
-	assert_eq(painel.get_pixel(1, 0), Color.RED, "borda esquerda sem mistura de cor")
-	assert_eq(painel.get_pixel(2, 0), Color.BLUE, "borda direita sem mistura de cor")
+	var painel: Image = COMPOSICAO.painel_sprite(folha, Vector2i(16, 16))
+	assert_eq(painel.get_size(), Vector2i(16, 16), "painel do tamanho pedido")
+	# quadro 2x2 ampliado 4x = 8x8, centrado: origem (4, 4); vermelho em x 4..7, azul em x 8..11
+	assert_eq(painel.get_pixel(7, 8), Color.RED, "borda esquerda sem mistura de cor")
+	assert_eq(painel.get_pixel(8, 8), Color.BLUE, "borda direita sem mistura de cor")
+	assert_eq(painel.get_pixel(4, 4), Color.RED, "quadro ampliado 4x comeca no centro do painel")
+	assert_eq(painel.get_pixel(3, 4), COMPOSICAO.FUNDO_SPRITE, "fora do sprite, fundo neutro")
+	assert_eq(painel.get_pixel(0, 0), COMPOSICAO.FUNDO_SPRITE, "canto do painel, fundo neutro")
 	var faixa: Image = Image.create(2, 1, false, Image.FORMAT_RGBA8)
 	faixa.set_pixel(0, 0, Color.BLACK)
 	faixa.set_pixel(1, 0, Color.WHITE)

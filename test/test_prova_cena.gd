@@ -105,7 +105,7 @@ func test_C175_material_do_galo_e_per_pixel_com_albedo_e_filtro_linear_com_mipma
 		)
 
 
-func test_C176_camera_close_3_4_de_cima_e_bem_mais_perto_que_a_do_jogo() -> void:
+func test_C176_camera_close_3_4_de_cima_com_o_galo_inteiro_no_quadro() -> void:
 	var prova: Node = _nova_prova()
 	var jogo: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
 	var close: Camera3D = prova.get_node("Mundo/CameraClose") as Camera3D
@@ -114,8 +114,15 @@ func test_C176_camera_close_3_4_de_cima_e_bem_mais_perto_que_a_do_jogo() -> void
 	assert_between(elevacao, -35.0, -10.0, "elevacao da camera close: %f" % elevacao)
 	var d_close: float = close.global_position.distance_to(centro)
 	var d_jogo: float = jogo.global_position.distance_to(centro)
-	assert_lt(d_close, d_jogo * 0.4, "distancia close %f deve ser < 40%% da do jogo %f" % [d_close, d_jogo])
+	assert_lt(d_close, d_jogo * 0.7, "distancia close %f deve ser < 70%% da do jogo %f" % [d_close, d_jogo])
 	assert_true(jogo.current, "a camera do jogo segue a corrente")
+	var mundo: SubViewport = prova.get_node("Mundo") as SubViewport
+	var tamanho: Vector2 = Vector2(mundo.size)
+	var fora: Array[String] = []
+	for canto: Vector2 in prova.call("cantos_na_camera", close):
+		if canto.x < tamanho.x * 0.05 or canto.x > tamanho.x * 0.95 or canto.y < tamanho.y * 0.05 or canto.y > tamanho.y * 0.95:
+			fora.append(str(canto))
+	assert_eq(fora.size(), 0, "cantos do galo fora do quadro do close (margem 5%%): %s" % "; ".join(PackedStringArray(fora)))
 
 
 func test_C177_altura_do_galo_na_camera_do_jogo_fica_entre_120_e_180_px() -> void:

@@ -10,7 +10,8 @@ const CAMINHO_GALO: String = "res://prova/modelos/galo.glb"
 const MUNDO_TAMANHO: Vector2i = Vector2i(640, 360)
 const CAMERA_POSICAO: Vector3 = Vector3(0.0, 4.4, 3.6)
 const CAMERA_INCLINACAO_GRAUS: float = -50.0
-const CLOSE_DISTANCIA: float = 1.75
+const CLOSE_DISTANCIA: float = 3.2
+const CLOSE_FOV_GRAUS: float = 62.0
 const CLOSE_ELEVACAO_GRAUS: float = -20.0
 const CLOSE_GIRO_GRAUS: float = 40.0
 const LUZ_ROTACAO_GRAUS: Vector3 = Vector3(-55.0, -35.0, 0.0)
@@ -85,12 +86,22 @@ func altura_projetada_px() -> float:
 	return maior - menor
 
 
+## Os 8 cantos da caixa do galo projetados em pixels do mundo pela camera dada.
+func cantos_na_camera(camera: Camera3D) -> Array[Vector2]:
+	var caixa: AABB = _caixa_do_galo()
+	var cantos: Array[Vector2] = []
+	for i: int in 8:
+		cantos.append(camera.unproject_position(caixa.get_endpoint(i)))
+	return cantos
+
+
 ## Camera 3/4 de perto, de cima para baixo (elevacao negativa), mirando o centro do galo.
 func _montar_camera_close() -> void:
 	var centro: Vector3 = centro_do_galo()
 	var elevacao: float = deg_to_rad(-CLOSE_ELEVACAO_GRAUS)
 	var giro: float = deg_to_rad(CLOSE_GIRO_GRAUS)
 	var direcao: Vector3 = Vector3(sin(giro) * cos(elevacao), sin(elevacao), cos(giro) * cos(elevacao))
+	_camera_close.fov = CLOSE_FOV_GRAUS
 	_camera_close.look_at_from_position(centro + direcao * CLOSE_DISTANCIA, centro)
 
 
