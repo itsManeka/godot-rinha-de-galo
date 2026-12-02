@@ -5,6 +5,8 @@ extends Node
 ## inspecao), `rotacao_real.png`/`rotacao_4x.png` (rotacao 360, ver `Montagem.gd`) e `composta.png` (close 3/4 | camera do jogo | sprite 2D atual, ver `Composicao.gd`) e `andar_*`/`golpe_*` (real e 4x, dois lados). Uso: `<godot> --path . res://prova/Captura.tscn -- --saida=<pasta>`. A pasta fica fora do repo.
 
 const PROVA: PackedScene = preload("res://prova/Prova.tscn")
+const DIORAMA: PackedScene = preload("res://prova/Diorama.tscn")
+const JANELA_DIORAMA: Vector2i = Vector2i(1280, 720)
 const COMPOSICAO: GDScript = preload("res://prova/Composicao.gd")
 const MONTAGEM: GDScript = preload("res://prova/Montagem.gd")
 const PROVA_SCRIPT: GDScript = preload("res://prova/Prova.gd")
@@ -75,7 +77,35 @@ func _capturar(pasta: String) -> int:
 	var codigo_animacoes: int = await _capturar_animacoes(prova, pasta)
 	if codigo_animacoes != 0:
 		return codigo_animacoes
-	return await _capturar_variantes(prova, pasta)
+	var codigo_variantes: int = await _capturar_variantes(prova, pasta)
+	if codigo_variantes != 0:
+		return codigo_variantes
+	return await _capturar_diorama(prova, pasta)
+
+
+## Diorama (T7): troca a cena da prova pelo `Diorama.tscn`, com a janela em 1280x720 (o 640x360 do mundo 3D ampliado 2x,
+## painel 2D incluso) e grava `diorama_real.png` (a janela como aparece) e `diorama_4x.png` (o dobro dela).
+func _capturar_diorama(prova: Node, pasta: String) -> int:
+	prova.queue_free()
+	get_window().size = JANELA_DIORAMA
+	var diorama: Node = DIORAMA.instantiate()
+	add_child(diorama)
+	for _quadro: int in QUADROS_ESPERA:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var quadro: Image = get_viewport().get_texture().get_image()
+	if quadro == null or quadro.is_empty():
+		push_error("quadro do diorama vazio")
+		return 1
+	if quadro.get_size() != JANELA_DIORAMA:
+		quadro.resize(JANELA_DIORAMA.x, JANELA_DIORAMA.y, Image.INTERPOLATE_BILINEAR)
+	var destinos: Dictionary = {"diorama_real.png": quadro, "diorama_4x.png": ampliar(quadro, 2)}
+	for arquivo: String in destinos:
+		var erro: Error = (destinos[arquivo] as Image).save_png(pasta.path_join(arquivo))
+		if erro != OK:
+			push_error("nao gravou %s (erro %d)" % [arquivo, erro])
+			return 1
+	return 0
 
 
 ## Variantes de raca (T6): comum, alto e pesado lado a lado na camera do jogo e numa camera 3/4 de perto, todos na

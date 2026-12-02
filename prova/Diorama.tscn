@@ -1,0 +1,180 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://prova/Diorama.gd" id="1_diorama"]
+
+[sub_resource type="Environment" id="Environment_mundo"]
+background_mode = 1
+background_color = Color(0.55, 0.7, 0.85, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.82, 0.9, 1)
+ambient_light_energy = 0.7
+fog_enabled = true
+fog_light_color = Color(0.55, 0.7, 0.85, 1)
+fog_density = 0.012
+
+[sub_resource type="Environment" id="Environment_icone"]
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.85, 0.95, 1)
+ambient_light_energy = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_chao"]
+albedo_color = Color(0.5, 0.38, 0.27, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_chao"]
+material = SubResource("Material_chao")
+size = Vector2(14, 14)
+
+[sub_resource type="StandardMaterial3D" id="Material_parede"]
+albedo_color = Color(0.85, 0.78, 0.62, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_parede"]
+material = SubResource("Material_parede")
+size = Vector3(8, 3.4, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Material_madeira"]
+albedo_color = Color(0.45, 0.28, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_balcao"]
+material = SubResource("Material_madeira")
+size = Vector3(3.4, 0.7, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_tampo"]
+albedo_color = Color(0.62, 0.42, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tampo"]
+material = SubResource("Material_tampo")
+size = Vector3(3.7, 0.1, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_prateleira"]
+material = SubResource("Material_madeira")
+size = Vector3(3, 0.08, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="Material_caixa_a"]
+albedo_color = Color(0.75, 0.2, 0.18, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_caixa_a"]
+material = SubResource("Material_caixa_a")
+size = Vector3(0.45, 0.4, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Material_caixa_b"]
+albedo_color = Color(0.2, 0.4, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_caixa_b"]
+material = SubResource("Material_caixa_b")
+size = Vector3(0.45, 0.5, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="Material_caixa_c"]
+albedo_color = Color(0.9, 0.75, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_caixa_c"]
+material = SubResource("Material_caixa_c")
+size = Vector3(0.45, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_placa"]
+material = SubResource("Material_caixa_a")
+size = Vector3(2, 0.45, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="Material_avental"]
+albedo_color = Color(0.2, 0.5, 0.35, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_vendedor"]
+material = SubResource("Material_avental")
+radius = 0.3
+height = 1.3
+
+[sub_resource type="StandardMaterial3D" id="Material_pele"]
+albedo_color = Color(0.85, 0.65, 0.5, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_vendedor"]
+material = SubResource("Material_pele")
+radius = 0.22
+height = 0.44
+
+[node name="Diorama" type="Node"]
+script = ExtResource("1_diorama")
+
+[node name="Mundo" type="SubViewport" parent="."]
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Ambiente" type="WorldEnvironment" parent="Mundo"]
+environment = SubResource("Environment_mundo")
+
+[node name="Luz" type="DirectionalLight3D" parent="Mundo"]
+shadow_enabled = true
+directional_shadow_max_distance = 20.0
+
+[node name="Camera" type="Camera3D" parent="Mundo"]
+current = true
+fov = 50.0
+
+[node name="Chao" type="MeshInstance3D" parent="Mundo"]
+mesh = SubResource("PlaneMesh_chao")
+
+[node name="Parede" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -1.8)
+mesh = SubResource("BoxMesh_parede")
+
+[node name="Balcao" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.5)
+mesh = SubResource("BoxMesh_balcao")
+
+[node name="Tampo" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.5)
+mesh = SubResource("BoxMesh_tampo")
+
+[node name="Prateleira" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -1.6)
+mesh = SubResource("BoxMesh_prateleira")
+
+[node name="CaixaA" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 2.14, -1.6)
+mesh = SubResource("BoxMesh_caixa_a")
+
+[node name="CaixaB" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.19, -1.6)
+mesh = SubResource("BoxMesh_caixa_b")
+
+[node name="CaixaC" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 2.11, -1.6)
+mesh = SubResource("BoxMesh_caixa_c")
+
+[node name="Placa" type="MeshInstance3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, -1.68)
+mesh = SubResource("BoxMesh_placa")
+
+[node name="PontoGalo" type="Node3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.8, 0.5)
+
+[node name="Vendedor" type="Node3D" parent="Mundo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0, -0.7)
+
+[node name="Corpo" type="MeshInstance3D" parent="Mundo/Vendedor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CapsuleMesh_vendedor")
+
+[node name="Cabeca" type="MeshInstance3D" parent="Mundo/Vendedor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("SphereMesh_vendedor")
+
+[node name="Icone" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+msaa_3d = 2
+size = Vector2i(128, 128)
+render_target_update_mode = 4
+
+[node name="Ambiente" type="WorldEnvironment" parent="Icone"]
+environment = SubResource("Environment_icone")
+
+[node name="Luz" type="DirectionalLight3D" parent="Icone"]
+
+[node name="Camera" type="Camera3D" parent="Icone"]
+current = true
+fov = 40.0
+
+[node name="PontoIcone" type="Node3D" parent="Icone"]
+
+[node name="Tela" type="TextureRect" parent="."]
