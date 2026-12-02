@@ -19,6 +19,7 @@ const ALTURA_GALO: float = 1.87
 const GIRO_GALO_GRAUS: float = 90.0
 
 var galo: Node3D = null
+var overlay_fps: FpsOverlay = null
 
 @onready var _mundo: SubViewport = $Mundo
 @onready var _camera: Camera3D = $Mundo/Camera
@@ -36,6 +37,12 @@ func _ready() -> void:
 	_montar_galo()
 	_montar_camera_close()
 	_montar_tela()
+	_montar_overlay_fps()
+
+
+## Overlay de FPS: so em build debug (release nunca instancia).
+func _montar_overlay_fps() -> void:
+	overlay_fps = FpsOverlay.montar_em(self, OS.is_debug_build())
 
 
 ## Copia o material importado do `.glb` (textura embutida) e fixa sombreamento por pixel e filtro linear com mipmap.
