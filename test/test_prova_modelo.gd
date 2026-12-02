@@ -7,11 +7,17 @@ const GLB: String = "res://prova/modelos/galo.glb"
 const GALO_PY: String = "res://tools/blender/galo.py"
 const GDIGNORE: String = "res://tools/blender/.gdignore"
 
+const GALO_TRELLIS_PY: String = "res://tools/blender/galo_trellis.py"
+const INSUMO_GLB: String = "res://tools/blender/insumos/galo_trellis.glb"
+const INSUMO_CONCEPT: String = "res://tools/blender/insumos/concept_galo.png"
+
 var _stats: Dictionary = {}
+var _bruto: Dictionary = {}
 
 
 func before_all() -> void:
 	_stats = MalhaStats.estatisticas(GLB)
+	_bruto = MalhaStats.estatisticas(INSUMO_GLB)
 
 
 func test_C138_glb_tem_exatamente_um_objeto_de_malha_de_corpo() -> void:
@@ -84,8 +90,112 @@ func test_C139_componentes_conta_dois_triangulos_separados_e_um_quando_compartil
 
 
 func test_C140_textura_embutida_tem_lado_entre_32_e_64_px() -> void:
+	# C140 (T2) foi substituido pelo C172 na T15: o galo do gate traz textura de 256-512 px, entao 64 deixou de ser o teto.
+	# O piso de 32 px do contrato original segue valendo.
 	var lado: int = _stats["lado_textura"]
-	assert_between(lado, 32, 64, "lado da textura do .glb (%d px) fora de 32..64" % lado)
+	assert_between(lado, 32, 512, "lado da textura do .glb (%d px) fora de 32..512" % lado)
+
+
+func test_C172_textura_embutida_tem_lado_entre_256_e_512_px() -> void:
+	var lado: int = _stats["lado_textura"]
+	assert_between(lado, 256, 512, "lado da textura do .glb (%d px) fora de 256..512" % lado)
+
+
+func test_C173_topo_do_galo_amostra_texels_com_desvio_de_luminancia_acima_de_8() -> void:
+	var desvio: float = _stats["desvio_topo"]
+	assert_gt(desvio, 8.0, "desvio da luminancia no topo (%.2f/255) <= 8 (textura chapada)" % desvio)
+
+
+func test_C173_helper_desvio_e_zero_em_textura_chapada_e_positivo_em_textura_com_variacao() -> void:
+	var cima: Vector3 = Vector3.UP
+	var normais: PackedVector3Array = PackedVector3Array([cima, cima, cima, cima, cima, cima])
+	var uvs: PackedVector2Array = PackedVector2Array(
+		[
+			Vector2(0.1, 0.1),
+			Vector2(0.1, 0.1),
+			Vector2(0.1, 0.1),
+			Vector2(0.9, 0.9),
+			Vector2(0.9, 0.9),
+			Vector2(0.9, 0.9)
+		]
+	)
+	var ids: PackedInt32Array = PackedInt32Array([0, 1, 2, 3, 4, 5])
+	var chapada: Image = Image.create(2, 2, false, Image.FORMAT_RGB8)
+	chapada.fill(Color(0.5, 0.5, 0.5))
+	assert_eq(MalhaStats.desvio_luminancia_topo(normais, uvs, ids, chapada), 0.0, "textura chapada = desvio 0")
+	var variada: Image = Image.create(2, 2, false, Image.FORMAT_RGB8)
+	variada.fill(Color(0.0, 0.0, 0.0))
+	variada.set_pixel(1, 1, Color(1.0, 1.0, 1.0))
+	assert_almost_eq(
+		MalhaStats.desvio_luminancia_topo(normais, uvs, ids, variada), 127.5, 0.01, "preto e branco = desvio 127,5"
+	)
+	var lado: PackedVector3Array = PackedVector3Array([Vector3.RIGHT, Vector3.RIGHT, Vector3.RIGHT])
+	assert_eq(
+		MalhaStats.desvio_luminancia_topo(lado, uvs, PackedInt32Array([0, 1, 2]), variada), 0.0, "sem topo = 0"
+	)
+
+
+func test_C174_scripts_sem_random_time_datetime_e_galo_trellis_le_o_insumo_versionado() -> void:
+	var arquivos: PackedStringArray = DirAccess.get_files_at("res://tools/blender")
+	var scripts: int = 0
+	for arq: String in arquivos:
+		if not arq.ends_with(".py"):
+			continue
+		scripts += 1
+		var texto: String = FileAccess.get_file_as_string("res://tools/blender/" + arq)
+		for proibido: String in ["import random", "import time", "import datetime", "from random", "from datetime"]:
+			assert_false(texto.contains(proibido), "%s contem '%s' (saida nao deterministica)" % [arq, proibido])
+	assert_gt(scripts, 0, "scripts .py achados em tools/blender")
+	var script: String = FileAccess.get_file_as_string(GALO_TRELLIS_PY)
+	assert_true(script.contains("insumos/galo_trellis.glb"), "galo_trellis.py referencia o insumo versionado")
+	assert_true(FileAccess.file_exists(INSUMO_GLB), "insumo galo_trellis.glb versionado")
+	var cabecalho: PackedByteArray = FileAccess.get_file_as_bytes(INSUMO_GLB).slice(0, 4)
+	assert_eq(cabecalho.get_string_from_ascii(), "glTF", "insumo e glTF binario (magic glTF)")
+	assert_eq(_bruto["triangulos"], 15675, "triangulos do insumo bruto")
+	assert_true(FileAccess.file_exists(INSUMO_CONCEPT), "concept_galo.png versionado como insumo de IA")
+	var concept: Image = Image.load_from_file(ProjectSettings.globalize_path(INSUMO_CONCEPT))
+	assert_not_null(concept, "concept_galo.png e PNG valido")
+	assert_gte(mini(concept.get_width(), concept.get_height()), 512, "lado do concept >= 512")
+	for arq: String in DirAccess.get_files_at("res://tools/blender/insumos"):
+		assert_false(arq.ends_with(".ply"), "gaussian.ply nao e versionado (%s)" % arq)
+
+
+func test_C183_glb_bruto_reprova_nos_helpers_de_triangulos_componentes_e_facetadas_e_o_final_passa() -> void:
+	var tris_bruto: int = _bruto["triangulos"]
+	var tris_final: int = _stats["triangulos"]
+	assert_gt(tris_bruto, 3000, "bruto com %d triangulos deveria passar de 3000" % tris_bruto)
+	assert_between(tris_final, 1000, 3000, "final com %d triangulos fora de 1000..3000" % tris_final)
+	assert_gt(_bruto["componentes"], 1, "bruto com %d componentes deveria ter mais de 1" % _bruto["componentes"])
+	assert_eq(_stats["componentes"], 1, "final com %d componentes" % _stats["componentes"])
+	var facetadas_bruto: float = _bruto["facetadas"]
+	assert_lt(facetadas_bruto, 0.95, "bruto com %.2f facetadas deveria ficar abaixo de 0.95" % facetadas_bruto)
+	var facetadas_final: float = _stats["facetadas"]
+	assert_gte(facetadas_final, 0.95, "final com %.2f facetadas" % facetadas_final)
+
+
+func test_C184_final_tem_um_componente_e_nenhum_com_menos_de_1_por_cento_dos_triangulos() -> void:
+	assert_eq(_stats["componentes"], 1, "componentes do final (ilha residual do insumo daria mais de 1)")
+	var menor: float = _stats["menor_componente"]
+	assert_gte(menor, 0.01, "menor componente com %.4f dos triangulos (< 1%%)" % menor)
+	var bruto: float = _bruto["menor_componente"]
+	assert_lt(bruto, 0.01, "o insumo bruto tem ilha < 1%% (%.4f); sem a remocao reprovaria" % bruto)
+
+
+func test_C184_helper_fracao_menor_componente_em_casos_pequenos() -> void:
+	var vs: PackedVector3Array = PackedVector3Array(
+		[
+			Vector3(0, 0, 0),
+			Vector3(1, 0, 0),
+			Vector3(0, 1, 0),
+			Vector3(1, 1, 0),
+			Vector3(5, 0, 0),
+			Vector3(6, 0, 0),
+			Vector3(5, 1, 0)
+		]
+	)
+	var ids: PackedInt32Array = PackedInt32Array([0, 1, 2, 1, 3, 2, 4, 5, 6])
+	assert_almost_eq(MalhaStats.fracao_menor_componente(vs, ids), 1.0 / 3.0, 0.001, "1 de 3 triangulos no menor")
+	assert_eq(MalhaStats.fracao_menor_componente(vs, PackedInt32Array()), 0.0, "sem indices = 0")
 
 
 func test_C141_glb_carrega_com_vertices_e_indices_nas_superficies() -> void:

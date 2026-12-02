@@ -17,7 +17,9 @@ static func estatisticas(caminho: String) -> Dictionary:
 		"componentes": 0,
 		"maior_componente": 0.0,
 		"facetadas": 0.0,
-		"lado_textura": 0
+		"menor_componente": 0.0,
+		"lado_textura": 0,
+		"desvio_topo": 0.0
 	}
 	var doc: GLTFDocument = GLTFDocument.new()
 	var estado: GLTFState = GLTFState.new()
@@ -26,6 +28,7 @@ static func estatisticas(caminho: String) -> Dictionary:
 	var vertices: PackedVector3Array = PackedVector3Array()
 	var normais: PackedVector3Array = PackedVector3Array()
 	var indices: PackedInt32Array = PackedInt32Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
 	for no: GLTFNode in estado.get_nodes():
 		if no.mesh >= 0:
 			resultado["malhas"] += 1
@@ -40,6 +43,11 @@ static func estatisticas(caminho: String) -> Dictionary:
 			var ns: Variant = arrays[Mesh.ARRAY_NORMAL]
 			if ns is PackedVector3Array:
 				normais.append_array(ns)
+			var ts: Variant = arrays[Mesh.ARRAY_TEX_UV]
+			if ts is PackedVector2Array and ts.size() == vs.size():
+				uvs.append_array(ts)
+			else:
+				uvs.resize(vertices.size())
 			for i: int in ids:
 				indices.append(base + i)
 	resultado["vertices"] = vertices.size()
@@ -52,7 +60,58 @@ static func estatisticas(caminho: String) -> Dictionary:
 	if imagens.size() > 0:
 		var img: Image = imagens[0].get_image()
 		resultado["lado_textura"] = mini(img.get_width(), img.get_height())
+		resultado["desvio_topo"] = desvio_luminancia_topo(normais, uvs, indices, img)
+	resultado["menor_componente"] = fracao_menor_componente(vertices, indices)
 	return resultado
+
+
+## Fracao (0..1) dos triangulos que fica no menor componente conectado (ilha residual do insumo bruto reprova).
+## Sem indices o resultado e 0.
+static func fracao_menor_componente(vertices: PackedVector3Array, indices: PackedInt32Array) -> float:
+	var total: int = indices.size() / 3
+	if total == 0:
+		return 0.0
+	var menor: int = total
+	var contagem: Dictionary = _triangulos_por_componente(vertices, indices)
+	for raiz: int in contagem:
+		menor = mini(menor, contagem[raiz])
+	return float(menor) / float(total)
+
+
+## Desvio-padrao da luminancia (escala 0..255) dos texels amostrados no centro do UV de cada triangulo cuja normal
+## aponta para cima (y > 0,5): a camera do jogo e de cima, textura chapada ali da 0. Sem normais, UV ou triangulo
+## voltado para cima o resultado e 0.
+static func desvio_luminancia_topo(
+	normais: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array, img: Image
+) -> float:
+	var total: int = indices.size() / 3
+	if total == 0 or normais.size() == 0 or uvs.size() == 0 or img.is_empty():
+		return 0.0
+	if img.is_compressed():
+		img.decompress()
+	var lado_x: int = img.get_width()
+	var lado_y: int = img.get_height()
+	var amostras: PackedFloat32Array = PackedFloat32Array()
+	for t: int in total:
+		var a: int = indices[t * 3]
+		var b: int = indices[t * 3 + 1]
+		var c: int = indices[t * 3 + 2]
+		if (normais[a] + normais[b] + normais[c]).normalized().y <= 0.5:
+			continue
+		var uv: Vector2 = (uvs[a] + uvs[b] + uvs[c]) / 3.0
+		var x: int = clampi(int(uv.x * lado_x), 0, lado_x - 1)
+		var y: int = clampi(int(uv.y * lado_y), 0, lado_y - 1)
+		amostras.append(img.get_pixel(x, y).get_luminance() * 255.0)
+	if amostras.size() == 0:
+		return 0.0
+	var media: float = 0.0
+	for l: float in amostras:
+		media += l
+	media /= amostras.size()
+	var variancia: float = 0.0
+	for l: float in amostras:
+		variancia += (l - media) * (l - media)
+	return sqrt(variancia / amostras.size())
 
 
 ## Componentes conectados da malha depois de soldar vertices na mesma posicao (os cortes de normal/UV duplicam
