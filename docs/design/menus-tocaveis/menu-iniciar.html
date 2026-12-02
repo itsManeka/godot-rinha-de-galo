@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MenuIniciar para toque</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* CSS local (so desta pagina). Origem: menus/MenuIniciar.tscn; cores de base.css. */
+/* foco: contorno rente a area do alvo (offset 0) para nao cruzar x 24 / x 296 (token ausente: foco, D6) */
+.btn-img.foco { outline-offset: 0; }
+/* Descricao: Label com borda branca 1 px, raio 2, margem 2, sem fundo (MenuIniciar.tscn:10-24, 148-158), fonte 13 */
+.desc {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center;
+  left: calc(var(--x) * var(--k) * 1px); top: calc(var(--y) * var(--k) * 1px);
+  width: calc(var(--w) * var(--k) * 1px); height: calc(var(--h) * var(--k) * 1px);
+  border: calc(1 * var(--k) * 1px) solid #ffffff; border-radius: calc(2 * var(--k) * 1px); padding: calc(2 * var(--k) * 1px);
+  font-size: calc(13 * var(--k) * 1px); line-height: 1; color: #fcfcf7;
+}
+/* Dinheiro: cor da fonte Color(0.466667, 0.952941, 0.223529) = #77f339 (MenuIniciar.tscn:168) */
+.verde { color: #77f339; }
+.rot { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; }
+.q + .q { margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>MenuIniciar</h1>
+<p class="leg">Menu principal: 4 botoes de imagem 64x64 (folga 4), Sobre com area 24x24 e icone menor, descricao sempre visivel da opcao selecionada (a primeira, Aviario, vem selecionada ao abrir), dinheiro dentro de y 168. Tracejado amarelo = area de toque; tracejado rosa = posicao de hoje; vermelho = area insegura de referencia (laterais 24, base 12).</p>
+
+<div class="q" id="q1">
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- posicao de hoje (MenuIniciar.tscn:52-55 grade 16-302; :182-186 Sobre 292,8 18x19) -->
+  <div class="e atual" style="--x:16;--y:49;--w:286;--h:64"></div>
+  <div class="e atual" style="--x:292;--y:8;--w:18;--h:19"></div>
+
+  <div class="j contorno c" style="--x:24;--y:0;--w:240;--fs:48;-webkit-text-stroke:calc(6 * var(--k) * 1px) #000000;paint-order:stroke fill;">Rinha de Galo</div>
+  <div class="j rot d" style="--x:216;--y:35;--w:50;--fs:12">by @itsManeka</div>
+
+  <!-- Sobre: area 24x24, icone ? desenhado 18x19 (hoje o botao inteiro tem 18x19) -->
+  <div class="e alvo" data-nome="Sobre" style="--x:268;--y:4;--w:24;--h:24"><div class="desenho" style="--dw:18;--dh:19;--fs:16">?</div></div>
+
+  <!-- 4 botoes de imagem 64x64, folga 4, x 26-294. Aviario = selecionado (foco); Loja = pressionado -->
+  <div class="e alvo" data-nome="Aviario" style="--x:26;--y:46;--w:64;--h:64"><img class="btn-img foco" src="../../../assets/botao_granja.png" alt="Aviario"></div>
+  <div class="e alvo" data-nome="Loja" style="--x:94;--y:46;--w:64;--h:64"><img class="btn-img pressionado" src="../../../assets/botao_comprar.png" alt="Loja"></div>
+  <div class="e alvo" data-nome="Rinha" style="--x:162;--y:46;--w:64;--h:64"><img class="btn-img" src="../../../assets/botao_vs.png" alt="Rinha"></div>
+  <div class="e alvo" data-nome="Rei dos galos" style="--x:230;--y:46;--w:64;--h:64"><img class="btn-img" src="../../../assets/botao_campeonato.png" alt="Rei dos galos"></div>
+
+  <div class="j rot c" style="--x:26;--y:111;--w:64;--fs:12">Aviário</div>
+  <div class="j rot c" style="--x:94;--y:111;--w:64;--fs:12">Loja</div>
+  <div class="j rot c" style="--x:162;--y:111;--w:64;--fs:12">Rinha</div>
+  <div class="j rot c" style="--x:230;--y:111;--w:64;--fs:12">Rei dos galos</div>
+
+  <!-- Descricao da opcao selecionada (sempre visivel; texto de MenuIniciar.gd:28) -->
+  <div class="desc" style="--x:24;--y:124;--w:272;--h:30">Visualize e gerencie seus galos.</div>
+
+  <div class="j rot" style="--x:24;--y:156;--fs:12">Dinheiro (R$):</div>
+  <div class="j rot verde" style="--x:78;--y:156;--fs:12">0.00</div>
+
+  <div class="t" style="--x:28;--y:96">foco</div>
+  <div class="t" style="--x:96;--y:96">pressionado</div>
+  <div class="tr" style="--x:296;--y:158">tracejado rosa: hoje</div>
+</div>
+
+<p class="leg" style="margin-top:20px">Estados do botao de imagem e do Sobre (recorte, so apresentacao).</p>
+<div class="q sem-areas" id="q2">
+  <div class="e" style="--x:30;--y:30;--w:64;--h:64"><img class="btn-img" src="../../../assets/botao_granja.png" alt=""></div>
+  <div class="e" style="--x:102;--y:30;--w:64;--h:64"><img class="btn-img pressionado" src="../../../assets/botao_granja.png" alt=""></div>
+  <div class="e" style="--x:174;--y:30;--w:64;--h:64"><img class="btn-img foco" src="../../../assets/botao_granja.png" alt=""></div>
+  <div class="t" style="--x:30;--y:100">normal</div>
+  <div class="t" style="--x:102;--y:100">pressionado: brightness 0.65</div>
+  <div class="t" style="--x:174;--y:100">foco: contorno #7fd4ff 2 px</div>
+
+  <div class="e" style="--x:30;--y:130;--w:24;--h:24"><div class="desenho" style="--dw:18;--dh:19;--fs:16">?</div></div>
+  <div class="e pressionado" style="--x:102;--y:130;--w:24;--h:24"><div class="desenho" style="--dw:18;--dh:19;--fs:16">?</div></div>
+  <div class="e foco" style="--x:174;--y:130;--w:24;--h:24"><div class="desenho" style="--dw:18;--dh:19;--fs:16">?</div></div>
+  <div class="t" style="--x:60;--y:136">Sobre normal</div>
+  <div class="t" style="--x:132;--y:136">Sobre pressionado</div>
+  <div class="t" style="--x:204;--y:136">Sobre foco</div>
+</div>
+
+<ul class="notas">
+  <li>D3: a descricao deixa de depender de hover; a opcao selecionada (padrao: Aviario) mostra o texto; o texto da Rinha e montado em tempo de execucao com os valores do balanceamento (aposta e percentuais), por isso nao aparece fixo aqui.</li>
+  <li>Grade: x 26-294 (hoje 16-302), folga 4 (hoje 10); botoes ja >= 24; rotulos em fonte 12 (sem alvo).</li>
+  <li>Sobre: area 24x24 em (268,4), icone 18x19 centralizado; dentro da area segura.</li>
+  <li>Titulo: fonte 48 (hoje 60) para caber em y 0-46 sem cobrir os botoes; proposta, a fonte 60 nao cabe acima da grade dentro de y &gt;= 0. Titulo y 0 (hoje -8) e dinheiro y 156-168 (hoje 164-175) para ficar dentro de y 0-168.</li>
+  <li>Estado pressionado do botao de imagem (escurecer) e foco (contorno) sao proposta: tokens ausentes no tema.</li>
+</ul>
+</body>
+</html>

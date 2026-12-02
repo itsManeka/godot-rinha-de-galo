@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SelecionarGalo - lista de galos, painel, Voltar e Batalhar</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/*
+  CSS local desta tela (base.css fica intacto). Origens:
+  #4dd526 = cor do valor Dinheiro   menus/SelecionarGalo.tscn:55 (Color 0.301961, 0.835294, 0.14902)
+  #fcfcf7 = texto do jogo            token ausente (usado pelo base.css nos paineis; Label sem override = branco do tema)
+  token ausente: #7fd4ff (contorno de foco), brightness(0.65) (pressionado): mesmos tokens do base.css
+  token ausente: preenchimento da area visivel da linha parcial = so anotacao (.alvo sem fundo)
+*/
+/* a lista rola dentro da area interna (menos o padding 3 do stylebox, GridVerticalGalos.tscn:5-9) */
+.grid-galos .clip { overflow: hidden; height: calc(130 * var(--k) * 1px); }
+.painel-galo .descricao { left: calc(3 * var(--k) * 1px); }
+.contorno-txt { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; }
+.btn.contorno-txt { color: #fcfcf7; }
+/* recorte de estados (fora do quadro: so ilustra, sem .alvo) */
+.estados { display: flex; flex-wrap: wrap; align-items: flex-start; gap: calc(10 * var(--k) * 1px); margin-top: 14px; padding: calc(8 * var(--k) * 1px); width: calc(320 * var(--k) * 1px); box-sizing: border-box; background: #887a5e; outline: 1px solid #4b4855; font-family: "Alterebro", monospace; }
+.estados .it { display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--k) * 1px); }
+.estados .cap { font: 11px/1.1 system-ui, sans-serif; background: rgba(37, 37, 42, 0.88); color: #e8e6ef; padding: 1px 3px; white-space: nowrap; }
+.estados .btn { width: calc(56 * var(--k) * 1px); height: calc(24 * var(--k) * 1px); --fs: 16; }
+.galo-panel.foco { outline: calc(2 * var(--k) * 1px) solid #7fd4ff; outline-offset: calc(1 * var(--k) * 1px); }
+.galo-panel.pressionado { filter: brightness(0.65); }
+</style>
+</head>
+<body>
+<h1>SelecionarGalo</h1>
+<p class="leg">Quadro 320x180 logicos (x2) com a area segura de referencia (x 24-296, y 0-168). Contorno amarelo tracejado = area de toque (&gt;= 24x24, folga &gt;= 4); contorno rosa tracejado = posicao de hoje na cena. Lista de galos sem nome (o nome fica so no painel); o galo e o sprite atual como placeholder.</p>
+
+<div class="q" id="selecionar-galo">
+  <!-- area insegura: laterais 24, base 12 (mesmo caso de safe-area.html) -->
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- GridGalos: x 24-86, y 4-140; linhas 48x48 com folga 4 (padding 3 do stylebox); 6 galos, mostra 2 inteiros + 1 parcial -->
+  <div class="e grid-galos" style="--x:24;--y:4;--w:62;--h:136">
+    <div class="clip"><div class="col" style="--gap:4">
+      <div class="galo-panel"><div class="spr"></div></div>
+      <div class="galo-panel sel"><div class="spr"></div></div>
+      <div class="galo-panel"><div class="spr"></div></div>
+      <div class="galo-panel"><div class="spr"></div></div>
+      <div class="galo-panel"><div class="spr"></div></div>
+      <div class="galo-panel"><div class="spr"></div></div>
+    </div></div>
+  </div>
+  <!-- barra de rolagem (tema.tres:73-109): conteudo 308 de 130 visiveis, pegador no topo -->
+  <div class="barra" style="--x:77;--y:7;--h:130"><div class="pegador destaque" style="--py:0;--ph:55"></div></div>
+
+  <!-- areas de toque das linhas visiveis (linha 3 so a parte visivel: 111-137 = 26) -->
+  <div class="e alvo" data-nome="galo-1" style="--x:27;--y:7;--w:48;--h:48"></div>
+  <div class="e alvo" data-nome="galo-2" style="--x:27;--y:59;--w:48;--h:48"></div>
+  <div class="e alvo" data-nome="galo-3-visivel" style="--x:27;--y:111;--w:48;--h:26"></div>
+
+  <!-- PainelGalo: so apresentacao, sem alvo; 206x128 em (90,4) (hoje 208x128 em (96,10), invade a faixa direita) -->
+  <div class="e painel-galo" style="--x:90;--y:4;--w:206;--h:128">
+    <div class="j raca" style="--fs:20;--w:206">Rhode Island Red</div>
+    <div class="j" style="--x:13;--y:21;--fs:15">Tamanho:</div>
+    <div class="j" style="--x:13;--y:38;--fs:15">Força:</div>
+    <div class="j d" style="--x:67;--y:21;--w:25;--fs:15">1.0</div>
+    <div class="j d" style="--x:67;--y:38;--w:25;--fs:15">1.2</div>
+    <div class="j" style="--x:115;--y:21;--fs:15">Velocidade:</div>
+    <div class="j" style="--x:115;--y:38;--fs:15">Resistência:</div>
+    <div class="j d" style="--x:169;--y:21;--w:25;--fs:15">0.9</div>
+    <div class="j d" style="--x:169;--y:38;--w:25;--fs:15">1.1</div>
+    <div class="descricao">Galo de porte medio, forte no ataque e firme no ringue. Bom para quem esta comecando.</div>
+  </div>
+
+  <!-- rodape y 144-168: Voltar a esquerda (dentro da area segura), acao primaria a direita; dinheiro no meio -->
+  <div class="e btn alvo contorno-txt" data-nome="Voltar" style="--x:24;--y:144;--w:44;--h:24">Voltar</div>
+  <div class="e btn alvo contorno-txt" data-nome="Batalhar" style="--x:240;--y:144;--w:56;--h:24">Batalhar</div>
+  <div class="j contorno-txt" style="--x:84;--y:150;--fs:16;color:#fcfcf7">Dinheiro (R$):</div>
+  <div class="j d contorno-txt" style="--x:160;--y:150;--w:64;--fs:16;color:#4dd526">R$ 100.00</div>
+
+  <!-- posicao de hoje (SelecionarGalo.tscn, GridVerticalGalos.tscn, PainelGalo): so referencia, nunca alvo -->
+  <div class="e atual" style="--x:16;--y:8;--w:64;--h:160"></div>
+  <div class="e atual" style="--x:96;--y:10;--w:208;--h:128"></div>
+  <div class="e atual" style="--x:211;--y:149;--w:37;--h:19"></div>
+  <div class="e atual" style="--x:256;--y:149;--w:47;--h:19"></div>
+</div>
+
+<h2 style="font-size:16px;margin:18px 0 4px">Estados (recorte)</h2>
+<p class="leg">Botao do tema e linha da lista: normal, pressionado e foco. O foco e o escurecimento sao proposta (token ausente no tema); a linha selecionada mantem a borda branca de 1 px.</p>
+<div class="estados">
+  <div class="it"><div class="btn contorno-txt">Voltar</div><span class="cap">normal</span></div>
+  <div class="it"><div class="btn contorno-txt pressionado">Voltar</div><span class="cap">pressionado</span></div>
+  <div class="it"><div class="btn contorno-txt foco" style="margin:calc(2 * var(--k) * 1px)">Voltar</div><span class="cap">foco</span></div>
+  <div class="it"><div class="galo-panel"><div class="spr"></div></div><span class="cap">linha normal</span></div>
+  <div class="it"><div class="galo-panel sel"><div class="spr"></div></div><span class="cap">selecionada</span></div>
+  <div class="it"><div class="galo-panel pressionado"><div class="spr"></div></div><span class="cap">pressionada</span></div>
+  <div class="it"><div class="galo-panel foco" style="margin:calc(2 * var(--k) * 1px)"><div class="spr"></div></div><span class="cap">foco</span></div>
+</div>
+
+<ul class="notas">
+  <li>Lista dentro de x 24-86 (hoje 16-80); linhas 48x48 com folga 4; 6 galos de exemplo: 2 linhas inteiras e a terceira cortada pela borda (visivel 26 px, ainda &gt;= 24), o que indica a rolagem junto com a barra do tema.</li>
+  <li>Painel do galo em x 90-296 (hoje 96-304, passava da area segura); o nome do galo aparece so aqui, a lista nao tem nome (fonte 8 no <code>GaloPanel</code> fica fora do mockup).</li>
+  <li>Voltar no canto inferior esquerdo (24x144, 44x24), Batalhar a direita (240x144, 56x24): altura 24 (hoje 19); dinheiro entre os dois, y 150-163.</li>
+  <li>Galo selecionado com a borda branca de 1 px de <code>GaloPanel.tscn</code> (linha 2); no PNG ampliado a borda aparece nas bordas da linha.</li>
+</ul>
+</body>
+</html>

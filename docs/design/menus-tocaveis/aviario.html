@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Aviario: mockup para toque</title>
+    <link rel="stylesheet" href="base.css" />
+    <style>
+      /* anotacoes (system-ui, fora do jogo) */
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #25252a;
+        color: #e8e6ef;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      p.leg {
+        margin: 0 0 14px;
+        max-width: 1100px;
+        color: #b8b6c2;
+      }
+      ul.notas {
+        margin: 14px 0 0;
+        padding-left: 20px;
+        max-width: 1100px;
+        color: #b8b6c2;
+      }
+      .recorte {
+        display: flex;
+        gap: 24px;
+        margin-top: 18px;
+        align-items: flex-start;
+      }
+      .recorte .celula {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .recorte .cap {
+        font:
+          11px/1.1 system-ui,
+          sans-serif;
+        color: #b8b6c2;
+      }
+      .recorte .btn {
+        width: calc(96 * var(--k) * 1px);
+        height: calc(24 * var(--k) * 1px);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Aviario</h1>
+    <p class="leg">
+      Quadro 320x180 logicos em escala x2. Contorno rosa tracejado = posicao de hoje (<code>menus/Aviario.tscn</code>);
+      contorno tracejado amarelo = alvo de toque. Lista e painel reusam os componentes do molde
+      (<code>grid-galos</code>, <code>galo-panel</code>, <code>painel-galo</code>). <code>Voltar</code> fica no inferior
+      esquerdo e a acao primaria (<code>Usar ração</code>) a direita (D7). Galo = sprite atual como placeholder.
+    </p>
+
+    <div class="q" id="aviario">
+      <!-- area insegura e area segura (caso de referencia: x 24-296, y 0-168) -->
+      <div class="e insegura" style="--x: 0; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e insegura" style="--x: 296; --y: 0; --w: 24; --h: 180"></div>
+      <div class="e insegura" style="--x: 24; --y: 168; --w: 272; --h: 12"></div>
+      <div class="e seg" style="--x: 24; --y: 0; --w: 272; --h: 168"></div>
+
+      <!-- lista de galos: x 24-80 (GridVerticalGalos, padding 3, galo 48x48). Itens 1 e 2 inteiros; item 3 cortado pela borda -->
+      <div class="e grid-galos" style="--x: 24; --y: 8; --w: 56; --h: 132">
+        <div class="col">
+          <div class="galo-panel sel alvo" data-nome="galo 1 (selecionado)"><div class="spr"></div></div>
+          <div class="galo-panel alvo" data-nome="galo 2"><div class="spr"></div></div>
+          <div class="galo-panel" data-nome="galo 3 (parcial, rola)"><div class="spr"></div></div>
+        </div>
+      </div>
+      <!-- barra de rolagem: sinaliza que o texto/lista continua abaixo -->
+      <div class="barra" style="--x: 80; --y: 8; --h: 132">
+        <div class="pegador destaque" style="--py: 2; --ph: 60"></div>
+      </div>
+
+      <!-- PainelGalo: x 88-296 (208x128), y 10-138; apresentacao, sem alvo -->
+      <div class="e painel-galo" style="--x: 88; --y: 10; --w: 208; --h: 128">
+        <div class="j raca">Galo 1</div>
+        <div class="j" style="--x: 13; --y: 21; --fs: 15">Tamanho:</div>
+        <div class="j" style="--x: 13; --y: 38; --fs: 15">Força:</div>
+        <div class="j d" style="--x: 67; --y: 21; --w: 25; --fs: 15">1.0</div>
+        <div class="j d" style="--x: 67; --y: 38; --w: 25; --fs: 15">1.0</div>
+        <div class="j" style="--x: 115; --y: 21; --fs: 15">Velocidade:</div>
+        <div class="j" style="--x: 115; --y: 38; --fs: 15">Resistência:</div>
+        <div class="j d" style="--x: 169; --y: 21; --w: 25; --fs: 15">1.0</div>
+        <div class="j d" style="--x: 169; --y: 38; --w: 25; --fs: 15">1.0</div>
+        <div class="descricao">Descrição do galo selecionado (texto de exemplo).</div>
+      </div>
+
+      <!-- faixa inferior (y 144-168): Voltar a esquerda, Melhorar a direita, Quantidade so texto -->
+      <div class="e btn alvo" data-nome="Voltar" style="--x: 24; --y: 144; --w: 56; --h: 24; --fs: 16">Voltar</div>
+      <div class="j c" style="--x: 84; --y: 150; --w: 112; --fs: 12">Quantidade: 2</div>
+      <div class="e btn alvo" data-nome="Usar racao" style="--x: 200; --y: 144; --w: 96; --h: 24; --fs: 16">
+        Usar ração
+      </div>
+
+      <!-- posicao de hoje (Aviario.tscn): so contorno, nunca alvo -->
+      <div class="e atual" style="--x: 16; --y: 8; --w: 64; --h: 160"></div>
+      <div class="e atual" style="--x: 96; --y: 10; --w: 208; --h: 128"></div>
+      <div class="e atual" style="--x: 265; --y: 149; --w: 37; --h: 19"></div>
+      <div class="e atual" style="--x: 96; --y: 149; --w: 58; --h: 19"></div>
+      <div class="e atual" style="--x: 159; --y: 149; --w: 58; --h: 19"></div>
+    </div>
+
+    <!-- estados do Melhorar (recorte ao lado da tela): ativo, pressionado, foco e desativado (racao = 0, hipotese) -->
+    <div class="recorte">
+      <div class="celula">
+        <div class="btn" style="--fs: 16">Usar ração</div>
+        <div class="cap">ativo (racao &gt; 0)</div>
+      </div>
+      <div class="celula">
+        <div class="btn pressionado" style="--fs: 16">Usar ração</div>
+        <div class="cap">pressionado</div>
+      </div>
+      <div class="celula">
+        <div class="btn foco" style="--fs: 16">Usar ração</div>
+        <div class="cap">foco (teclado/controle)</div>
+      </div>
+      <div class="celula">
+        <div class="btn desativado" style="--fs: 16">Usar ração</div>
+        <div class="cap">desativado (racao = 0), hipotese</div>
+      </div>
+    </div>
+
+    <ul class="notas">
+      <li>
+        Voltar: x 24-80, y 144-168 (hoje x 265-302, y 149-168, <code>Aviario.tscn:16-24</code>); D7: inferior esquerdo,
+        igual nas telas de menu.
+      </li>
+      <li>
+        Usar ração: x 200-296, y 144-168 (hoje x 96-154, <code>Aviario.tscn:26-35</code>); acao primaria a direita.
+      </li>
+      <li>Quantidade: so texto, fonte 12, sem alvo (<code>Aviario.tscn:36-47</code>).</li>
+      <li>
+        Lista: x 24-80 (hoje x 16-80, <code>GridVerticalGalos.tscn:16-20</code>); galos 1 e 2 sao alvo; o galo 3 esta
+        cortado e nao e alvo (rolagem). Barra no vao x 80-88.
+      </li>
+      <li>Painel do galo: x 88-296 (hoje x 96-304, <code>Aviario.tscn:48-50</code>); apresentacao, sem alvo.</li>
+      <li>
+        Desativado do Usar ração: cor de <code>tema.tres:62</code> (fundo) e <code>tema.tres:67</code> (borda).
+        Hipotese: a f684 confere o estado no <code>Aviario.gd</code>.
+      </li>
+    </ul>
+  </body>
+</html>

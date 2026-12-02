@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sobre: painel sobre o menu inicial</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* cores do painel (menus/MenuIniciar.tscn:26-36, StyleBoxFlat id=6): bg Color(0.419608, 0.345098, 0.0941176) = #6b5818, borda branca 2, raio 3.
+   token ausente: rgba(0,0,0,0.45) (escurecimento do menu por tras do painel; hoje o painel so cobre o menu, sem escurecer) */
+.fundo-menu { background: rgba(0, 0, 0, 0.45); pointer-events: none; }
+.painel-sobre { background: #6b5818; border: calc(2 * var(--k) * 1px) solid #ffffff; border-radius: calc(3 * var(--k) * 1px); }
+.corte { overflow: hidden; }
+.corpo {
+  margin: 0; font-family: "Alterebro", monospace; font-size: calc(16 * var(--k) * 1px); line-height: 1.1;
+  white-space: pre-wrap; color: #fcfcf7; -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill;
+}
+.leg-links { -webkit-text-stroke: calc(4 * var(--k) * 1px) #000000; paint-order: stroke fill; color: #fcfcf7; }
+</style>
+</head>
+<body>
+<h1>Sobre</h1>
+<p class="leg">Painel Sobre aberto sobre o menu inicial, dentro da area segura (x 24-296, y 0-168). Fechar 24x24 no canto; texto rolavel com barra de rolagem do tema; os quatro links viram quatro botoes 24x24 numa fileira abaixo do texto (sem link dentro do texto), com legenda ao lado. Contorno rosa tracejado = posicao de hoje (painel 8,8 de 304x160 e X de 20x20, parte fora da area segura). Foco (contorno azul) e pressionado (escurecido) sao proposta; o tema nao tem foco.</p>
+<div class="q" id="sobre">
+  <!-- menu por tras (simplificado), escurecido -->
+  <div class="j contorno" style="--x:56;--y:-8;--fs:60">Rinha de Galo</div>
+  <div class="e fundo-menu" style="--x:0;--y:0;--w:320;--h:180"></div>
+
+  <!-- area insegura e area segura -->
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <!-- painel -->
+  <div class="e painel-sobre" style="--x:24;--y:8;--w:272;--h:156"></div>
+  <div class="j contorno c" style="--x:32;--y:14;--w:224;--fs:16">Obrigado por jogar!</div>
+
+  <!-- Fechar: area 24x24, desenho 20x20 como hoje; em foco para mostrar o estado -->
+  <div class="e alvo foco" data-nome="Fechar" style="--x:264;--y:12;--w:24;--h:24"><div class="desenho" style="--dw:20;--dh:20;--fs:16">X</div></div>
+  <div class="t" style="--x:218;--y:16">Fechar (foco)</div>
+
+  <!-- texto rolavel + barra -->
+  <div class="e corte" style="--x:32;--y:38;--w:236;--h:64">
+    <div class="corpo">Esse jogo foi desenvolvido para a #1JAM Secreto da Jamtastic.
+Trata-se de um "Amigo secreto" com jogos, onde alguém iria descrever uma ideia de jogo e a pessoa sorteada iria desenvolve-la.
+
+Essa foi a ideia que tirei:
+
+"Gostaria de ver algo bem humorado para aliviar o estresse sofrido esse ano."
+por Laerte Junior
+
+Bom, não sou muito bom com humor, mas espero que curtam a ideia.
+Eu botei em pratica a ideia que um colega sempre sugeria no twitter (Com consentimento do mesmo). Vocês lutarão contra ele na modalidade Rei Dos Galos, ele é o ViniBoy!
+
+Divirtam-se, e muito obrigado por jogar!
+Atenciosamente, itsManeka</div>
+  </div>
+  <div class="barra" style="--x:274;--y:38;--h:64"><div class="pegador destaque" style="--py:0;--ph:14"></div></div>
+
+  <!-- legenda dos links (texto do jogo, tamanho minimo 12) -->
+  <div class="j leg-links" style="--x:32;--y:106;--fs:12">1J: #1JAM Secreto    JT: Jamtastic</div>
+  <div class="j leg-links" style="--x:32;--y:119;--fs:12">LJ: Laerte Junior    iM: itsManeka</div>
+
+  <!-- 4 botoes de link 24x24, folga 8; um pressionado para mostrar o estado -->
+  <div class="e btn alvo" data-nome="link 1JAM" style="--x:32;--y:134;--w:24;--h:24;--fs:12">1J</div>
+  <div class="e btn alvo pressionado" data-nome="link Jamtastic" style="--x:64;--y:134;--w:24;--h:24;--fs:12">JT</div>
+  <div class="e btn alvo" data-nome="link Laerte" style="--x:96;--y:134;--w:24;--h:24;--fs:12">LJ</div>
+  <div class="e btn alvo" data-nome="link itsManeka" style="--x:128;--y:134;--w:24;--h:24;--fs:12">iM</div>
+  <div class="t" style="--x:160;--y:140">JT pressionado</div>
+
+  <!-- posicao de hoje -->
+  <div class="e atual" style="--x:8;--y:8;--w:304;--h:160"></div>
+  <div class="e atual" style="--x:283;--y:16;--w:20;--h:20"></div>
+  <div class="t" style="--x:200;--y:150">rosa = posicao de hoje</div>
+</div>
+<ul class="notas">
+  <li>Painel de 272x156 em (24,8): cabe na area segura; o de hoje (304x160 em 8,8) invadia as faixas laterais.</li>
+  <li>Fechar: area tocavel 24x24, desenho 20x20 como no .tscn (o X de hoje e 20x20 e fica em x 283-303, parte na faixa insegura).</li>
+  <li>Texto: o mesmo do .tscn, sem marcacao de link; rola dentro de 236x64 com barra de 8 de largura (token ausente no tema).</li>
+  <li>Links: 1J = #1JAM Secreto, JT = Jamtastic, LJ = Laerte Junior, iM = itsManeka; quatro alvos 24x24 com folga 8 entre si.</li>
+</ul>
+</body>
+</html>
