@@ -175,7 +175,7 @@ func test_C154_corpo_segue_com_ate_tres_componentes_e_maior_com_80_por_cento_dep
 	assert_gte(maior, 0.8, "maior componente com armature em %.2f dos triangulos (< 0.80)" % maior)
 
 
-func test_C140_textura_embutida_tem_lado_entre_32_e_64_px() -> void:
+func test_C140_textura_embutida_tem_lado_entre_32_e_512_px() -> void:
 	# C140 (T2) foi substituido pelo C172 na T15: o galo do gate traz textura de 256-512 px, entao 64 deixou de ser o teto.
 	# O piso de 32 px do contrato original segue valendo.
 	var lado: int = _stats["lado_textura"]

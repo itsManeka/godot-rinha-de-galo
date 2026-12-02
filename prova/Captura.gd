@@ -285,9 +285,7 @@ func _centrar_no_quadro(prova: Node, ponto: Node3D, fracao_altura: float = 0.5) 
 ## Grava as montagens do clip em `pasta` (fora do repo: nunca em `res://`): `<clip>_real.png` (quadros 640x360 como
 ## renderizados) e `<clip>_4x.png` (cada quadro 4x maior), em grade de `MONTAGEM.COLUNAS` colunas.
 static func gravar_animacao(clip: String, quadros: Array[Image], pasta: String) -> Error:
-	if pasta.begins_with("res://"):
-		return ERR_UNAUTHORIZED
-	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	var erro_pasta: Error = _garantir_pasta(pasta)
 	if erro_pasta != OK:
 		return erro_pasta
 	var real: Image = MONTAGEM.montar_ampliada(quadros, MONTAGEM.COLUNAS, MONTAGEM.FATOR_REAL) as Image
@@ -327,9 +325,7 @@ func _capturar_rotacao(prova: Node, pasta: String) -> int:
 ## Grava as montagens da rotacao em `pasta` (fora do repo: nunca em `res://`): tamanho real (quadros 640x360 como
 ## renderizados) e 4x (cada quadro 4x maior; a grade cresce na mesma proporcao).
 static func gravar_rotacao(quadros: Array[Image], pasta: String) -> Error:
-	if pasta.begins_with("res://"):
-		return ERR_UNAUTHORIZED
-	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	var erro_pasta: Error = _garantir_pasta(pasta)
 	if erro_pasta != OK:
 		return erro_pasta
 	var real: Image = MONTAGEM.montar_ampliada(quadros, MONTAGEM.COLUNAS, MONTAGEM.FATOR_REAL) as Image
@@ -361,9 +357,7 @@ func _capturar_composta(prova: Node, quadro_jogo: Image, pasta: String) -> int:
 
 ## Grava `composta.png` em `pasta` (fora do repo: nunca em `res://`, os sprites 2D so sao lidos).
 static func gravar_composta(close_mundo: Image, jogo_mundo: Image, folha: Image, pasta: String) -> Error:
-	if pasta.begins_with("res://"):
-		return ERR_UNAUTHORIZED
-	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	var erro_pasta: Error = _garantir_pasta(pasta)
 	if erro_pasta != OK:
 		return erro_pasta
 	var composta: Image = COMPOSICAO.compor_gate(close_mundo, jogo_mundo, folha) as Image
@@ -396,10 +390,14 @@ func _capturar_comparacao(quadro_jogo: Image, pasta: String) -> int:
 
 ## Grava `comparacao.png` em `pasta` (fora do repo: nunca em `res://`, os sprites 2D so sao lidos).
 static func gravar_comparacao(quadro_jogo: Image, folha: Image, pasta: String) -> Error:
-	if pasta.begins_with("res://"):
-		return ERR_UNAUTHORIZED
-	var erro_pasta: Error = DirAccess.make_dir_recursive_absolute(pasta)
+	var erro_pasta: Error = _garantir_pasta(pasta)
 	if erro_pasta != OK:
 		return erro_pasta
 	var comparada: Image = COMPOSICAO.comparar(quadro_jogo, folha) as Image
 	return comparada.save_png(pasta.path_join(ARQUIVO_COMPARACAO))
+
+## Cria `pasta` para gravar as imagens; recusa `res://` (as capturas ficam fora do repo).
+static func _garantir_pasta(pasta: String) -> Error:
+	if pasta.begins_with("res://"):
+		return ERR_UNAUTHORIZED
+	return DirAccess.make_dir_recursive_absolute(pasta)
