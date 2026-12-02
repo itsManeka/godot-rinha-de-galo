@@ -37,10 +37,11 @@ OSSOS = [
     ("pe_d", "canela_d", (-0.075, -0.18, -0.36), (-0.075, -0.33, -0.395), 0.10),
 ]
 RAMPA_BASE = 0.4
+LIMITE_PE = 22.0  # graus: acima disso a ponta do dedo estica em lasca
 PLATO = 2.0  # peso cheio ate metade do raio de influencia
 FPS = 24
 QUADROS_CICLO = 24  # o ciclo de andar vai do quadro 0 ao 24 (1 s a 24 fps); o quadro 24 repete o 0 (laco limpo)
-PASSO_CHAVE = 3
+PASSO_CHAVE = 2
 # (quadro, intensidade): negativo = preparo (recua), positivo = ataque (avanca)
 ENVELOPE_GOLPE = [(0, 0.0), (6, -1.0), (10, 1.0), (12, 0.8), (21, 0.0), (24, 0.0)]
 ALVO_TRIANGULOS = 2000
@@ -242,21 +243,27 @@ def interpolar(tabela, quadro):
 
 def pose_andar(quadro):
     fase = 2.0 * math.pi * quadro / QUADROS_CICLO
+    # amplitudes grandes de proposito: na camera do jogo o galo tem ~150 px e a perna ~25 px, entao o ciclo so le
+    # no quadro real com bob de corpo, vai-e-vem de cabeca e balanco de cauda bem marcados
     pose = {
-        "corpo": ((0.0, 3.0 * math.sin(fase), 0.0), (0.0, 0.0, 0.012 * math.cos(2.0 * fase))),
-        "pescoco": ((6.0 * math.sin(2.0 * fase + 0.5), 0.0, 0.0), (0, 0, 0)),
-        "cabeca": ((-4.0 * math.sin(2.0 * fase + 0.5), 0.0, 0.0), (0, 0, 0)),
-        "cauda": ((4.0 * math.sin(2.0 * fase + 1.0), 0.0, 5.0 * math.sin(fase)), (0, 0, 0)),
-        "asa_e": ((0.0, 0.0, -3.0 + 2.0 * math.sin(2.0 * fase)), (0, 0, 0)),
-        "asa_d": ((0.0, 0.0, 3.0 - 2.0 * math.sin(2.0 * fase)), (0, 0, 0)),
+        "corpo": (
+            (4.0 * math.sin(2.0 * fase), 8.0 * math.sin(fase), 0.0),
+            (0.02 * math.sin(fase), 0.03 * math.sin(2.0 * fase), 0.04 * math.cos(2.0 * fase)),
+        ),
+        "pescoco": ((16.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
+        "cabeca": ((-10.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
+        "cauda": ((14.0 * math.sin(2.0 * fase + 1.0), 0.0, 12.0 * math.sin(fase)), (0, 0, 0)),
+        "asa_e": ((0.0, 0.0, -4.0 + 4.0 * math.sin(2.0 * fase)), (0, 0, 0)),
+        "asa_d": ((0.0, 0.0, 4.0 - 4.0 * math.sin(2.0 * fase)), (0, 0, 0)),
     }
     for lado, defasagem in (("e", 0.0), ("d", math.pi)):
         f = fase + defasagem
-        coxa = 28.0 * math.sin(f)
-        canela = 42.0 * max(0.0, -math.cos(f))
+        coxa = 45.0 * math.sin(f)
+        canela = 70.0 * max(0.0, -math.cos(f))
+        pe = max(-LIMITE_PE, min(LIMITE_PE, -0.6 * (coxa + canela)))
         pose["coxa_" + lado] = ((coxa, 0.0, 0.0), (0, 0, 0))
         pose["canela_" + lado] = ((canela, 0.0, 0.0), (0, 0, 0))
-        pose["pe_" + lado] = ((-0.6 * (coxa + canela), 0.0, 0.0), (0, 0, 0))
+        pose["pe_" + lado] = ((pe, 0.0, 0.0), (0, 0, 0))
     return pose
 
 
