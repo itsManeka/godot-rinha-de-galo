@@ -88,12 +88,19 @@ e a lista de telas que consome este ADR esta em
 - **Expandir o mundo para preencher a janela (em vez de barras):** registrada como alternativa; nao e o padrao de
   referencia deste ADR.
 
-## Adendo previsto
+## Adendo (2026-12-02): direcao visual 3D
 
-A direcao visual do jogo (ADR de direcao visual, numerado a partir de 0008) pode escolher render 3D pixelado. Nesse caso
-a resolucao do mundo sera acrescentada **aqui**, nesta secao, ou num ADR 0008 ou posterior que cite este ADR. Em
-qualquer um dos dois casos o mundo e renderizado num `SubViewport` com resolucao propria, e a escala da UI segue a
-clausula 7 da Decisao. Esta secao reserva o lugar para essa decisao; ela nao muda 320x180 nem a escala da UI.
+O [ADR 0008](0008-direcao-visual-3d-low-poly.md) escolheu 3D low-poly pintado a mao para o jogo inteiro (nao 3D
+pixelado). Efeito sobre este ADR:
+
+- **Mantidas:** paisagem, escala inteira, barras e area segura (decisoes 1, 3, 5 e 6) e a clausula 7 (UI independente
+  do mundo).
+- **Emendada a decisao 2:** o mundo 3D e renderizado num `SubViewport` com resolucao propria (a prova usa 640x360,
+  material com filtro linear e mipmap), nao em 320x180 Nearest.
+- **Alvo de toque:** o invariante de 48 dp com 8 dp de separacao fica. Os 24 px logicos da decisao 4 valem enquanto a UI
+  for montada sobre 320x180 em x2; se a resolucao da UI mudar, o alvo e recalculado por `48 dp / k`.
+- **Em aberto:** a resolucao em que a UI e desenhada e o `default_texture_filter` (hoje Nearest) ficam para a
+  implementacao da luta 3D, sem pixel art.
 
 ## Adendo (2026-12-02): fator contado em px fisicos (HiDPI)
 

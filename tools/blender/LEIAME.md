@@ -21,7 +21,9 @@ Scripts bpy que geram os modelos 3D da prova de rota Blender (`prova/LEIAME.md`)
   | `concept_galo.png` | concept 2D original gerado com Qwen-Image | `e44ace6078ba2d319cd5331d8603a11820dfc165548119f0b1890be73d1a68d4` |
   | `galo_trellis.glb` | TRELLIS v1 (image-to-3D) sobre o concept, rodado no Kaggle | `04cc65570f37c29aa62d83f77951567d0182695b8304ab54620b61aeeadd8b17` |
 
-  A licenca dos componentes do TRELLIS para uso comercial ainda precisa ser conferida antes de publicar.
+  Licenca de cada componente da rota: [ADR 0009](../../docs/adr/0009-rota-de-modelagem-3d-e-licenca.md). A textura de
+  `galo_trellis.glb` foi gerada executando nvdiffrast e diff-gaussian-rasterization (licencas nao comerciais): o risco
+  esta aceito ate a publicacao com receita, e antes dela a textura e refeita sem esses componentes.
 - Licenca: MIT (cabecalho SPDX em cada script). O restante do repo segue a licenca propria dele.
 
 ## Gerar o `.glb`

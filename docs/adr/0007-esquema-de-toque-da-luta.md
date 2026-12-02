@@ -88,3 +88,9 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
 - **Esquiva com botao proprio sempre visivel:** descartada como unico formato. Com a opcao de gesto, o jogador escolhe
   o formato que prefere, e a area do slot fica reservada nos dois casos.
 - **Golpe carregado com slot proprio:** descartado. Segurar o botao de ataque ja cobre o caso e nao ocupa espaco novo.
+
+## Adendo (2026-12-02): aparencia 3D
+
+O [ADR 0008](0008-direcao-visual-3d-low-poly.md) levou o jogo inteiro para 3D low-poly pintado a mao. O comportamento
+deste ADR (decisoes 1 a 9) continua valendo; so a aparencia muda: stick, botoes e pausa seguem o estilo 3D, em vez de
+desenho 2D sobre a luta. Posicao, tamanho e area tocavel ficam como estao.
