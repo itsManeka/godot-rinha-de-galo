@@ -18,9 +18,12 @@ const ICONE_LUZ_ROTACAO_GRAUS: Vector3 = Vector3(-35.0, 30.0, 0.0)
 const ALTURA_GALO_BALCAO: float = 1.0
 const ALTURA_ICONE: float = 1.5
 const GIRO_VENDEDOR_GRAUS: float = 90.0
-const ICONE_LADO: int = 48
+const ICONE_LADO: int = 32
 const PAINEL_MARGEM: int = 8
-const PAINEL_MARGEM_INTERNA: int = 6
+const PAINEL_MARGEM_INTERNA: int = 4
+## Fundo opaco: nada do mundo 3D (cartaz, caixas) aparece sob o texto.
+const PAINEL_COR: Color = Color(0.12, 0.14, 0.18, 1.0)
+const PAINEL_RAIO: int = 3
 const FONTE_TAMANHO: int = 8
 const TEXTO_PAINEL: String = "Loja do Galo\nGalo de briga: 120 moedas"
 
@@ -93,6 +96,10 @@ func _montar_interface() -> void:
 	add_child(camada)
 	var painel: PanelContainer = PanelContainer.new()
 	painel.position = Vector2(PAINEL_MARGEM, PAINEL_MARGEM)
+	var estilo: StyleBoxFlat = StyleBoxFlat.new()
+	estilo.bg_color = PAINEL_COR
+	estilo.set_corner_radius_all(PAINEL_RAIO)
+	painel.add_theme_stylebox_override("panel", estilo)
 	camada.add_child(painel)
 	var margem: MarginContainer = MarginContainer.new()
 	for lado: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:

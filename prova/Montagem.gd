@@ -51,6 +51,15 @@ static func angulos(n: int) -> Array[float]:
 	return lista
 
 
+## Ponto onde o raio (`origem` + t * `direcao`) cruza o plano horizontal y = `y_plano`. Raio paralelo ao plano (ou
+## sem direcao em y) nao cruza: devolve a propria `origem`, sem dividir por zero.
+static func ponto_no_plano(origem: Vector3, direcao: Vector3, y_plano: float) -> Vector3:
+	if is_zero_approx(direcao.y):
+		return origem
+	var t: float = (y_plano - origem.y) / direcao.y
+	return origem + direcao * t
+
+
 ## Posicao (coluna, linha) do quadro `indice` numa grade de `colunas`, preenchida linha a linha.
 @warning_ignore("integer_division")
 static func posicao(indice: int, colunas: int) -> Vector2i:
@@ -77,6 +86,24 @@ static func montar(quadros: Array[Image], colunas: int) -> Image:
 		var celula_pos: Vector2i = posicao(i, colunas)
 		saida.blit_rect(copia, Rect2i(Vector2i.ZERO, celula), celula_pos * celula)
 	return saida
+
+
+## Maior angulo (graus) entre duas chaves de rotacao do osso `osso` no clip `animacao`: a amplitude pico a pico da
+## passada (0 se o osso nao tem trilha de rotacao).
+static func amplitude_rotacao(animacao: Animation, osso: String) -> float:
+	var maior: float = 0.0
+	for trilha: int in animacao.get_track_count():
+		if animacao.track_get_type(trilha) != Animation.TYPE_ROTATION_3D:
+			continue
+		if not String(animacao.track_get_path(trilha)).ends_with(":" + osso):
+			continue
+		var chaves: int = animacao.track_get_key_count(trilha)
+		for i: int in chaves:
+			var a: Quaternion = animacao.track_get_key_value(trilha, i)
+			for j: int in range(i + 1, chaves):
+				var b: Quaternion = animacao.track_get_key_value(trilha, j)
+				maior = maxf(maior, rad_to_deg(a.angle_to(b)))
+	return maior
 
 
 ## Montagem com cada quadro ampliado `fator` vezes (filtro linear, como o painel 3D da composta).

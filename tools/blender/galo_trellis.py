@@ -438,23 +438,25 @@ def interpolar(tabela, quadro):
 
 def pose_andar(quadro):
     fase = 2.0 * math.pi * quadro / QUADROS_CICLO
-    # amplitudes grandes de proposito: na camera do jogo o galo tem ~150 px e a perna ~25 px, entao o ciclo so le
-    # no quadro real com bob de corpo, vai-e-vem de cabeca e balanco de cauda bem marcados
+    # Padrao do gesto 2D (a folha e vista de cima e o andar dela le pelas ASAS que abrem e fecham, nao pelas pernas):
+    # na camera do jogo as pernas ficam sob o corpo e so aparecem ~12 px, entao a passada le por (1) pe da frente que
+    # projeta alem do peito e volta, (2) corpo que avanca e recua a cada passo, (3) asas alternadas abrindo/fechando,
+    # (4) bob vertical e vai-e-vem de cabeca. Sem random: tudo e funcao do quadro.
     pose = {
         "corpo": (
-            (4.0 * math.sin(2.0 * fase), 8.0 * math.sin(fase), 0.0),
-            (0.02 * math.sin(fase), 0.03 * math.sin(2.0 * fase), 0.04 * math.cos(2.0 * fase)),
+            (5.0 * math.sin(2.0 * fase), 12.0 * math.sin(fase), 0.0),
+            (0.03 * math.sin(fase), 0.06 * math.cos(fase), 0.08 * math.cos(2.0 * fase)),
         ),
-        "pescoco": ((16.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
-        "cabeca": ((-10.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
-        "cauda": ((14.0 * math.sin(2.0 * fase + 1.0), 0.0, 12.0 * math.sin(fase)), (0, 0, 0)),
-        "asa_e": ((0.0, 0.0, -4.0 + 4.0 * math.sin(2.0 * fase)), (0, 0, 0)),
-        "asa_d": ((0.0, 0.0, 4.0 - 4.0 * math.sin(2.0 * fase)), (0, 0, 0)),
+        "pescoco": ((20.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
+        "cabeca": ((-14.0 * math.sin(2.0 * fase), 0.0, 0.0), (0, 0, 0)),
+        "cauda": ((14.0 * math.sin(2.0 * fase + 1.0), 0.0, 22.0 * math.sin(fase)), (0, 0, 0)),
+        "asa_e": ((0.0, 0.0, -14.0 - 16.0 * math.sin(fase)), (0, 0, 0)),
+        "asa_d": ((0.0, 0.0, 14.0 - 16.0 * math.sin(fase)), (0, 0, 0)),
     }
     for lado, defasagem in (("e", 0.0), ("d", math.pi)):
         f = fase + defasagem
-        coxa = 45.0 * math.sin(f)
-        canela = 70.0 * max(0.0, -math.cos(f))
+        coxa = 62.0 * math.sin(f)
+        canela = 40.0 * max(0.0, -math.cos(f))
         pe = max(-LIMITE_PE, min(LIMITE_PE, -0.6 * (coxa + canela)))
         pose["coxa_" + lado] = ((coxa, 0.0, 0.0), (0, 0, 0))
         pose["canela_" + lado] = ((canela, 0.0, 0.0), (0, 0, 0))
@@ -466,19 +468,23 @@ def pose_golpe(quadro):
     e = interpolar(ENVELOPE_GOLPE, quadro)
     ataque = max(e, 0.0)
     preparo = max(-e, 0.0)
-    corpo = 20.0 * ataque - 12.0 * preparo
+    # Padrao do gesto 2D (frames 4 e 5 da folha): o galo avanca de cabeca com as asas abertas em leque, sem baixar o
+    # peito. Aqui: preparo = o corpo recua e o peito sobe, as asas abrem ate a metade e as pernas armam para tras;
+    # ataque = o corpo investe para a frente (-Y) e salta um pouco, o pescoco estica com a cabeca nivelada (bicada) e as
+    # duas pernas projetam para a frente com o esporao. A cauda nao sobe (nao vira silhueta de coracao).
+    corpo = 5.0 * ataque - 8.0 * preparo
     pose = {
-        "corpo": ((corpo, 0.0, 0.0), (0.0, -0.08 * ataque + 0.03 * preparo, -0.02 * ataque)),
-        "pescoco": ((18.0 * ataque - 15.0 * preparo, 0.0, 0.0), (0, 0, 0)),
-        "cabeca": ((10.0 * ataque - 8.0 * preparo, 0.0, 0.0), (0, 0, 0)),
-        "cauda": ((25.0 * ataque - 10.0 * preparo, 0.0, 0.0), (0, 0, 0)),
-        "asa_e": ((0.0, 0.0, -(60.0 * ataque + 30.0 * preparo)), (0, 0, 0)),
-        "asa_d": ((0.0, 0.0, 60.0 * ataque + 30.0 * preparo), (0, 0, 0)),
+        "corpo": ((corpo, 0.0, 0.0), (0.0, -0.20 * ataque + 0.08 * preparo, 0.06 * ataque - 0.01 * preparo)),
+        "pescoco": ((14.0 * ataque - 12.0 * preparo, 0.0, 0.0), (0, 0, 0)),
+        "cabeca": ((-12.0 * ataque + 6.0 * preparo, 0.0, 0.0), (0, 0, 0)),
+        "cauda": ((-4.0 * ataque + 5.0 * preparo, 0.0, 0.0), (0, 0, 0)),
+        "asa_e": ((0.0, 0.0, -(30.0 * ataque + 40.0 * preparo)), (0, 0, 0)),
+        "asa_d": ((0.0, 0.0, 30.0 * ataque + 40.0 * preparo), (0, 0, 0)),
     }
     for lado in ("e", "d"):
-        pose["coxa_" + lado] = ((-0.8 * corpo, 0.0, 0.0), (0, 0, 0))
-        pose["canela_" + lado] = ((0.0, 0.0, 0.0), (0, 0, 0))
-        pose["pe_" + lado] = ((0.0, 0.0, 0.0), (0, 0, 0))
+        pose["coxa_" + lado] = ((-50.0 * ataque + 25.0 * preparo, 0.0, 0.0), (0, 0, 0))
+        pose["canela_" + lado] = ((20.0 * ataque, 0.0, 0.0), (0, 0, 0))
+        pose["pe_" + lado] = ((-15.0 * ataque, 0.0, 0.0), (0, 0, 0))
     return pose
 
 

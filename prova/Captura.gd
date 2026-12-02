@@ -12,9 +12,13 @@ const MONTAGEM: GDScript = preload("res://prova/Montagem.gd")
 const PROVA_SCRIPT: GDScript = preload("res://prova/Prova.gd")
 const SUFIXO_REAL: String = "_real.png"
 const SUFIXO_AMPLIADO: String = "_4x.png"
-const ESPACO_VARIANTES: float = 2.1
+const ESPACO_VARIANTES: float = 2.7
 const CLOSE_FOV_VARIANTES: float = 45.0
-const CLOSE_DISTANCIA_VARIANTES: float = 6.0
+const CLOSE_DISTANCIA_VARIANTES: float = 7.0
+const CLOSE_ELEVACAO_VARIANTES: float = 0.6
+## So na captura do close das variantes: o piso da prova (60x60) ganha esta escala para o horizonte e a borda dele
+## ficarem fora do quadro.
+const CLOSE_ESCALA_PISO: float = 10.0
 const ARQUIVO_COMPOSTA: String = "composta.png"
 const ARQUIVO_COMPARACAO: String = "comparacao.png"
 const CODIGO_SEM_SAIDA: int = 2
@@ -120,6 +124,8 @@ func _capturar_variantes(prova: Node, pasta: String) -> int:
 	var ponto: Node3D = prova.get_node("Mundo/PontoGalo") as Node3D
 	var camera: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
 	var escala: Vector3 = comum.scale
+	var posicao_original: Vector3 = ponto.position
+	_centrar_no_quadro(prova, ponto, 0.0)
 	var chao: float = _caixa(comum).position.y
 	comum.visible = false
 	var galos: Dictionary = {}
@@ -147,11 +153,16 @@ func _capturar_variantes(prova: Node, pasta: String) -> int:
 	prova.get_node("Mundo").add_child(close)
 	close.fov = CLOSE_FOV_VARIANTES
 	var meio: Vector3 = _caixa(galos["comum"] as Node3D).get_center()
-	close.look_at_from_position(meio + Vector3(sin(deg_to_rad(25.0)), 0.45, cos(deg_to_rad(25.0))) * CLOSE_DISTANCIA_VARIANTES, meio)
+	close.look_at_from_position(meio + Vector3(sin(deg_to_rad(25.0)), CLOSE_ELEVACAO_VARIANTES, cos(deg_to_rad(25.0))) * CLOSE_DISTANCIA_VARIANTES, meio)
 	close.make_current()
+	var piso: Node3D = prova.get_node("Mundo/Piso") as Node3D
+	var escala_piso: Vector3 = piso.scale
+	piso.scale = Vector3(CLOSE_ESCALA_PISO, 1.0, CLOSE_ESCALA_PISO)
 	var quadro_close: Image = await _capturar_quadro(prova)
+	piso.scale = escala_piso
 	camera.make_current()
 	close.queue_free()
+	ponto.position = posicao_original
 	for nome: String in galos:
 		(galos[nome] as Node3D).queue_free()
 	comum.visible = true
@@ -225,6 +236,8 @@ func _capturar_animacoes(prova: Node, pasta: String) -> int:
 	var camera: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
 	camera.make_current()
 	var ponto: Node3D = prova.get_node("Mundo/PontoGalo") as Node3D
+	var posicao_original: Vector3 = ponto.position
+	_centrar_no_quadro(prova, ponto)
 	for clip: String in MONTAGEM.CLIPS:
 		if not reprodutor.has_animation(clip):
 			push_error("clip %s ausente do .glb" % clip)
@@ -250,8 +263,23 @@ func _capturar_animacoes(prova: Node, pasta: String) -> int:
 			push_error("nao gravou a montagem de %s (erro %d)" % [clip, erro])
 			return 1
 	ponto.scale = Vector3.ONE
+	ponto.position = posicao_original
 	reprodutor.stop()
 	return 0
+
+
+## So para a captura: move `ponto` em x/z para que o raio central da camera do jogo cruze o plano horizontal na altura
+## do meio do galo (pes + metade da altura dele): o corpo fica no meio do quadro, nao no alto. A altura (y) do ponto
+## nao muda. Quem chama guarda e restaura `ponto.position`.
+func _centrar_no_quadro(prova: Node, ponto: Node3D, fracao_altura: float = 0.5) -> void:
+	var camera: Camera3D = prova.get_node("Mundo/Camera") as Camera3D
+	var mundo: SubViewport = prova.get_node("Mundo") as SubViewport
+	var centro: Vector2 = Vector2(mundo.size) / 2.0
+	var origem: Vector3 = camera.project_ray_origin(centro)
+	var direcao: Vector3 = camera.project_ray_normal(centro)
+	var meia_altura: float = _caixa(prova.galo as Node3D).size.y * fracao_altura
+	var alvo: Vector3 = MONTAGEM.ponto_no_plano(origem, direcao, ponto.global_position.y + meia_altura)
+	ponto.global_position = Vector3(alvo.x, ponto.global_position.y, alvo.z)
 
 
 ## Grava as montagens do clip em `pasta` (fora do repo: nunca em `res://`): `<clip>_real.png` (quadros 640x360 como
@@ -274,6 +302,8 @@ static func gravar_animacao(clip: String, quadros: Array[Image], pasta: String) 
 ## montagens da rotacao 360 (`rotacao_real.png` e `rotacao_4x.png`). Devolve o galo ao angulo 0 no fim.
 func _capturar_rotacao(prova: Node, pasta: String) -> int:
 	var ponto: Node3D = prova.get_node("Mundo/PontoGalo") as Node3D
+	var posicao_original: Vector3 = ponto.position
+	_centrar_no_quadro(prova, ponto)
 	var quadros: Array[Image] = []
 	for angulo: float in MONTAGEM.angulos(MONTAGEM.QUADROS):
 		ponto.rotation_degrees.y = angulo
@@ -286,6 +316,7 @@ func _capturar_rotacao(prova: Node, pasta: String) -> int:
 			return 1
 		quadros.append(imagem)
 	ponto.rotation_degrees.y = 0.0
+	ponto.position = posicao_original
 	var erro: Error = gravar_rotacao(quadros, pasta)
 	if erro != OK:
 		push_error("nao gravou a rotacao (erro %d)" % erro)

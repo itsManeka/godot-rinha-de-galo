@@ -151,6 +151,21 @@ func test_C153_glb_tem_andar_e_golpe_com_duracao_e_canais_e_um_so_clip_serve_aos
 	)
 
 
+## Passada minima do `andar` (declarada na T5.corr2): a coxa varre >= 100 graus pico a pico (o `.glb` traz 124).
+const PASSADA_MINIMA_GRAUS: float = 100.0
+
+
+func test_T5_andar_coxa_varre_a_passada_minima_pico_a_pico() -> void:
+	var cena: PackedScene = load(GLB) as PackedScene
+	var galo: Node = add_child_autofree(cena.instantiate())
+	var achados: Array[Node] = galo.find_children("*", "AnimationPlayer", true, false)
+	assert_eq(achados.size(), 1, "AnimationPlayer no .glb")
+	var andar: Animation = (achados[0] as AnimationPlayer).get_animation("andar")
+	for osso: String in ["coxa_e", "coxa_d"]:
+		var amplitude: float = MONTAGEM.amplitude_rotacao(andar, osso)
+		assert_gte(amplitude, PASSADA_MINIMA_GRAUS, "amplitude da %s no andar (%.1f graus) abaixo de %.0f" % [osso, amplitude, PASSADA_MINIMA_GRAUS])
+
+
 func test_C154_corpo_segue_com_ate_tres_componentes_e_maior_com_80_por_cento_depois_da_armature() -> void:
 	var juntas: int = MalhaStats.juntas(GLB)
 	assert_gte(juntas, 12, "juntas da armature (%d): sem esqueleto o teste nao prova nada" % juntas)

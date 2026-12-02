@@ -91,6 +91,16 @@ func test_C153_gravar_animacao_grava_real_e_4x_e_nunca_em_res() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(PASTA_TESTE.path_join(arquivo)))
 
 
+func test_ponto_no_plano_e_onde_o_raio_central_cruza_a_altura_do_galo() -> void:
+	var ponto: Vector3 = MONTAGEM.ponto_no_plano(Vector3(1.0, 5.0, 8.0), Vector3(0.0, -0.5, -1.0), 0.3)
+	assert_true(ponto.is_equal_approx(Vector3(1.0, 0.3, -1.4)), "t = 9.4: x fica, y cai para 0.3, z = 8 - 9.4; veio %s" % ponto)
+
+
+func test_ponto_no_plano_com_raio_paralelo_ao_plano_devolve_a_origem_sem_dividir_por_zero() -> void:
+	var origem: Vector3 = Vector3(2.0, 3.0, 4.0)
+	assert_eq(MONTAGEM.ponto_no_plano(origem, Vector3(0.0, 0.0, -1.0), 0.3), origem, "direcao sem y: a origem")
+
+
 func test_C151_montagem_4x_tem_exatamente_4x_a_largura_e_a_altura_da_montagem_de_tamanho_real() -> void:
 	var quadros: Array[Image] = _quadros(8)
 	var real: Image = MONTAGEM.montar_ampliada(quadros, MONTAGEM.COLUNAS, MONTAGEM.FATOR_REAL)
