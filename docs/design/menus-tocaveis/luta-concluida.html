@@ -33,8 +33,8 @@
   <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
   <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
 
-  <!-- Titulo: fonte 40, largura 272 (x 24-296), quebra automatica (LutaConcluida.tscn:43-45, autowrap_mode 3) -->
-  <div class="j quebra c contorno-8" style="--x:24;--y:14;--w:272;--fs:40">Você venceu os campeões e agora é o Rei dos Galos!</div>
+  <!-- Titulo: fonte FINAL 32 (hoje 40; a f684 aplica no .tscn), largura 272 (x 24-296), quebra automatica em 2 linhas (autowrap_mode 3) -->
+  <div class="j quebra c contorno-8" style="--x:24;--y:14;--w:272;--fs:32">Você venceu os campeões e agora é o Rei dos Galos!</div>
 
   <!-- Ganhos (R$): e valor, fonte 20 (LutaConcluida.tscn:12-33 no tema da cena) -->
   <div class="j contorno-txt" style="--x:40;--y:112;--w:140;--fs:20">Ganhos (R$):</div>
@@ -59,7 +59,7 @@
 </div>
 
 <ul class="notas">
-  <li>Titulo em x 24-296 (hoje 16-312), fonte 40 mantida; quebra automatica do texto do <code>.tscn</code> (sem quebra de linha manual). Na cena, o texto e trocado pelo <code>.gd</code> (Vitória!, Empate!, Derrota!; <code>LutaConcluida.gd:14-36</code>): a f684 confere o comprimento de cada um.</li>
+  <li>Titulo em x 24-296 (hoje 16-312), fonte 32 (final; era 40, quebrava em 3 linhas e sobrepunha Ganhos); quebra automatica do texto do <code>.tscn</code> (sem quebra de linha manual). Na cena, o texto e trocado pelo <code>.gd</code> (Vitória!, Empate!, Derrota!; <code>LutaConcluida.gd:14-36</code>): a f684 confere o comprimento de cada um.</li>
   <li>Ganhos (R$) e valor em fonte 20, na faixa y 112-129 (hoje 115-132), entre x 40 e 276; sem alvo.</li>
   <li>Início: area 88x24 em (116,144), centralizada (hoje 48x20 em 136,144; <code>LutaConcluida.tscn:46-54</code>). Altura 24 pela regra de alvo; unica acao, sem <code>Voltar</code> (D1, opcao A). D7 trata <code>Voltar</code>; Início nao e <code>Voltar</code>, por isso fica centralizado. Owner confirma no T9.</li>
   <li>Acao em <code>button_down</code> (<code>LutaConcluida.gd:41</code>) segue para a f684 decidir <code>pressed</code> x <code>button_down</code>.</li>
