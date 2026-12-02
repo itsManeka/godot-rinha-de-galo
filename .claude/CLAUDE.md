@@ -15,7 +15,11 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Engine:** Godot 4.7.2 (ADR 0001), GDScript 4 tipado. `project.godot` trata declaracao sem tipo como erro
   (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
   (dev-workspace) ou env `GODOT_PATH`.
-- **Viewport:** 320x180 paisagem; janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`, filtro Nearest.
+- **Viewport:** 320x180 paisagem (ADR 0006); janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`,
+  `scale_mode=integer` (escala inteira; barras fora de 16:9), filtro Nearest. Web: `viewport-fit=cover` no preset.
+- **Safe area:** `SafeArea.gd` (calculo puro) e `SafeAreaFonte.gd` (fonte: nativo, web via `env(safe-area-inset-*)`,
+  desktop = 0). Override de debug em px logicos, so build debug: `-- --safe=esq,topo,dir,base` (nativo) ou `?safe=...` (web).
+- **Ponte:** `tela.*` (janela, quadro logico, escala) e `safe.*` (insets) em toda fase; chaves em `PonteEstado.CHAVES_PUBLICADAS`.
 - **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
 - **Estado atual:** GUT 9 vendorizado em `addons/gut/` (plugin habilitado; nao editar), testes em `test/`, save em
   `user://` (`dados/SaveUsuario.gd`), so teclado.
@@ -44,7 +48,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Smoke web | `node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export de debug> --spec=test/smoke/<roteiro>.smoke.json --out=<saida>` |
 | Bot nativo atual x referencia | `node <workspace>/.claude/scripts/game-bot.mjs . --spec=test/smoke/<roteiro>.smoke.json --out=<saida> --pular-passos-web --ref=4754c25` |
 
-Roteiros em `test/smoke/`: `rinha`, `rei-dos-galos` e `loja` (`LEIAME.md` da pasta). `--pular-passos-web` no bot pula
+Roteiros em `test/smoke/`: `rinha`, `rei-dos-galos`, `loja` e os de tela (`tela-safe-area-paisagem`,
+`tela-safe-area-retrato`; `LEIAME.md` da pasta). `--pular-passos-web` no bot pula
 os `expect` e `reload`, que so existem no export web.
 
 Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save real

@@ -94,3 +94,14 @@ A direcao visual do jogo (ADR de direcao visual, numerado a partir de 0008) pode
 a resolucao do mundo sera acrescentada **aqui**, nesta secao, ou num ADR 0008 ou posterior que cite este ADR. Em
 qualquer um dos dois casos o mundo e renderizado num `SubViewport` com resolucao propria, e a escala da UI segue a
 clausula 7 da Decisao. Esta secao reserva o lugar para essa decisao; ela nao muda 320x180 nem a escala da UI.
+
+## Adendo (2026-12-02): fator contado em px fisicos (HiDPI)
+
+Com `display/window/dpi/allow_hidpi` no padrao (true), o canvas no web e em px fisicos (px CSS x `devicePixelRatio`).
+Por isso o fator inteiro da clausula 3 e contado em px fisicos: 390 px CSS de altura x dpr 3 = 1170 px -> fator 6,
+que ocupa os mesmos 360 px CSS do x2 da clausula 3.
+
+- **Alvo de 24 px logicos em px CSS:** `24 x fator / dpr`. Vale 48 px CSS quando o fator e `2 x dpr` (ex.: dpr 2 com
+  altura CSS de 360 a 449; dpr 3 com altura de 360 a 419).
+- **Decisao:** `allow_hidpi` fica true, para o pixel sair nitido. Se o aparelho mostrar alvo menor que 48 dp,
+  reavaliar limitar o fator por `devicePixelRatio` ou `allow_hidpi=false`.
