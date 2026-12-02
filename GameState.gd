@@ -5,12 +5,34 @@ extends Node
 # `PonteEstado.gd`. Cada cena chama `publicar(fase)` uma vez no fim do `_ready`; a luta ainda republica a posicao
 # (`atualizar_posicoes`), e so o `Ringue` chama isso quando `PonteEstado.deve_publicar` (custo zero fora da web debug).
 
+signal safe_area_mudou(insets: Dictionary)
+
 var fase: String = ""
 var raca_selecionada: String = ""
 var ultimo_estado: Dictionary = {}
 var ringue: Ringue = null
+# Insets logicos `{esq, topo, dir, base}` (int) da safe area (ADR 0006); 0 em desktop/headless sem override.
+var safe_insets: Dictionary = SafeArea.zerados()
+# Fonte dos insets; vazia = `SafeAreaFonte.insets_atuais` (os testes injetam um `Callable` sem argumentos)
+var fonte_safe_insets: Callable = Callable()
 
 var _chave_luta: Array[int] = []
+
+
+func _ready() -> void:
+	recalcular_safe_area()
+	get_tree().root.size_changed.connect(recalcular_safe_area)
+
+
+# Relê a fonte, guarda os insets novos e avisa os consumidores com o valor novo
+func recalcular_safe_area() -> void:
+	var novos: Dictionary = SafeArea.zerados()
+	if fonte_safe_insets.is_valid():
+		novos = fonte_safe_insets.call()
+	else:
+		novos = SafeAreaFonte.insets_atuais()
+	safe_insets = novos
+	safe_area_mudou.emit(safe_insets)
 
 
 # Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).

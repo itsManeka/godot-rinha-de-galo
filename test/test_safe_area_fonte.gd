@@ -1,0 +1,86 @@
+extends GutTest
+
+const ESPERADO: Dictionary = {"esq": 24, "topo": 0, "dir": 24, "base": 12}
+var SEM_ARGS: PackedStringArray = PackedStringArray()
+
+
+func _estado_novo() -> Node:
+	var estado: Node = load("res://GameState.gd").new()
+	add_child_autofree(estado)
+	return estado
+
+
+func test_release_ignora_override_valido() -> void:
+	var nativo: Variant = SafeAreaFonte.decide_override(false, false, PackedStringArray(["--safe=24,0,24,12"]), null)
+	var web: Variant = SafeAreaFonte.decide_override(true, false, SEM_ARGS, "24,0,24,12")
+	assert_null(nativo, "release nativo deve ignorar --safe")
+	assert_null(web, "release web deve ignorar ?safe")
+
+
+func test_debug_nativo_le_argumento_safe() -> void:
+	var r: Variant = SafeAreaFonte.decide_override(false, true, PackedStringArray(["--safe=24,0,24,12"]), null)
+	assert_eq(r, ESPERADO, "debug nativo: --safe=24,0,24,12 vira insets logicos")
+
+
+func test_debug_web_le_query_safe() -> void:
+	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "24,0,24,12")
+	assert_eq(r, ESPERADO, "debug web: ?safe=24,0,24,12 vira insets logicos")
+
+
+func test_valor_com_tres_campos_e_ignorado() -> void:
+	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "24,0,24")
+	assert_null(r, "3 campos = sem override")
+	var cinco: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "24,0,24,12,5")
+	assert_null(cinco, "5 campos = sem override")
+
+
+func test_valor_nao_numerico_e_ignorado() -> void:
+	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "a,b,c,d")
+	assert_null(r, "nao numerico = sem override")
+
+
+func test_valor_negativo_e_ignorado() -> void:
+	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "-1,0,0,0")
+	assert_null(r, "negativo = sem override")
+
+
+func test_valor_vazio_e_ignorado() -> void:
+	var web: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "")
+	var nativo: Variant = SafeAreaFonte.decide_override(false, true, PackedStringArray(["--safe"]), null)
+	assert_null(web, "vazio web = sem override")
+	assert_null(nativo, "--safe sem valor = sem override")
+
+
+func test_ausente_e_nao_string_sem_override() -> void:
+	assert_null(SafeAreaFonte.decide_override(true, true, SEM_ARGS, null), "ausente = sem override")
+	assert_null(SafeAreaFonte.decide_override(false, true, SEM_ARGS, null), "sem argumento = sem override")
+
+
+func test_parse_css_converte_px_e_dpr() -> void:
+	var r: Variant = SafeAreaFonte.parse_css("10px,20px,30.5px,0px,2")
+	assert_eq(
+		r, {"insets": {"esq": 10.0, "topo": 20.0, "dir": 30.5, "base": 0.0}, "dpr": 2.0}, "css parseado"
+	)
+	assert_null(SafeAreaFonte.parse_css("1px,2px"), "campos faltando = null")
+	assert_null(SafeAreaFonte.parse_css("1px,2px,3px,4px,0"), "dpr 0 = null")
+
+
+func test_fator_escala_inteiro_minimo_um() -> void:
+	assert_eq(SafeAreaFonte.fator_escala(Vector2(640, 360), Vector2(320, 180)), 2.0, "640x360 -> 2")
+	assert_eq(SafeAreaFonte.fator_escala(Vector2(1000, 360), Vector2(320, 180)), 2.0, "limitado pela altura")
+	assert_eq(SafeAreaFonte.fator_escala(Vector2(100, 100), Vector2(320, 180)), 1.0, "janela menor = 1")
+
+
+func test_desktop_headless_sem_override_insets_zero() -> void:
+	var estado: Node = _estado_novo()
+	assert_eq(estado.safe_insets, SafeArea.zerados(), "sem override: insets 0 sem erro")
+
+
+func test_size_changed_recalcula_e_emite_valor_novo() -> void:
+	var estado: Node = _estado_novo()
+	estado.fonte_safe_insets = func() -> Dictionary: return ESPERADO.duplicate()
+	watch_signals(estado)
+	get_tree().root.size_changed.emit()
+	assert_signal_emitted(estado, "safe_area_mudou", "size_changed deve avisar os consumidores")
+	assert_eq(get_signal_parameters(estado, "safe_area_mudou", 0), [ESPERADO], "sinal leva o valor novo")
+	assert_eq(estado.safe_insets, ESPERADO, "estado guarda o valor novo")
