@@ -37,6 +37,12 @@ var fonte_dispositivo_toque: Callable = Callable()
 
 var canhoto: bool = ControlesToqueConfig.CANHOTO_PADRAO
 var modo: ControlesToqueConfig.ModoStick = ControlesToqueConfig.MODO_PADRAO
+## Opacidade dos controles (0.0 = invisiveis, 1.0 = opacos), aplicada por `modulate` dos nos: a textura nao muda e o
+## toque segue funcionando com 0.0. So o mecanismo; opcao salva e menu sao da f684.
+var opacidade: float = ControlesToqueAparencia.OPACIDADE_PADRAO:
+	set(valor):
+		opacidade = clampf(valor, 0.0, 1.0)
+		_aplicar_opacidade()
 
 var _insets: Dictionary = SafeArea.zerados()
 var _ativo: bool = true
@@ -91,7 +97,10 @@ func _ready() -> void:
 	for fundo: Panel in [fundo_ataque, slot_e3]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fundo.texture_filter = ControlesToqueAparencia.FILTRO
-	slot_e3.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.SLOT))
+	slot_e3.add_theme_stylebox_override(
+		"panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(ControlesToqueAparencia.Peca.SLOT))
+	)
+	_aplicar_opacidade()
 	_mostrar_ataque(false)
 	_configurar_stick()
 	_configurar_ataque()
@@ -115,10 +124,15 @@ func _configurar_stick() -> void:
 	stick.action_up = ACAO_CIMA
 	stick.action_down = ACAO_BAIXO
 	stick.texture_filter = ControlesToqueAparencia.FILTRO
-	stick.add_theme_stylebox_override("normal_joystick", ControlesToqueAparencia.caixa(ControlesToqueAparencia.BASE_NORMAL))
-	stick.add_theme_stylebox_override("pressed_joystick", ControlesToqueAparencia.caixa(ControlesToqueAparencia.BASE_PRESSIONADA))
-	stick.add_theme_stylebox_override("normal_tip", ControlesToqueAparencia.caixa(ControlesToqueAparencia.PONTA_NORMAL))
-	stick.add_theme_stylebox_override("pressed_tip", ControlesToqueAparencia.caixa(ControlesToqueAparencia.PONTA_PRESSIONADA))
+	var pecas: Dictionary = {
+		"normal_joystick": ControlesToqueAparencia.Peca.BASE_NORMAL,
+		"pressed_joystick": ControlesToqueAparencia.Peca.BASE_PRESSIONADA,
+		"normal_tip": ControlesToqueAparencia.Peca.PONTA_NORMAL,
+		"pressed_tip": ControlesToqueAparencia.Peca.PONTA_PRESSIONADA,
+	}
+	for estilo: String in pecas:
+		var peca: ControlesToqueAparencia.Peca = pecas[estilo]
+		stick.add_theme_stylebox_override(estilo, ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
 
 
 func _configurar_ataque() -> void:
@@ -139,8 +153,18 @@ func _configurar_ataque() -> void:
 func _mostrar_ataque(apertado: bool) -> void:
 	if fundo_ataque == null:
 		return
-	var textura: Texture2D = ControlesToqueAparencia.ATAQUE_PRESSIONADO if apertado else ControlesToqueAparencia.ATAQUE_NORMAL
-	fundo_ataque.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(textura))
+	var peca: ControlesToqueAparencia.Peca = (
+		ControlesToqueAparencia.Peca.ATAQUE_PRESSIONADO if apertado else ControlesToqueAparencia.Peca.ATAQUE_NORMAL
+	)
+	fundo_ataque.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
+
+
+## `modulate` (nunca a textura) dos nos que desenham; o `visible` do conjunto segue em `_atualizar_visibilidade`.
+func _aplicar_opacidade() -> void:
+	if stick == null:
+		return
+	for no: CanvasItem in [stick, botao_ataque, fundo_ataque, slot_e3]:
+		no.modulate = Color(1.0, 1.0, 1.0, opacidade)
 
 
 ## Posiciona stick, ataque e slot a partir da area segura (insets logicos) e do canhoto. Recalcula sobre a base: idempotente.
