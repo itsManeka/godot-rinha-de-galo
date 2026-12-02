@@ -9,7 +9,8 @@ extends RefCounted
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
-# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase.
+# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
+# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
@@ -55,6 +56,8 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"safe.topo",
 	"safe.dir",
 	"safe.base",
+	"fps.atual",
+	"fps.minimo",
 ]
 
 # Quantas vezes `publish` chegou ao `JavaScriptBridge.eval` (so os testes leem: prova que headless nao chama a ponte)
@@ -83,7 +86,9 @@ static func build(
 	safe_esq: int = 0,
 	safe_topo: int = 0,
 	safe_dir: int = 0,
-	safe_base: int = 0
+	safe_base: int = 0,
+	fps_atual: int = 0,
+	fps_minimo: int = 0
 ) -> Dictionary:
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
@@ -104,6 +109,7 @@ static func build(
 			"escala": escala,
 		},
 		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},
+		"fps": {"atual": fps_atual, "minimo": fps_minimo},
 	}
 
 

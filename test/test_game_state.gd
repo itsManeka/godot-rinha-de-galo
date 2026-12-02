@@ -42,7 +42,7 @@ func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
 
 
 func test_C201_chaves_publicadas_tem_as_novas_e_build_publica_o_mesmo_conjunto() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 21, "C201: 12 chaves antigas + 9 novas")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps")
 	var publicadas: Array[String] = _chaves_planas(_com_tela("luta", 640, 360, 2))
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
 	publicadas.sort()
@@ -257,3 +257,62 @@ func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	assert_eq(ruim["fase"], "", "C8: fase invalida nao e emitida")
 	assert_eq(ruim["resultado"], "", "C8: resultado invalido nao e emitido")
 	assert_eq(ruim["tipo_luta"], "", "C8: tipo_luta invalido nao e emitido")
+
+
+# Instancia do autoload `GameState` (script novo na arvore: o autoload real nao e tocado), na fase `menu`
+func _novo_game_state() -> Node:
+	var estado_jogo: Node = (load("res://GameState.gd") as GDScript).new() as Node
+	add_child_autofree(estado_jogo)
+	estado_jogo.publicar(PonteEstado.FASE_MENU)
+	return estado_jogo
+
+
+func _quadros(estado_jogo: Node, quantidade: int) -> void:
+	for i: int in quantidade:
+		estado_jogo._process(1.0 / 60.0)
+
+
+func _fps_publicado(estado_jogo: Node) -> Dictionary:
+	return (estado_jogo.ultimo_estado as Dictionary)["fps"] as Dictionary
+
+
+func test_C219_medicao_desligada_publica_fps_zero_e_nao_republica() -> void:
+	var estado_jogo: Node = _novo_game_state()
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C219: fps.atual 0 com a medicao desligada")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 0, "C219: fps.minimo 0 com a medicao desligada")
+	estado_jogo.ultimo_estado = {"marca": 1}
+	_quadros(estado_jogo, 120)
+	assert_true(estado_jogo.ultimo_estado.has("marca"), "C219: sem republish por tempo com a medicao desligada")
+
+
+func test_C220_medicao_ligada_republica_1x_por_segundo_e_desligar_volta_a_zero() -> void:
+	var estado_jogo: Node = _novo_game_state()
+	estado_jogo.medir_fps(true)
+	_quadros(estado_jogo, 59)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C220: antes de 1 s nao republica")
+	_quadros(estado_jogo, 1)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 60, "C220: a janela de 1 s republica fps.atual 60")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 60, "C220: fps.minimo 60 na 1a janela")
+	estado_jogo.medir_fps(false)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C220: medir_fps(false) volta a fps.atual 0")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 0, "C220: medir_fps(false) volta a fps.minimo 0")
+
+
+func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C221: 23 chaves publicadas")
+	assert_true(PonteEstado.chave_publicada("fps.atual"), "C221: aceita fps.atual")
+	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
+	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")
+	var com_fps: Dictionary = PonteEstado.build(
+		"menu", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 320, 180, 320, 180, 1, 0, 0, 0, 0, 58, 31
+	)
+	var publicadas: Array[String] = _chaves_planas(com_fps)
+	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
+	publicadas.sort()
+	esperadas.sort()
+	assert_eq(str(publicadas), str(esperadas), "C221: build publica exatamente CHAVES_PUBLICADAS")
+	assert_eq((com_fps["fps"] as Dictionary)["atual"], 58, "C221: fps.atual recebido")
+	assert_eq((com_fps["fps"] as Dictionary)["minimo"], 31, "C221: fps.minimo recebido")
+	var antigo: Dictionary = PonteEstado.build("menu")
+	assert_eq((antigo["fps"] as Dictionary)["atual"], 0, "C221: build sem os parametros novos publica fps.atual 0")
+	assert_eq((antigo["fps"] as Dictionary)["minimo"], 0, "C221: build sem os parametros novos publica fps.minimo 0")

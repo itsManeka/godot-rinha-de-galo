@@ -48,6 +48,37 @@ func test_C163_preset_web_exclui_prova_do_export_sem_tirar_os_filtros_antigos() 
 		assert_true(filtros.has(antigo), "filtro '%s' sumiu do preset Web: %s" % [antigo, filtros])
 
 
+## Quantos presets de `texto_cfg` tem o nome `nome_preset`.
+func _presets_com_nome(texto_cfg: String, nome_preset: String) -> int:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.parse(texto_cfg) != OK:
+		return 0
+	var total: int = 0
+	for secao: String in cfg.get_sections():
+		if cfg.get_value(secao, "name", "") == nome_preset:
+			total += 1
+	return total
+
+
+func test_C227_preset_web_exclui_prova_e_web_prova_nao_com_nomes_distintos() -> void:
+	var texto: String = FileAccess.get_file_as_string(PRESETS)
+	assert_eq(_presets_com_nome(texto, "Web"), 1, "deve haver exatamente 1 preset de nome Web")
+	assert_eq(_presets_com_nome(texto, "Web prova"), 1, "deve haver exatamente 1 preset de nome Web prova")
+	var web: PackedStringArray = _filtros_do_preset(texto, "Web")
+	assert_true(web.has(FILTRO_PROVA), "Web deve manter '%s' no exclude_filter: %s" % [FILTRO_PROVA, web])
+	var prova: PackedStringArray = _filtros_do_preset(texto, "Web prova")
+	assert_false(prova.has(FILTRO_PROVA), "Web prova nao pode excluir '%s': %s" % [FILTRO_PROVA, prova])
+	for antigo: String in FILTROS_ANTIGOS:
+		assert_true(prova.has(antigo), "Web prova deve manter '%s' no exclude_filter: %s" % [antigo, prova])
+
+
+func test_C227_contador_de_presets_acusa_nome_duplicado_ausente_e_texto_vazio() -> void:
+	var duplicado: String = "[preset.0]\nname=\"Web\"\n[preset.1]\nname=\"Web\"\n"
+	assert_eq(_presets_com_nome(duplicado, "Web"), 2, "nome duplicado contado 2x")
+	assert_eq(_presets_com_nome(duplicado, "Web prova"), 0, "nome ausente = 0")
+	assert_eq(_presets_com_nome("", "Web"), 0, "texto vazio = 0")
+
+
 func test_C163_leitor_de_filtros_acusa_filtro_ausente_preset_inexistente_e_texto_vazio() -> void:
 	var sem_prova: String = "[preset.0]\nname=\"Web\"\nexclude_filter=\"export/*, test/*\"\n"
 	assert_false(_filtros_do_preset(sem_prova, "Web").has(FILTRO_PROVA), "sem a linha, a prova nao e excluida")
@@ -55,10 +86,55 @@ func test_C163_leitor_de_filtros_acusa_filtro_ausente_preset_inexistente_e_texto
 	assert_eq(_filtros_do_preset("", "Web").size(), 0, "texto vazio = sem filtros")
 
 
-func test_C163_project_godot_nao_aponta_para_a_prova() -> void:
+## Linhas de `texto` que citam `res://prova` (aparadas).
+func _linhas_que_citam_a_prova(texto: String) -> PackedStringArray:
+	var achadas: PackedStringArray = PackedStringArray()
+	for linha: String in texto.split("\n"):
+		if linha.contains("res://prova"):
+			achadas.append(linha.strip_edges())
+	return achadas
+
+
+## `custom_features` (lista separada por virgula) do preset de nome `nome_preset`; vazia se nao ha.
+func _features_do_preset(texto_cfg: String, nome_preset: String) -> PackedStringArray:
+	var cfg: ConfigFile = ConfigFile.new()
+	if cfg.parse(texto_cfg) != OK:
+		return PackedStringArray()
+	for secao: String in cfg.get_sections():
+		if cfg.get_value(secao, "name", "") == nome_preset:
+			var features: PackedStringArray = PackedStringArray()
+			for feature: String in (cfg.get_value(secao, "custom_features", "") as String).split(","):
+				if feature.strip_edges() != "":
+					features.append(feature.strip_edges())
+			return features
+	return PackedStringArray()
+
+
+func test_C163_project_godot_so_aponta_para_a_prova_pelo_override_prova_e_so_o_preset_web_prova_tem_a_tag() -> void:
 	var projeto: String = FileAccess.get_file_as_string(PROJETO)
 	assert_gt(projeto.length(), 0, "project.godot lido")
-	assert_false(projeto.contains("res://prova"), "project.godot (cena principal, autoload) referencia prova/")
+	assert_true(
+		projeto.contains("\nrun/main_scene=\"res://menus/MenuIniciar.tscn\""),
+		"run/main_scene base deve seguir apontando para o menu"
+	)
+	var citam: PackedStringArray = _linhas_que_citam_a_prova(projeto)
+	assert_eq(citam.size(), 1, "project.godot cita res://prova em %d linhas: %s" % [citam.size(), citam])
+	assert_true(
+		citam[0].begins_with("run/main_scene.prova="),
+		"o unico override para prova/ deve ser o sufixo .prova: %s" % citam[0]
+	)
+	var presets: String = FileAccess.get_file_as_string(PRESETS)
+	assert_true(_features_do_preset(presets, "Web prova").has("prova"), "preset Web prova sem a feature prova")
+	assert_false(_features_do_preset(presets, "Web").has("prova"), "preset Web nao pode ter a feature prova")
+
+
+func test_C163_leitores_do_project_godot_e_das_features_acusam_desvio_e_texto_vazio() -> void:
+	assert_eq(_linhas_que_citam_a_prova("run/main_scene=\"res://prova/P.tscn\"\n").size(), 1, "main scene na prova acusada")
+	assert_eq(_linhas_que_citam_a_prova("").size(), 0, "texto vazio nao cita")
+	var cfg: String = "[preset.0]\nname=\"Web\"\ncustom_features=\"a, prova\"\n"
+	assert_true(_features_do_preset(cfg, "Web").has("prova"), "feature presente lida")
+	assert_eq(_features_do_preset(cfg, "Outro").size(), 0, "preset inexistente = sem features")
+	assert_eq(_features_do_preset("", "Web").size(), 0, "texto vazio = sem features")
 
 
 func test_C164_leiame_cita_o_comando_de_geracao_e_o_de_captura_e_tools_blender_tem_gdignore() -> void:

@@ -32,12 +32,17 @@ func test_c174_preset_web_viewport_fit_e_orientacao() -> void:
 
 func test_c175_so_preset_web_e_handheld_paisagem() -> void:
 	var cfg := _carregar_presets()
-	var presets: Array = []
+	var nomes: Array = []
+	var plataformas: Array = []
 	for secao in cfg.get_sections():
 		var s := str(secao)
 		if s.begins_with("preset.") and s.count(".") == 1:
-			presets.append(cfg.get_value(s, "platform", ""))
-	assert_eq(presets, ["Web"], "so o preset Web deve existir")
+			nomes.append(str(cfg.get_value(s, "name", "")))
+			plataformas.append(cfg.get_value(s, "platform", ""))
+	# f680 T5: o preset do jogo (Web) e o da prova 3D (Web prova); nada de Android/iOS/desktop.
+	nomes.sort()
+	assert_eq(nomes, ["Web", "Web prova"], "so os presets Web e Web prova devem existir")
+	assert_eq(plataformas, ["Web", "Web"], "todos os presets devem ser da plataforma Web")
 	# ProjectSettings registra o padrao da engine (has_setting sempre verdadeiro): confere a linha gravada no arquivo.
 	var gravado := false
 	for linha in FileAccess.get_file_as_string("res://project.godot").split("\n"):

@@ -17,11 +17,32 @@ var safe_insets: Dictionary = SafeArea.zerados()
 var fonte_safe_insets: Callable = Callable()
 
 var _chave_luta: Array[int] = []
+# Medicao de FPS: desligada por padrao (a ponte publica `fps = 0` e nao republica por tempo)
+var _medindo_fps: bool = false
+var _fps_medidor: FpsMedidor = FpsMedidor.new()
 
 
 func _ready() -> void:
+	set_process(false)
 	recalcular_safe_area()
 	get_tree().root.size_changed.connect(recalcular_safe_area)
+
+
+# Mede os quadros por segundo e republica 1x por janela de 1 s; so o `_process` quando ligada
+func _process(delta: float) -> void:
+	if not _medindo_fps:
+		return
+	if _fps_medidor.registrar(delta) and fase != "":
+		_publicar_atual()
+
+
+# Liga/desliga a medicao de FPS. Reinicia o medidor; desligada, a ponte volta a publicar `fps = 0`.
+func medir_fps(ligar: bool) -> void:
+	_medindo_fps = ligar
+	_fps_medidor.reiniciar()
+	set_process(ligar)
+	if fase != "":
+		_publicar_atual()
 
 
 # Relê a fonte, guarda os insets novos e avisa os consumidores com o valor novo
@@ -132,7 +153,9 @@ func montar() -> Dictionary:
 		int(safe_insets.get("esq", 0)),
 		int(safe_insets.get("topo", 0)),
 		int(safe_insets.get("dir", 0)),
-		int(safe_insets.get("base", 0))
+		int(safe_insets.get("base", 0)),
+		_fps_medidor.atual if _medindo_fps else 0,
+		_fps_medidor.minimo if _medindo_fps else 0
 	)
 
 
