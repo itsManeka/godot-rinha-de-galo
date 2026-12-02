@@ -17,7 +17,11 @@ const JS_CSS_INSETS: String = (
 	+ "var r=[s.paddingLeft,s.paddingTop,s.paddingRight,s.paddingBottom,window.devicePixelRatio].join(',');"
 	+ "document.body.removeChild(d);return r;})()"
 )
-const MAX_DIGITOS: int = 5
+const MAX_DIGITOS: int = 3
+
+# Cache do `?safe` do web: a query string nao muda sem recarregar a pagina (o `env()` muda e segue lido a cada recalculo)
+static var _query_lida: bool = false
+static var _query_cache: Variant = null
 
 
 ## Override valido `{esq, topo, dir, base}` (int, px logicos) ou null: so 4 inteiros >= 0 separados por virgula.
@@ -62,6 +66,8 @@ static func parse_css(raw: Variant) -> Variant:
 		numeros.append(limpo.to_float())
 	if numeros[4] <= 0.0:
 		return null
+	if numeros[0] < 0.0 or numeros[1] < 0.0 or numeros[2] < 0.0 or numeros[3] < 0.0:
+		return null
 	return {
 		"insets": {"esq": numeros[0], "topo": numeros[1], "dir": numeros[2], "base": numeros[3]},
 		"dpr": numeros[4],
@@ -75,29 +81,57 @@ static func fator_escala(janela: Vector2, logico: Vector2) -> float:
 	return maxf(1.0, floorf(minf(janela.x / logico.x, janela.y / logico.y)))
 
 
+## Tamanho da janela em px (leitura unica compartilhada com a ponte de estado).
+static func tamanho_janela() -> Vector2i:
+	return DisplayServer.window_get_size()
+
+
+## Tamanho do quadro logico (viewport do projeto; padrao 320x180).
+static func tamanho_logico() -> Vector2i:
+	return Vector2i(
+		int(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
+		int(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
+	)
+
+
+## `?safe` lido 1x por `leitor` (Callable sem argumentos) e guardado; as chamadas seguintes devolvem o valor guardado.
+static func query_safe(leitor: Callable) -> Variant:
+	if not _query_lida:
+		_query_cache = leitor.call()
+		_query_lida = true
+	return _query_cache
+
+
+## Zera o cache do `?safe` (so os testes).
+static func reset_query_safe() -> void:
+	_query_lida = false
+	_query_cache = null
+
+
+static func _ler_query_js() -> Variant:
+	return JavaScriptBridge.eval(JS_QUERY_SAFE, true)
+
+
 ## Insets logicos da safe area agora (leitura fina do ambiente; headless/desktop sem override = zerados).
 static func insets_atuais() -> Dictionary:
 	var is_web: bool = OS.has_feature("web")
 	var is_debug: bool = OS.is_debug_build()
 	var query: Variant = null
 	if is_web and is_debug:
-		query = JavaScriptBridge.eval(JS_QUERY_SAFE, true)
+		query = query_safe(Callable(SafeAreaFonte, "_ler_query_js"))
 	var sobrescrito: Variant = decide_override(is_web, is_debug, OS.get_cmdline_user_args(), query)
 	if sobrescrito != null:
 		return sobrescrito
-	var janela: Vector2 = Vector2(DisplayServer.window_get_size())
-	var logico: Vector2 = Vector2(
-		float(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
-		float(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
-	)
-	var fator: float = fator_escala(janela, logico)
+	var janela_px: Vector2 = Vector2(tamanho_janela())
+	var logico: Vector2 = Vector2(tamanho_logico())
+	var fator: float = fator_escala(janela_px, logico)
 	if is_web:
 		var css: Variant = parse_css(JavaScriptBridge.eval(JS_CSS_INSETS, true))
 		if css == null:
 			return SafeArea.zerados()
 		var px: Dictionary = SafeArea.css_para_px(css["insets"], css["dpr"])
-		return SafeArea.insets_logicos(janela, SafeArea.seguro_de_insets_px(janela, px), logico, fator)
+		return SafeArea.insets_logicos(janela_px, SafeArea.seguro_de_insets_px(janela_px, px), logico, fator)
 	if OS.has_feature("android") or OS.has_feature("ios"):
 		var seguro: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-		return SafeArea.insets_logicos(janela, seguro, logico, fator)
+		return SafeArea.insets_logicos(janela_px, seguro, logico, fator)
 	return SafeArea.zerados()

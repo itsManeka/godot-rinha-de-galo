@@ -107,11 +107,8 @@ func montar() -> Dictionary:
 	if fase == PonteEstado.FASE_RESULTADO:
 		resultado_atual = _resultado_texto()
 
-	var janela: Vector2i = DisplayServer.window_get_size()
-	var logico: Vector2i = Vector2i(
-		int(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
-		int(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
-	)
+	var janela: Vector2i = SafeAreaFonte.tamanho_janela()
+	var logico: Vector2i = SafeAreaFonte.tamanho_logico()
 	var escala: int = int(SafeAreaFonte.fator_escala(Vector2(janela), Vector2(logico)))
 
 	return PonteEstado.build(

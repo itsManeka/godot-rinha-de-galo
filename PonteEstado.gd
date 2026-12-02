@@ -9,7 +9,8 @@ extends RefCounted
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
-# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
+# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase.
+# So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
 const FASE_SELECAO := "selecao"

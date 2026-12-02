@@ -65,6 +65,41 @@ func test_parse_css_converte_px_e_dpr() -> void:
 	assert_null(SafeAreaFonte.parse_css("1px,2px,3px,4px,0"), "dpr 0 = null")
 
 
+func test_parse_css_inset_negativo_e_rejeitado() -> void:
+	assert_null(SafeAreaFonte.parse_css("-1px,0px,0px,0px,2"), "inset negativo = null")
+
+
+func test_override_com_mais_de_tres_digitos_e_ignorado() -> void:
+	assert_null(SafeAreaFonte.parse_override("1000,0,0,0"), "1000 (4 digitos) = sem override")
+	assert_eq(
+		SafeAreaFonte.parse_override("999,0,0,0"), {"esq": 999, "topo": 0, "dir": 0, "base": 0}, "999 aceito"
+	)
+
+
+func test_query_safe_le_uma_vez_e_guarda() -> void:
+	SafeAreaFonte.reset_query_safe()
+	var chamadas: Array[int] = [0]
+	var leitor: Callable = func() -> Variant:
+		chamadas[0] += 1
+		return "1,2,3,4"
+	assert_eq(SafeAreaFonte.query_safe(leitor), "1,2,3,4", "1a leitura devolve o valor")
+	assert_eq(SafeAreaFonte.query_safe(leitor), "1,2,3,4", "2a leitura devolve o valor guardado")
+	assert_eq(chamadas[0], 1, "leitor chamado 1x so")
+	SafeAreaFonte.reset_query_safe()
+
+
+func test_query_safe_guarda_tambem_ausente() -> void:
+	SafeAreaFonte.reset_query_safe()
+	var chamadas: Array[int] = [0]
+	var leitor: Callable = func() -> Variant:
+		chamadas[0] += 1
+		return null
+	assert_null(SafeAreaFonte.query_safe(leitor), "ausente = null")
+	assert_null(SafeAreaFonte.query_safe(leitor), "ausente guardado")
+	assert_eq(chamadas[0], 1, "ausente tambem lido 1x so")
+	SafeAreaFonte.reset_query_safe()
+
+
 func test_fator_escala_inteiro_minimo_um() -> void:
 	assert_eq(SafeAreaFonte.fator_escala(Vector2(640, 360), Vector2(320, 180)), 2.0, "640x360 -> 2")
 	assert_eq(SafeAreaFonte.fator_escala(Vector2(1000, 360), Vector2(320, 180)), 2.0, "limitado pela altura")
