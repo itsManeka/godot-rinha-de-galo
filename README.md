@@ -10,6 +10,8 @@ A versão final será publicada na web (itch.io) e no Android.
 
 - As setas movem o galo.
 - Espaço ataca.
+- No celular, um stick virtual à esquerda move o galo e o botão no canto inferior direito ataca. Os controles aparecem
+  só depois de um toque na tela.
 - Empurre o adversário para fora do ringue para vencer. Se o tempo acabar, a luta termina em empate.
 
 ### Locais do jogo
@@ -50,7 +52,7 @@ Para gerar a versão web de release:
 godot --headless --path . --export-release "Web" <pasta de saída>/index.html
 ```
 
-Obs.: o jogo não foi adaptado para dispositivos móveis.
+Obs.: a luta tem controles de toque; os menus ainda não foram adaptados para celular.
 
 ---
 Jogo desenvolvido na Godot Engine

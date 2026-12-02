@@ -23,7 +23,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Ponte:** `tela.*` (janela, quadro logico, escala) e `safe.*` (insets) em toda fase; chaves em `PonteEstado.CHAVES_PUBLICADAS`.
 - **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
 - **Estado atual:** GUT 9 vendorizado em `addons/gut/` (plugin habilitado; nao editar), testes em `test/`, save em
-  `user://` (`dados/SaveUsuario.gd`), so teclado.
+  `user://` (`dados/SaveUsuario.gd`), controles de toque na luta (stick e ataque; so com toque real ou flag de debug `?toque=1` na web e `-- --toque` no nativo).
 - **CI:** `.github/workflows/ci.yml` (jobs `verify`, `export-web` e agregador `CI`); roda em PR, em push para `main` e
   `epic/**` e por `workflow_dispatch`. Godot 4.7.2 vem da action `.github/actions/setup-godot`.
 - **Referencia da jam:** Godot 3.6.3 so para jogar o commit `e15d113`. Medidas e capturas em `test/referencia-3.6/`;
@@ -49,7 +49,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Smoke web | `node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export de debug> --spec=test/smoke/<roteiro>.smoke.json --out=<saida>` |
 | Bot nativo atual x referencia | `node <workspace>/.claude/scripts/game-bot.mjs . --spec=test/smoke/<roteiro>.smoke.json --out=<saida> --pular-passos-web --ref=4754c25` |
 
-Roteiros em `test/smoke/`: `rinha`, `rei-dos-galos`, `loja` e os de tela (`tela-safe-area-paisagem`,
+Roteiros em `test/smoke/`: `rinha`, `toque-luta`, `rei-dos-galos`, `loja` e os de tela (`tela-safe-area-paisagem`,
 `tela-safe-area-retrato`; `LEIAME.md` da pasta). `--pular-passos-web` no bot pula
 os `expect` e `reload`, que so existem no export web.
 

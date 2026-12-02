@@ -81,3 +81,12 @@ Piso de FPS fixado pelo dono antes da medida: atual >= 30 e minimo >= 20 em todo
 - **Menus e HUD como `Control` 2D com arte renderizada do modelo:** mais barato de produzir e de dimensionar; o dono
   escolheu cena 3D para manter o mesmo estilo tambem na UI.
 - **3D pixelado (render 3D em baixa resolucao com Nearest):** rejeitado pelo dono antes da prova, junto com o estilo PSX.
+
+## Adendo (2026-12-02): excecao dos controles de toque
+
+Decisao do dono (decisor: dono): os controles de toque da luta (stick, botao de ataque e slot reservado) **nao** seguem
+a decisao 1 nem a decisao 2 deste ADR. O dono reprovou o visual 3D deles e pediu controles discretos e transparentes,
+so para o jogador ver onde ficam. Para os controles de toque, a aparencia e de formas planas semitransparentes
+desenhadas por codigo, com opacidade padrao de 0,45 (com 0 ficam invisiveis e o toque segue funcionando). Posicao,
+tamanho e area tocavel seguem o [ADR 0007](0007-esquema-de-toque-da-luta.md). O resto do jogo (mundo, personagens,
+menus, HUD e icones) segue este ADR.

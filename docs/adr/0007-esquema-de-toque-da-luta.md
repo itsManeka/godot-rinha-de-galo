@@ -93,4 +93,19 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
 
 O [ADR 0008](0008-direcao-visual-3d-low-poly.md) levou o jogo inteiro para 3D low-poly pintado a mao. O comportamento
 deste ADR (decisoes 1 a 9) continua valendo; so a aparencia muda: stick, botoes e pausa seguem o estilo 3D, em vez de
-desenho 2D sobre a luta. Posicao, tamanho e area tocavel ficam como estao.
+desenho 2D sobre a luta. Posicao, tamanho e area tocavel ficam como estao. Os controles de toque sao excecao da aparencia: ver o
+[ADR 0008](0008-direcao-visual-3d-low-poly.md).
+
+## Adendo (2026-12-02): forma de implementacao do toque
+
+Os nos nativos do Godot (`VirtualJoystick` e `TouchScreenButton`) cuidam do rastreio do dedo, do multitoque e do modo do
+stick, mas escrevem so em acoes privadas do toque, nunca nas `ui_*` nem em `ataque`. Uma camada fina ao redor deles
+quantiza o vetor em 8 setores com histerese (decisao 2) e so pressiona ou solta `ui_*` e `ataque` quando o teclado ou o
+controle fisico nao as seguram (decisao 7). Motivo: o no nativo nao tem histerese por setor e solta acao segurada pelo
+teclado.
+
+A visibilidade segue a decisao 9 por regra propria: toque real (o emulado pelo mouse nao conta) ou flag de debug. O modo
+de visibilidade so-toque do no nao e usado, pois o motor o mostra com mouse emulado.
+
+Modo do stick, canhoto e opacidade existem so como mecanismo; a opcao salva e o botao de pausa ainda nao existem (a
+regiao da pausa segue reservada). A luta da Rinha e a do Rei dos Galos usam os mesmos controles.

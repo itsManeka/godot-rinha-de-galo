@@ -14,7 +14,7 @@ online assincrono.
 ### O que existe hoje
 
 - **Luta:** mover, atacar e empurrar (`forca - resistencia`); ring-out perde; rinha tem 60 s e empate. IA e uma
-  maquina de estados aleatoria igual para todas as racas. So teclado.
+  maquina de estados aleatoria igual para todas as racas. Teclado e, na luta, controles de toque (E2).
 - **Apostas:** decorativas. A plateia enche um pote sozinha e aposta no favorito (quem apanhou menos ate o momento:
   2/3 nele, 1/3 na zebra; placar empatado, 50/50); o jogador leva 25% (vitoria), 10% (empate) ou nada. Entrada de
   R$ 20. O sorteio da plateia usa um RNG proprio no `Global`, que continua entre as lutas e e reproduzivel com a seed
@@ -23,7 +23,7 @@ online assincrono.
 - **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes so em build debug
   (em release o campo e o botao de cheat nem aparecem).
 - **Conteudo:** 12 racas (7 normais, 5 especiais) como `.tres` em `dados/galos/`, carregados pelo autoload `GaloManager`.
-- **Lacunas:** sem audio, sem toque. Viewport 320x180 paisagem.
+- **Lacunas:** sem audio; toque so na luta, menus ainda sem toque. Viewport 320x180 paisagem.
 
 ### Restricoes que guiam as decisoes
 
@@ -56,7 +56,7 @@ env `GODOT_PATH`.
 | Epic | Conteudo | Por que nesta posicao | Estado |
 |---|---|---|---|
 | E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | concluido |
-| E2. Mobile, tela, prova do 3D e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; **prova visual de 3D low-poly pintado a mao** (Blender em batch) contra o sprite 2D girado, decidida pelo dono por imagem e em celular real: 3D escolhido ([ADR 0008](adr/0008-direcao-visual-3d-low-poly.md)), luta migrada para 3D, luta 2D por direcoes fora do plano; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular e fixa a dimensao da luta antes do E3 | planejado |
+| E2. Mobile, tela, prova do 3D e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; **prova visual de 3D low-poly pintado a mao** (Blender em batch) contra o sprite 2D girado, decidida pelo dono por imagem e em celular real: 3D escolhido ([ADR 0008](adr/0008-direcao-visual-3d-low-poly.md)), luta migrada para 3D, luta 2D por direcoes fora do plano; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular e fixa a dimensao da luta antes do E3 | em andamento |
 | E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (hitbox no frame de impacto); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres` | A diversao nasce aqui | planejado |
 | E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch** | Fecha o nucleo offline e mede retorno | planejado |
 | E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades); `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
