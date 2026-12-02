@@ -8,6 +8,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | Roteiro | Fluxo |
 |---|---|
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
+| `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 4 toques no ataque ao mesmo tempo) -> `jogador.x` > 110 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> compra de `Ração Especial` (R$ 100) -> `dinheiro` 60 |
 | `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
@@ -40,6 +41,7 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
+- `luta-toque-inicio` e `luta-toque-arraste` (roteiro `toque-luta`)
 - `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
   `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)
 

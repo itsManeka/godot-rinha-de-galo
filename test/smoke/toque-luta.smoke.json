@@ -1,0 +1,41 @@
+{
+  "path": "index.html?seed=42",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "toque-menu", "moving": false },
+    { "click": [360, 162] },
+    { "wait": 1500 },
+    {
+      "expect": {
+        "fase": "selecao",
+        "tipo_luta": "rinha",
+        "galo": { "ne": "" }
+      },
+      "timeout_ms": 5000
+    },
+    { "click": [558, 316] },
+    { "wait": 1500 },
+    { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "luta-toque-inicio", "moving": false },
+    {
+      "touches": [
+        { "from": [32, 304], "to": [72, 304], "at": 0, "ms": 1300 },
+        { "from": [608, 304], "at": 200, "ms": 300 },
+        { "from": [608, 304], "at": 600, "ms": 300 },
+        { "from": [608, 304], "at": 950, "ms": 300 }
+      ]
+    },
+    { "wait": 600 },
+    {
+      "expect": {
+        "jogador.x": { "gt": 110 },
+        "jogador.ataques": { "gte": 1 }
+      },
+      "timeout_ms": 3000
+    },
+    { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false }
+  ]
+}

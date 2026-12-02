@@ -5,7 +5,7 @@ extends GutTest
 # Nao sobe export nem navegador; a rodada real e do game-smoke/game-bot.
 
 const PASTA: String = "res://test/smoke/"
-const ROTEIROS: Array[String] = ["rinha", "rei-dos-galos"]
+const ROTEIROS: Array[String] = ["rinha", "rei-dos-galos", "toque-luta"]
 const OPERADORES: Array[String] = ["eq", "ne", "gt", "gte", "lt", "lte"]
 const ACOES_RUNNER: Array[String] = [
 	"down", "up", "press", "click", "tap", "hold", "drag", "touches", "wait", "shots", "expect", "reload", "blur", "hidden"
@@ -153,6 +153,7 @@ func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 	var esperados: Dictionary = {
 		"rinha": [CLIQUE_RINHA, CLIQUE_BATALHAR],
 		"rei-dos-galos": [CLIQUE_MESTRE, CLIQUE_BATALHAR, CLIQUE_LUTAR],
+		"toque-luta": [CLIQUE_RINHA, CLIQUE_BATALHAR],
 	}
 	for nome in ROTEIROS:
 		var cliques: Array = []
@@ -397,6 +398,57 @@ func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	assert_gte(golpes_antes_do_1o_expect, 2, "C251: >= 2 down Space antes do 1o expect jogador.ataques gte 1")
 	assert_true(soma_wait <= 3500, "C251: soma dos wait dos golpes (%d ms) nao passa de 3500 ms" % soma_wait)
 	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
+
+
+# C254: o roteiro de toque usa viewport 640x360 e `?seed=42` exatos, entra na luta pelos centros de CLIQUE_*
+func test_C254_toque_luta_viewport_seed_42_e_cliques_pelos_centros() -> void:
+	var nome: String = "toque-luta"
+	var spec: Dictionary = _carregar(nome)
+	assert_true(ROTEIROS.has(nome), "C254: toque-luta esta em ROTEIROS")
+	assert_eq(spec.get("viewport", null), [640.0, 360.0], "C254: viewport exatamente 640x360")
+	assert_eq(str(spec.get("path", "")), "index.html?seed=42", "C254: path exatamente index.html?seed=42")
+	assert_gte(_indice_click(nome, CLIQUE_RINHA), 0, "C254: clica no centro de Rinha")
+	assert_gt(_indice_click(nome, CLIQUE_BATALHAR), _indice_click(nome, CLIQUE_RINHA), "C254: Batalhar depois de Rinha")
+	assert_gte(_indice_expect_fase(nome, "luta"), 0, "C254: ha expect fase luta")
+	assert_true("toque-luta.smoke.json" in FileAccess.get_file_as_string(PASTA + "LEIAME.md"), "C254: roteiro listado no LEIAME")
+
+
+# C255: na luta so ha `touches` (stick e ataque ao mesmo tempo), sem tecla nem mouse, e expect de movimento e ataque
+func test_C255_toque_luta_usa_so_touches_com_stick_e_ataque_simultaneos() -> void:
+	var nome: String = "toque-luta"
+	var passos: Array = _passos(nome)
+	var i_luta: int = _indice_expect_fase(nome, "luta")
+	assert_gte(i_luta, 0, "C255: ha expect fase luta")
+	var i_toque: int = -1
+	for i in range(maxi(i_luta, 0) + 1, passos.size()):
+		var passo: Dictionary = passos[i]
+		assert_false(passo.has("down") or passo.has("up") or passo.has("press") or passo.has("click"), "C255 steps[%d]: na luta so touches, sem tecla nem click" % i)
+		if i_toque < 0 and passo.has("touches"):
+			i_toque = i
+	assert_gt(i_toque, i_luta, "C255: ha passo touches depois da fase luta")
+	var dedos: Array = (passos[i_toque] as Dictionary)["touches"]
+	var stick: Dictionary = dedos[0]
+	assert_true(stick.has("from") and stick.has("to") and stick.has("ms"), "C255: dedo do stick com from, to e ms")
+	var de: Array = stick["from"]
+	var para: Array = stick["to"]
+	assert_gt(float(para[0]), float(de[0]), "C255: arraste do stick para a direita")
+	var ataques_sobrepostos: int = 0
+	for k in range(1, dedos.size()):
+		var dedo: Dictionary = dedos[k]
+		var inicio: float = float(dedo.get("at", 0))
+		if inicio >= float(stick.get("at", 0)) and inicio + float(dedo["ms"]) <= float(stick["ms"]) + float(stick.get("at", 0)):
+			ataques_sobrepostos += 1
+	assert_gte(ataques_sobrepostos, 1, "C255: ao menos um dedo de ataque durante o arraste do stick")
+	var i_expect: int = -1
+	for i in range(i_toque + 1, passos.size()):
+		if (passos[i] as Dictionary).has("expect"):
+			i_expect = i
+			break
+	assert_gt(i_expect, i_toque, "C255: expect depois do touches")
+	assert_true((passos[i_expect - 1] as Dictionary).has("wait"), "C255: wait antes do expect")
+	var exigencia: Dictionary = _exigencia(nome, i_expect)
+	assert_not_null(_operador(exigencia.get("jogador.x", null), "gt"), "C255: expect de jogador.x na direcao do arraste (gt)")
+	assert_eq(_operador(exigencia.get("jogador.ataques", null), "gte"), 1.0, "C255: expect jogador.ataques gte 1")
 
 
 # C252: o wait do empate (65000) e o timeout_ms do resultado (70000) seguem exatos no roteiro
