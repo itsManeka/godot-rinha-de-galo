@@ -59,7 +59,8 @@ Cada epic tem dois tipos de trabalho, que nao se misturam:
    Nunca desenha, nunca edita PNG e nunca altera o kit `addons/esteira3d/` (copia inteira da esteira).
 
 Uma feature so comeca quando a rodada de arte de que depende esta aprovada. Arte nova que um epic descobrir entra
-primeiro no `INVENTARIO.md`.
+primeiro no `INVENTARIO.md`; os epics E10 a E12 (telas de conta, ranking, PvP e selecao 2P) sao inventariados ao serem
+planejados.
 
 ## Ambiente
 
@@ -79,7 +80,7 @@ env `GODOT_PATH`.
 |---|---|---|---|
 | E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | concluido |
 | E2. Mobile, tela, direcao visual e 1o build web | ADR de orientacao e resolucao logica com escala inteira; controles de toque na luta; safe area; **direcao visual decidida** ([ADR 0010](adr/0010-direcao-visual-toon-pixel-da-esteira.md), depois de uma prova de 3D low-poly descartada); **luta com os galos da esteira** (12 racas, ringue padrao, mecanica identica a do E1, FPS medido em celular); **menus e HUD atuais tocaveis e ja em pixel** com o kit de interface da esteira; build web privado no itch. Arte: as 8 racas que faltam, retratos, ringue e plateia, kit de interface, icones e telas atuais | Desbloqueia o teste em celular e fixa o visual antes do E3; o primeiro build ja sai num estilo so | em andamento |
-| E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (no evento `hit` do clipe); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres`. Arte: clipes `charge`, `heavy`, `dodge`, `dizzy` e `hurt` ligados no jogo (a lista de clipes e confirmada no design), efeitos de luta, HUD de tontura e folego, plateia reagindo, tutorial da primeira luta | A diversao nasce aqui | planejado |
+| E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (hitbox no instante de impacto); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres`. Arte: clipes `charge`, `heavy`, `dodge`, `dizzy` e `hurt` ligados no jogo (a lista de clipes e confirmada no design), efeitos de luta, HUD de tontura e folego, plateia reagindo, tutorial da primeira luta | A diversao nasce aqui | planejado |
 | E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch**. Arte: telas de aposta, liga e plantel, icones de atributo e estado, moeda, trofeu, medalhas, racoes | Fecha o nucleo offline e mede retorno | planejado |
 | E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades), cada entrada apontando para o asset da esteira; `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote. Arte: kit de tema de evento (o que um evento pode trocar: paleta do ringue, faixa, galo, item) e a arte do evento piloto | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
 | E6. Galo unico, granja e criacao | Galo com ID, nome, genes, cicatrizes, historico e linhagem; granja (alimentar, treinar com minijogos, descanso em tempo real, melhorias); cruzamento com heranca. Arte: variacao por individuo como dado (cor de pena por gene, cicatriz, acessorio sobre a mesma spec da raca), fundo e itens da granja, ovo e ninho | Apego e ciclo de meses | planejado |
@@ -102,6 +103,7 @@ low-poly (ADR 0008/0009) foi feita e descartada pelo dono; `prova/` e `tools/ble
 luta. Faltam, nesta ordem: luta com os galos da esteira, menus e HUD em pixel, build web privado, QA em celular.
 Rodadas de arte que o E2 espera: (1) as 8 racas que faltam, com retrato e icone das 12; (2) ringue padrao e plateia;
 (3) kit de interface, HUD, icones e as telas atuais. A luta depende de (1) e (2); os menus, de (1) e (3).
+A rodada (3) inclui a racao da loja e o movimento basico de interface (botao pressionado, entrada de tela).
 
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
 dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.

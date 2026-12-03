@@ -32,10 +32,10 @@ Duas decisoes de 2026-12-02 precisam ser lidas junto com esta:
    tons e o mesmo contorno do sprite, e o resultado entra na cena como um sprite. O conferidor mede que os dois saem
    iguais (nas 5 specs: silhueta 0,91 a 0,93 de sobreposicao, 0% de cor fora da paleta). Na tela nao ha duas
    linguagens.
-2. **Rejeicao do "3D pixelado"** (antes da prova do 0008). O que foi rejeitado era um galo de primitivas montado por
-   codigo no Godot, com sombreamento continuo reduzido de resolucao. O que foi aprovado agora e outra coisa, julgada
-   pela imagem: o galo da esteira, com tons em degraus da paleta, linha interna e contorno de 1 px, igual ao sprite
-   aprovado.
+2. **Rejeicao do "3D pixelado"** (antes da prova do 0008). O dono rejeitou um galo de primitivas montado por codigo
+   no Godot e renderizado em baixa resolucao, com a frase "ou 3D estilo PSX ou pixel 2D". O que foi aprovado agora,
+   julgado pela imagem, cai no segundo lado dessa frase: na tela o galo da esteira e pixel 2D, igual ao sprite
+   aprovado da mesma spec.
 
 ## Decisao
 
@@ -79,7 +79,7 @@ Duas decisoes de 2026-12-02 precisam ser lidas junto com esta:
 
 - **Nenhum celular.** O piso do dono continua: atual >= 30 e minimo >= 20 FPS. A medida em aparelho (o do dono e um
   fraco) e criterio da luta nova, antes do primeiro build; abaixo do piso reabre este ADR.
-- **Peso do modelo.** As racas tem de 55 a 81 mil triangulos e de 1,2 a 2,4 MB por `.glb`. A esteira tem malha mais
+- **Peso do modelo.** Cada `.glb` tem de 1,2 a 2,4 MB; tres das cinco racas passam de 50 mil triangulos (ate 81 mil). A esteira tem malha mais
   grossa (~35 mil) ainda sem conferencia; decide-se junto com a medida no aparelho.
 
 ### Destino das decisoes anteriores
