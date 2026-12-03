@@ -52,7 +52,7 @@ pronta. Tres arquivos em `esteira-sprites/jogos/rinha-de-galo/` mandam:
 
 Cada epic tem dois tipos de trabalho, que nao se misturam:
 
-1. **Rodada de arte** (skill `/sprite`, no dev-workspace): produz uma familia do inventario (racas, ringue, kit de
+1. **Rodada de arte** (feature de arte do epic, pela `/feature`, ou a skill `/sprite` avulsa; sempre no dev-workspace): produz uma familia do inventario (racas, ringue, kit de
    interface, efeitos...), passa pelo revisor e termina num portao do dono por imagem. Saida: sprite (PNG + JSON) ou
    modelo (`.glb` + `.materiais.json`) exportado. Vale como a "feature de design" do epic para o que e visual.
 2. **Feature de integracao** (`/feature`, neste repo): leva a saida aprovada para o jogo e escreve o codigo que a usa.
