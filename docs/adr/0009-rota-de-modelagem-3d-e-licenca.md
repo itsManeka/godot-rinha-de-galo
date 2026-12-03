@@ -1,6 +1,6 @@
 # 0009 — Rota de modelagem 3D (image-to-3D + Blender batch) e licenca dos insumos de IA
 
-- **Status:** aceito
+- **Status:** superado por [0010](0010-direcao-visual-toon-pixel-da-esteira.md)
 - **Data:** 2026-12-02
 - **Decisores:** itsManeka + Claude
 

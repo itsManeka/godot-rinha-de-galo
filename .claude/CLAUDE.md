@@ -16,8 +16,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
   (dev-workspace) ou env `GODOT_PATH`.
 - **Viewport:** 320x180 paisagem (ADR 0006); janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`,
-  `scale_mode=integer`, filtro Nearest; `viewport-fit=cover` no preset Web. Mundo 3D em `SubViewport` com resolucao
-  propria e filtro linear (adendo do ADR 0006, ADR 0008); resolucao e filtro da UI em aberto.
+  `scale_mode=integer`, filtro Nearest; `viewport-fit=cover` no preset Web. Jogo inteiro em pixel art; arte so da
+  esteira de sprites do dev-workspace (ADR 0010).
 - **Safe area:** `SafeArea.gd` (calculo puro) e `SafeAreaFonte.gd` (fonte: nativo, web via `env(safe-area-inset-*)`,
   desktop = 0). Override de debug em px logicos, so build debug: `-- --safe=esq,topo,dir,base` (nativo) ou `?safe=...` (web).
 - **Ponte:** `tela.*` (janela, quadro logico, escala) e `safe.*` (insets) em toda fase; chaves em `PonteEstado.CHAVES_PUBLICADAS`.

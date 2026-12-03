@@ -96,6 +96,12 @@ deste ADR (decisoes 1 a 9) continua valendo; so a aparencia muda: stick, botoes 
 desenho 2D sobre a luta. Posicao, tamanho e area tocavel ficam como estao. Os controles de toque sao excecao da aparencia: ver o
 [ADR 0008](0008-direcao-visual-3d-low-poly.md).
 
+## Adendo (2026-12-03): aparencia em pixel art
+
+O [ADR 0010](0010-direcao-visual-toon-pixel-da-esteira.md) substituiu o 0008. O adendo de aparencia 3D acima fica sem
+efeito. Os controles de toque continuam como formas planas semitransparentes desenhadas por codigo (adendo dos
+controles do 0008, mantido pelo 0010); o comportamento (decisoes 1 a 9) nao muda.
+
 ## Adendo (2026-12-02): forma de implementacao do toque
 
 Os nos nativos do Godot (`VirtualJoystick` e `TouchScreenButton`) cuidam do rastreio do dedo, do multitoque e do modo do

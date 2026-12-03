@@ -1,6 +1,6 @@
 # 0008 — Direcao visual: jogo inteiro em 3D low-poly pintado a mao, num estilo so
 
-- **Status:** aceito
+- **Status:** superado por [0010](0010-direcao-visual-toon-pixel-da-esteira.md) (ficam: um estilo so, piso de FPS, adendo dos controles de toque)
 - **Data:** 2026-12-02
 - **Decisores:** itsManeka + Claude
 

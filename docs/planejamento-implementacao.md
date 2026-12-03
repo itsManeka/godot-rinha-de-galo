@@ -34,10 +34,32 @@ online assincrono.
 3. **Celular junto do desktop.** Toque e controle sao requisito, nao porte tardio.
 4. **Tudo verificavel pela CLI**, com gate de 3 camadas ([ADR 0004](adr/0004-oraculo-de-jogo-em-3-camadas.md)).
 5. **Multiplayer = versus local + online assincrono**, sem tempo real ([ADR 0003](adr/0003-escopo-do-multiplayer.md)).
-6. **Jogo inteiro em 3D low-poly pintado a mao, num estilo so** ([ADR 0008](adr/0008-direcao-visual-3d-low-poly.md)):
-   mundo, personagens, menus, HUD, icones e retratos; nada de hibrido com pixel art. Modelos por Blender batch
-   ([ADR 0009](adr/0009-rota-de-modelagem-3d-e-licenca.md)); a arte final vem no E8, depois do conteudo.
+6. **Jogo inteiro em pixel art de traco limpo, num estilo so** ([ADR 0010](adr/0010-direcao-visual-toon-pixel-da-esteira.md)):
+   luta, menus, HUD, icones e retratos. Os galos da luta sao o modelo 3D da esteira de sprites desenhado como sprite.
+   Toda arte nasce de spec na esteira e **entra junto com o epic que precisa dela** (secao "Arte"), nao num epic no fim.
 7. **Som so no E8** (decisao do dono).
+
+## Arte (esteira de sprites)
+
+A arte do jogo e produzida fora deste repo, na esteira de sprites do dev-workspace (`esteira-sprites/`), e chega aqui
+pronta. Tres arquivos em `esteira-sprites/jogos/rinha-de-galo/` mandam:
+
+| Arquivo | O que e |
+|---|---|
+| `PADRAO.md` | Padrao visual do jogo: medidas, camera, cor, traco, o que nao usar |
+| `INVENTARIO.md` | Tudo o que o jogo precisa de arte, por familia, com o epic que consome e o estado; e o que a arte pede ao codigo |
+| `RACAS.md` | Ficha das 12 racas (7 reais, 5 especiais), fonte da identidade de cada galo |
+
+Cada epic tem dois tipos de trabalho, que nao se misturam:
+
+1. **Rodada de arte** (skill `/sprite`, no dev-workspace): produz uma familia do inventario (racas, ringue, kit de
+   interface, efeitos...), passa pelo revisor e termina num portao do dono por imagem. Saida: sprite (PNG + JSON) ou
+   modelo (`.glb` + `.materiais.json`) exportado. Vale como a "feature de design" do epic para o que e visual.
+2. **Feature de integracao** (`/feature`, neste repo): leva a saida aprovada para o jogo e escreve o codigo que a usa.
+   Nunca desenha, nunca edita PNG e nunca altera o kit `addons/esteira3d/` (copia inteira da esteira).
+
+Uma feature so comeca quando a rodada de arte de que depende esta aprovada. Arte nova que um epic descobrir entra
+primeiro no `INVENTARIO.md`.
 
 ## Ambiente
 
@@ -45,7 +67,7 @@ online assincrono.
 |---|---|
 | Godot 4.7.2 (alvo) | `D:/Dev/.tools/godot-4.7.2/Godot_v4.7.2-stable_win64_console.exe` + templates em `%APPDATA%/Godot/export_templates/4.7.2.stable/` |
 | Godot 3.6.3 (referencia da jam) | `D:/Dev/.tools/godot-3.6.3/Godot_v3.6.3-stable_win64.exe` |
-| Aseprite (fork pessoal) | `dev-workspace/ecossistemas/ferramentas/aseprite/build/bin/aseprite.exe` |
+| Esteira de sprites | `dev-workspace/esteira-sprites/` (runbook em `README.md`, estado em `ESTADO.md`) |
 | Android SDK / JDK | `D:/android/Sdk`; conferir a versao de JDK exigida pelo Godot 4.7 no build Android |
 
 No dev-workspace, os caminhos ficam em `workspace-config.json` → `ecosystems.rinha-de-galo.tools`; fora dele, use a
@@ -56,14 +78,14 @@ env `GODOT_PATH`.
 | Epic | Conteudo | Por que nesta posicao | Estado |
 |---|---|---|---|
 | E1. Migracao e base solida | Baseline jogado no Godot 3.6; migracao para 4.7.2 com mecanica identica (cenas formato 4, fontes, filtro Nearest, `canvas_items`, export `Web`); `.verify.mjs` + GUT; CI; ponte de estado para smoke/bot; `Galo` como `Resource`; save em `user://`; bugs da jam; cheats so em debug | Sem oraculo e ponte nao ha gate para os epics seguintes ([ADR 0001](adr/0001-migrar-para-godot-4.md)) | concluido |
-| E2. Mobile, tela, prova do 3D e 1o build web | ADR de orientacao (paisagem recomendada) e resolucao logica com escala inteira; **prova visual de 3D low-poly pintado a mao** (Blender em batch) contra o sprite 2D girado, decidida pelo dono por imagem e em celular real: 3D escolhido ([ADR 0008](adr/0008-direcao-visual-3d-low-poly.md)), luta migrada para 3D, luta 2D por direcoes fora do plano; joystick virtual + botao de ataque; menus tocaveis e safe area; build web privado no itch | Desbloqueia o teste em celular e fixa a dimensao da luta antes do E3 | em andamento |
-| E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (hitbox no frame de impacto); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres` | A diversao nasce aqui | planejado |
-| E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch** | Fecha o nucleo offline e mede retorno | planejado |
-| E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades); `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
-| E6. Galo unico, granja e criacao | Galo com ID, nome, genes, cicatrizes, historico e linhagem; granja (alimentar, treinar com minijogos, descanso em tempo real, melhorias); cruzamento com heranca | Apego e ciclo de meses | planejado |
-| E7. Modo carreira | Historia pelas divisoes, rivais, dialogos; os 5 campeoes viram chefes com ringue proprio e habilidade unica | Amarra E3 a E6 numa progressao com historia | planejado |
-| E8. Arte e audio finais | Arte final na direcao do E2 (3D low-poly pintado a mao para mundo, personagens, menus, HUD e icones; textura do galo refeita sem componentes nao comerciais antes de monetizar, [ADR 0009](adr/0009-rota-de-modelagem-3d-e-licenca.md)), kit de tema de evento, SFX e musica com licenca registrada | Depois do conteudo, para nao redesenhar telas | planejado |
-| E9. Publicacao | Nome final (prazo do ADR 0002); itch.io web/desktop; Android (AAB, Play Store); revisao de politicas de loja | Lanca o jogo completo single-player | planejado |
+| E2. Mobile, tela, direcao visual e 1o build web | ADR de orientacao e resolucao logica com escala inteira; controles de toque na luta; safe area; **direcao visual decidida** ([ADR 0010](adr/0010-direcao-visual-toon-pixel-da-esteira.md), depois de uma prova de 3D low-poly descartada); **luta com os galos da esteira** (12 racas, ringue padrao, mecanica identica a do E1, FPS medido em celular); **menus e HUD atuais tocaveis e ja em pixel** com o kit de interface da esteira; build web privado no itch. Arte: as 8 racas que faltam, retratos, ringue e plateia, kit de interface, icones e telas atuais | Desbloqueia o teste em celular e fixa o visual antes do E3; o primeiro build ja sai num estilo so | em andamento |
+| E3. Combate e IA | Tontura % que multiplica o empurrao; acerto unico por golpe (no evento `hit` do clipe); esquiva, golpe carregado e folego; papel claro de cada atributo; hitstop, shake, penas; abstracao `Controlador` (humano/IA); IA com preparacao visivel, temperamento por raca e dificuldade em `.tres`. Arte: clipes `charge`, `heavy`, `dodge`, `dizzy` e `hurt` ligados no jogo (a lista de clipes e confirmada no design), efeitos de luta, HUD de tontura e folego, plateia reagindo, tutorial da primeira luta | A diversao nasce aqui | planejado |
+| E4. Economia, liga e progressao + beta | Aposta com valor escolhido e odds pelos atributos; pote vira bonus por estilo; teto e custo crescente de racao; liga com divisoes (Rei dos Galos no topo); XP e nivel; cansaco e ferimento; compra sem repetir galo; **beta publico no itch**. Arte: telas de aposta, liga e plantel, icones de atributo e estado, moeda, trofeu, medalhas, racoes | Fecha o nucleo offline e mede retorno | planejado |
+| E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades), cada entrada apontando para o asset da esteira; `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote. Arte: kit de tema de evento (o que um evento pode trocar: paleta do ringue, faixa, galo, item) e a arte do evento piloto | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
+| E6. Galo unico, granja e criacao | Galo com ID, nome, genes, cicatrizes, historico e linhagem; granja (alimentar, treinar com minijogos, descanso em tempo real, melhorias); cruzamento com heranca. Arte: variacao por individuo como dado (cor de pena por gene, cicatriz, acessorio sobre a mesma spec da raca), fundo e itens da granja, ovo e ninho | Apego e ciclo de meses | planejado |
+| E7. Modo carreira | Historia pelas divisoes, rivais, dialogos; os 5 campeoes viram chefes com ringue proprio e habilidade unica. Arte: retratos dos campeoes e rivais, 5 ringues, obstaculos, efeito da habilidade de cada galo especial | Amarra E3 a E6 numa progressao com historia | planejado |
+| E8. Audio e acabamento final | SFX e musica com licenca registrada; passada final de arte sobre o jogo completo (ressalvas anotadas das racas, movimento de interface, consistencia entre telas); logo com o nome final, icone do app e capa | O som e do dono para o fim; a arte ja veio com cada epic, aqui so se fecha o que sobrou | planejado |
+| E9. Publicacao | Nome final (prazo do ADR 0002); itch.io web/desktop; Android (AAB, Play Store), com FPS e tamanho do pacote medidos em aparelho fraco; revisao de politicas de loja; capturas de loja | Lanca o jogo completo single-player | planejado |
 | E10. Online — conta e rotina | Via ChumGames: login, save na nuvem, ranking, desafio diario, calendario de eventos pelo servidor, validacao de economia | Rotina diaria; depende de epic no ChumGames | planejado |
 | E11. Online — competicao | PvP assincrono (galo defende pela IA de temperamento), temporadas, apostas sociais na luta do dia | Competicao sem tempo real | planejado |
 | E12. Versus local | 2 jogadores no mesmo teclado/controle; tela dividida de toque no celular | Barato depois do `Controlador` do E3; pode subir na ordem | planejado |
@@ -74,8 +96,15 @@ env `GODOT_PATH`.
 E3; #16 (economia), E4; #19 (export binario perde offset do PainelGalo) e #20 (comparador de paridade), sem epic
 definido ainda.
 
-**Pos-lancamento: cadencia de eventos.** Cada evento novo e uma `/feature` so de dados e arte no formato do E5. Evento
-que pede codigo novo vira issue do sistema de eventos.
+**Estado do E2 (2026-12-03):** entregues o ADR de orientacao e resolucao (0006), o esquema de toque (0007), a
+resolucao com escala inteira e safe area, os controles de toque da luta e a decisao visual (0010). Uma prova de 3D
+low-poly (ADR 0008/0009) foi feita e descartada pelo dono; `prova/` e `tools/blender/` saem do repo na feature da
+luta. Faltam, nesta ordem: luta com os galos da esteira, menus e HUD em pixel, build web privado, QA em celular.
+Rodadas de arte que o E2 espera: (1) as 8 racas que faltam, com retrato e icone das 12; (2) ringue padrao e plateia;
+(3) kit de interface, HUD, icones e as telas atuais. A luta depende de (1) e (2); os menus, de (1) e (3).
+
+**Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
+dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.
 
 ## Ciclos de retencao (alvo)
 
@@ -89,7 +118,10 @@ que pede codigo novo vira issue do sistema de eventos.
 ## Regras de trabalho
 
 1. Pipeline sempre a partir da raiz do dev-workspace: `/epic rinha-e<N>-<slug>`; cada feature em sessao limpa.
-2. Todo epic com UI tem uma feature de design com o dono; todo epic termina numa feature de QA.
+2. Todo epic com UI tem design aprovado pelo dono antes do codigo: o que e visual, por rodada de arte na esteira com
+   portao por imagem; o que e fluxo ou regra, por feature de design. Todo epic termina numa feature de QA.
 3. Todo problema encontrado vira issue (sintoma, causa, criterio de aceite).
 4. Mudar mecanica ou rebalancear e permitido em feature propria, com o valor em `.tres` e teste GUT.
 5. Sem `print` de debug esquecido; cheats e atalhos so em build debug.
+6. Arte so pela esteira (secao "Arte"): nada desenhado ou editado neste repo; sprite antigo de `assets/` nao e
+   medida nem estilo.

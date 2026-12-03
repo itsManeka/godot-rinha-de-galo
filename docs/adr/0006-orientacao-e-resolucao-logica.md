@@ -102,6 +102,13 @@ pixelado). Efeito sobre este ADR:
 - **Em aberto:** a resolucao em que a UI e desenhada e o `default_texture_filter` (hoje Nearest) ficam para a
   implementacao da luta 3D, sem pixel art.
 
+## Adendo (2026-12-03): direcao visual em pixel art
+
+O [ADR 0010](0010-direcao-visual-toon-pixel-da-esteira.md) substituiu o 0008: o jogo inteiro e pixel art e a luta
+continua cena 2D. O adendo de 2026-12-02 acima fica sem efeito: a **decisao 2 volta a valer como escrita** (mundo em
+320x180 com Nearest), a UI e montada sobre 320x180 e o alvo de toque e de 24 px logicos. Nao ha mais nada em aberto
+sobre resolucao ou filtro da UI.
+
 ## Adendo (2026-12-02): fator contado em px fisicos (HiDPI)
 
 Com `display/window/dpi/allow_hidpi` no padrao (true), o canvas no web e em px fisicos (px CSS x `devicePixelRatio`).
