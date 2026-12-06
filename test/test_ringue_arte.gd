@@ -77,28 +77,48 @@ func _z_efetivo(no: CanvasItem) -> int:
 	while atual is CanvasItem:
 		var item: CanvasItem = atual as CanvasItem
 		z += item.z_index
-		if not item.z_as_relative:
+		# top_level sai da hierarquia de itens no servidor de render: o z dele nao soma o dos pais
+		if not item.z_as_relative or item.top_level:
 			break
 		atual = atual.get_parent()
 	return z
 
 
+# Pontos do plano nas bordas do ringue (AreaRingue r=80 centrada em CENTRO): topo = y minimo, fundo = y maximo na tela.
+func _z_do_galo_em(visual: GaloVisual, plano: Vector2) -> int:
+	visual.posicionar(plano)
+	return _z_efetivo(visual.sprite)
+
+
 func test_C286_hud_acima_de_galos_e_plateia_e_galos_ordenados_por_y() -> void:
 	var ringue: Ringue = _ringue()
-	assert_true(ringue.y_sort_enabled, "C286 Ringue ordena os filhos pelo y (galo com y maior fica por cima)")
-	assert_eq(_z_efetivo(ringue.jogador), _z_efetivo(ringue.inimigo), "C286 galos no mesmo z: quem decide e o y")
-	var z_galos: int = maxi(_z_efetivo(ringue.jogador), _z_efetivo(ringue.inimigo))
-	var z_plateia: int = -999
+	assert_true(ringue.y_sort_enabled, "C286 Ringue ordena os filhos pelo y")
+	var topo: Vector2 = CENTRO + Vector2(0.0, -RAIO_RINGOUT)
+	var fundo: Vector2 = CENTRO + Vector2(0.0, RAIO_RINGOUT)
+	var torcedor_frente: CanvasItem = null
+	var torcedor_tras: CanvasItem = null
 	for pessoa: Node in ringue.pessoas.get_children():
-		z_plateia = maxi(z_plateia, _z_efetivo(pessoa as CanvasItem))
+		var p: Sprite2D = pessoa as Sprite2D
+		if torcedor_frente == null or p.position.y > (torcedor_frente as Sprite2D).position.y:
+			torcedor_frente = p
+		if torcedor_tras == null or p.position.y < (torcedor_tras as Sprite2D).position.y:
+			torcedor_tras = p
 	var hud: Array[CanvasItem] = [ringue.label_tempo, ringue.label_fim, ringue.aposta, ringue.controles]
-	for item: CanvasItem in hud:
-		assert_gt(_z_efetivo(item), z_galos, "C286 %s acima dos galos" % item.name)
-		assert_gt(_z_efetivo(item), z_plateia, "C286 %s acima da plateia" % item.name)
-	var chao: CanvasItem = ringue.get_node("Chao") as CanvasItem
 	var arte: CanvasItem = ringue.get_node("Ringue/RingueSprite") as CanvasItem
+	var chao: CanvasItem = ringue.get_node("Chao") as CanvasItem
 	assert_lt(_z_efetivo(chao), _z_efetivo(arte), "C286 chao abaixo da arte do ringue")
-	assert_lt(_z_efetivo(arte), z_galos, "C286 arte do ringue abaixo dos galos")
+	for visual: GaloVisual in [ringue.jogador.visual, ringue.inimigo.visual]:
+		var z_topo: int = _z_do_galo_em(visual, topo)
+		var z_fundo: int = _z_do_galo_em(visual, fundo)
+		assert_gt(z_fundo, z_topo, "C286 galo com y maior (fundo do ringue, z %d) por cima do galo no topo (z %d)" % [z_fundo, z_topo])
+		assert_lt(_z_efetivo(arte), z_topo, "C286 arte do ringue abaixo do galo no topo do ringue (z %d)" % z_topo)
+		for item: CanvasItem in hud:
+			assert_gt(_z_efetivo(item), z_topo, "C286 %s acima do galo no topo do ringue (z %d)" % [item.name, z_topo])
+			assert_gt(_z_efetivo(item), z_fundo, "C286 %s acima do galo no fundo do ringue (z %d)" % [item.name, z_fundo])
+		assert_gt(_z_efetivo(torcedor_frente), z_fundo, "C286 torcedor da frente (%s, z %d) acima do galo no fundo (z %d)" % [torcedor_frente.name, _z_efetivo(torcedor_frente), z_fundo])
+		assert_gt(_z_efetivo(torcedor_frente), z_topo, "C286 torcedor da frente (%s) acima do galo no topo (z %d)" % [torcedor_frente.name, z_topo])
+		assert_lt(_z_efetivo(torcedor_tras), z_topo, "C286 torcedor de tras (%s, z %d) abaixo do galo no topo (z %d)" % [torcedor_tras.name, _z_efetivo(torcedor_tras), z_topo])
+		assert_lt(_z_efetivo(torcedor_tras), z_fundo, "C286 torcedor de tras (%s) abaixo do galo no fundo (z %d)" % [torcedor_tras.name, z_fundo])
 
 
 func test_C287_pessoas_oculta_no_rei_dos_galos_e_visivel_na_rinha() -> void:

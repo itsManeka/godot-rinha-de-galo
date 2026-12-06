@@ -155,10 +155,10 @@ position = Vector2( 160, 88 )
 shape = SubResource( 2 )
 
 [node name="ControlesToque" parent="." instance=ExtResource( 9 )]
-z_index = 10
+z_index = 1000
 
 [node name="Tempo" type="Label" parent="."]
-z_index = 10
+z_index = 1000
 offset_left = 280.0
 offset_right = 310.0
 offset_bottom = 42.0
@@ -169,7 +169,7 @@ theme_override_font_sizes/font_size = 50
 text = "60"
 [node name="Fim" type="Label" parent="."]
 visible = false
-z_index = 10
+z_index = 1000
 offset_left = 136.0
 offset_top = 64.0
 offset_right = 178.0
@@ -183,7 +183,7 @@ text = "K.O!"
 autostart = true
 
 [node name="Apostas" parent="." instance=ExtResource( 8 )]
-z_index = 10
+z_index = 1000
 
 [node name="TimerAposta" type="Timer" parent="."]
 wait_time = 2.0

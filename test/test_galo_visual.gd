@@ -28,6 +28,14 @@ class EspiaoQuadro extends QuadroLinhas:
 		return true
 
 
+# Com GPU, liberar um GaloVisual no mesmo quadro em que ele montou o quadro (3 SubViewports + ShaderMaterial) faz o
+# renderer acusar `Parameter "material" is null` no free_all do autofree: o RID do material some antes da 1a passada
+# do renderer pelo canvas item. Dois quadros de processo entre o teste e o autofree bastam (a producao so libera o
+# visual depois de rodar quadros). Medido: free() sincrono sem quadro = erro; apos 5 quadros, queue_free ou free = limpo.
+func after_each() -> void:
+	await wait_process_frames(2)
+
+
 func _sem_gpu() -> bool:
 	return DisplayServer.get_name() == "headless"
 
@@ -45,6 +53,9 @@ func _galo_espiao(duracoes: Dictionary, porte: float = 1.0) -> GaloVisual:
 	galo.modelo = MODELO_PADRAO
 	galo.tamanho = porte
 	add_child_autofree(galo)
+	# Com GPU o _ready montou o quadro real; injetar o espiao o libera. Dois quadros antes, para o renderer ja ter
+	# processado o quadro real (liberar no mesmo quadro da montagem imprime `Parameter "material" is null`).
+	await wait_process_frames(2)
 	var espiao: EspiaoQuadro = EspiaoQuadro.new()
 	var cor: EspiaoModelo = EspiaoModelo.new()
 	cor.duracoes = duracoes
@@ -85,7 +96,7 @@ func test_C268_porte_1_e_1_3_dao_96_e_125_pixels() -> void:
 
 
 func test_C269_yaw_continuo_vai_ao_quadro_sem_passo_e_o_no_nao_gira() -> void:
-	var galo: GaloVisual = _galo_espiao({})
+	var galo: GaloVisual = await _galo_espiao({})
 	var espiao: EspiaoQuadro = _espiao_de(galo)
 	galo.girar(17.0)
 	galo.girar(133.0)
@@ -133,7 +144,7 @@ func test_C270_doze_racas_tem_duracao_nos_cinco_clipes() -> void:
 
 
 func test_C271_idle_e_walk_repetem_ao_passar_da_duracao() -> void:
-	var galo: GaloVisual = _galo_espiao({"idle": 1.0, "walk": 0.8})
+	var galo: GaloVisual = await _galo_espiao({"idle": 1.0, "walk": 0.8})
 	var espiao: EspiaoQuadro = _espiao_de(galo)
 	galo.tocar("idle")
 	galo.avancar(0.7)
@@ -148,7 +159,7 @@ func test_C271_idle_e_walk_repetem_ao_passar_da_duracao() -> void:
 func test_C271_attack_lose_e_powerup_ficam_no_ultimo_quadro() -> void:
 	var duracoes: Dictionary = {"attack": 0.5, "lose": 0.6, "powerup": 0.7}
 	for clipe: String in ["attack", "lose", "powerup"]:
-		var galo: GaloVisual = _galo_espiao(duracoes)
+		var galo: GaloVisual = await _galo_espiao(duracoes)
 		var espiao: EspiaoQuadro = _espiao_de(galo)
 		var dur: float = float(duracoes[clipe])
 		galo.tocar(clipe)
@@ -164,7 +175,7 @@ func test_C271_attack_lose_e_powerup_ficam_no_ultimo_quadro() -> void:
 func test_C272_posicionar_deixa_sprite_inteiro_e_pe_a_1_px_do_ponto() -> void:
 	var pontos: Array[Vector2] = [Vector2(160.6, 100.4), Vector2(100.4, 60.5), Vector2(33.25, 149.75)]
 	for porte: float in [1.0, 1.3]:
-		var galo: GaloVisual = _galo_espiao({}, porte)
+		var galo: GaloVisual = await _galo_espiao({}, porte)
 		var apoio_esperado: float = 1.2 * cos(deg_to_rad(ProjecaoChao.ANGULO_CAMERA_GRAUS)) * 20.0 * porte
 		for plano: Vector2 in pontos:
 			var ponto: Vector2 = ProjecaoChao.plano_para_tela(plano)
@@ -197,13 +208,14 @@ func test_C273_headless_nao_monta_o_quadro_e_nao_da_erro() -> void:
 
 
 func test_C274_nao_consome_rng_global_nem_o_da_plateia() -> void:
+	# o galo nasce antes de semear: os quadros que a montagem espera nao podem mexer na sequencia medida
+	var galo: GaloVisual = await _galo_espiao({"idle": 1.0, "attack": 0.5})
 	seed(4242)
 	var esperado: Array = [randi(), randf(), randi()]
 	seed(4242)
 	var estado_original: int = Global.rng_plateia.state
 	Global.rng_plateia.seed = 77
 	var estado_plateia: int = Global.rng_plateia.state
-	var galo: GaloVisual = _galo_espiao({"idle": 1.0, "attack": 0.5})
 	galo.tocar("idle")
 	galo.avancar(0.3)
 	galo.tocar("attack")

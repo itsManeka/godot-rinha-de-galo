@@ -80,6 +80,8 @@ func after_each() -> void:
 	Global.set_galo_selecionado(null)
 	Global.set_galo_inimigo(null)
 	Global.set_tipo_luta_iniciado(null)
+	# Dois quadros antes do autofree liberar o GaloVisual montado (ver `_jogador_com_espiao`).
+	await wait_process_frames(2)
 
 
 func _soltar_teclas() -> void:
@@ -103,6 +105,10 @@ func _jogador() -> Jogador:
 
 func _jogador_com_espiao(duracoes: Dictionary = {}) -> Array:
 	var j: Jogador = _jogador()
+	# Com GPU o _ready montou o GaloVisual real; injetar o espiao o libera. Dois quadros antes, para o renderer ja ter
+	# processado o quadro real (liberar no mesmo quadro da montagem imprime `Parameter "material" is null`). A espera
+	# fica antes de qualquer relogio de jogo do teste (o AnimationPlayer so e posto em modo manual depois daqui).
+	await wait_process_frames(2)
 	var espiao: EspiaoVisual = EspiaoVisual.new()
 	espiao.duracoes = duracoes
 	j.injetar_visual(espiao)
@@ -175,7 +181,7 @@ func test_C275_colisao_efetiva_igual_ao_calculo_antigo_nos_12_tamanhos() -> void
 
 
 func test_C276_ataque_finalizado_a_meio_segundo_de_jogo_com_clipe_de_outra_duracao() -> void:
-	var par: Array = _jogador_com_espiao({"attack": 0.8})
+	var par: Array = await _jogador_com_espiao({"attack": 0.8})
 	var j: Jogador = par[0]
 	var espiao: EspiaoVisual = par[1]
 	# relogio de jogo = AnimationPlayer em modo manual: o tempo so anda por `advance`, junto de cada tick de fisica
@@ -204,7 +210,7 @@ func test_C276_ataque_finalizado_a_meio_segundo_de_jogo_com_clipe_de_outra_durac
 
 
 func test_C277_mapa_estado_para_clipe() -> void:
-	var par: Array = _jogador_com_espiao()
+	var par: Array = await _jogador_com_espiao()
 	var j: Jogador = par[0]
 	var espiao: EspiaoVisual = par[1]
 	j._physics_process(DELTA)
@@ -226,7 +232,7 @@ func test_C277_mapa_estado_para_clipe() -> void:
 
 
 func test_C278_yaw_do_visual_deriva_do_look_at_nos_4_lados() -> void:
-	var par: Array = _jogador_com_espiao()
+	var par: Array = await _jogador_com_espiao()
 	var j: Jogador = par[0]
 	var espiao: EspiaoVisual = par[1]
 	var e: Inimigo = _inimigo()
@@ -256,7 +262,7 @@ func test_C278_yaw_do_visual_deriva_do_look_at_nos_4_lados() -> void:
 
 
 func test_C279_corpo_fica_no_plano_e_o_visual_na_posicao_projetada() -> void:
-	var par: Array = _jogador_com_espiao()
+	var par: Array = await _jogador_com_espiao()
 	var j: Jogador = par[0]
 	var espiao: EspiaoVisual = par[1]
 	j.global_position = Vector2(100.0, 40.0)
@@ -274,7 +280,7 @@ func test_C279_corpo_fica_no_plano_e_o_visual_na_posicao_projetada() -> void:
 
 
 func test_C279_ataques_iniciados_incrementa_uma_vez_por_tecla() -> void:
-	var par: Array = _jogador_com_espiao()
+	var par: Array = await _jogador_com_espiao()
 	var j: Jogador = par[0]
 	assert_eq(j.ataques_iniciados, 0, "comeca em 0")
 	Input.action_press("ataque")

@@ -43,6 +43,12 @@ var _base_apostas: Vector2 = Vector2.ZERO
 var _insets: Dictionary = SafeArea.zerados()
 
 func _ready() -> void:
+	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
+	# quem tem o pe mais abaixo na tela desenha por cima. O Sprite2D do torcedor tem o pe em `position`. O HUD fica em
+	# z 1000 no .tscn, acima de todo y de galo possivel.
+	for pessoa: Node in pessoas.get_children():
+		if pessoa is Node2D:
+			(pessoa as Node2D).z_index = roundi((pessoa as Node2D).position.y)
 	_base_tempo = label_tempo.position
 	_base_apostas = aposta.position
 	GameState.safe_area_mudou.connect(aplicar_safe_area)

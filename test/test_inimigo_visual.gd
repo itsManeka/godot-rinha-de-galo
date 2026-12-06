@@ -86,6 +86,8 @@ func after_each() -> void:
 	Global.set_galo_inimigo(null)
 	Global.set_tipo_luta_iniciado(null)
 	randomize()
+	# Dois quadros antes do autofree liberar o visual montado (ver `_com_espiao`).
+	await wait_process_frames(2)
 
 
 func _tres_do_disco() -> Array[String]:
@@ -117,6 +119,9 @@ func _parar_timers(e: Inimigo) -> void:
 
 
 func _com_espiao(e: Inimigo, duracoes: Dictionary) -> EspiaoQuadro:
+	# Com GPU o _ready montou o quadro real; injetar o espiao o libera. Dois quadros antes, para o renderer ja ter
+	# processado o quadro real (liberar no mesmo quadro da montagem imprime `Parameter "material" is null`).
+	await wait_process_frames(2)
 	var espiao: EspiaoQuadro = EspiaoQuadro.new()
 	var cor: EspiaoModelo = EspiaoModelo.new()
 	cor.duracoes = duracoes
@@ -185,7 +190,7 @@ func test_C282_mapa_estado_clipe_do_inimigo() -> void:
 
 func test_C282_o_visual_toca_o_clipe_do_estado_em_cada_quadro() -> void:
 	var e: Inimigo = _inimigo()
-	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "walk": 0.8, "attack": 0.5})
+	var espiao: EspiaoQuadro = await _com_espiao(e, {"idle": 1.0, "walk": 0.8, "attack": 0.5})
 	var esperado: Dictionary = {
 		Inimigo.PARADO: "idle",
 		Inimigo.BUSCAR: "walk",
@@ -202,7 +207,7 @@ func test_C282_o_visual_toca_o_clipe_do_estado_em_cada_quadro() -> void:
 
 func test_C282_clipe_attack_cabe_na_janela_de_meio_segundo_do_relogio() -> void:
 	var e: Inimigo = _inimigo()
-	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "attack": 1.0})
+	var espiao: EspiaoQuadro = await _com_espiao(e, {"idle": 1.0, "attack": 1.0})
 	e.estado = Inimigo.ATAQUE
 	e._process(0.0)
 	espiao.tempos.clear()
@@ -284,7 +289,7 @@ func test_C282_yaw_deriva_do_angulo_do_look_at_nos_quatro_lados() -> void:
 	assert_almost_eq(Inimigo.yaw_do_visual(PI), 270.0, TOL, "adversario a esquerda (O) = 270")
 	assert_almost_eq(Inimigo.yaw_do_visual(-PI / 2.0), 180.0, TOL, "adversario acima (N) = 180")
 	var e: Inimigo = _inimigo()
-	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "walk": 1.0})
+	var espiao: EspiaoQuadro = await _com_espiao(e, {"idle": 1.0, "walk": 1.0})
 	e.rotation = PI / 2.0
 	e._process(DELTA)
 	assert_almost_eq(wrapf(espiao.giros.back(), -180.0, 180.0), 0.0, TOL, "o yaw do quadro deriva da rotacao do corpo (S = 0)")
