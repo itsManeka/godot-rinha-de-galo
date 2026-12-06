@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/plymouth_rock/plymouth_rock.glb"
 tamanho = 0.7
 velocidade_maxima = 85
 forca = 60

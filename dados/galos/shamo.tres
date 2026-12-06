@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/shamo/shamo.glb"
 tamanho = 1.1
 velocidade_maxima = 75
 forca = 130

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/galo_16_bits/galo_16_bits.glb"
 tamanho = 0.8
 velocidade_maxima = 64
 forca = 96
