@@ -13,6 +13,8 @@ const PX_BASE: float = 20.0
 const CENTRO_MODELO: Vector3 = Vector3(0.0, 1.2, 0.0)
 const CLIPES_EM_LACO: PackedStringArray = ["idle", "walk"]
 const YAW_INICIAL_GRAUS: float = 90.0
+## Giro (graus) minimo desde o ultimo render para renderizar de novo dentro do mesmo quadro do clipe (< 1 px no porte 1).
+const YAW_MIN_RENDER: float = 0.5
 
 ## Caminho (res://) do .glb da raca (Galo.modelo).
 @export var modelo: String = ""
@@ -27,6 +29,9 @@ var sem_gpu: bool = false
 var clipe_atual: String = ""
 var tempo_clipe: float = 0.0
 var _duracao: float = 1.0
+var _yaw: float = YAW_INICIAL_GRAUS
+var _viewports: Array[SubViewport] = []
+var _ultimo_render: Dictionary = {}
 
 
 static func lado_do_quadro(porte: float) -> int:
@@ -80,6 +85,7 @@ func _montar() -> void:
 	novo.sombra_de_contato()
 	quadro = novo
 	sprite.texture = novo.textura()
+	_coletar_viewports()
 	tocar("idle")
 	avancar(0.0)
 
@@ -95,6 +101,7 @@ func injetar_quadro(novo: QuadroLinhas) -> void:
 		add_child(novo)
 	clipe_atual = ""
 	tempo_clipe = 0.0
+	_coletar_viewports()
 
 
 ## Duracao (s) do clipe; 0 sem quadro (headless) ou clipe ausente.
@@ -125,14 +132,78 @@ func avancar(dt: float) -> void:
 		tempo_clipe = fmod(tempo_clipe, _duracao)
 	else:
 		tempo_clipe = minf(tempo_clipe, maxf(_duracao - 0.001, 0.0))
-	quadro.tocar(clipe_atual, tempo_clipe)
+	if _viewports.is_empty():
+		quadro.tocar(clipe_atual, tempo_clipe)
+		return
+	_sincronizar_quadro()
 
 
 ## Yaw continuo em graus (0 = frente para a camera). Vai ao kit como esta: sem passo de 45 graus.
 func girar(yaw_graus: float) -> void:
 	if quadro == null:
 		return
-	quadro.girar(yaw_graus)
+	_yaw = yaw_graus
+	if _viewports.is_empty():
+		quadro.girar(yaw_graus)
+		return
+	_sincronizar_quadro()
+
+
+## Indice do quadro do clipe em que o `tempo` cai (`frame_ms` do sidecar); -1 sem a lista (renderiza sempre).
+static func indice_do_quadro(frame_ms: Array, tempo: float) -> int:
+	if frame_ms.is_empty():
+		return -1
+	var indice: int = 0
+	var acumulado: float = 0.0
+	for i: int in frame_ms.size():
+		if acumulado <= tempo * 1000.0 + 0.001:
+			indice = i
+		acumulado += float(frame_ms[i])
+	return indice
+
+
+## O quadro so precisa de novo render quando o clipe, o quadro do clipe ou o yaw (>= YAW_MIN_RENDER) mudam: as tres
+## SubViewports de cada galo custam caro por render (no web sem GPU, ~140 ms por quadro de jogo com os dois galos).
+static func precisa_renderizar(anterior: Dictionary, clipe: String, indice: int, tempo: float, yaw: float) -> bool:
+	if anterior.is_empty() or anterior["clipe"] != clipe:
+		return true
+	if indice < 0:
+		return not is_equal_approx(float(anterior["tempo"]), tempo)
+	if int(anterior["indice"]) != indice:
+		return true
+	return absf(wrapf(yaw - float(anterior["yaw"]), -180.0, 180.0)) >= YAW_MIN_RENDER
+
+
+## Com as SubViewports sob pedido, o kit so recebe pose e yaw quando vai renderizar (o AnimationPlayer e o esqueleto
+## dos dois modelos nao refazem a pose a cada quadro de jogo).
+func _sincronizar_quadro() -> void:
+	if clipe_atual == "":
+		return
+	var info: Variant = (quadro.cor.sidecar.get("animacoes", {}) as Dictionary).get(clipe_atual) if quadro.cor != null else null
+	var frames: Array = []
+	if info is Dictionary:
+		frames = (info as Dictionary).get("frame_ms", []) as Array
+	var indice: int = indice_do_quadro(frames, tempo_clipe)
+	if not precisa_renderizar(_ultimo_render, clipe_atual, indice, tempo_clipe, _yaw):
+		return
+	_ultimo_render = {"clipe": clipe_atual, "indice": indice, "tempo": tempo_clipe, "yaw": _yaw}
+	quadro.tocar(clipe_atual, tempo_clipe)
+	quadro.girar(_yaw)
+	for v: SubViewport in _viewports:
+		v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Guarda as SubViewports do quadro e as deixa paradas: so renderizam sob pedido (_renderizar_se_mudou).
+func _coletar_viewports() -> void:
+	_viewports.clear()
+	_ultimo_render = {}
+	if quadro == null:
+		return
+	for filho: Node in quadro.get_children():
+		if filho is SubViewport:
+			var v: SubViewport = filho as SubViewport
+			v.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			_viewports.append(v)
 
 
 ## Deslocamento (px) do ponto de apoio (pe do galo, origem do modelo) em relacao ao centro do quadro.
