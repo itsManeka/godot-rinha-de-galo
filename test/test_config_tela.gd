@@ -39,10 +39,10 @@ func test_c175_so_preset_web_e_handheld_paisagem() -> void:
 		if s.begins_with("preset.") and s.count(".") == 1:
 			nomes.append(str(cfg.get_value(s, "name", "")))
 			plataformas.append(cfg.get_value(s, "platform", ""))
-	# f680 T5: o preset do jogo (Web) e o da prova 3D (Web prova); nada de Android/iOS/desktop.
+	# So o preset do jogo (Web); nada de Android/iOS/desktop.
 	nomes.sort()
-	assert_eq(nomes, ["Web", "Web prova"], "so os presets Web e Web prova devem existir")
-	assert_eq(plataformas, ["Web", "Web"], "todos os presets devem ser da plataforma Web")
+	assert_eq(nomes, ["Web"], "so o preset Web deve existir")
+	assert_eq(plataformas, ["Web"], "o preset deve ser da plataforma Web")
 	# ProjectSettings registra o padrao da engine (has_setting sempre verdadeiro): confere a linha gravada no arquivo.
 	var gravado := false
 	for linha in FileAccess.get_file_as_string("res://project.godot").split("\n"):

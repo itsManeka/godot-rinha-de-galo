@@ -1,6 +1,6 @@
 extends GutTest
 
-## Overlay de FPS da prova (f680 T3): decisor debug/release, instanciacao so em debug, toque ignorado, fonte no piso.
+## Overlay de FPS da luta (f680 T3, f685 T10): decisor debug/release, instanciacao so em debug, toque ignorado, fonte no piso.
 
 
 func test_C222_deve_mostrar_so_em_debug() -> void:

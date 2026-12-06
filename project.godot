@@ -14,7 +14,6 @@ config_version=5
 config/name="Rinha de Galo"
 config/features=PackedStringArray("4.7")
 run/main_scene="res://menus/MenuIniciar.tscn"
-run/main_scene.prova="res://prova/Prova.tscn"
 config/icon="res://icon.png"
 
 [autoload]

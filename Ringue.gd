@@ -69,6 +69,8 @@ func _ready() -> void:
 	inimigo.inicia(self)
 
 	GameState.iniciar_luta(self)
+	# Overlay de FPS so em build debug (release nao instancia nada); nao captura toque
+	FpsOverlay.montar_em(self, OS.is_debug_build())
 	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
 	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
 
