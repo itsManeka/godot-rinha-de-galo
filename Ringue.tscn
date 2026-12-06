@@ -137,7 +137,7 @@ one_way_collision_margin = 0.0
 
 [node name="RingueSprite" type="Sprite2D" parent="Ringue"]
 z_index = -1
-position = Vector2( 160, 87 )
+position = Vector2( 160, 88 )
 texture = ExtResource( 4 )
 
 [node name="Jogador" parent="." instance=ExtResource( 2 )]

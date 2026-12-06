@@ -97,10 +97,11 @@ env `GODOT_PATH`.
 E3; #16 (economia), E4; #19 (export binario perde offset do PainelGalo) e #20 (comparador de paridade), sem epic
 definido ainda.
 
-**Estado do E2 (2026-12-03):** entregues o ADR de orientacao e resolucao (0006), o esquema de toque (0007), a
-resolucao com escala inteira e safe area, os controles de toque da luta e a decisao visual (0010). Uma prova de 3D
-low-poly (ADR 0008/0009) foi feita e descartada pelo dono; `prova/` e `tools/blender/` saem do repo na feature da
-luta. Faltam, nesta ordem: luta com os galos da esteira, menus e HUD em pixel, build web privado, QA em celular.
+**Estado do E2 (2026-12-06):** entregues o ADR de orientacao e resolucao (0006), o esquema de toque (0007), a
+resolucao com escala inteira e safe area, os controles de toque da luta, a decisao visual (0010) e a luta com os
+galos 3D da esteira (ringue e plateia novos; `prova/` e `tools/blender/` da prova low-poly descartada, ADR 0008/0009,
+sairam do repo). Faltam, nesta ordem: menus e HUD em pixel, build web privado, QA em celular (inclui o FPS da luta
+em aparelho fraco).
 Rodadas de arte que o E2 espera: (1) as 8 racas que faltam, com retrato e icone das 12; (2) ringue padrao e plateia;
 (3) kit de interface, HUD, icones e as telas atuais. A luta depende de (1) e (2); os menus, de (1) e (3).
 A rodada (3) inclui a racao da loja e o movimento basico de interface (botao pressionado, entrada de tela).

@@ -1,8 +1,8 @@
 class_name FpsOverlay
 extends CanvasLayer
 
-## Overlay de FPS da luta no celular: um Label no canto superior esquerdo com os quadros por segundo atuais e o menor
-## valor desde o inicio. So existe em build debug (`montar_em` nao instancia em release) e nao captura toque
+## Overlay de FPS da luta no celular: um Label a esquerda, logo abaixo do painel de Apostas, com os quadros por
+## segundo atuais e o menor valor desde o inicio. So existe em build debug (`montar_em` nao instancia em release) e nao captura toque
 ## (`mouse_filter` ignorar), para nao atrapalhar os controles de toque da luta. Ao entrar na arvore liga a medicao da
 ## ponte (`GameState.medir_fps`); ao sair, desliga. O texto usa um medidor proprio, alimentado pelo mesmo `delta`,
 ## porque o medidor do `GameState` e privado.
@@ -14,6 +14,8 @@ const FONTE_TAMANHO: int = 10
 const FONTE_MINIMA: int = 8
 # Distancia do canto (px logicos): fora de notch/barra do navegador na ampliacao do celular
 const MARGEM: int = 8
+# Topo do texto (px logicos): abaixo do painel de Apostas (x 0-72, y 0-56, ADR 0006), que o overlay cobria
+const TOPO: int = 60
 
 var _label: Label = null
 var _medidor: FpsMedidor = FpsMedidor.new()
@@ -24,7 +26,7 @@ func _init() -> void:
 	_label = Label.new()
 	_label.name = "Texto"
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.position = Vector2(MARGEM, MARGEM)
+	_label.position = Vector2(MARGEM, TOPO)
 	_label.add_theme_font_size_override("font_size", FONTE_TAMANHO)
 	_label.text = texto_para(0, 0)
 	add_child(_label)
