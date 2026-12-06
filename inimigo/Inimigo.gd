@@ -43,6 +43,9 @@ var terminou : bool = false
 # Visual do galo (f685 T7): top_level, logo nao gira com o corpo (look_at) nem herda o scale da colisao.
 var visual: GaloVisual = null
 
+# Clipe de fim de luta (vazio = luta em curso)
+var _clipe_fim: String = ""
+
 ## Clipe do kit para cada estado da IA (ATACADO mostra idle: o hurt e do E3).
 static func clipe_do_estado(estado_ia: int) -> String:
 	match estado_ia:
@@ -90,7 +93,8 @@ func _atualizar_visual(delta: float) -> void:
 		return
 	visual.posicionar(global_position)
 	visual.girar(yaw_do_visual(rotation))
-	var clipe: String = clipe_do_estado(estado)
+	# Fim de luta: o clipe de fim substitui o mapa estado->clipe e toca ate o ultimo quadro
+	var clipe: String = clipe_do_estado(estado) if _clipe_fim == "" else _clipe_fim
 	visual.tocar(clipe)
 	var passo: float = delta
 	if clipe == "attack":
@@ -204,7 +208,7 @@ func _on_TimerAtacar_timeout() -> void:
 
 	estado = ATAQUE
 	animacao.play("ataque")
-	if visual != null:
+	if visual != null and _clipe_fim == "":
 		visual.tocar("attack")
 	jogador.recebeu_ataque()
 
@@ -238,3 +242,10 @@ func set_dentro_area_controle(dentro : bool) -> void:
 
 func set_terminou(b: bool) -> void:
 	terminou = b
+
+## Fim de luta (f685 T9): fixa o clipe de fim (`lose`, `powerup` ou `idle` no empate); o _process o mantem no lugar do
+## mapa estado->clipe e o visual segue avancando ate o ultimo quadro.
+func fim_de_luta(clipe: String) -> void:
+	_clipe_fim = clipe
+	if visual != null:
+		visual.tocar(clipe)

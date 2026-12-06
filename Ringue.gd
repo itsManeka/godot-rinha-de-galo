@@ -32,6 +32,11 @@ var rng: RandomNumberGenerator = null
 const PAUSA_LADO: float = 24.0
 const PAUSA_FOLGA: float = 4.0
 
+# Clipes do kit no fim da luta (f685 T9): quem saiu do ringue perde, o outro comemora; empate = os dois parados
+const CLIPE_DERROTA: String = "lose"
+const CLIPE_VITORIA: String = "powerup"
+const CLIPE_EMPATE: String = "idle"
+
 # Posicao do HUD no .tscn (sem safe area); o deslocamento e sempre calculado sobre ela, nunca acumulado
 var _base_tempo: Vector2 = Vector2.ZERO
 var _base_apostas: Vector2 = Vector2.ZERO
@@ -104,8 +109,12 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 
 		if area.get_parent() == jogador:
 			resultado_luta = Global.resultado.PERDEU
+			jogador.fim_de_luta(CLIPE_DERROTA)
+			inimigo.fim_de_luta(CLIPE_VITORIA)
 		else:
 			resultado_luta = Global.resultado.GANHOU
+			jogador.fim_de_luta(CLIPE_VITORIA)
+			inimigo.fim_de_luta(CLIPE_DERROTA)
 
 		label_fim.visible = true
 		timer_terminou.start(balanceamento.tempo_ko)
@@ -144,6 +153,8 @@ func _on_timeout() -> void:
 		jogador.set_terminou(terminou)
 		controles.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
+		jogador.fim_de_luta(CLIPE_EMPATE)
+		inimigo.fim_de_luta(CLIPE_EMPATE)
 		label_fim.visible = true
 		timer_terminou.start(balanceamento.tempo_ko)
 

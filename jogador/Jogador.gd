@@ -56,6 +56,8 @@ var inimigo: Inimigo = null
 
 # Clipe do kit em curso; o AnimationPlayer segue como relogio do ataque (0,5 s + ataque_finalizado).
 var _clipe: String = ""
+# Clipe de fim de luta (vazio = luta em curso)
+var _clipe_fim: String = ""
 
 func _ready() -> void:
 	dados_galo = Global.get_galo_selecionado()
@@ -92,6 +94,9 @@ func get_forca() -> int:
 
 func _physics_process(delta: float) -> void:
 	if terminou:
+		# Fim de luta: so o visual segue andando (o clipe de fim toca ate o ultimo quadro); fisica, movimento e IA param.
+		if _clipe_fim != "":
+			visual.avancar(delta)
 		return
 
 	if inimigo:
@@ -168,6 +173,12 @@ func _on_area_exited(_area: Area2D) -> void:
 
 func set_terminou(b: bool) -> void:
 	terminou = b
+
+## Fim de luta (f685 T9): fixa o clipe de fim (`lose`, `powerup` ou `idle` no empate). Depois de `terminou`, o visual
+## continua avancando e o clipe fica no ultimo quadro (os clipes fora de CLIPES_EM_LACO nao repetem).
+func fim_de_luta(clipe: String) -> void:
+	_clipe_fim = clipe
+	_tocar(clipe)
 
 func _tocar(clipe: String) -> void:
 	_clipe = clipe
