@@ -10,7 +10,9 @@ var VELOCIDADE_MAXIMA: int = 70
 var FRICCAO: float = Balanceamento.padrao().friccao
 var FREIO_AO_SER_ATACADO: float = Balanceamento.padrao().freio_ao_ser_atacado
 
-@onready var sprite: Sprite2D = $Sprite2D
+# Relogio do ataque (0,5 s + ataque_finalizado). O visual (GaloVisual) e o clipe `attack` seguem esse relogio.
+const DURACAO_ATAQUE: float = 0.5
+
 @onready var animacao: AnimationPlayer = $AnimationPlayer
 @onready var timer_atacar: Timer = $TimerAtacar
 @onready var timer_troca_estado: Timer = $TimerTrocaEstado
@@ -38,18 +40,62 @@ var dentro_da_area: bool = true
 
 var terminou : bool = false
 
+# Visual do galo (f685 T7): top_level, logo nao gira com o corpo (look_at) nem herda o scale da colisao.
+var visual: GaloVisual = null
+
+## Clipe do kit para cada estado da IA (ATACADO mostra idle: o hurt e do E3).
+static func clipe_do_estado(estado_ia: int) -> String:
+	match estado_ia:
+		ATAQUE:
+			return "attack"
+		BUSCAR, PERAMBULAR:
+			return "walk"
+	return "idle"
+
+## Yaw do kit (graus, 0 = frente para a camera, 90 = direita) a partir da rotacao do corpo no plano (0 = direita).
+static func yaw_do_visual(rotacao: float) -> float:
+	return fposmod(90.0 - rad_to_deg(rotacao), 360.0)
+
+## Fator de tempo do clipe `attack`: o kit e esticado/encolhido para caber na janela de 0,5 s do relogio do jogo.
+static func escala_tempo_ataque(duracao_clipe: float) -> float:
+	if duracao_clipe <= 0.0:
+		return 1.0
+	return duracao_clipe / DURACAO_ATAQUE
+
 func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		dados_galo = Global.get_galo_inimigo()
 	else:
 		dados_galo = GaloManager.get_galo_aleatorio_normal()
 
-	sprite.texture = dados_galo.get_sprite()
+	# O scale do corpo continua so para a colisao (mesmo tamanho efetivo do HEAD); o visual e top_level e nao o herda.
 	scale.x = dados_galo.get_tamanho()
 	scale.y = dados_galo.get_tamanho()
 	VELOCIDADE_MAXIMA = dados_galo.get_velocidade_maxima()
 	forca = dados_galo.get_forca()
 	resistencia = dados_galo.get_resistencia()
+
+	visual = GaloVisual.new()
+	visual.top_level = true
+	visual.configurar(dados_galo)
+	add_child(visual)
+	_atualizar_visual(0.0)
+
+# So desenho: posicao projetada, yaw e clipe. Nao toca a fisica nem o RNG.
+func _process(delta: float) -> void:
+	_atualizar_visual(delta)
+
+func _atualizar_visual(delta: float) -> void:
+	if visual == null:
+		return
+	visual.posicionar(global_position)
+	visual.girar(yaw_do_visual(rotation))
+	var clipe: String = clipe_do_estado(estado)
+	visual.tocar(clipe)
+	var passo: float = delta
+	if clipe == "attack":
+		passo = delta * escala_tempo_ataque(visual.duracao("attack"))
+	visual.avancar(passo)
 
 func inicia(_ringue : Ringue) -> void:
 	ringue = _ringue
@@ -158,6 +204,8 @@ func _on_TimerAtacar_timeout() -> void:
 
 	estado = ATAQUE
 	animacao.play("ataque")
+	if visual != null:
+		visual.tocar("attack")
 	jogador.recebeu_ataque()
 
 func _on_TimerTrocaEstado_timeout() -> void:

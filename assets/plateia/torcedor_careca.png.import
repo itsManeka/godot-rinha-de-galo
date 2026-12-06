@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gxviww6gi0j0"
-path="res://.godot/imported/ring.png-ab0d914e767d5a0c911e3ddc53c0eec7.ctex"
+uid="uid://dq211k4dvn2kn"
+path="res://.godot/imported/torcedor_careca.png-a9e45c648079f9f49fd2fd8994fde170.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ring.png"
-dest_files=["res://.godot/imported/ring.png-ab0d914e767d5a0c911e3ddc53c0eec7.ctex"]
+source_file="res://assets/plateia/torcedor_careca.png"
+dest_files=["res://.godot/imported/torcedor_careca.png-a9e45c648079f9f49fd2fd8994fde170.ctex"]
 
 [params]
 

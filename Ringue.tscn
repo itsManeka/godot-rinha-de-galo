@@ -1,14 +1,17 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource path="res://inimigo/Inimigo.tscn" type="PackedScene" id=1]
 [ext_resource path="res://jogador/Jogador.tscn" type="PackedScene" id=2]
 [ext_resource path="res://Ringue.gd" type="Script" id=3]
-[ext_resource path="res://assets/ring.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/chao.png" type="Texture2D" id=5]
-[ext_resource path="res://assets/character.png" type="Texture2D" id=6]
+[ext_resource path="res://assets/ringue/ringue_padrao.png" type="Texture2D" id=4]
+[ext_resource path="res://assets/ringue/chao_ringue.png" type="Texture2D" id=5]
+[ext_resource path="res://assets/plateia/torcedor_bone.png" type="Texture2D" id=6]
 [ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=7]
 [ext_resource path="res://menus/Apostas.tscn" type="PackedScene" id=8]
 [ext_resource path="res://toque/ControlesToque.tscn" type="PackedScene" id=9]
+[ext_resource path="res://assets/plateia/torcedor_careca.png" type="Texture2D" id=10]
+[ext_resource path="res://assets/plateia/torcedor_chapeu.png" type="Texture2D" id=11]
+[ext_resource path="res://assets/plateia/torcedor_palha.png" type="Texture2D" id=12]
 
 [sub_resource type="CircleShape2D" id=1]
 radius = 80.0
@@ -17,9 +20,11 @@ radius = 80.0
 radius = 64.0
 
 [node name="Ringue" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource( 3 )
 
 [node name="Chao" type="Sprite2D" parent="."]
+z_index = -2
 texture_repeat = 2
 texture = ExtResource( 5 )
 centered = false
@@ -30,97 +35,96 @@ region_rect = Rect2( 0, 0, 320, 180 )
 
 [node name="Pessoa0" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 72, 152 )
-rotation = 4.33016
-scale = Vector2( 2, 2 )
 texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 1
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 288, 96, 96 )
 
 [node name="Pessoa1" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 40, 32 )
-rotation = -1.06116
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
+texture = ExtResource( 10 )
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 96, 96, 96 )
 
 [node name="Pessoa2" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 96, 0 )
-rotation = -0.164061
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 2
+position = Vector2( 96, 16 )
+texture = ExtResource( 11 )
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 96, 96, 96 )
 
 [node name="Pessoa3" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 16, 136 )
-rotation = 4.41568
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 1
+texture = ExtResource( 12 )
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 192, 96, 96 )
 
 [node name="Pessoa4" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 304, 180 )
-rotation = 1.95826
-scale = Vector2( 2, 2 )
+position = Vector2( 304, 176 )
 texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
+centered = false
+offset = Vector2( -48, -64 )
+flip_h = true
+region_enabled = true
+region_rect = Rect2( 0, 288, 96, 96 )
 
 [node name="Pessoa5" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 296, 32 )
-rotation = 0.97913
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 2
+position = Vector2( 304, 120 )
+texture = ExtResource( 10 )
+centered = false
+offset = Vector2( -48, -64 )
+flip_h = true
+region_enabled = true
+region_rect = Rect2( 0, 192, 96, 96 )
 
 [node name="Pessoa6" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 264, 144 )
-rotation = -3.99855
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 1
+texture = ExtResource( 11 )
+centered = false
+offset = Vector2( -48, -64 )
+flip_h = true
+region_enabled = true
+region_rect = Rect2( 0, 288, 96, 96 )
 
 [node name="Pessoa7" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 216, 176 )
-rotation = 2.6145
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
+texture = ExtResource( 12 )
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 384, 96, 96 )
 
 [node name="Pessoa8" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 48, 88 )
-rotation = -1.54985
-scale = Vector2( 2, 2 )
 texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
+centered = false
+offset = Vector2( -48, -64 )
+region_enabled = true
+region_rect = Rect2( 0, 192, 96, 96 )
 
 [node name="Pessoa9" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 272, 88 )
-rotation = 1.52891
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
-frame = 2
+texture = ExtResource( 10 )
+centered = false
+offset = Vector2( -48, -64 )
+flip_h = true
+region_enabled = true
+region_rect = Rect2( 0, 192, 96, 96 )
 
 [node name="Pessoa10" type="Sprite2D" parent="Pessoas"]
 position = Vector2( 248, 24 )
-rotation = 0.652753
-scale = Vector2( 2, 2 )
-texture = ExtResource( 6 )
-vframes = 2
-hframes = 2
+texture = ExtResource( 11 )
+centered = false
+offset = Vector2( -48, -64 )
+flip_h = true
+region_enabled = true
+region_rect = Rect2( 0, 96, 96, 96 )
 
 [node name="Ringue" type="Area2D" parent="."]
 collision_mask = 192
@@ -132,7 +136,8 @@ shape = SubResource( 1 )
 one_way_collision_margin = 0.0
 
 [node name="RingueSprite" type="Sprite2D" parent="Ringue"]
-position = Vector2( 160, 88 )
+z_index = -1
+position = Vector2( 160, 87 )
 texture = ExtResource( 4 )
 
 [node name="Jogador" parent="." instance=ExtResource( 2 )]
@@ -150,8 +155,10 @@ position = Vector2( 160, 88 )
 shape = SubResource( 2 )
 
 [node name="ControlesToque" parent="." instance=ExtResource( 9 )]
+z_index = 10
 
 [node name="Tempo" type="Label" parent="."]
+z_index = 10
 offset_left = 280.0
 offset_right = 310.0
 offset_bottom = 42.0
@@ -162,6 +169,7 @@ theme_override_font_sizes/font_size = 50
 text = "60"
 [node name="Fim" type="Label" parent="."]
 visible = false
+z_index = 10
 offset_left = 136.0
 offset_top = 64.0
 offset_right = 178.0
@@ -175,6 +183,7 @@ text = "K.O!"
 autostart = true
 
 [node name="Apostas" parent="." instance=ExtResource( 8 )]
+z_index = 10
 
 [node name="TimerAposta" type="Timer" parent="."]
 wait_time = 2.0

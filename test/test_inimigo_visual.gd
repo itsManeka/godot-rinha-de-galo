@@ -1,0 +1,350 @@
+extends GutTest
+## Inimigo usa GaloVisual (f685 T7). O corpo segue no plano (fisica e colisao do HEAD); o visual e top_level, sem scale e
+## sem rotacao. Sem GPU (GUT headless) o quadro nao e montado; o mapa estado->clipe e o tempo do ataque usam um quadro
+## espiao injetado.
+
+const CENA_INIMIGO: String = "res://inimigo/Inimigo.tscn"
+const PASTA_GALOS: String = "res://dados/galos/"
+const GALO_RHODE: String = "res://dados/galos/rhode_island_red.tres"
+const GALO_PLYMOUTH: String = "res://dados/galos/plymouth_rock.tres"
+const MODELO_PADRAO: String = "res://assets/modelos/asil/asil.glb"
+const DELTA: float = 1.0 / 60.0
+const TOL: float = 0.001
+
+## IA com seed 42 (mesmos checkpoints da T1/C259): a cada 20 ticks [estado, destino.x, destino.y, pos.x, pos.y].
+const IA_SEED: int = 42
+const IA_CHECKPOINTS: Array = [
+	[2, 0.0, 0.0, 120.0, 88.0],
+	[4, 51.24462890625, 112.213966369629, 99.4326019287109, 95.2433547973633],
+	[3, 51.24462890625, 112.213966369629, 101.195083618164, 98.3994903564453],
+	[3, 51.24462890625, 112.213966369629, 129.37272644043, 95.4337005615234],
+	[3, 51.24462890625, 112.213966369629, 157.550521850586, 92.4679183959961],
+	[3, 51.24462890625, 112.213966369629, 180.64372253418, 90.0465240478516],
+	[4, 211.691436767578, 54.1778945922852, 192.376022338867, 71.0340957641602],
+	[4, 122.905044555664, 55.278621673584, 186.02326965332, 60.8177070617676],
+	[3, 122.905044555664, 55.278621673584, 183.471969604492, 71.7651672363281],
+	[3, 122.905044555664, 55.278621673584, 197.080673217773, 73.3819351196289],
+	[3, 122.905044555664, 55.278621673584, 197.323303222656, 73.3650970458984],
+	[4, 235.787612915039, 29.2342681884766, 211.463241577148, 66.4328765869141],
+]
+
+## Sorteio da raca (C283): racas sorteadas por `get_galo_aleatorio_normal` com seed 1234, 8 chamadas seguidas (medido no GaloManager, que a T7 nao altera).
+const RACA_SEED: int = 1234
+const RACAS_SORTEADAS: Array[String] = [
+	"Brahma", "American Game", "Shamo", "Plymouth Rock", "Plymouth Rock", "Asil", "American Game", "Índio Gigante"
+]
+
+
+class Ticker:
+	extends Node
+	signal concluido
+	var passo: Callable = Callable()
+	var restantes: int = 0
+
+	func _physics_process(_delta: float) -> void:
+		if restantes <= 0:
+			return
+		passo.call()
+		restantes -= 1
+		if restantes == 0:
+			concluido.emit.call_deferred()
+
+
+class EspiaoModelo extends Modelo3D:
+	var duracoes: Dictionary = {}
+
+	func duracao(clipe: String) -> float:
+		return float(duracoes.get(clipe, 0.0))
+
+
+class EspiaoQuadro extends QuadroLinhas:
+	var clipes: Array[String] = []
+	var tempos: Array[float] = []
+	var giros: Array[float] = []
+
+	func girar(yaw_graus: float) -> void:
+		giros.append(yaw_graus)
+
+	func tocar(clipe: String, tempo: float) -> bool:
+		clipes.append(clipe)
+		tempos.append(tempo)
+		return true
+
+
+var _ticker: Ticker = null
+
+
+func before_each() -> void:
+	Global.set_galo_selecionado(load(GALO_RHODE) as Galo)
+	Global.set_galo_inimigo(load(GALO_PLYMOUTH) as Galo)
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	_ticker = add_child_autofree(Ticker.new()) as Ticker
+
+
+func after_each() -> void:
+	Global.set_galo_selecionado(null)
+	Global.set_galo_inimigo(null)
+	Global.set_tipo_luta_iniciado(null)
+	randomize()
+
+
+func _tres_do_disco() -> Array[String]:
+	var tres: Array[String] = []
+	for arquivo: String in DirAccess.get_files_at(PASTA_GALOS):
+		if arquivo.ends_with(".tres"):
+			tres.append(PASTA_GALOS + arquivo)
+	return tres
+
+
+func _inimigo() -> Inimigo:
+	var e: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
+	e.set_physics_process(false)
+	e.set_process(false)
+	return e
+
+
+func _rodar(ticks: int, passo: Callable) -> void:
+	_ticker.passo = passo
+	_ticker.restantes = ticks
+	await _ticker.concluido
+	await get_tree().process_frame
+
+
+func _parar_timers(e: Inimigo) -> void:
+	e.timer_atacar.stop()
+	e.timer_troca_estado.stop()
+	e.timer_perambular.stop()
+
+
+func _com_espiao(e: Inimigo, duracoes: Dictionary) -> EspiaoQuadro:
+	var espiao: EspiaoQuadro = EspiaoQuadro.new()
+	var cor: EspiaoModelo = EspiaoModelo.new()
+	cor.duracoes = duracoes
+	espiao.add_child(cor)
+	espiao.cor = cor
+	e.visual.injetar_quadro(espiao)
+	return espiao
+
+
+func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
+	var tres: Array[String] = _tres_do_disco()
+	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
+	var posicao: Vector2 = Vector2(57.0, 33.0)
+	for caminho: String in tres:
+		var galo: Galo = load(caminho) as Galo
+		Global.set_galo_inimigo(galo)
+		var e: Inimigo = _inimigo()
+		e.global_position = posicao
+		var t: float = galo.get_tamanho()
+		# Calculo antigo: a colisao e a forma local do .tscn vezes o tamanho da raca, ao redor da posicao do corpo.
+		var corpo: CollisionShape2D = e.get_node("Corpo") as CollisionShape2D
+		var area: CollisionShape2D = e.get_node("AreaColisao/Shape") as CollisionShape2D
+		var limite: CollisionShape2D = e.get_node("AreaLimite/Shape") as CollisionShape2D
+		assert_almost_eq(corpo.global_transform.get_scale().x, t, TOL, "%s: escala x efetiva do Corpo = tamanho" % caminho)
+		assert_almost_eq(corpo.global_transform.get_scale().y, t, TOL, "%s: escala y efetiva do Corpo = tamanho" % caminho)
+		assert_almost_eq(corpo.global_position.x, posicao.x, TOL, "%s: Corpo na posicao do plano" % caminho)
+		assert_almost_eq(area.global_position.x, posicao.x + 10.0 * t, TOL, "%s: AreaColisao a 10 * tamanho do corpo (x)" % caminho)
+		assert_almost_eq(area.global_position.y, posicao.y, TOL, "%s: AreaColisao a 10 * tamanho do corpo (y)" % caminho)
+		assert_almost_eq(limite.global_position.x, posicao.x - 6.0 * t, TOL, "%s: AreaLimite a -6 * tamanho do corpo" % caminho)
+		assert_almost_eq(area.global_transform.get_scale().x, t, TOL, "%s: escala efetiva da AreaColisao = tamanho" % caminho)
+		assert_almost_eq(limite.global_transform.get_scale().x, t, TOL, "%s: escala efetiva da AreaLimite = tamanho" % caminho)
+		assert_almost_eq(corpo.global_transform.get_rotation(), 1.5708, TOL, "%s: Corpo deitado como no HEAD" % caminho)
+		var capsula: CapsuleShape2D = corpo.shape as CapsuleShape2D
+		assert_eq(capsula.radius, 7.0, "%s: raio do Corpo no .tscn" % caminho)
+		assert_eq(capsula.height, 26.0, "%s: altura do Corpo no .tscn" % caminho)
+		assert_eq((area.shape as CapsuleShape2D).height, 14.0, "%s: altura da AreaColisao no .tscn" % caminho)
+		assert_eq((limite.shape as CircleShape2D).radius, 7.0, "%s: raio da AreaLimite no .tscn" % caminho)
+		# O visual nao herda scale nem rotacao do corpo.
+		assert_eq(e.visual.global_transform.get_scale(), Vector2.ONE, "%s: visual sem scale efetivo" % caminho)
+		assert_eq(e.visual.scale, Vector2.ONE, "%s: scale do no visual = ONE" % caminho)
+		assert_eq(e.visual.sprite.scale, Vector2.ONE, "%s: scale do Sprite2D = ONE" % caminho)
+		assert_eq(e.visual.global_transform.get_rotation(), 0.0, "%s: visual sem rotacao efetiva" % caminho)
+
+
+func test_C281_visual_nao_gira_com_o_corpo_e_fica_na_posicao_projetada() -> void:
+	var e: Inimigo = _inimigo()
+	e.global_position = Vector2(200.0, 40.0)
+	e.rotation = 1.0
+	e._process(DELTA)
+	assert_eq(e.visual.global_transform.get_rotation(), 0.0, "corpo girado e visual parado")
+	assert_eq(e.visual.sprite.rotation, 0.0, "Sprite2D sem rotacao")
+	assert_eq(e.global_position, Vector2(200.0, 40.0), "corpo continua no plano (nao vai para a tela)")
+	var ponto: Vector2 = ProjecaoChao.plano_para_tela(e.global_position)
+	var apoio: Vector2 = e.visual.apoio()
+	assert_eq(e.visual.sprite.position, (ponto - apoio).round(), "Sprite2D na posicao projetada, arredondado")
+	assert_eq(e.visual.z_index, roundi(ponto.y), "profundidade = y projetado")
+
+
+func test_C282_mapa_estado_clipe_do_inimigo() -> void:
+	assert_eq(Inimigo.clipe_do_estado(Inimigo.PARADO), "idle", "PARADO = idle")
+	assert_eq(Inimigo.clipe_do_estado(Inimigo.BUSCAR), "walk", "BUSCAR = walk")
+	assert_eq(Inimigo.clipe_do_estado(Inimigo.PERAMBULAR), "walk", "PERAMBULAR = walk")
+	assert_eq(Inimigo.clipe_do_estado(Inimigo.ATAQUE), "attack", "ATAQUE = attack")
+	assert_eq(Inimigo.clipe_do_estado(Inimigo.ATACADO), "idle", "ATACADO = idle")
+
+
+func test_C282_o_visual_toca_o_clipe_do_estado_em_cada_quadro() -> void:
+	var e: Inimigo = _inimigo()
+	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "walk": 0.8, "attack": 0.5})
+	var esperado: Dictionary = {
+		Inimigo.PARADO: "idle",
+		Inimigo.BUSCAR: "walk",
+		Inimigo.PERAMBULAR: "walk",
+		Inimigo.ATAQUE: "attack",
+		Inimigo.ATACADO: "idle",
+	}
+	for estado_ia: int in esperado:
+		e.estado = estado_ia
+		e._process(DELTA)
+		assert_eq(e.visual.clipe_atual, esperado[estado_ia], "estado %d toca o clipe %s" % [estado_ia, esperado[estado_ia]])
+		assert_eq(espiao.clipes.back(), esperado[estado_ia], "estado %d: o quadro recebe o clipe %s" % [estado_ia, esperado[estado_ia]])
+
+
+func test_C282_clipe_attack_cabe_na_janela_de_meio_segundo_do_relogio() -> void:
+	var e: Inimigo = _inimigo()
+	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "attack": 1.0})
+	e.estado = Inimigo.ATAQUE
+	e._process(0.0)
+	espiao.tempos.clear()
+	e._process(0.25)
+	assert_almost_eq(espiao.tempos.back(), 0.5, 0.01, "0,25 s de relogio = meio clipe de 1,0 s")
+	e._process(0.25)
+	assert_almost_eq(espiao.tempos.back(), 0.999, 0.01, "0,5 s de relogio = clipe de 1,0 s inteiro (ultimo quadro)")
+	assert_almost_eq(Inimigo.escala_tempo_ataque(0.0), 1.0, TOL, "sem duracao do kit (headless) o tempo nao muda")
+	assert_almost_eq(Inimigo.escala_tempo_ataque(0.25), 0.5, TOL, "clipe de 0,25 s e esticado para 0,5 s")
+
+
+func test_C282_ataque_finalizado_a_meio_segundo_de_relogio() -> void:
+	var e: Inimigo = _inimigo()
+	_parar_timers(e)
+	e.dentro_da_area = true
+	var anim: Animation = e.animacao.get_animation("ataque")
+	assert_eq(anim.length, 0.5, "animacao de ataque dura 0,5 s")
+	var faixa: int = -1
+	for i: int in range(anim.get_track_count()):
+		if anim.track_get_type(i) == Animation.TYPE_METHOD:
+			faixa = i
+	assert_ne(faixa, -1, "faixa de metodo presente")
+	assert_eq(anim.track_get_key_time(faixa, 0), 0.5, "chamada a 0,5 s")
+	assert_eq(anim.method_track_get_name(faixa, 0), &"ataque_finalizado", "chama ataque_finalizado")
+	e.estado = Inimigo.ATAQUE
+	e.animacao.play("ataque")
+	e.animacao.advance(0.4)
+	await get_tree().process_frame
+	assert_eq(e.estado, Inimigo.ATAQUE, "aos 0,4 s ainda em ataque")
+	e.animacao.advance(0.2)
+	await get_tree().process_frame
+	assert_ne(e.estado, Inimigo.ATAQUE, "passados 0,5 s o ataque terminou")
+	_parar_timers(e)
+
+
+func test_C282_sair_do_ataque_antes_de_0_5_s_cancela_o_ataque_finalizado_pendente() -> void:
+	var e: Inimigo = _inimigo()
+	_parar_timers(e)
+	var j: Jogador = add_child_autofree((load("res://jogador/Jogador.tscn") as PackedScene).instantiate()) as Jogador
+	j.set_physics_process(false)
+	j.global_position = Vector2(300.0, 88.0)
+	j.terminou = true
+	e.jogador = j
+	e.dentro_da_area = true
+	e.global_position = Vector2(120.0, 88.0)
+	seed(77)
+	var esperado: int = randi()
+	seed(77)
+	e.estado = Inimigo.ATAQUE
+	e.animacao.play("ataque")
+	e.animacao.advance(0.2)
+	e.estado = Inimigo.PARADO
+	e._physics_process(DELTA)
+	e.animacao.advance(0.5)
+	await get_tree().process_frame
+	assert_eq(e.estado, Inimigo.PARADO, "ataque cancelado: nenhum ataque_finalizado tardio troca o estado")
+	assert_eq(randi(), esperado, "ataque cancelado: nenhum sorteio extra de estado")
+	_parar_timers(e)
+
+
+func test_C282_segundo_ataque_reinicia_o_relogio_e_finaliza_de_novo() -> void:
+	var e: Inimigo = _inimigo()
+	_parar_timers(e)
+	e.dentro_da_area = true
+	for volta: int in range(2):
+		e.estado = Inimigo.ATAQUE
+		e.animacao.play("ataque")
+		e.animacao.advance(0.6)
+		await get_tree().process_frame
+		assert_ne(e.estado, Inimigo.ATAQUE, "ataque %d terminou a 0,5 s" % (volta + 1))
+		_parar_timers(e)
+		e.animacao.play("parado")
+		e.animacao.advance(0.05)
+
+
+func test_C282_yaw_deriva_do_angulo_do_look_at_nos_quatro_lados() -> void:
+	assert_almost_eq(Inimigo.yaw_do_visual(0.0), 90.0, TOL, "adversario a direita (E) = 90")
+	assert_almost_eq(wrapf(Inimigo.yaw_do_visual(PI / 2.0), -180.0, 180.0), 0.0, TOL, "adversario abaixo (S) = 0")
+	assert_almost_eq(Inimigo.yaw_do_visual(PI), 270.0, TOL, "adversario a esquerda (O) = 270")
+	assert_almost_eq(Inimigo.yaw_do_visual(-PI / 2.0), 180.0, TOL, "adversario acima (N) = 180")
+	var e: Inimigo = _inimigo()
+	var espiao: EspiaoQuadro = _com_espiao(e, {"idle": 1.0, "walk": 1.0})
+	e.rotation = PI / 2.0
+	e._process(DELTA)
+	assert_almost_eq(wrapf(espiao.giros.back(), -180.0, 180.0), 0.0, TOL, "o yaw do quadro deriva da rotacao do corpo (S = 0)")
+	e.rotation = PI
+	e._process(DELTA)
+	assert_almost_eq(espiao.giros.back(), 270.0, TOL, "o yaw do quadro deriva da rotacao do corpo (O = 270)")
+
+
+func test_C280_ia_com_seed_com_visual_ligado_mantem_estados_destinos_e_posicoes() -> void:
+	var e: Inimigo = _inimigo()
+	assert_not_null(e.visual, "visual ligado")
+	var j: Jogador = add_child_autofree((load("res://jogador/Jogador.tscn") as PackedScene).instantiate()) as Jogador
+	j.set_physics_process(false)
+	j.inimigo = e
+	e.jogador = j
+	j.terminou = true
+	j.global_position = Vector2(200.0, 88.0)
+	e.global_position = Vector2(120.0, 88.0)
+	e.dentro_da_area = true
+	seed(IA_SEED)
+	e.troca_estado([Inimigo.BUSCAR, Inimigo.PARADO, Inimigo.PERAMBULAR])
+	var registro: Array = []
+	var contador: Array[int] = [0]
+	await _rodar(240, func() -> void:
+		_parar_timers(e)
+		e._physics_process(DELTA)
+		e._process(DELTA)
+		var i: int = contador[0]
+		contador[0] = i + 1
+		if i % 20 == 19:
+			registro.append([e.estado, e.destino_perambular.x, e.destino_perambular.y, e.global_position.x, e.global_position.y])
+			e._on_TimerTrocaEstado_timeout()
+	)
+	assert_eq(registro.size(), IA_CHECKPOINTS.size(), "mesmo numero de checkpoints")
+	for k: int in range(mini(registro.size(), IA_CHECKPOINTS.size())):
+		var obtido: Array = registro[k]
+		var esperado: Array = IA_CHECKPOINTS[k]
+		assert_eq(obtido[0], esperado[0], "estado no checkpoint %d" % k)
+		for c: int in range(1, 5):
+			assert_almost_eq(float(obtido[c]), float(esperado[c]), TOL, "campo %d do checkpoint %d" % [c, k])
+	var ponto: Vector2 = ProjecaoChao.plano_para_tela(e.global_position)
+	assert_eq(e.visual.sprite.position, (ponto - e.visual.apoio()).round(), "visual acompanhou o corpo ate o fim")
+	assert_true(Inimigo.chegou_ao_destino(Vector2.ZERO, Vector2(1.0, 0.0), 2.0), "chegou_ao_destino: abaixo do limiar chega")
+	assert_false(Inimigo.chegou_ao_destino(Vector2.ZERO, Vector2(2.0, 0.0), 2.0), "chegou_ao_destino: no limiar exato nao chega")
+
+
+func test_C283_sorteio_da_raca_consome_o_rng_na_mesma_ordem_do_head() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	seed(RACA_SEED)
+	var direto: Array[String] = []
+	for i: int in range(8):
+		direto.append(GaloManager.get_galo_aleatorio_normal().get_raca())
+	var depois_direto: int = randi()
+	seed(RACA_SEED)
+	var pelo_inimigo: Array[String] = []
+	for i: int in range(8):
+		var e: Inimigo = _inimigo()
+		pelo_inimigo.append(e.dados_galo.get_raca())
+	var depois_inimigo: int = randi()
+	gut.p("MED racas %s" % str(direto))
+	assert_eq(pelo_inimigo, direto, "Inimigo sorteia a raca como uma chamada direta, na mesma ordem")
+	assert_eq(depois_inimigo, depois_direto, "o visual nao consome RNG: proximo randi() igual")
+	assert_eq(pelo_inimigo, RACAS_SORTEADAS, "sequencia de racas do HEAD com seed %d" % RACA_SEED)

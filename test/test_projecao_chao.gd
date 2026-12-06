@@ -39,6 +39,14 @@ func test_angulo_da_constante_e_50_graus() -> void:
 	assert_almost_eq(ProjecaoChao.ANGULO_CAMERA_GRAUS, 50.0, TOL, "ponto de partida do angulo da camera")
 
 
+func test_constante_igual_ao_pitch_deg_da_arte_do_ringue() -> void:
+	var dados: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ringue/ringue_padrao.json"))
+	assert_true(dados is Dictionary, "ringue_padrao.json legivel")
+	var kiln: Dictionary = (dados as Dictionary).get("spritekiln", {}) as Dictionary
+	var camera: Dictionary = kiln.get("camera", {}) as Dictionary
+	assert_almost_eq(float(camera.get("pitch_deg", -1.0)), ProjecaoChao.ANGULO_CAMERA_GRAUS, TOL, "pitch_deg da arte == ANGULO_CAMERA_GRAUS")
+
+
 func test_constante_unica_no_jogo() -> void:
 	var arquivos: Array[String] = []
 	_arquivos_gd("res://", arquivos)

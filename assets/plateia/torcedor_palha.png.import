@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jwlbxyloyd84"
-path="res://.godot/imported/character.png-7d161e056639ffa8fae932e906cc0673.ctex"
+uid="uid://cmfjup72thefa"
+path="res://.godot/imported/torcedor_palha.png-57cda34caaa6792d37aaea087ba64290.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/character.png"
-dest_files=["res://.godot/imported/character.png-7d161e056639ffa8fae932e906cc0673.ctex"]
+source_file="res://assets/plateia/torcedor_palha.png"
+dest_files=["res://.godot/imported/torcedor_palha.png-57cda34caaa6792d37aaea087ba64290.ctex"]
 
 [params]
 
