@@ -32,6 +32,16 @@ var rng: RandomNumberGenerator = null
 const PAUSA_LADO: float = 24.0
 const PAUSA_FOLGA: float = 4.0
 
+# Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
+# oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
+const CENA_INICIO: String = "res://menus/MenuIniciar.tscn"
+const PAUSA_CAMADA: int = 20
+const PAUSA_BOTAO_LARGURA: float = 96.0
+const PAUSA_BOTAO_Y: float = 64.0
+const PAUSA_COR_BOTAO: Color = Color(0.85, 0.85, 0.85)
+const PAUSA_COR_GLIFO: Color = Color(0.1, 0.1, 0.1)
+const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
+
 # Clipes do kit no fim da luta (f685 T9): quem saiu do ringue perde, o outro comemora; empate = os dois parados
 const CLIPE_DERROTA: String = "lose"
 const CLIPE_VITORIA: String = "powerup"
@@ -42,6 +52,13 @@ var _base_tempo: Vector2 = Vector2.ZERO
 var _base_apostas: Vector2 = Vector2.ZERO
 var _insets: Dictionary = SafeArea.zerados()
 
+# Pausa: nos montados por codigo no _ready. `trocar_cena` e injetavel (teste); vazio, vale `_trocar_cena`.
+var botao_pausa: Panel = null
+var overlay_pausa: Control = null
+var botao_retomar: Button = null
+var botao_inicio: Button = null
+var trocar_cena: Callable = Callable()
+
 func _ready() -> void:
 	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
 	# quem tem o pe mais abaixo na tela desenha por cima. O Sprite2D do torcedor tem o pe em `position`. O HUD fica em
@@ -51,6 +68,9 @@ func _ready() -> void:
 			(pessoa as Node2D).z_index = roundi((pessoa as Node2D).position.y)
 	_base_tempo = label_tempo.position
 	_base_apostas = aposta.position
+	if not trocar_cena.is_valid():
+		trocar_cena = _trocar_cena
+	_montar_pausa()
 	GameState.safe_area_mudou.connect(aplicar_safe_area)
 	# Opcoes salvas (modo do stick e canhoto): antes do 1o layout, que parte do canhoto dos controles
 	var opcoes: Dictionary = SaveUsuario.le_opcoes(Dados.caminho_save)
@@ -95,6 +115,104 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 	label_tempo.position = _base_tempo + Vector2(-dir, topo)
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior
 	controles.aplicar_layout(insets, controles.canhoto)
+	if botao_pausa != null:
+		var regiao: Rect2 = regiao_pausa()
+		botao_pausa.position = regiao.position
+		botao_pausa.size = regiao.size
+
+# Monta o botao de pausa (forma plana semitransparente, como stick e ataque) e o overlay Retomar/Inicio. A camada fica
+# em PROCESS_MODE_ALWAYS: a luta pausa, o overlay segue vivo. O botao so aparece quando os controles de toque aparecem.
+func _montar_pausa() -> void:
+	var camada: CanvasLayer = CanvasLayer.new()
+	camada.name = "HudPausa"
+	camada.layer = PAUSA_CAMADA
+	camada.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(camada)
+
+	overlay_pausa = Control.new()
+	overlay_pausa.name = "OverlayPausa"
+	overlay_pausa.size = ControlesToqueConfig.LOGICO
+	overlay_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay_pausa.visible = false
+	camada.add_child(overlay_pausa)
+	var veu: ColorRect = ColorRect.new()
+	veu.color = PAUSA_COR_VEU
+	veu.size = ControlesToqueConfig.LOGICO
+	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_pausa.add_child(veu)
+	var x: float = (ControlesToqueConfig.LOGICO.x - PAUSA_BOTAO_LARGURA) / 2.0
+	botao_retomar = _botao_overlay("Retomar", Vector2(x, PAUSA_BOTAO_Y))
+	botao_retomar.pressed.connect(retomar)
+	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
+	var y_inicio: float = botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO
+	botao_inicio = _botao_overlay("Início", Vector2(x, y_inicio))
+	botao_inicio.pressed.connect(ir_para_inicio)
+
+	botao_pausa = Panel.new()
+	botao_pausa.name = "BotaoPausa"
+	botao_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
+	botao_pausa.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.OPACIDADE_PADRAO)
+	var fundo: StyleBoxFlat = StyleBoxFlat.new()
+	fundo.bg_color = PAUSA_COR_BOTAO
+	botao_pausa.add_theme_stylebox_override("panel", fundo)
+	for deslocamento: float in [8.0, 14.0]:
+		var barra: ColorRect = ColorRect.new()
+		barra.color = PAUSA_COR_GLIFO
+		barra.position = Vector2(deslocamento, 6.0)
+		barra.size = Vector2(3.0, 12.0)
+		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		botao_pausa.add_child(barra)
+	botao_pausa.gui_input.connect(_ao_tocar_pausa)
+	camada.add_child(botao_pausa)
+	controles.visibility_changed.connect(_sincronizar_botao_pausa)
+	_sincronizar_botao_pausa()
+
+func _botao_overlay(texto: String, posicao: Vector2) -> Button:
+	var botao: Button = Button.new()
+	botao.text = texto
+	botao.focus_mode = Control.FOCUS_NONE
+	botao.position = posicao
+	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.ALVO)
+	overlay_pausa.add_child(botao)
+	return botao
+
+func _sincronizar_botao_pausa() -> void:
+	botao_pausa.visible = controles.visible
+
+# So o toque (ScreenTouch pressionado) alterna a pausa: o mouse emulado do toque chegaria como segundo evento.
+func _ao_tocar_pausa(evento: InputEvent) -> void:
+	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
+		alternar_pausa()
+
+func alternar_pausa() -> void:
+	if get_tree().paused:
+		retomar()
+	else:
+		pausar()
+
+# Pausar solta as acoes de toque pelo NOTIFICATION_PAUSED do ControlesToque. Luta terminada nao pausa.
+func pausar() -> void:
+	if terminou:
+		return
+	get_tree().paused = true
+	overlay_pausa.visible = true
+
+func retomar() -> void:
+	get_tree().paused = false
+	overlay_pausa.visible = false
+
+# Saida segura: despausa e volta ao menu sem Global.set_dados_luta, sem pagar e sem gravar resultado.
+func ir_para_inicio() -> void:
+	retomar()
+	trocar_cena.call(CENA_INICIO)
+
+func _trocar_cena(destino: String) -> void:
+	get_tree().change_scene_to_file(destino)
+
+func _exit_tree() -> void:
+	# Ringue liberado pausado (cena trocada, teste): a arvore nao pode ficar pausada para a proxima cena
+	if get_tree() != null and get_tree().paused:
+		get_tree().paused = false
 
 # Regiao livre reservada a pausa: relativa ao Tempo deslocado (28 a 4 px a esquerda dele), de topo a topo + 24
 func regiao_pausa() -> Rect2:
