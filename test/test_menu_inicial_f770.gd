@@ -90,6 +90,52 @@ func test_C347_aviario_esta_em_foco_inicial_com_fundo_cta_e_os_outros_em_botao_n
 	assert_eq(_textura_do_fundo(menu, "Aviario"), TEXTURA_BOTAO_NORMAL, "C347: o Aviario volta ao botao normal")
 
 
+func test_C347_card_selecionado_usa_o_estilo_focus_do_cta_com_anel_e_imagem_sem_clarear() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var tema_cta: StyleBoxTexture = ThemeDB.get_project_theme().get_stylebox("focus", "Cta") as StyleBoxTexture
+	assert_not_null(tema_cta, "C347: o tema tem o estilo focus da peca Cta")
+	var fundo: Panel = menu.get_node("FundoAviario") as Panel
+	var estilo: StyleBoxTexture = fundo.get_theme_stylebox("panel") as StyleBoxTexture
+	assert_eq(estilo.texture, tema_cta.texture, "C347: o fundo do card selecionado e a textura do focus do Cta")
+	assert_eq(estilo.texture_margin_left, tema_cta.texture_margin_left, "C347: mesma margem 9-patch do focus do Cta")
+	assert_eq(estilo.texture_margin_bottom, tema_cta.texture_margin_bottom, "C347: mesma margem inferior do focus do Cta")
+	assert_gt(estilo.expand_margin_left, 0.0, "C347: o anel de foco passa da imagem opaca (esquerda)")
+	assert_gt(estilo.expand_margin_top, 0.0, "C347: o anel de foco passa da imagem opaca (topo)")
+	assert_gt(estilo.expand_margin_right, 0.0, "C347: o anel de foco passa da imagem opaca (direita)")
+	assert_gt(estilo.expand_margin_bottom, 0.0, "C347: o anel de foco passa da imagem opaca (base)")
+	assert_eq(tema_cta.expand_margin_top, 0.0, "C347: o recurso do tema (de todas as telas) nao foi alterado")
+	var imagem: TextureButton = menu.get_node("GridContainer/Aviario") as TextureButton
+	assert_lte(imagem.self_modulate.r, 1.1, "C347: a imagem em foco nao clareia (a ref mostra a cor original da imagem)")
+	assert_lte(imagem.self_modulate.g, 1.1, "C347: a imagem em foco nao clareia (verde)")
+	var normal: StyleBoxTexture = (menu.get_node("FundoComprar") as Panel).get_theme_stylebox("panel") as StyleBoxTexture
+	assert_eq(normal.expand_margin_top, 0.0, "C347: so o card selecionado ganha anel")
+
+
+func test_C350_placa_do_rotulo_e_a_descricao_acompanham_cada_um_dos_4_modos() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var placa: Control = menu.get_node("PlacaRotulo") as Control
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
+	var esperado: Dictionary = {
+		"Aviario": {"x": 26.0, "texto": "Visualize e gerencie seus galos."},
+		"Comprar": {"x": 94.0, "texto": "Compre galos novos ou ração para aumentar o poder de seus galos."},
+		"Rinha": {"x": 162.0, "texto": "Aposte R$"},
+		"Mestre": {"x": 230.0, "texto": "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."},
+	}
+	for nome_modo: String in ["Comprar", "Rinha", "Mestre", "Aviario"]:
+		(menu.get_node("GridContainer/%s" % nome_modo) as TextureButton).grab_focus()
+		await get_tree().process_frame
+		assert_eq(menu.get("modo_selecionado"), nome_modo, "C350: %s fica selecionado ao receber o foco" % nome_modo)
+		assert_true(placa.visible, "C350: a placa aparece com %s selecionado" % nome_modo)
+		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 110.0), "C350: a placa fica sob o card %s" % nome_modo)
+		var texto: String = esperado[nome_modo]["texto"]
+		if nome_modo == "Rinha":
+			assert_true(descricao.text.begins_with(texto), "C350: a descricao da Rinha comeca com 'Aposte R$'")
+		else:
+			assert_eq(descricao.text, texto, "C350: a descricao de %s acompanha a selecao" % nome_modo)
+
+
 func test_C348_opcoes_tem_alvo_minimo_dentro_da_area_e_nao_cobre_nada() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control

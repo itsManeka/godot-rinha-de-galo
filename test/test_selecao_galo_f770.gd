@@ -90,7 +90,7 @@ func test_C354_painel_mostra_tamanho_forca_velocidade_resistencia_do_galo() -> v
 	assert_eq((painel.get_node("ForcaTexto") as Label).text, "Força:", "C354: rotulo Forca")
 	assert_eq((painel.get_node("VelocidadeTexto") as Label).text, "Velocidade:", "C354: rotulo Velocidade")
 	assert_eq((painel.get_node("ResistenciaTexto") as Label).text, "Resistência:", "C354: rotulo Resistencia")
-	assert_eq((painel.get_node("Tamanho") as Label).text, "0.8", "C354: Tamanho vem de galo.tamanho")
+	assert_eq((painel.get_node("Tamanho") as Label).text, "0,8", "C354: Tamanho vem de galo.tamanho")
 	assert_eq((painel.get_node("Forca") as Label).text, "90", "C354: Forca vem de galo.forca")
 	assert_eq((painel.get_node("Velocidade") as Label).text, "80", "C354: Velocidade vem de galo.velocidade_maxima")
 	assert_eq((painel.get_node("Resistencia") as Label).text, "20", "C354: Resistencia vem de galo.resistencia")

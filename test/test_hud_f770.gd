@@ -102,6 +102,52 @@ func test_C377_ko_visivel_so_apos_luta_terminada_por_ko() -> void:
 	vitoria.timer_terminou.stop()
 
 
+func test_ko_esconde_placa_de_apostas_e_tempo_so_no_fim_por_ko() -> void:
+	var durante: Ringue = _ringue()
+	assert_true(durante.aposta.visible, "A6 durante a luta a placa de Apostas aparece")
+	assert_true(durante.label_tempo.visible, "A6 durante a luta o Tempo aparece")
+
+	var empate: Ringue = _ringue()
+	empate.tempo = 1
+	empate._on_timeout()
+	assert_eq(empate.resultado_luta, Global.resultado.EMPATE, "A6 fixture: fim por tempo e empate")
+	assert_true(empate.aposta.visible, "A6 empate por tempo mantem a placa de Apostas")
+	assert_true(empate.label_tempo.visible, "A6 empate por tempo mantem o Tempo")
+	empate.timer_terminou.stop()
+
+	var derrota: Ringue = _ringue()
+	derrota._on_saiu_do_ringue(derrota.jogador.area_colisao)
+	assert_true(derrota.label_fim.visible, "A6 fixture: derrota por K.O. mostra K.O!")
+	assert_false(derrota.aposta.visible, "A6 derrota por K.O. esconde a placa de Apostas")
+	assert_false(derrota.label_tempo.visible, "A6 derrota por K.O. esconde o Tempo")
+	derrota.timer_terminou.stop()
+
+	var vitoria: Ringue = _ringue()
+	vitoria._on_saiu_do_ringue(vitoria.inimigo.get_node("AreaColisao") as Area2D)
+	assert_false(vitoria.aposta.visible, "A6 vitoria por K.O. esconde a placa de Apostas")
+	assert_false(vitoria.label_tempo.visible, "A6 vitoria por K.O. esconde o Tempo")
+	vitoria.timer_terminou.stop()
+
+
+func test_fundo_da_luta_terra_8a6a48_e_ladrilhos_no_passo_da_arena() -> void:
+	var ringue: Ringue = _ringue()
+	var fundo: ColorRect = ringue.get_node("Fundo") as ColorRect
+	var chao: Node2D = ringue.get_node("Chao") as Node2D
+	assert_eq(fundo.color, Color("#8a6a48"), "A1 fundo na cor da terra da arena (#8a6a48)")
+	assert_eq(fundo.get_rect(), Rect2(0, 0, 320, 180), "A1 o fundo cobre o quadro logico inteiro")
+	assert_lt(fundo.z_index, chao.z_index, "A1 o fundo fica abaixo do Chao")
+	var centros: Array[Vector2] = []
+	for y: int in [15, 64, 113, 162]:
+		for x: int in [32, 96, 160, 224, 288]:
+			centros.append(Vector2(x, y))
+	var obtidos: Array[Vector2] = []
+	for filho: Node in chao.get_children():
+		var ladrilho: Sprite2D = filho as Sprite2D
+		assert_eq(ladrilho.region_rect, Rect2(8, 15, 64, 50), "A1 ladrilho recorta so o miolo opaco 64x50")
+		obtidos.append(ladrilho.position + ladrilho.region_rect.size / 2.0)
+	assert_eq(obtidos, centros, "A1 centros dos ladrilhos = lista da arena (passo 64 x 49)")
+
+
 func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
 	var ringue: Ringue = _ringue()
 	assert_eq(ringue.aposta.get_rect(), Rect2(24, 4, 92, 46), "C378 placa de Apostas em 24,4 92x46")

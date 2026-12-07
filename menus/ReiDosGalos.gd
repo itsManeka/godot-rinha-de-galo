@@ -39,10 +39,7 @@ func _retrato_do_campeao(nome_campeao: String) -> Texture2D:
 	var caminho: String = PASTA_RETRATOS % [slug, slug]
 	if not ResourceLoader.exists(caminho):
 		return null
-	var recorte: AtlasTexture = AtlasTexture.new()
-	recorte.atlas = load(caminho) as Texture2D
-	recorte.region = REGIAO_RETRATO
-	return recorte
+	return RecorteFolha.recorte(load(caminho) as Texture2D, REGIAO_RETRATO)
 
 func _on_Lutar_button_down() -> void:
 	get_tree().change_scene_to_file("res://Ringue.tscn")

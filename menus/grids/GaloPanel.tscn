@@ -34,7 +34,6 @@ theme_override_styles/panel = SubResource("Foco")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 position = Vector2(28, 26)
-scale = Vector2(1.5, 1.5)
 texture = ExtResource("1")
 hframes = 3
 vframes = 3

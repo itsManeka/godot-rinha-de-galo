@@ -15,14 +15,14 @@ const ACOES_RUNNER: Array[String] = [
 # `get_global_rect()` da cena. MenuIniciar: botoes de modo 64x64 em x 26/94/162/230, y 42 (centro y 74);
 # SelecionarGalo/Aviario/ReiDosGalos `Voltar` (24,124 56x44, centro 52,146); SelecionarGalo `Batalhar` (224,124 72x44,
 # centro 260,146); ReiDosGalos `Lutar` (240,124 56x44, centro 268,146). `Racao` da Loja: 3a linha da lista, centro
-# medido (222,108) depois da animacao de entrada, visivel sem rolar (a lista de 3 itens cabe na Rolagem).
+# medido (226,108) depois da animacao de entrada (f770 T9.corr1: barra escondida, itens 124 px), visivel sem rolar.
 const TAP_AVIARIO: Array[float] = [116.0, 148.0]
 const TAP_LOJA: Array[float] = [252.0, 148.0]
 const TAP_RINHA: Array[float] = [388.0, 148.0]
 const TAP_MESTRE: Array[float] = [524.0, 148.0]
 const TAP_BATALHAR: Array[float] = [520.0, 292.0]
 const TAP_LUTAR: Array[float] = [536.0, 292.0]
-const TAP_RACAO: Array[float] = [444.0, 216.0]
+const TAP_RACAO: Array[float] = [452.0, 216.0]
 const TAP_VOLTAR: Array[float] = [104.0, 292.0]
 # Pausa da luta: centro de regiao_pausa() (252,0 24x24 -> 264,12) e Retomar do overlay (320, 152)
 const TAP_PAUSA: Array[float] = [528.0, 24.0]
@@ -428,7 +428,8 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 
 
 # C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
-# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
+# trecho de golpes tem teto explicito (7 x (150 + 380) = 3710 ms; teto 4000 ms; o 7o golpe cobre o golpe perdido
+# quando o galo leva um golpe do adversario e a animacao de dano come o toque)
 func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -458,7 +459,7 @@ func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 				assert_gt(float(gte), ultimo_gte - 0.5, "C251 steps[%d]: gte monotonico (nao decresce)" % i)
 				ultimo_gte = maxf(ultimo_gte, float(gte))
 	assert_gte(golpes_antes_do_1o_expect, 2, "C251: >= 2 down Space antes do 1o expect jogador.ataques gte 1")
-	assert_true(soma_wait <= 3500, "C251: soma dos wait dos golpes (%d ms) nao passa de 3500 ms" % soma_wait)
+	assert_true(soma_wait <= 4000, "C251: soma dos wait dos golpes (%d ms) nao passa de 4000 ms" % soma_wait)
 	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
 
 

@@ -1,7 +1,8 @@
 extends Control
 
 const COR_NORMAL: Color = Color(1, 1, 1, 1)
-const COR_FOCO: Color = Color(1.3, 1.3, 1.3, 1)
+# Foco quase nao muda o brilho da imagem do modo (a imagem e opaca: 1.3 a deixava creme); quem marca o foco e o anel
+const COR_FOCO: Color = Color(1.04, 1.04, 1.04, 1)
 const COR_APERTADO: Color = Color(0.7, 0.7, 0.7, 1)
 
 const DESTINO_AVIARIO: String = "res://menus/Aviario.tscn"
@@ -17,7 +18,10 @@ const MODOS: Array[String] = ["Aviario", "Comprar", "Rinha", "Mestre"]
 const PASSO_MODO: float = 68.0
 const TEX_BOTAO_NORMAL: Texture2D = preload("res://assets/ui/botao-normal.png")
 const TEX_BOTAO_APERTADO: Texture2D = preload("res://assets/ui/botao-apertado.png")
-const TEX_CTA_FOCO: Texture2D = preload("res://assets/ui/cta-foco.png")
+
+# Anel de foco do `cta` (folga da ref): a peca cresce alem do card 64x64 para o anel aparecer em volta da imagem opaca
+const ANEL_LADO: float = 2.0
+const ANEL_CIMA_BAIXO: float = 3.0
 const TEX_CHEIO: Texture2D = preload("res://assets/ui/cheio-normal.png")
 
 # Botoes de link do Sobre (D4=A: nenhum link inline no texto). Lista fechada de URLs fixas.
@@ -105,7 +109,7 @@ func selecionar(nome_modo: String) -> void:
 func _atualiza_fundos() -> void:
 	for nome_modo: String in MODOS:
 		var estilo: StyleBoxTexture = (
-			_estilo(TEX_CTA_FOCO, 23.0, 27.0) if nome_modo == modo_selecionado else _estilo(TEX_BOTAO_NORMAL, 17.0, 19.0)
+			_estilo_cta_foco() if nome_modo == modo_selecionado else _estilo(TEX_BOTAO_NORMAL, 17.0, 19.0)
 		)
 		_fundo(nome_modo).add_theme_stylebox_override("panel", estilo)
 	var indice: int = MODOS.find(modo_selecionado)
@@ -120,6 +124,15 @@ func _fundo_apertado(nome_modo: String) -> void:
 
 func _fundo(nome_modo: String) -> Panel:
 	return get_node("Fundo%s" % nome_modo) as Panel
+
+# Estilo `focus` da peca `cta` do tema (copia: o recurso do tema e de todas as telas), com o anel fora da imagem
+func _estilo_cta_foco() -> StyleBoxTexture:
+	var estilo: StyleBoxTexture = (get_theme_stylebox("focus", "Cta") as StyleBoxTexture).duplicate() as StyleBoxTexture
+	estilo.expand_margin_left = ANEL_LADO
+	estilo.expand_margin_right = ANEL_LADO
+	estilo.expand_margin_top = ANEL_CIMA_BAIXO
+	estilo.expand_margin_bottom = ANEL_CIMA_BAIXO
+	return estilo
 
 func _estilo(textura: Texture2D, margem: float, margem_baixo: float) -> StyleBoxTexture:
 	var estilo: StyleBoxTexture = StyleBoxTexture.new()
@@ -189,8 +202,8 @@ func _on_Opcoes_button_down() -> void:
 func _on_Sobre_button_down() -> void:
 	abre_sobre()
 
-# Sobre aberto: o menu por baixo sai de cena (Sobre/Opcoes somem, modos sem foco) e o Fechar (que a YAML poe sobre o
-# Sobre) assume o foco. O toque gera o mouse emulado no mesmo quadro, no mesmo ponto: sem a guarda de quadro o
+# Sobre aberto: o menu por baixo sai de cena (Sobre/Opcoes somem, modos sem foco) e o 1o link (1J, em foco na YAML)
+# assume o foco; o Fechar (que a YAML poe sobre o Sobre) segue alcancavel pelas setas. O toque gera o mouse emulado no mesmo quadro, no mesmo ponto: sem a guarda de quadro o
 # Fechar fecharia e o Sobre recem-visivel reabriria (A2 da f684).
 func abre_sobre() -> void:
 	if informacao.visible or _quadro_fecho == Engine.get_process_frames():
@@ -198,7 +211,7 @@ func abre_sobre() -> void:
 	_quadro_abertura = Engine.get_process_frames()
 	informacao.visible = true
 	_menu_ativo(false)
-	(informacao.get_node("Fechar") as Button).grab_focus()
+	(informacao.get_node("Link1J") as Button).grab_focus()
 
 func fecha_sobre() -> void:
 	if not informacao.visible or _quadro_abertura == Engine.get_process_frames():

@@ -48,6 +48,14 @@ Para gerar a versão web de depuração:
 godot --headless --path . --export-debug "Web" <pasta de saída>/index.html
 ```
 
+Na versão de depuração (nativa ou web), parâmetros abrem uma tela direto e ligam o contador de FPS; a versão de
+release os ignora:
+
+| Parâmetro | Nativo | Web | Efeito |
+|---|---|---|---|
+| Tela direta | `-- --tela=<alvo>` | `?tela=<alvo>` | `hud_ko` (luta já terminada por K.O.), `rei_laerte`, `rei_maneka`, `rei_viniboy`, `rei_wilk`, `selecao_<N>` ou `aviario_<N>` (N de 1 a 12 galos, num save temporário que não toca o save real) |
+| FPS | `-- --fps` | `?fps` | mostra o contador de FPS na luta |
+
 Para gerar a versão web de release:
 
 ```

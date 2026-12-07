@@ -86,7 +86,7 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 	await _gesto(Vector2(278, 150))
 	assert_eq(_destinos.size(), 0, "C352: tocar onde fica a engrenagem nao abre Opcoes")
 	assert_false((menu.get_node("Opcoes") as Control).visible, "C352: Opcoes some com o painel aberto")
-	assert_true((infos.get_node("Fechar") as Button).has_focus(), "C352: o foco vai para o Fechar")
+	assert_true((infos.get_node("Link1J") as Button).has_focus(), "C352: o foco vai para o 1o link (1J)")
 	assert_true(infos.visible, "C352: o painel segue aberto depois dos toques fora dos botoes")
 	await _gesto(CENTRO_FECHAR)
 	assert_false(infos.visible, "C352: o Fechar fecha")
@@ -94,6 +94,40 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 		var modo: TextureButton = menu.get_node("GridContainer/%s" % nome_modo) as TextureButton
 		assert_eq(modo.focus_mode, Control.FOCUS_ALL, "C352: o modo %s volta a receber foco" % nome_modo)
 	assert_true((menu.get_node("Opcoes") as Control).visible, "C352: Opcoes volta depois de fechar")
+
+
+func test_C352_com_o_painel_aberto_um_no_opaco_cobre_a_tela_logica_inteira() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	var tela: Rect2 = Rect2(0, 0, 320, 180)
+	(menu.get_node("Sobre") as Button).button_down.emit()
+	await get_tree().process_frame
+	var cobre: bool = false
+	for no: Node in infos.find_children("*", "ColorRect", true, false):
+		var fundo: ColorRect = no as ColorRect
+		if fundo.is_visible_in_tree() and fundo.color.a >= 1.0 and fundo.get_global_rect().encloses(tela):
+			cobre = true
+	assert_true(cobre, "C352: com o Sobre aberto um ColorRect opaco cobre os 320x180 (o menu nao aparece nas bordas)")
+	await _gesto(Vector2(4, 4))
+	assert_true(infos.visible, "C352: tocar na borda coberta nao fecha o painel nem aciona o menu")
+	assert_eq(_destinos.size(), 0, "C352: tocar na borda coberta nao troca de cena")
+	await _gesto(CENTRO_FECHAR)
+	for no: Node in infos.find_children("*", "ColorRect", true, false):
+		assert_false((no as ColorRect).is_visible_in_tree(), "C352: fechado, o fundo cheio do Sobre some")
+
+
+func test_C352_ao_abrir_o_foco_vai_para_o_1o_link_e_ao_fechar_volta_ao_sobre() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	(menu.get_node("Sobre") as Button).button_down.emit()
+	await get_tree().process_frame
+	assert_true((infos.get_node("Link1J") as Button).has_focus(), "C352: ao abrir, o foco esta no 1o link 1J (como a YAML)")
+	assert_false((infos.get_node("Fechar") as Button).has_focus(), "C352: o Fechar nao toma o foco inicial")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _gesto(CENTRO_FECHAR)
+	assert_false(infos.visible, "C352: o Fechar ainda fecha")
+	assert_true((menu.get_node("Sobre") as Button).has_focus(), "C352: ao fechar, o foco volta ao botao Sobre")
 
 
 func test_C353_os_4_links_fixos_existem_e_nao_ha_link_inline() -> void:

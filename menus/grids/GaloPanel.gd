@@ -11,8 +11,6 @@ signal selecionou(galo: Galo)
 ## Deslocamento em px logicos a partir do qual o gesto deixa de ser toque e passa a ser arraste.
 const LIMIAR_ARRASTE_PX: float = 6.0
 
-const PASTA_ICONES: String = "res://assets/composicao/icones/"
-
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var selecionado: Panel = $Seleciona
 
@@ -51,17 +49,20 @@ func set_selecionado(b: bool) -> void:
 func _aplica_dados() -> void:
 	if galo == null:
 		return
-	# Icone 48 da composicao (`<raca>_icone_galo.png`); raca sem icone segue com o quadro de frente do sprite do jogo.
-	var slug: String = galo.get_raca().to_lower().replace(" ", "_")
-	var caminho: String = "%s%s_icone_galo.png" % [PASTA_ICONES, slug]
-	if ResourceLoader.exists(caminho):
-		sprite.texture = load(caminho) as Texture2D
+	# Icone da composicao (quadro 48x48 de `<raca>_icone_galo.png`); raca sem icone segue com o quadro de frente (32x32) da
+	# folha 3x3 do jogo. Os dois ramos setam textura, grade, quadro e escala: o no e reusado entre galos.
+	var icone: Texture2D = RecorteFolha.icone_composicao(galo.get_raca())
+	if icone != null:
+		sprite.texture = icone
 		sprite.hframes = 1
 		sprite.vframes = 1
 		sprite.frame = 0
-		sprite.scale = Vector2.ONE
 	else:
 		sprite.texture = galo.get_sprite()
+		sprite.hframes = RecorteFolha.FRAMES_SHEET
+		sprite.vframes = RecorteFolha.FRAMES_SHEET
+		sprite.frame = RecorteFolha.INDICE_FRENTE
+	sprite.scale = Vector2.ONE
 
 
 func _gui_input(evento: InputEvent) -> void:

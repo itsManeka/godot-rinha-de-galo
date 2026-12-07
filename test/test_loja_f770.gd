@@ -217,6 +217,34 @@ func test_C363_lista_rola_por_arraste_arraste_nao_compra_e_toque_curto_compra() 
 	assert_eq(Dados.galos.size(), galos_antes + 1, "C363: toque curto no Galo compra um galo")
 
 
+func test_f770_barra_vertical_da_rolagem_nao_e_desenhada_e_a_lista_ainda_rola() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
+	assert_eq(rolagem.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_SHOW_NEVER, "f770: modo vertical = show never")
+	assert_false(rolagem.get_v_scroll_bar().visible, "f770: a barra vertical nao e desenhada")
+	var barra: VScrollBar = rolagem.get_v_scroll_bar()
+	assert_gt(barra.max_value, barra.page, "f770: a lista ainda tem o que rolar (max %s page %s)" % [barra.max_value, barra.page])
+	rolagem.scroll_vertical = 10
+	await get_tree().process_frame
+	assert_gt(rolagem.scroll_vertical, 0, "f770: scroll_vertical muda por codigo")
+	rolagem.scroll_vertical = 0
+
+
+func test_f770_galo_especial_aleatorio_cabe_na_placa_com_a_largura_da_barra_devolvida() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
+	var caixa: VBoxContainer = loja.get_node("ItemList/Rolagem/VBoxContainer") as VBoxContainer
+	var botao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer2/GaloEsp") as Button
+	assert_eq(caixa.size.x, rolagem.size.x, "f770: itens usam a largura inteira da Rolagem (caixa %s rolagem %s)" % [caixa.size.x, rolagem.size.x])
+	var estilo: StyleBox = botao.get_theme_stylebox("normal")
+	var util: float = botao.size.x - estilo.get_margin(SIDE_LEFT) - estilo.get_margin(SIDE_RIGHT)
+	var texto: float = botao.get_theme_font("font").get_string_size(botao.text, HORIZONTAL_ALIGNMENT_LEFT, -1, botao.get_theme_font_size("font_size")).x
+	assert_lte(texto, util, "f770: texto %s cabe na largura util %s do botao" % [texto, util])
+	assert_gte(botao.size.x, rolagem.size.x - 0.5, "f770: botao com a largura toda da Rolagem")
+
+
 func test_C364_campo_cheat_mais_ok_aplica_o_cheat_com_saldo_em_virgula() -> void:
 	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
 	add_child_autofree(loja)

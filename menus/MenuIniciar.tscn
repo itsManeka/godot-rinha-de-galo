@@ -254,6 +254,15 @@ offset_top = 8.0
 offset_right = 296.0
 offset_bottom = 164.0
 
+[node name="FundoSobre" type="ColorRect" parent="Infos"]
+show_behind_parent = true
+offset_left = -24.0
+offset_top = -8.0
+offset_right = 296.0
+offset_bottom = 172.0
+mouse_filter = 0
+color = Color( 0.235294, 0.133333, 0.0784314, 1 )
+
 [node name="Obrigado" type="Label" parent="Infos"]
 offset_left = 16.0
 offset_top = 10.0

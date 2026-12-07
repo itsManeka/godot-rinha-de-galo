@@ -273,6 +273,9 @@ func _terminar_por_saida(quem_saiu: Node) -> void:
 		inimigo.fim_de_luta(CLIPE_DERROTA)
 
 	label_fim.visible = true
+	# hud_ko (f770): so o letreiro no fim por K.O.; placa de Apostas e Tempo saem
+	aposta.visible = false
+	label_tempo.visible = false
 	timer_terminou.start(balanceamento.tempo_ko)
 
 func para_timers() -> void:

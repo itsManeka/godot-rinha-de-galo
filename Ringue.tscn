@@ -34,13 +34,155 @@ content_margin_bottom = 2.0
 y_sort_enabled = true
 script = ExtResource( 3 )
 
-[node name="Chao" type="Sprite2D" parent="."]
+[node name="Fundo" type="ColorRect" parent="."]
+z_index = -3
+offset_right = 320.0
+offset_bottom = 180.0
+mouse_filter = 2
+color = Color( 0.54117647, 0.41568627, 0.28235294, 1 )
+
+[node name="Chao" type="Node2D" parent="."]
 z_index = -2
-texture_repeat = 2
+
+[node name="Ladrilho00" type="Sprite2D" parent="Chao"]
+position = Vector2( 0, -10 )
 texture = ExtResource( 5 )
 centered = false
 region_enabled = true
-region_rect = Rect2( 0, 0, 320, 180 )
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho01" type="Sprite2D" parent="Chao"]
+position = Vector2( 64, -10 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho02" type="Sprite2D" parent="Chao"]
+position = Vector2( 128, -10 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho03" type="Sprite2D" parent="Chao"]
+position = Vector2( 192, -10 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho04" type="Sprite2D" parent="Chao"]
+position = Vector2( 256, -10 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho10" type="Sprite2D" parent="Chao"]
+position = Vector2( 0, 39 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho11" type="Sprite2D" parent="Chao"]
+position = Vector2( 64, 39 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho12" type="Sprite2D" parent="Chao"]
+position = Vector2( 128, 39 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho13" type="Sprite2D" parent="Chao"]
+position = Vector2( 192, 39 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho14" type="Sprite2D" parent="Chao"]
+position = Vector2( 256, 39 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho20" type="Sprite2D" parent="Chao"]
+position = Vector2( 0, 88 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho21" type="Sprite2D" parent="Chao"]
+position = Vector2( 64, 88 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho22" type="Sprite2D" parent="Chao"]
+position = Vector2( 128, 88 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho23" type="Sprite2D" parent="Chao"]
+position = Vector2( 192, 88 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho24" type="Sprite2D" parent="Chao"]
+position = Vector2( 256, 88 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho30" type="Sprite2D" parent="Chao"]
+position = Vector2( 0, 137 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho31" type="Sprite2D" parent="Chao"]
+position = Vector2( 64, 137 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho32" type="Sprite2D" parent="Chao"]
+position = Vector2( 128, 137 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho33" type="Sprite2D" parent="Chao"]
+position = Vector2( 192, 137 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
+
+[node name="Ladrilho34" type="Sprite2D" parent="Chao"]
+position = Vector2( 256, 137 )
+texture = ExtResource( 5 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Pessoas" type="Node2D" parent="."]
 

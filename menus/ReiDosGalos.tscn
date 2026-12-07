@@ -55,7 +55,7 @@ offset_bottom = 30.0
 offset_left = 0.0
 offset_top = 20.0
 offset_right = 96.0
-offset_bottom = 112.0
+offset_bottom = 116.0
 
 [node name="TamanhoTexto" parent="PainelGalo" index="2"]
 offset_left = 75.0
@@ -91,7 +91,7 @@ offset_right = 154.0
 
 [node name="Rolagem" parent="PainelGalo" index="10"]
 offset_left = 73.0
-offset_right = 153.0
+offset_right = 150.0
 
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
