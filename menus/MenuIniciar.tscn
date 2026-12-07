@@ -260,13 +260,14 @@ offset_top = 10.0
 offset_right = 226.0
 offset_bottom = 30.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_font_sizes/font_size = 20
 text = "Obrigado por jogar!"
 
 [node name="Fechar" type="Button" parent="Infos"]
 offset_left = 238.0
-offset_top = 116.0
+offset_top = 4.0
 offset_right = 268.0
-offset_bottom = 146.0
+offset_bottom = 34.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )

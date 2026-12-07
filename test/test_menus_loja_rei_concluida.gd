@@ -139,11 +139,11 @@ func test_C318_rei_dos_galos_resolve_os_5_campeoes_sem_textura_nula() -> void:
 		var rei: Control = (load(CENA_REI) as PackedScene).instantiate() as Control
 		add_child_autofree(rei)
 		await get_tree().process_frame
-		var personagem: Sprite2D = rei.get_node("Personagem") as Sprite2D
-		var galo: Sprite2D = rei.get_node("Galo") as Sprite2D
-		assert_not_null(personagem.texture, "C318: campeao %d tem textura de personagem" % fase)
-		assert_eq(personagem.frame, fase, "C318: campeao %d usa o quadro %d" % [fase, fase])
-		assert_not_null(galo.texture, "C318: galo do campeao %d resolve a textura" % fase)
+		var campeao: TextureRect = rei.get_node("Campeao") as TextureRect
+		var retrato_galo: TextureRect = rei.get_node("PainelGalo/Retrato") as TextureRect
+		assert_not_null(campeao.texture, "C318: campeao %d tem textura de retrato" % fase)
+		assert_true(((campeao.texture as AtlasTexture).atlas.resource_path).contains(String(Global.get_nome_campeao()).to_lower()), "C318: campeao %d usa o retrato do proprio nome" % fase)
+		assert_not_null(retrato_galo.texture, "C318: galo do campeao %d resolve a textura" % fase)
 		assert_ne((rei.get_node("Nome") as Label).text.strip_edges(), "", "C318: campeao %d tem nome" % fase)
 
 
@@ -237,11 +237,11 @@ func test_rei_nada_desenhado_depois_de_voltar_e_lutar_os_cobre() -> void:
 	assert_eq(_cobrem(rei, rei.get_node("Lutar") as Control), [] as Array[String], "Rei: nada desenhado depois do Lutar o cobre")
 
 
-func test_rei_sprite_do_galo_nao_sobrepoe_wendel() -> void:
+func test_rei_painel_do_galo_nao_sobrepoe_wendel() -> void:
 	var rei: Control = await _rei_instanciado()
-	var wendel: Rect2 = _rect_mundo(rei.get_node("Personagem") as Sprite2D)
-	var galo: Rect2 = _rect_mundo(rei.get_node("Galo") as Sprite2D)
-	assert_false(wendel.intersects(galo), "Rei: galo %s nao sobrepoe Wendel %s" % [galo, wendel])
+	var wendel: Rect2 = _rect_mundo(rei.get_node("Campeao") as Control)
+	var painel: Rect2 = _rect_mundo(rei.get_node("PainelGalo") as Control)
+	assert_false(wendel.intersects(painel), "Rei: painel do galo %s nao sobrepoe Wendel %s" % [painel, wendel])
 
 
 func test_luta_concluida_mostra_so_inicio_com_alvo_minimo() -> void:

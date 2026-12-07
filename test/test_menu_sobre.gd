@@ -134,11 +134,14 @@ func test_sobre_abre_e_fecha_no_primeiro_clique() -> void:
 func test_fechar_nao_fica_sobre_o_sobre() -> void:
 	var menu: Control = await _menu_na_camada()
 	var infos: Control = menu.get_node("Infos") as Control
-	infos.visible = true
+	(menu.get_node("Sobre") as Button).button_down.emit()
 	await get_tree().process_frame
-	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
+	var sobre: Control = menu.get_node("Sobre") as Control
 	var fechar: Rect2 = (infos.get_node("Fechar") as Control).get_global_rect()
-	assert_false(fechar.intersects(sobre), "o Fechar %s nao cobre o Sobre %s" % [str(fechar), str(sobre)])
+	assert_false(
+		sobre.visible and fechar.intersects(sobre.get_global_rect()),
+		"o Fechar %s (sobre a YAML) nao fica sobre um Sobre visivel" % str(fechar)
+	)
 
 
 func test_C309_fechar_esconde_o_painel() -> void:

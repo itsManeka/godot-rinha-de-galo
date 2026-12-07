@@ -35,6 +35,10 @@ var abrir_url: Callable = Callable()
 # Modo cujo fundo esta em `cta` (a acao principal da tela)
 var modo_selecionado: String = ""
 
+# Quadro (process) da ultima abertura/fechamento do Sobre
+var _quadro_abertura: int = -1
+var _quadro_fecho: int = -1
+
 @onready var dinheiro: Label = $Dinheiro
 @onready var rolagem_descricao: ScrollContainer = $RolagemDescricao
 @onready var descricao: Label = $RolagemDescricao/Descricao
@@ -177,10 +181,35 @@ func _on_Mestre_mouse_entered() -> void:
 	selecionar("Mestre")
 
 func _on_Fechar_button_down() -> void:
-	informacao.visible = false
+	fecha_sobre()
 
 func _on_Opcoes_button_down() -> void:
 	_vai_para(DESTINO_OPCOES)
 
 func _on_Sobre_button_down() -> void:
+	abre_sobre()
+
+# Sobre aberto: o menu por baixo sai de cena (Sobre/Opcoes somem, modos sem foco) e o Fechar (que a YAML poe sobre o
+# Sobre) assume o foco. O toque gera o mouse emulado no mesmo quadro, no mesmo ponto: sem a guarda de quadro o
+# Fechar fecharia e o Sobre recem-visivel reabriria (A2 da f684).
+func abre_sobre() -> void:
+	if informacao.visible or _quadro_fecho == Engine.get_process_frames():
+		return
+	_quadro_abertura = Engine.get_process_frames()
 	informacao.visible = true
+	_menu_ativo(false)
+	(informacao.get_node("Fechar") as Button).grab_focus()
+
+func fecha_sobre() -> void:
+	if not informacao.visible or _quadro_abertura == Engine.get_process_frames():
+		return
+	_quadro_fecho = Engine.get_process_frames()
+	informacao.visible = false
+	_menu_ativo(true)
+	($Sobre as Button).grab_focus()
+
+func _menu_ativo(ativo: bool) -> void:
+	$Sobre.visible = ativo
+	$Opcoes.visible = ativo
+	for botao: TextureButton in botoes_modo():
+		botao.focus_mode = Control.FOCUS_ALL if ativo else Control.FOCUS_NONE
