@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource path="res://menus/Loja.gd" type="Script" id=1]
-[ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=3]
 [ext_resource path="res://assets/vendedor_galos.png" type="Texture2D" id=4]
+[ext_resource path="res://assets/ui/icone-moeda.png" type="Texture2D" id=5]
 
 [sub_resource type="StyleBoxFlat" id=3]
 bg_color = Color( 0.909804, 0.901961, 0.8, 1 )
@@ -22,158 +22,118 @@ offset_left = 24.0
 offset_top = 116.0
 offset_right = 80.0
 offset_bottom = 168.0
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "Voltar"
 [node name="Vendedor" type="Sprite2D" parent="."]
-position = Vector2( 64, 96 )
+position = Vector2( 56, 96 )
 scale = Vector2( 3, 3 )
 texture = ExtResource( 4 )
 
-[node name="SeuDinheiroTexto" type="Label" parent="."]
-offset_left = 153.0
-offset_top = 8.0
-offset_right = 209.0
-offset_bottom = 21.0
-custom_minimum_size = Vector2( 50, 0 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-text = "Seu Dinheiro (R$): "
-horizontal_alignment = 1
+[node name="Moeda" type="TextureRect" parent="."]
+offset_left = 124.0
+offset_top = 2.0
+offset_right = 146.0
+offset_bottom = 24.0
+mouse_filter = 2
+texture = ExtResource( 5 )
 [node name="SeuDinheiro" type="Label" parent="."]
-offset_left = 229.0
-offset_top = 8.0
-offset_right = 305.0
-offset_bottom = 21.0
-custom_minimum_size = Vector2( 50, 0 )
+offset_left = 150.0
+offset_top = 4.0
+offset_right = 296.0
+offset_bottom = 22.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
+theme_override_constants/outline_size = 2
 theme_override_colors/font_color = Color( 0.266667, 0.807843, 0.0431373, 1 )
 text = "100.00 "
 horizontal_alignment = 2
+vertical_alignment = 1
 [node name="ItemList" type="Panel" parent="."]
-offset_left = 153.0
-offset_top = 22.0
-offset_right = 303.0
-offset_bottom = 142.0
+offset_left = 120.0
+offset_top = 26.0
+offset_right = 296.0
+offset_bottom = 98.0
 theme_override_styles/panel = SubResource( 3 )
-[node name="VBoxContainer" type="VBoxContainer" parent="ItemList"]
-offset_left = 3.0
-offset_top = 3.0
-offset_right = 146.0
-offset_bottom = 118.0
-custom_minimum_size = Vector2( 143, 115 )
-[node name="HBoxContainer" type="HBoxContainer" parent="ItemList/VBoxContainer"]
-offset_right = 144.0
-offset_bottom = 20.0
-custom_minimum_size = Vector2( 143, 20 )
-[node name="Galo" type="Button" parent="ItemList/VBoxContainer/HBoxContainer"]
-offset_right = 90.0
-offset_bottom = 20.0
-custom_minimum_size = Vector2( 90, 15 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 12
+[node name="Rolagem" type="ScrollContainer" parent="ItemList"]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 172.0
+offset_bottom = 68.0
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+scroll_deadzone = 8
+[node name="VBoxContainer" type="VBoxContainer" parent="ItemList/Rolagem"]
+offset_right = 156.0
+offset_bottom = 146.0
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+[node name="HBoxContainer" type="HBoxContainer" parent="ItemList/Rolagem/VBoxContainer"]
+offset_right = 156.0
+offset_bottom = 46.0
+[node name="Galo" type="Button" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer"]
+offset_right = 104.0
+offset_bottom = 46.0
+mouse_filter = 1
+size_flags_horizontal = 3
 text = "Galo Aleatório"
-alignment = 0
 
-[node name="Preco" type="Label" parent="ItemList/VBoxContainer/HBoxContainer"]
-offset_left = 94.0
-offset_top = 3.0
-offset_right = 144.0
-offset_bottom = 16.0
-custom_minimum_size = Vector2( 50, 0 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color( 0.341176, 0.741176, 0.137255, 1 )
+[node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer"]
+offset_left = 108.0
+offset_right = 156.0
+offset_bottom = 46.0
+custom_minimum_size = Vector2( 48, 0 )
+theme_override_colors/font_color = Color( 0.2, 0.55, 0.1, 1 )
 text = "R$ 200,00"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="ItemList/VBoxContainer"]
-offset_top = 24.0
-offset_right = 144.0
-offset_bottom = 44.0
-custom_minimum_size = Vector2( 143, 20 )
-[node name="GaloEsp" type="Button" parent="ItemList/VBoxContainer/HBoxContainer2"]
-offset_right = 90.0
-offset_bottom = 20.0
-custom_minimum_size = Vector2( 90, 15 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 12
-text = "Galo Especial Aleatório"
-alignment = 0
+[node name="HBoxContainer2" type="HBoxContainer" parent="ItemList/Rolagem/VBoxContainer"]
+offset_top = 50.0
+offset_right = 156.0
+offset_bottom = 96.0
+[node name="GaloEsp" type="Button" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer2"]
+offset_right = 104.0
+offset_bottom = 46.0
+mouse_filter = 1
+size_flags_horizontal = 3
+text = "Galo Especial"
 
-[node name="Preco" type="Label" parent="ItemList/VBoxContainer/HBoxContainer2"]
-offset_left = 94.0
-offset_top = 3.0
-offset_right = 144.0
-offset_bottom = 16.0
-custom_minimum_size = Vector2( 50, 0 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color( 0.341176, 0.741176, 0.137255, 1 )
+[node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer2"]
+offset_left = 108.0
+offset_right = 156.0
+offset_bottom = 46.0
+custom_minimum_size = Vector2( 48, 0 )
+theme_override_colors/font_color = Color( 0.2, 0.55, 0.1, 1 )
 text = "R$ 500,00"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="ItemList/VBoxContainer"]
-offset_top = 48.0
-offset_right = 144.0
-offset_bottom = 68.0
-custom_minimum_size = Vector2( 143, 20 )
-[node name="Racao" type="Button" parent="ItemList/VBoxContainer/HBoxContainer3"]
-offset_right = 90.0
-offset_bottom = 20.0
-custom_minimum_size = Vector2( 90, 15 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 12
+[node name="HBoxContainer3" type="HBoxContainer" parent="ItemList/Rolagem/VBoxContainer"]
+offset_top = 100.0
+offset_right = 156.0
+offset_bottom = 146.0
+[node name="Racao" type="Button" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
+offset_right = 104.0
+offset_bottom = 46.0
+mouse_filter = 1
+size_flags_horizontal = 3
 text = "Ração Especial"
-alignment = 0
 
-[node name="Preco" type="Label" parent="ItemList/VBoxContainer/HBoxContainer3"]
-offset_left = 94.0
-offset_top = 3.0
-offset_right = 144.0
-offset_bottom = 16.0
-custom_minimum_size = Vector2( 50, 0 )
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color( 0.341176, 0.741176, 0.137255, 1 )
+[node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
+offset_left = 108.0
+offset_right = 156.0
+offset_bottom = 46.0
+custom_minimum_size = Vector2( 48, 0 )
+theme_override_colors/font_color = Color( 0.2, 0.55, 0.1, 1 )
 text = "R$ 100,00"
 horizontal_alignment = 2
+vertical_alignment = 1
 
-[node name="HBoxContainer4" type="HBoxContainer" parent="ItemList/VBoxContainer"]
-offset_top = 72.0
-offset_right = 144.0
-offset_bottom = 82.0
-custom_minimum_size = Vector2( 143, 10 )
-[node name="HBoxContainer5" type="HBoxContainer" parent="ItemList/VBoxContainer"]
-offset_top = 86.0
-offset_right = 144.0
-offset_bottom = 106.0
-custom_minimum_size = Vector2( 143, 20 )
-[node name="Mensagem" type="Label" parent="ItemList/VBoxContainer/HBoxContainer5"]
-offset_right = 143.0
-offset_bottom = 20.0
-custom_minimum_size = Vector2( 143, 20 )
+[node name="Mensagem" type="Label" parent="."]
+offset_left = 120.0
+offset_top = 100.0
+offset_right = 296.0
+offset_bottom = 114.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
+theme_override_constants/outline_size = 2
 theme_override_colors/font_color = Color( 0.768627, 0.67451, 0.301961, 1 )
 text = "Comprou %s"
 horizontal_alignment = 1
@@ -184,8 +144,6 @@ offset_top = 116.0
 offset_right = 232.0
 offset_bottom = 168.0
 custom_minimum_size = Vector2( 0, 24 )
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "cheat codes"
 [node name="Cheat" type="Button" parent="."]
 offset_left = 236.0
@@ -193,10 +151,9 @@ offset_top = 116.0
 offset_right = 296.0
 offset_bottom = 168.0
 custom_minimum_size = Vector2( 24, 24 )
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "Ok"[connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]
-[connection signal="button_down" from="ItemList/VBoxContainer/HBoxContainer/Galo" to="." method="_on_Galo_button_down"]
-[connection signal="button_down" from="ItemList/VBoxContainer/HBoxContainer2/GaloEsp" to="." method="_on_GaloEsp_button_down"]
-[connection signal="button_down" from="ItemList/VBoxContainer/HBoxContainer3/Racao" to="." method="_on_Racao_button_down"]
+[connection signal="pressed" from="ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo" to="." method="_on_Galo_pressed"]
+[connection signal="pressed" from="ItemList/Rolagem/VBoxContainer/HBoxContainer2/GaloEsp" to="." method="_on_GaloEsp_pressed"]
+[connection signal="pressed" from="ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao" to="." method="_on_Racao_pressed"]
+[connection signal="gui_input" from="ItemList/Rolagem" to="." method="_on_Rolagem_gui_input"]
 [connection signal="button_down" from="Cheat" to="." method="_on_Cheat_button_down"]

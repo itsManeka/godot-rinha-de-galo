@@ -1,8 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource path="res://assets/personagens.png" type="Texture2D" id=1]
 [ext_resource path="res://menus/ReiDosGalos.gd" type="Script" id=2]
-[ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=3]
 [ext_resource path="res://menus/PainelGalo.tscn" type="PackedScene" id=4]
 [ext_resource path="res://assets/galos/hell_galo.png" type="Texture2D" id=5]
 
@@ -17,30 +16,20 @@ offset_left = 232.0
 offset_top = 116.0
 offset_right = 296.0
 offset_bottom = 168.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "Lutar"
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
 offset_top = 116.0
 offset_right = 80.0
 offset_bottom = 168.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "Voltar"
 [node name="Nome" type="Label" parent="."]
-offset_left = 8.0
+offset_left = 24.0
 offset_top = 10.0
-offset_right = 80.0
+offset_right = 96.0
 offset_bottom = 39.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
+theme_override_constants/outline_size = 2
 text = "Nome
 "
 horizontal_alignment = 1

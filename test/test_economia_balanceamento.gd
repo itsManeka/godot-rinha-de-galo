@@ -109,5 +109,5 @@ func test_C104_compra_de_racao_escreve_mensagem_com_especial() -> void:
 	Dados.dinheiro = 1000.0
 	var loja: Control = _cena(CENA_LOJA) as Control
 	loja.call("_on_Racao_button_down")
-	var mensagem: Label = loja.get_node("ItemList/VBoxContainer/HBoxContainer5/Mensagem") as Label
+	var mensagem: Label = loja.get_node("Mensagem") as Label
 	assert_eq(mensagem.text, "Comprou ração especial.", "C104: mensagem da compra de racao")

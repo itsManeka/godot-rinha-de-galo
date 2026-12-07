@@ -5,6 +5,7 @@ extends Control
 @onready var ganhos_label: Label = $Ganhos
 
 func _ready() -> void:
+	MovimentoUI.entra_tela(titulo)
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		var valor_aposta: float = 0.0
 		var bal: Balanceamento = Balanceamento.padrao()

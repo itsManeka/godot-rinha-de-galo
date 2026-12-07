@@ -5,17 +5,23 @@ var valor_galo_especial: float = Balanceamento.padrao().preco_galo_especial
 var valor_racao: float = Balanceamento.padrao().preco_racao
 
 var _cheats_habilitados: bool = false
+# Arraste na lista (rolagem por toque): o item sob o dedo nao compra quando o gesto foi um arraste
+var _arrastou: bool = false
+var _arraste_acumulado: float = 0.0
 
 @onready var seu_dinheiro: Label = $SeuDinheiro
-@onready var mensagem: Label = $ItemList/VBoxContainer/HBoxContainer5/Mensagem
+@onready var mensagem: Label = $Mensagem
 @onready var linha_cheat: LineEdit = $CheatCodes
 @onready var botao_cheat: Button = $Cheat
+@onready var painel_lista: Panel = $ItemList
+@onready var rolagem: ScrollContainer = $ItemList/Rolagem
 
-@onready var preco_galo_normal_texto: Label = $ItemList/VBoxContainer/HBoxContainer/Preco
-@onready var preco_galo_especial_texto: Label = $ItemList/VBoxContainer/HBoxContainer2/Preco
-@onready var preco_racao_texto: Label = $ItemList/VBoxContainer/HBoxContainer3/Preco
+@onready var preco_galo_normal_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer/Preco
+@onready var preco_galo_especial_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer2/Preco
+@onready var preco_racao_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer3/Preco
 
 func _ready() -> void:
+	MovimentoUI.entra_tela(painel_lista)
 	preco_galo_normal_texto.text = "R$ " + ("%.2f" % valor_galo_normal)
 	preco_galo_especial_texto.text = "R$ " + ("%.2f" % valor_galo_especial)
 	preco_racao_texto.text = "R$ " + ("%.2f" % valor_racao)
@@ -26,6 +32,38 @@ func _ready() -> void:
 
 func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
+
+# Compra so no toque solto (`pressed`) e se o gesto nao foi um arraste da lista
+func _on_Galo_pressed() -> void:
+	if not _arrastou:
+		_on_Galo_button_down()
+
+func _on_GaloEsp_pressed() -> void:
+	if not _arrastou:
+		_on_GaloEsp_button_down()
+
+func _on_Racao_pressed() -> void:
+	if not _arrastou:
+		_on_Racao_button_down()
+
+func _on_Rolagem_gui_input(evento: InputEvent) -> void:
+	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
+		_reinicia_arraste()
+	elif evento is InputEventMouseButton and (evento as InputEventMouseButton).pressed:
+		_reinicia_arraste()
+	elif evento is InputEventScreenDrag:
+		_soma_arraste(absf((evento as InputEventScreenDrag).relative.y))
+	elif evento is InputEventMouseMotion and (evento as InputEventMouseMotion).button_mask != 0:
+		_soma_arraste(absf((evento as InputEventMouseMotion).relative.y))
+
+func _reinicia_arraste() -> void:
+	_arrastou = false
+	_arraste_acumulado = 0.0
+
+func _soma_arraste(passo: float) -> void:
+	_arraste_acumulado += passo
+	if _arraste_acumulado > float(rolagem.scroll_deadzone):
+		_arrastou = true
 
 func _on_Galo_button_down() -> void:
 	if Dados.get_dinheiro() >= valor_galo_normal:

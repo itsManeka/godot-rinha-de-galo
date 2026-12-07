@@ -1,7 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource path="res://assets/galos/galo_rhode_island_red.png" type="Texture2D" id=1]
-[ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=2]
 [ext_resource path="res://menus/grids/GaloPanel.gd" type="Script" id=3]
 
 [sub_resource type="StyleBoxFlat" id=1]
@@ -23,8 +22,6 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="RectangleShape2D" id=3]
-
 [node name="GaloPanel" type="Panel"]
 offset_right = 48.0
 offset_bottom = 48.0
@@ -39,22 +36,8 @@ vframes = 3
 hframes = 3
 frame = 6
 
-[node name="Nome" type="Label" parent="."]
-offset_top = 40.0
-offset_right = 48.0
-offset_bottom = 49.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 2 )
-theme_override_font_sizes/font_size = 8
-text = "galo"
-horizontal_alignment = 1
 [node name="Seleciona" type="Panel" parent="."]
 offset_right = 48.0
 offset_bottom = 48.0
+mouse_filter = 2
 theme_override_styles/panel = SubResource( 4 )
-[node name="TouchScreenButton" type="TouchScreenButton" parent="."]
-position = Vector2( 4.76837e-07, 9.53674e-07 )
-scale = Vector2( 2.4, 2.4 )
-shape = SubResource( 3 )
-[connection signal="pressed" from="TouchScreenButton" to="." method="_on_TouchScreenButton_pressed"]

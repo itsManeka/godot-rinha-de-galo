@@ -1,37 +1,74 @@
 extends Panel
 
+# Item da lista de galos (f684 T4, D8=A): so o retrato; o nome fica no PainelGalo. O toque so vira `pressed` quando o dedo
+# soltou sem andar mais que LIMIAR_ARRASTE_PX; acima disso e arraste e a lista rola (`arrastou`), sem selecionar.
+# Toque chega aqui como mouse emulado (`emulate_mouse_from_touch`); o evento de toque puro nao e tratado para nao contar 2x.
+
+signal pressed
+signal arrastou(relativo: Vector2)
 signal selecionou(galo: Galo)
 
+## Deslocamento em px logicos a partir do qual o gesto deixa de ser toque e passa a ser arraste.
+const LIMIAR_ARRASTE_PX: float = 6.0
+
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var label_nome: Label = $Nome
 @onready var selecionado: Panel = $Seleciona
 
-var galo : Galo = null
-var setou_dados: bool = false
+var galo: Galo = null
+
+var _apertado: bool = false
+var _arrastando: bool = false
+var _inicio: Vector2 = Vector2.ZERO
+
 
 func _ready() -> void:
 	selecionado.visible = false
+	pressed.connect(seleciona)
+	_aplica_dados()
 
-func set_dados(galo_ : Galo) -> void:
+
+func set_dados(galo_: Galo) -> void:
 	galo = galo_
+	if is_node_ready():
+		_aplica_dados()
 
-func _process(_delta: float) -> void:
-	if !setou_dados:
-		if galo:
-			setou_dados = true
-			sprite.texture = galo.get_sprite()
-			label_nome.text = galo.get_raca()
 
 func get_galo() -> Galo:
 	return galo
 
-func _on_TouchScreenButton_pressed() -> void:
-	seleciona()
 
 func seleciona() -> void:
 	set_selecionado(true)
+	selecionou.emit(galo)
 
-	emit_signal("selecionou", galo)
 
 func set_selecionado(b: bool) -> void:
 	selecionado.visible = b
+
+
+func _aplica_dados() -> void:
+	if galo != null:
+		sprite.texture = galo.get_sprite()
+
+
+func _gui_input(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton:
+		var botao: InputEventMouseButton = evento as InputEventMouseButton
+		if botao.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if botao.pressed:
+			_apertado = true
+			_arrastando = false
+			_inicio = botao.position
+		else:
+			var foi_toque: bool = _apertado and not _arrastando
+			_apertado = false
+			_arrastando = false
+			if foi_toque:
+				pressed.emit()
+	elif evento is InputEventMouseMotion and _apertado:
+		var movimento: InputEventMouseMotion = evento as InputEventMouseMotion
+		if not _arrastando and movimento.position.distance_to(_inicio) > LIMIAR_ARRASTE_PX:
+			_arrastando = true
+		if _arrastando:
+			arrastou.emit(movimento.relative)
