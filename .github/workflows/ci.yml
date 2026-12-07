@@ -62,6 +62,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p export/web
+          # Aquecimento: o 1o import numa copia limpa imprime ERROR: (theme/custom carrega assets/ui antes do import);
+          # fica fora dos logs varridos. O import abaixo e o checado.
+          "$GODOT_PATH" --headless --path . --import > /dev/null 2>&1 || true
           "$GODOT_PATH" --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           "$GODOT_PATH" --headless --path . --export-release "Web" export/web/index.html 2>&1 | tee "$RUNNER_TEMP/export.log"
           # O Godot nem sempre muda o exit code em erro de export: varrer o log tambem.
