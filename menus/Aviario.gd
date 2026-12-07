@@ -3,6 +3,7 @@ extends Control
 @onready var grid_galos: ScrollContainer = $GridGalos
 @onready var painel_galo: Panel = $PainelGalo
 @onready var quantidade_racao: Label = $Quantidade
+@onready var usar_racao: Button = $Melhorar
 
 var galo_selecionado : Galo = null
 
@@ -25,4 +26,7 @@ func _on_Melhorar_button_down() -> void:
 		painel_galo.preenche(galo_selecionado)
 
 func atualiza_quantidade_racao() -> void:
-	quantidade_racao.text = "Quantidade: " + str(Dados.get_qtd_racao())
+	var racao: int = Dados.get_qtd_racao()
+	quantidade_racao.text = "Quantidade: " + str(racao)
+	# Sem racao: `cta` desligado (estilo `disabled` da variacao) e sem toque
+	usar_racao.disabled = racao <= 0

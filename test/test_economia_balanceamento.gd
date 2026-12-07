@@ -41,7 +41,7 @@ func _cena(caminho: String) -> Node:
 func test_C83_texto_do_menu_iniciar_montado_e_identico_ao_original() -> void:
 	var menu: Control = _cena(CENA_MENU) as Control
 	menu.call("_on_Rinha_mouse_entered")
-	var descricao: Label = menu.get_node("Descricao") as Label
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq(descricao.text, TEXTO_RINHA, "C83: texto da Rinha montado do recurso igual ao literal original")
 
 

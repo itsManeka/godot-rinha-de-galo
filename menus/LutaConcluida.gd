@@ -3,6 +3,7 @@ extends Control
 @onready var titulo: Label = $Titulo
 @onready var valor: Label = $GanhosValor
 @onready var ganhos_label: Label = $Ganhos
+@onready var placa: Panel = $Placa
 
 func _ready() -> void:
 	MovimentoUI.entra_tela(titulo)
@@ -26,6 +27,8 @@ func _ready() -> void:
 		valor.text = Formato.dinheiro(valor_aposta)
 		Dados.soma_dinheiro(valor_aposta)
 	else:
+		# Frases longas nao cabem em 2 linhas de 20 px dentro da caixa do titulo (36 px): 12 px deixa a placa livre.
+		titulo.add_theme_font_size_override("font_size", 12)
 		if Global.get_resultado_luta() == Global.resultado.REI_DOS_GALOS:
 			titulo.text = "Você venceu os campeões e agora é o Rei dos Galos!"
 			var premio: float = PagamentoLuta.rei_dos_galos(Balanceamento.padrao())
@@ -34,6 +37,7 @@ func _ready() -> void:
 		else:
 			valor.visible = false
 			ganhos_label.visible = false
+			placa.visible = false
 			titulo.text = "Derrota! Volte quando estiver mais forte."
 
 	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final

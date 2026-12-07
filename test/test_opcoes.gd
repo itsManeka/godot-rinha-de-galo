@@ -65,8 +65,8 @@ func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() 
 	var sobre: Button = menu.get_node("Sobre") as Button
 	assert_gte(botao.size.x, ControlesToqueConfig.ALVO, "C322: Opcoes largura >= ALVO")
 	assert_gte(botao.size.y, ControlesToqueConfig.ALVO, "C322: Opcoes altura >= ALVO")
-	assert_lte(botao.position.x + botao.size.x, sobre.position.x, "C322: Opcoes fica a esquerda do Sobre, sem sobrepor")
-	assert_eq(botao.position.y, sobre.position.y, "C322: Opcoes na mesma fileira do Sobre")
+	assert_gte(botao.position.y, sobre.position.y + sobre.size.y, "C322: Opcoes fica abaixo do Sobre, sem sobrepor (canto inferior direito)")
+	assert_eq(botao.position.x, sobre.position.x, "C322: Opcoes na mesma coluna do Sobre")
 	botao.button_down.emit()
 	assert_eq(_destinos.pop_front(), CENA_OPCOES, "C322: tocar Opcoes abre a cena de Opcoes")
 

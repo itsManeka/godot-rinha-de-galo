@@ -12,6 +12,14 @@ const DESTINO_OPCOES: String = "res://menus/Opcoes.tscn"
 # Modo selecionado ao abrir: a descricao dele fica visivel desde o 1o quadro (D3=B)
 const MODO_PADRAO: String = "Aviario"
 
+# Ordem dos modos (coluna do GridContainer) e fundo de cada um (f770 T5: botao do kit 64x64 por baixo da imagem)
+const MODOS: Array[String] = ["Aviario", "Comprar", "Rinha", "Mestre"]
+const PASSO_MODO: float = 68.0
+const TEX_BOTAO_NORMAL: Texture2D = preload("res://assets/ui/botao-normal.png")
+const TEX_BOTAO_APERTADO: Texture2D = preload("res://assets/ui/botao-apertado.png")
+const TEX_CTA_FOCO: Texture2D = preload("res://assets/ui/cta-foco.png")
+const TEX_CHEIO: Texture2D = preload("res://assets/ui/cheio-normal.png")
+
 # Botoes de link do Sobre (D4=A: nenhum link inline no texto). Lista fechada de URLs fixas.
 const LINKS: Dictionary = {
 	"Link1J": "https://itch.io/jam/1jam-secreto",
@@ -24,8 +32,12 @@ const LINKS: Dictionary = {
 var trocar_cena: Callable = Callable()
 var abrir_url: Callable = Callable()
 
+# Modo cujo fundo esta em `cta` (a acao principal da tela)
+var modo_selecionado: String = ""
+
 @onready var dinheiro: Label = $Dinheiro
-@onready var descricao: Label = $Descricao
+@onready var rolagem_descricao: ScrollContainer = $RolagemDescricao
+@onready var descricao: Label = $RolagemDescricao/Descricao
 @onready var informacao: Panel = $Infos
 
 func _ready() -> void:
@@ -41,7 +53,7 @@ func _ready() -> void:
 
 func botoes_modo() -> Array[TextureButton]:
 	var botoes: Array[TextureButton] = []
-	for nome_botao: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
+	for nome_botao: String in MODOS:
 		botoes.append($GridContainer.get_node(nome_botao) as TextureButton)
 	return botoes
 
@@ -51,7 +63,9 @@ func _liga_estados(botao: TextureButton) -> void:
 	botao.focus_entered.connect(selecionar.bind(String(botao.name)))
 	botao.focus_exited.connect(_pinta.bind(botao, COR_NORMAL))
 	botao.button_down.connect(_pinta.bind(botao, COR_APERTADO))
+	botao.button_down.connect(_fundo_apertado.bind(String(botao.name)))
 	botao.button_up.connect(_pinta_solto.bind(botao))
+	botao.button_up.connect(_atualiza_fundos)
 
 func _liga_links() -> void:
 	for nome_link: String in LINKS:
@@ -79,6 +93,38 @@ func _vai_para(destino: String) -> void:
 # Descricao sempre visivel do modo selecionado (foco, mouse ou a selecao padrao inicial)
 func selecionar(nome_modo: String) -> void:
 	descricao.text = texto_modo(nome_modo)
+	rolagem_descricao.scroll_vertical = 0
+	modo_selecionado = nome_modo
+	_atualiza_fundos()
+
+# Selecionado = `cta` em foco; os demais = botao normal; a placa do rotulo acompanha o selecionado
+func _atualiza_fundos() -> void:
+	for nome_modo: String in MODOS:
+		var estilo: StyleBoxTexture = (
+			_estilo(TEX_CTA_FOCO, 23.0, 27.0) if nome_modo == modo_selecionado else _estilo(TEX_BOTAO_NORMAL, 17.0, 19.0)
+		)
+		_fundo(nome_modo).add_theme_stylebox_override("panel", estilo)
+	var indice: int = MODOS.find(modo_selecionado)
+	var placa: Panel = $PlacaRotulo as Panel
+	placa.visible = indice >= 0
+	if indice >= 0:
+		placa.position.x = 26.0 + PASSO_MODO * indice
+		placa.add_theme_stylebox_override("panel", _estilo(TEX_CHEIO, 6.0, 3.0))
+
+func _fundo_apertado(nome_modo: String) -> void:
+	_fundo(nome_modo).add_theme_stylebox_override("panel", _estilo(TEX_BOTAO_APERTADO, 17.0, 19.0))
+
+func _fundo(nome_modo: String) -> Panel:
+	return get_node("Fundo%s" % nome_modo) as Panel
+
+func _estilo(textura: Texture2D, margem: float, margem_baixo: float) -> StyleBoxTexture:
+	var estilo: StyleBoxTexture = StyleBoxTexture.new()
+	estilo.texture = textura
+	estilo.texture_margin_left = margem
+	estilo.texture_margin_top = margem
+	estilo.texture_margin_right = margem
+	estilo.texture_margin_bottom = margem_baixo
+	return estilo
 
 func texto_modo(nome_modo: String) -> String:
 	match nome_modo:
