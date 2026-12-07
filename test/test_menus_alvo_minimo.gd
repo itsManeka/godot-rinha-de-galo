@@ -1,0 +1,145 @@
+extends GutTest
+
+# f684 T10: varredura de alvo minimo (C327), separacao e area segura (C328) em cada cena de `menus/`.
+# Mede `size` dos nos instanciados (nao captura) em coordenadas da cena (descontando o deslocamento da animacao de
+# entrada do no raiz). Limiares vem de `ControlesToqueConfig`; nenhum literal de tamanho aqui.
+
+const CENAS: Array[String] = [
+	"res://menus/MenuIniciar.tscn",
+	"res://menus/SelecionarGalo.tscn",
+	"res://menus/Aviario.tscn",
+	"res://menus/Loja.tscn",
+	"res://menus/ReiDosGalos.tscn",
+	"res://menus/LutaConcluida.tscn",
+	"res://menus/Opcoes.tscn",
+	"res://menus/Apostas.tscn",
+	"res://menus/PainelGalo.tscn",
+]
+
+# Area segura da UI (ADR 0006 d6): x 24-296, y 0-168.
+const AREA_X_MIN: float = 24.0
+const AREA_X_MAX: float = 296.0
+const AREA_Y_MIN: float = 0.0
+const AREA_Y_MAX: float = 168.0
+
+var _tipo_luta: Variant = null
+var _campeao: int = -1
+var _galo_inimigo: Galo = null
+var _galo_selecionado: Galo = null
+var _dinheiro: float = 0.0
+
+
+func before_each() -> void:
+	_tipo_luta = Global.tipo_luta_iniciado
+	_campeao = Global.campeao
+	_galo_inimigo = Global.galo_inimigo
+	_galo_selecionado = Global.galo_selecionado
+	_dinheiro = Dados.dinheiro
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.reseta_campeao()
+
+
+func after_each() -> void:
+	Global.tipo_luta_iniciado = _tipo_luta
+	Global.campeao = _campeao
+	Global.galo_inimigo = _galo_inimigo
+	Global.galo_selecionado = _galo_selecionado
+	Dados.dinheiro = _dinheiro
+
+
+func _prepara_estado(caminho: String) -> void:
+	if caminho.ends_with("ReiDosGalos.tscn"):
+		Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+		Global.proximo_campeao()
+	if caminho.ends_with("LutaConcluida.tscn"):
+		Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
+
+
+func _cena(caminho: String) -> Control:
+	_prepara_estado(caminho)
+	var cena: PackedScene = load(caminho) as PackedScene
+	assert_not_null(cena, "%s carrega" % caminho)
+	var no: Control = cena.instantiate() as Control
+	add_child_autofree(no)
+	# Painel de Infos do MenuIniciar nasce fechado: abre para medir os botoes dele.
+	var infos: Control = no.get_node_or_null("Infos") as Control
+	if infos != null:
+		infos.visible = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return no
+
+
+func _interativo(no: Node) -> bool:
+	return no is BaseButton or no is LineEdit or no is ItemList
+
+
+func _interativos(raiz: Node) -> Array[Control]:
+	var achados: Array[Control] = []
+	var pilha: Array[Node] = [raiz]
+	while not pilha.is_empty():
+		var atual: Node = pilha.pop_back()
+		if atual != raiz and _interativo(atual) and (atual as Control).is_visible_in_tree():
+			achados.append(atual as Control)
+		for filho: Node in atual.get_children():
+			pilha.append(filho)
+	return achados
+
+
+func _dentro_de_rolagem(no: Node) -> bool:
+	var pai: Node = no.get_parent()
+	while pai != null:
+		if pai is ScrollContainer:
+			return true
+		pai = pai.get_parent()
+	return false
+
+
+## Retangulo do controle em coordenadas da cena (sem o deslocamento da animacao de entrada da raiz).
+func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
+	var global: Rect2 = no.get_global_rect()
+	return Rect2(global.position - raiz.global_position, global.size)
+
+
+func test_C327_todo_botao_campo_e_item_de_lista_tem_alvo_minimo() -> void:
+	var total: int = 0
+	for caminho: String in CENAS:
+		var raiz: Control = await _cena(caminho)
+		for no: Control in _interativos(raiz):
+			total += 1
+			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
+			assert_gte(no.size.x, ControlesToqueConfig.ALVO, "C327: %s largura %s >= ALVO" % [rotulo, no.size.x])
+			assert_gte(no.size.y, ControlesToqueConfig.ALVO, "C327: %s altura %s >= ALVO" % [rotulo, no.size.y])
+	assert_gt(total, 0, "C327: a varredura encontrou controles interativos")
+
+
+func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
+	var total: int = 0
+	for caminho: String in CENAS:
+		var raiz: Control = await _cena(caminho)
+		var controles: Array[Control] = _interativos(raiz)
+		for no: Control in controles:
+			total += 1
+			# Isento: item dentro de ScrollContainer (lista da Loja) rola para dentro da area visivel; so o
+			# alvo minimo (C327) vale para ele, a posicao depende do scroll.
+			if _dentro_de_rolagem(no):
+				continue
+			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
+			var r: Rect2 = _rect_na_cena(no, raiz)
+			assert_gte(r.position.x, AREA_X_MIN, "C328: %s x >= %s" % [rotulo, AREA_X_MIN])
+			assert_lte(r.end.x, AREA_X_MAX, "C328: %s x fim <= %s" % [rotulo, AREA_X_MAX])
+			assert_gte(r.position.y, AREA_Y_MIN, "C328: %s y >= %s" % [rotulo, AREA_Y_MIN])
+			assert_lte(r.end.y, AREA_Y_MAX, "C328: %s y fim <= %s" % [rotulo, AREA_Y_MAX])
+		for i: int in range(controles.size()):
+			for j: int in range(i + 1, controles.size()):
+				var a: Control = controles[i]
+				var b: Control = controles[j]
+				if a.get_parent() != b.get_parent():
+					continue
+				var dist: float = ControlesToqueConfig.distancia_entre(_rect_na_cena(a, raiz), _rect_na_cena(b, raiz))
+				assert_gte(
+					dist,
+					ControlesToqueConfig.SEPARACAO,
+					"C328: %s e %s separados %s >= SEPARACAO" % [raiz.get_path_to(a), raiz.get_path_to(b), dist]
+				)
+	assert_gt(total, 0, "C328: a varredura encontrou controles interativos")
