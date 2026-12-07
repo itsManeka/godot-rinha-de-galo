@@ -100,10 +100,26 @@ func test_C301_rei_dos_galos_ganha_voltar_que_leva_ao_menu() -> void:
 	assert_not_null(voltar, "C301: ReiDosGalos tem Voltar")
 	assert_eq(rei.call("destino_voltar"), CENA_MENU, "C301: o destino do Voltar e MenuIniciar")
 	var ligado: bool = false
-	for conexao: Dictionary in voltar.pressed.get_connections():
-		if (conexao["callable"] as Callable).get_object() == rei and (conexao["callable"] as Callable).get_method() == &"_on_Voltar_pressed":
+	for conexao: Dictionary in voltar.button_down.get_connections():
+		if (conexao["callable"] as Callable).get_object() == rei and (conexao["callable"] as Callable).get_method() == &"_on_Voltar_button_down":
 			ligado = true
-	assert_true(ligado, "C301: pressed do Voltar ligado ao handler que troca para o destino")
+	assert_true(ligado, "C301: button_down do Voltar ligado ao handler que troca para o destino")
+
+
+func test_voltar_do_rei_no_button_down_troca_para_o_menu_iniciar() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.proximo_campeao()
+	var rei: Control = await _cena(CENA_REI)
+	var voltar: Button = rei.get_node("Voltar") as Button
+	voltar.button_down.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var atual: Node = get_tree().current_scene
+	assert_not_null(atual, "Voltar do Rei: button_down trocou a cena")
+	if atual != null:
+		assert_eq(atual.scene_file_path, CENA_MENU, "Voltar do Rei: button_down leva a MenuIniciar")
+		atual.queue_free()
+		get_tree().current_scene = null
 
 
 func test_C301_luta_concluida_so_tem_inicio_sem_voltar() -> void:

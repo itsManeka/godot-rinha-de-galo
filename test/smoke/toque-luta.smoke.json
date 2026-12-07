@@ -36,6 +36,14 @@
       },
       "timeout_ms": 3000
     },
-    { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false }
+    { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false },
+    { "tap": [535, 22] },
+    { "wait": 700 },
+    { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
+    { "shots": 4, "every": 400, "name": "luta-toque-pausa-aberta", "still": true },
+    { "tap": [320, 152] },
+    { "wait": 900 },
+    { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
+    { "shots": 3, "every": 400, "name": "luta-toque-pausa-retomada", "moving": true }
   ]
 }

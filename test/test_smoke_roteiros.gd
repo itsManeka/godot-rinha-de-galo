@@ -23,6 +23,9 @@ const TAP_BATALHAR: Array[float] = [520.0, 284.0]
 const TAP_LUTAR: Array[float] = [528.0, 284.0]
 const TAP_RACAO: Array[float] = [356.0, 138.0]
 const TAP_VOLTAR: Array[float] = [107.0, 284.0]
+# Pausa da luta (f684 T8): botao em regiao_pausa() (535, 22) e Retomar do overlay (320, 152)
+const TAP_PAUSA: Array[float] = [535.0, 22.0]
+const TAP_RETOMAR: Array[float] = [320.0, 152.0]
 
 # 60 s do empate + 1,5 s do TimerTerminou
 const ESPERA_EMPATE_MS: int = 65000
@@ -185,8 +188,8 @@ func test_C25_validador_reprova_chave_fora_da_ponte_e_operador_invalido() -> voi
 func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 	var esperados: Dictionary = {
 		"rinha": [TAP_RINHA, TAP_BATALHAR],
-		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
-		"toque-luta": [TAP_RINHA, TAP_BATALHAR],
+		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
+		"toque-luta": [TAP_RINHA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
 		"loja": [TAP_LOJA, TAP_RACAO],
 		"aviario": [TAP_AVIARIO, TAP_VOLTAR],
 	}

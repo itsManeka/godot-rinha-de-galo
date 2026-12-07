@@ -41,6 +41,7 @@ const PAUSA_BOTAO_Y: float = 64.0
 const PAUSA_COR_BOTAO: Color = Color(0.85, 0.85, 0.85)
 const PAUSA_COR_GLIFO: Color = Color(0.1, 0.1, 0.1)
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
+const PAUSA_AVISO: String = "Sair perde a entrada."
 
 # Clipes do kit no fim da luta (f685 T9): quem saiu do ringue perde, o outro comemora; empate = os dois parados
 const CLIPE_DERROTA: String = "lose"
@@ -57,6 +58,7 @@ var botao_pausa: Panel = null
 var overlay_pausa: Control = null
 var botao_retomar: Button = null
 var botao_inicio: Button = null
+var aviso_entrada: Label = null
 var trocar_cena: Callable = Callable()
 
 func _ready() -> void:
@@ -147,6 +149,16 @@ func _montar_pausa() -> void:
 	var y_inicio: float = botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO
 	botao_inicio = _botao_overlay("Início", Vector2(x, y_inicio))
 	botao_inicio.pressed.connect(ir_para_inicio)
+	# Aviso (decisao do dono): desistir perde a entrada ja debitada; nada e devolvido nem pago
+	aviso_entrada = Label.new()
+	aviso_entrada.name = "AvisoEntrada"
+	aviso_entrada.text = PAUSA_AVISO
+	aviso_entrada.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	aviso_entrada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	aviso_entrada.size = Vector2(ControlesToqueConfig.LOGICO.x, aviso_entrada.get_minimum_size().y)
+	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
+	aviso_entrada.position = Vector2(0.0, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO)
+	overlay_pausa.add_child(aviso_entrada)
 
 	botao_pausa = Panel.new()
 	botao_pausa.name = "BotaoPausa"

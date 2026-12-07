@@ -19,7 +19,7 @@ Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no ex
 `click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
 Alvo do `tap` = centro do botao no layout das `.tscn` (x2): Aviario (116, 144), Loja (252, 144), Rinha (388, 144),
 Mestre (524, 144), `Batalhar` (520, 284), `Lutar` (528, 284), `Voltar` (107, 284), `Ração Especial` com a lista rolada
-ao fim (356, 138). A luta nao toca na regiao de pausa (canto superior, y < 48).
+ao fim (356, 138). Pausa: `toque-luta` toca a pausa (535, 22) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (320, 152). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
 Convencoes: viewport `[640, 360]` (toque = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
@@ -41,7 +41,7 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
-- `luta-toque-inicio` e `luta-toque-arraste` (roteiro `toque-luta`)
+- `luta-toque-inicio`, `luta-toque-arraste`, `luta-toque-pausa-aberta` e `luta-toque-pausa-retomada` (roteiro `toque-luta`)
 - `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
   `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)
 

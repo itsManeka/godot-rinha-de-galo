@@ -24,6 +24,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Tema:** `tema.tres` (`[gui] theme/custom`) reproduz o visual do tema padrao da Godot 3.
 - **Estado atual:** GUT 9 vendorizado em `addons/gut/` (plugin habilitado; nao editar), testes em `test/`, save em
   `user://` (`dados/SaveUsuario.gd`), controles de toque na luta (stick e ataque; so com toque real ou flag de debug `?toque=1` na web e `-- --toque` no nativo).
+  O botao de pausa aparece junto desses controles (no 1o toque) e so pausa por toque: mouse no desktop nao pausa (decisao Q2, nao e bug).
 - **CI:** `.github/workflows/ci.yml` (jobs `verify`, `export-web` e agregador `CI`); roda em PR, em push para `main` e
   `epic/**` e por `workflow_dispatch`. Godot 4.7.2 vem da action `.github/actions/setup-godot`.
 - **Referencia da jam:** Godot 3.6.3 so para jogar o commit `e15d113`. Medidas e capturas em `test/referencia-3.6/`;

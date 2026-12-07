@@ -58,6 +58,89 @@ func test_C309_botao_de_link_abre_so_a_url_fixa_dele() -> void:
 		assert_true(url.begins_with("https://"), "C309: URL https fixa: %s" % url)
 
 
+# Toque e clique reais (Input.parse_input_event numa CanvasLayer acima da GUI do GUT), um unico gesto por acao.
+func _menu_na_camada() -> Control:
+	var camada: CanvasLayer = CanvasLayer.new()
+	camada.layer = 128
+	add_child_autofree(camada)
+	var menu: Control = (load(CENA_MENU) as PackedScene).instantiate() as Control
+	camada.add_child(menu)
+	await wait_seconds(0.6)
+	return menu
+
+
+func _na_janela(centro_logico: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * centro_logico
+
+
+func _toque(centro_logico: Vector2, apertado: bool) -> void:
+	var ev: InputEventScreenTouch = InputEventScreenTouch.new()
+	ev.index = 0
+	ev.position = _na_janela(centro_logico)
+	ev.pressed = apertado
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+
+
+func _clique(centro_logico: Vector2, apertado: bool) -> void:
+	var ev: InputEventMouseButton = InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.position = _na_janela(centro_logico)
+	ev.global_position = ev.position
+	ev.pressed = apertado
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if apertado else 0
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+
+
+func _gesto_toque(centro_logico: Vector2) -> void:
+	await _toque(centro_logico, true)
+	await _toque(centro_logico, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _gesto_clique(centro_logico: Vector2) -> void:
+	await _clique(centro_logico, true)
+	await _clique(centro_logico, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func test_sobre_abre_e_fecha_no_primeiro_toque() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	var sobre: Button = menu.get_node("Sobre") as Button
+	var fechar: Button = infos.get_node("Fechar") as Button
+	await _gesto_toque(sobre.get_global_rect().get_center())
+	assert_true(infos.visible, "toque unico no Sobre abre o painel")
+	await _gesto_toque(fechar.get_global_rect().get_center())
+	assert_false(infos.visible, "toque unico no Fechar fecha o painel")
+
+
+func test_sobre_abre_e_fecha_no_primeiro_clique() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	var sobre: Button = menu.get_node("Sobre") as Button
+	var fechar: Button = infos.get_node("Fechar") as Button
+	await _gesto_clique(sobre.get_global_rect().get_center())
+	assert_true(infos.visible, "clique unico no Sobre abre o painel")
+	await _gesto_clique(fechar.get_global_rect().get_center())
+	assert_false(infos.visible, "clique unico no Fechar fecha o painel")
+
+
+func test_fechar_nao_fica_sobre_o_sobre() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	infos.visible = true
+	await get_tree().process_frame
+	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
+	var fechar: Rect2 = (infos.get_node("Fechar") as Control).get_global_rect()
+	assert_false(fechar.intersects(sobre), "o Fechar %s nao cobre o Sobre %s" % [str(fechar), str(sobre)])
+
+
 func test_C309_fechar_esconde_o_painel() -> void:
 	var menu: Control = await _menu()
 	var infos: Control = menu.get_node("Infos") as Control

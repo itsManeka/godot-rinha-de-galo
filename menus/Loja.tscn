@@ -17,16 +17,16 @@ script = ExtResource( 1 )
 offset_right = 320.0
 offset_bottom = 180.0
 color = Color( 0.533333, 0.478431, 0.368627, 1 )
+[node name="Vendedor" type="Sprite2D" parent="."]
+position = Vector2( 56, 96 )
+scale = Vector2( 3, 3 )
+texture = ExtResource( 4 )
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
 offset_top = 116.0
 offset_right = 80.0
 offset_bottom = 168.0
 text = "Voltar"
-[node name="Vendedor" type="Sprite2D" parent="."]
-position = Vector2( 56, 96 )
-scale = Vector2( 3, 3 )
-texture = ExtResource( 4 )
 
 [node name="Moeda" type="TextureRect" parent="."]
 offset_left = 124.0

@@ -147,6 +147,92 @@ func test_C318_rei_dos_galos_resolve_os_5_campeoes_sem_textura_nula() -> void:
 		assert_ne((rei.get_node("Nome") as Label).text.strip_edges(), "", "C318: campeao %d tem nome" % fase)
 
 
+## z_index absoluto do item (soma ate o ultimo ancestral com z_as_relative desligado).
+func _z_efetivo(item: CanvasItem) -> int:
+	var z: int = 0
+	var atual: Node = item
+	while atual is CanvasItem:
+		var ci: CanvasItem = atual as CanvasItem
+		z += ci.z_index
+		if not ci.z_as_relative:
+			break
+		atual = atual.get_parent()
+	return z
+
+
+## Retangulo real do no no mundo: Sprite2D = get_rect() (ja considera frame) pela transformacao global; Control = get_global_rect().
+func _rect_mundo(item: CanvasItem) -> Rect2:
+	if item is Sprite2D:
+		var sprite: Sprite2D = item as Sprite2D
+		return sprite.get_global_transform() * sprite.get_rect()
+	if item is Control:
+		return (item as Control).get_global_rect()
+	return Rect2()
+
+
+func _em_ordem_da_arvore(raiz: Node) -> Array[CanvasItem]:
+	var achados: Array[CanvasItem] = []
+	var pilha: Array[Node] = [raiz]
+	while not pilha.is_empty():
+		var atual: Node = pilha.pop_back()
+		if atual is CanvasItem and atual != raiz:
+			achados.append(atual as CanvasItem)
+		var filhos: Array[Node] = atual.get_children()
+		filhos.reverse()
+		pilha.append_array(filhos)
+	return achados
+
+
+## Nomes dos CanvasItem visiveis desenhados DEPOIS do `alvo` (ordem da arvore + z_index) cujo retangulo o cobre.
+func _cobrem(raiz: Node, alvo: Control) -> Array[String]:
+	var todos: Array[CanvasItem] = _em_ordem_da_arvore(raiz)
+	var idx_alvo: int = todos.find(alvo)
+	assert_gte(idx_alvo, 0, "%s esta na arvore" % alvo.name)
+	var z_alvo: int = _z_efetivo(alvo)
+	var rect_alvo: Rect2 = _rect_mundo(alvo)
+	var cobrem: Array[String] = []
+	for i: int in range(todos.size()):
+		var item: CanvasItem = todos[i]
+		if item == alvo or not item.is_visible_in_tree() or item.is_ancestor_of(alvo):
+			continue
+		var z: int = _z_efetivo(item)
+		if z < z_alvo or (z == z_alvo and i < idx_alvo):
+			continue
+		if _rect_mundo(item).intersects(rect_alvo):
+			cobrem.append(String(raiz.get_path_to(item)))
+	return cobrem
+
+
+func _rei_instanciado() -> Control:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.campeao = 0
+	var rei: Control = (load(CENA_REI) as PackedScene).instantiate() as Control
+	add_child_autofree(rei)
+	await wait_seconds(1.0)
+	return rei
+
+
+func test_loja_nada_desenhado_depois_do_voltar_o_cobre() -> void:
+	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
+	add_child_autofree(loja)
+	await wait_seconds(1.0)
+	var voltar: Control = loja.get_node("Voltar") as Control
+	assert_eq(_cobrem(loja, voltar), [] as Array[String], "Loja: nada desenhado depois do Voltar intersecta o botao")
+
+
+func test_rei_nada_desenhado_depois_de_voltar_e_lutar_os_cobre() -> void:
+	var rei: Control = await _rei_instanciado()
+	assert_eq(_cobrem(rei, rei.get_node("Voltar") as Control), [] as Array[String], "Rei: nada desenhado depois do Voltar o cobre")
+	assert_eq(_cobrem(rei, rei.get_node("Lutar") as Control), [] as Array[String], "Rei: nada desenhado depois do Lutar o cobre")
+
+
+func test_rei_sprite_do_galo_nao_sobrepoe_wendel() -> void:
+	var rei: Control = await _rei_instanciado()
+	var wendel: Rect2 = _rect_mundo(rei.get_node("Personagem") as Sprite2D)
+	var galo: Rect2 = _rect_mundo(rei.get_node("Galo") as Sprite2D)
+	assert_false(wendel.intersects(galo), "Rei: galo %s nao sobrepoe Wendel %s" % [galo, wendel])
+
+
 func test_luta_concluida_mostra_so_inicio_com_alvo_minimo() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)

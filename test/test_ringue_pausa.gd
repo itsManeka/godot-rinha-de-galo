@@ -158,6 +158,23 @@ func test_retomar_pelo_botao_do_overlay_e_botoes_com_alvo_minimo() -> void:
 	assert_false(ringue.overlay_pausa.visible, "Retomar esconde o overlay")
 
 
+func test_T8_corr1_pausado_o_overlay_avisa_que_sair_perde_a_entrada() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	var aviso: Label = ringue.aviso_entrada
+	assert_not_null(aviso, "aviso da entrada existe no overlay")
+	assert_eq(aviso.text, "Sair perde a entrada.", "texto exato do aviso")
+	assert_false(aviso.is_visible_in_tree(), "despausado, o aviso nao aparece")
+	_tocar_pausa(ringue)
+	assert_true(aviso.is_visible_in_tree(), "pausado, o aviso esta visivel")
+	var rect_aviso: Rect2 = aviso.get_global_rect()
+	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
+		assert_false(rect_aviso.intersects(botao.get_global_rect()), "o aviso nao cobre %s" % botao.text)
+	assert_gte(rect_aviso.position.y, 0.0, "o aviso cabe na tela")
+	assert_lte(rect_aviso.end.y, ControlesToqueConfig.LOGICO.y, "o aviso cabe na tela (fundo)")
+	ringue.botao_retomar.pressed.emit()
+	assert_false(aviso.is_visible_in_tree(), "retomado, o aviso some")
+
+
 func test_botao_de_pausa_acompanha_a_visibilidade_dos_controles() -> void:
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
 	assert_false(ringue.controles.visible, "fixture: sem toque e sem flag os controles estao escondidos")

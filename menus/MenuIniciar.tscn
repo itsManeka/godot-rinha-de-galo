@@ -92,10 +92,12 @@ color = Color( 0.235294, 0.133333, 0.0784314, 1 )
 
 [node name="Logo" type="TextureRect" parent="."]
 offset_left = 24.0
-offset_right = 258.0
-offset_bottom = 38.0
+offset_right = 200.0
+offset_bottom = 30.0
 mouse_filter = 2
 texture = ExtResource( 6 )
+expand_mode = 1
+stretch_mode = 4
 
 [node name="GridContainer" type="GridContainer" parent="."]
 offset_left = 26.0
@@ -191,7 +193,7 @@ icon = ExtResource( 7 )
 icon_alignment = 1
 
 [node name="Opcoes" type="Button" parent="."]
-offset_left = 196.0
+offset_left = 204.0
 offset_top = 4.0
 offset_right = 260.0
 offset_bottom = 36.0
@@ -218,9 +220,9 @@ text = "Obrigado por jogar!"
 
 [node name="Fechar" type="Button" parent="Infos"]
 offset_left = 238.0
-offset_top = 4.0
+offset_top = 116.0
 offset_right = 268.0
-offset_bottom = 34.0
+offset_bottom = 146.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )

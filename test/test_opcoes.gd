@@ -8,6 +8,7 @@ const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const SAVE_REAL: String = "user://save.json"
 const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
+const AREA_X_MAX: float = 296.0
 
 var _destinos: Array[String] = []
 
@@ -68,6 +69,30 @@ func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() 
 	assert_eq(botao.position.y, sobre.position.y, "C322: Opcoes na mesma fileira do Sobre")
 	botao.button_down.emit()
 	assert_eq(_destinos.pop_front(), CENA_OPCOES, "C322: tocar Opcoes abre a cena de Opcoes")
+
+
+func test_C322_opcoes_nao_cobre_titulo_sobre_modos_placa_nem_dinheiro() -> void:
+	var menu: Control = (load(CENA_MENU) as PackedScene).instantiate() as Control
+	add_child_autofree(menu)
+	await wait_seconds(0.6)
+	var botao: Button = menu.get_node("Opcoes") as Button
+	var rect: Rect2 = botao.get_global_rect()
+	assert_gte(rect.position.x, AREA_X_MIN, "C322: Opcoes dentro da area segura (x >= 24)")
+	assert_gte(rect.position.y, 0.0, "C322: Opcoes nao sai pelo topo")
+	assert_lte(rect.end.y, AREA_Y_MAX, "C322: Opcoes termina em y <= 168")
+	assert_lte(rect.end.x, AREA_X_MAX, "C322: Opcoes termina em x <= 296")
+	assert_gte(rect.size.x, ControlesToqueConfig.ALVO, "C322: Opcoes largura >= ALVO")
+	assert_gte(rect.size.y, ControlesToqueConfig.ALVO, "C322: Opcoes altura >= ALVO")
+	var titulo: Rect2 = (menu.get_node("Logo") as Control).get_global_rect()
+	assert_false(rect.intersects(titulo), "C322: Opcoes %s nao cobre o titulo %s" % [str(rect), str(titulo)])
+	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
+	assert_false(rect.intersects(sobre), "C322: Opcoes nao cobre o Sobre")
+	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
+		var modo: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
+		assert_false(rect.intersects(modo), "C322: Opcoes nao cobre o modo %s" % nome_modo)
+	for nome_no: String in ["PlacaDescricao", "Dinheiro", "LabelDinheiro"]:
+		var outro: Rect2 = (menu.get_node(nome_no) as Control).get_global_rect()
+		assert_false(rect.intersects(outro), "C322: Opcoes nao cobre %s" % nome_no)
 
 
 func test_tocar_modo_e_canhoto_grava_e_a_cena_reabre_com_os_valores() -> void:

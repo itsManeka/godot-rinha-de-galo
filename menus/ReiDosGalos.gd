@@ -29,5 +29,5 @@ func _on_Lutar_button_down() -> void:
 func destino_voltar() -> String:
 	return CENA_MENU
 
-func _on_Voltar_pressed() -> void:
+func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file(destino_voltar())

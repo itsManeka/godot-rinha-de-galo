@@ -25,31 +25,31 @@ offset_bottom = 168.0
 text = "Voltar"
 [node name="Nome" type="Label" parent="."]
 offset_left = 24.0
-offset_top = 10.0
+offset_top = 1.0
 offset_right = 96.0
-offset_bottom = 39.0
+offset_bottom = 15.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 2
 text = "Nome
 "
 horizontal_alignment = 1
 [node name="PainelGalo" parent="." instance=ExtResource( 4 )]
-offset_top = 10.0
-offset_bottom = 138.0
+offset_top = 6.0
+offset_bottom = 112.0
 
 [node name="Personagem" type="Sprite2D" parent="."]
-position = Vector2( 40, 96 )
-scale = Vector2( 2.5, 2.5 )
+position = Vector2( 48, 64 )
+scale = Vector2( 1.5, 1.5 )
 texture = ExtResource( 1 )
 vframes = 2
 hframes = 3
 
 [node name="Galo" type="Sprite2D" parent="."]
-position = Vector2( 80, 138 )
+position = Vector2( 156, 146 )
 scale = Vector2( 2, 2 )
 texture = ExtResource( 5 )
 vframes = 3
 hframes = 3
 frame = 6
 [connection signal="button_down" from="Lutar" to="." method="_on_Lutar_button_down"]
-[connection signal="pressed" from="Voltar" to="." method="_on_Voltar_pressed"]
+[connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]
