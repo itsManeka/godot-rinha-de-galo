@@ -30,6 +30,22 @@ JSON com a versao atual `VERSAO = 1` (`dados/SaveUsuario.gd`). Valores abaixo sa
   e demais campos vem do catalogo de racas (`GaloManager`), nunca do arquivo.
 - Galos sao uma lista ordenada sem id: dois galos da mesma raca sao entradas distintas, na ordem do array.
 
+### Opcoes de toque (campos opcionais)
+
+O mesmo arquivo guarda as opcoes da tela Opcoes, sem subir a versao:
+
+```json
+{ "versao": 1, "dinheiro": 123.45, "racao": 4, "galos": [], "modo_stick": "FLUTUANTE", "canhoto": false }
+```
+
+- `modo_stick`: nome de um valor de `ControlesToqueConfig.ModoStick` (texto, nao numero: reordenar o enum nao muda o save).
+- `canhoto`: booleano.
+- Ausentes (save antigo) ou invalidos (modo fora do enum, `canhoto` que nao e booleano) caem em `MODO_PADRAO` e
+  `CANHOTO_PADRAO`; opcao invalida nunca invalida o save. `SaveUsuario.le_opcoes` le so esses campos, e
+  `grava_opcoes` regrava o arquivo sem mexer em dinheiro, racao e galos.
+- O autosave do estado (`SaveUsuario.grava`) preserva as opcoes que ja estao no arquivo.
+- A luta (`Ringue`) le as opcoes de `Dados.caminho_save` ao abrir e as aplica aos controles de toque.
+
 ## Leitura e validacao
 
 - Arquivo ausente, vazio, JSON invalido, raiz que nao e objeto ou `versao` diferente de `1` = estado inicial. Nao ha

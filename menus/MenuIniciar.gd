@@ -7,6 +7,7 @@ const COR_APERTADO: Color = Color(0.7, 0.7, 0.7, 1)
 const DESTINO_AVIARIO: String = "res://menus/Aviario.tscn"
 const DESTINO_LOJA: String = "res://menus/Loja.tscn"
 const DESTINO_SELECAO: String = "res://menus/SelecionarGalo.tscn"
+const DESTINO_OPCOES: String = "res://menus/Opcoes.tscn"
 
 # Modo selecionado ao abrir: a descricao dele fica visivel desde o 1o quadro (D3=B)
 const MODO_PADRAO: String = "Aviario"
@@ -131,6 +132,9 @@ func _on_Mestre_mouse_entered() -> void:
 
 func _on_Fechar_button_down() -> void:
 	informacao.visible = false
+
+func _on_Opcoes_button_down() -> void:
+	_vai_para(DESTINO_OPCOES)
 
 func _on_Sobre_button_down() -> void:
 	informacao.visible = true

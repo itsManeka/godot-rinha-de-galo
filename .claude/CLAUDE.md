@@ -30,7 +30,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   paridade em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
-  selecao, luta, resultado, rei, loja).
+  selecao, luta, resultado, rei, loja, aviario).
 - Seed do RNG: so build debug, `?seed=N` (web) ou `-- --seed=N` (nativo); release ignora e sem seed segue `randomize()`.
 
 ## Comandos (Godot 4)

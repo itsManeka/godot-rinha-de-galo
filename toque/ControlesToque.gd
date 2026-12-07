@@ -195,6 +195,13 @@ func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
 	slot_e3.size = r_slot.size
 
 
+## Aplica as opcoes salvas (modo do stick e canhoto) depois do `_ready`: reconfigura o stick e refaz o layout sobre os insets atuais.
+func aplicar_opcoes(novo_modo: ControlesToqueConfig.ModoStick, novo_canhoto: bool) -> void:
+	modo = novo_modo
+	_configurar_stick()
+	aplicar_layout(_insets, novo_canhoto)
+
+
 ## Retangulos reais dos controles `{stick, ataque, slot}` (px logicos), para teste e para a integracao no Ringue.
 func rects() -> Dictionary:
 	return {

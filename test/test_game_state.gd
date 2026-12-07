@@ -244,11 +244,11 @@ func test_C134_fase_loja_e_valida_e_fase_parecida_continua_vazia() -> void:
 	assert_eq(PonteEstado.build("")["fase"], "", "C134: fase vazia continua vazia")
 
 
-func test_C294_fases_sao_as_6_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
-	assert_eq(PonteEstado.FASES.size(), 6, "C294: 6 fases do jogo, sem prova")
+func test_C294_fases_sao_as_7_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
+	assert_eq(PonteEstado.FASES.size(), 7, "C294: 7 fases do jogo, sem prova")
 	assert_eq(
 		str(PonteEstado.FASES),
-		str(["menu", "selecao", "luta", "resultado", "rei", "loja"]),
+		str(["menu", "selecao", "luta", "resultado", "rei", "loja", "aviario"]),
 		"C294: FASES = as fases do jogo"
 	)
 	assert_eq(PonteEstado.build("prova")["fase"], "", "C294: prova nao e mais fase valida (vira vazio)")

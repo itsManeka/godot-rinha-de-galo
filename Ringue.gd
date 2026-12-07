@@ -52,6 +52,11 @@ func _ready() -> void:
 	_base_tempo = label_tempo.position
 	_base_apostas = aposta.position
 	GameState.safe_area_mudou.connect(aplicar_safe_area)
+	# Opcoes salvas (modo do stick e canhoto): antes do 1o layout, que parte do canhoto dos controles
+	var opcoes: Dictionary = SaveUsuario.le_opcoes(Dados.caminho_save)
+	var modo_salvo: ControlesToqueConfig.ModoStick = opcoes["modo"]
+	var canhoto_salvo: bool = opcoes["canhoto"]
+	controles.aplicar_opcoes(modo_salvo, canhoto_salvo)
 	aplicar_safe_area(GameState.safe_insets)
 
 	if rng == null:

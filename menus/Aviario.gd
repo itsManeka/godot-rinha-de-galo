@@ -9,6 +9,8 @@ var galo_selecionado : Galo = null
 func _ready() -> void:
 	grid_galos.preenche(Dados.get_galos())
 	atualiza_quantidade_racao()
+	# Ponte do smoke: fase `aviario` (padrao de Loja.gd)
+	GameState.publicar(PonteEstado.FASE_AVIARIO)
 
 func _on_GridGalos_selecionou(galo: Galo) -> void:
 	galo_selecionado = galo

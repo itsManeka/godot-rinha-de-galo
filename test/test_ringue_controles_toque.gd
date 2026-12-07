@@ -18,6 +18,7 @@ func before_each() -> void:
 	_galo_inimigo_anterior = Global.galo_inimigo
 	Global.set_galo_selecionado(GaloManager.catalogo[0])
 	ControlesToque.esquecer_toque_real()
+	SaveUsuario.grava_opcoes(Dados.caminho_save, ControlesToqueConfig.MODO_PADRAO, ControlesToqueConfig.CANHOTO_PADRAO)
 
 
 func after_each() -> void:
@@ -26,6 +27,7 @@ func after_each() -> void:
 	Global.tipo_luta_iniciado = _tipo_luta
 	Global.galo_inimigo = _galo_inimigo_anterior
 	ControlesToque.esquecer_toque_real()
+	SaveUsuario.grava_opcoes(Dados.caminho_save, ControlesToqueConfig.MODO_PADRAO, ControlesToqueConfig.CANHOTO_PADRAO)
 	randomize()
 
 
@@ -89,6 +91,27 @@ func test_C250_sem_toque_e_sem_flag_os_controles_ficam_escondidos_nos_dois_tipos
 	var rei: Ringue = _ringue(_insets(0, 0, 0, 0), Global.tipo_luta.REI_DOS_GALOS)
 	assert_true(rei.is_rei_dos_galos, "C250 a cena abriu como Rei dos Galos")
 	assert_false(rei.controles.visible, "C250 Rei dos Galos sem toque e sem flag: controles escondidos")
+
+
+func test_C322_ringue_aplica_o_modo_e_o_canhoto_salvos_aos_controles() -> void:
+	var padrao: Ringue = _ringue(_insets(0, 0, 0, 0))
+	var rect_padrao: Rect2 = padrao.controles.rects()["stick"]
+	var modo_padrao: VirtualJoystick.JoystickMode = padrao.controles.stick.joystick_mode
+	var valores: Array = ControlesToqueConfig.ModoStick.values()
+	var outro: ControlesToqueConfig.ModoStick = valores[(valores.find(ControlesToqueConfig.MODO_PADRAO) + 1) % valores.size()]
+	assert_eq(SaveUsuario.grava_opcoes(Dados.caminho_save, outro, not ControlesToqueConfig.CANHOTO_PADRAO), OK, "C322 opcoes salvas")
+	var salvo: Ringue = _ringue(_insets(0, 0, 0, 0))
+	assert_eq(salvo.controles.modo, outro, "C322 o modo salvo chega ao ControlesToque")
+	assert_ne(salvo.controles.stick.joystick_mode, modo_padrao, "C322 modo salvo diferente do padrao muda o modo do stick")
+	assert_eq(salvo.controles.canhoto, not ControlesToqueConfig.CANHOTO_PADRAO, "C322 o canhoto salvo chega ao ControlesToque")
+	var rect_salvo: Rect2 = salvo.controles.rects()["stick"]
+	assert_ne(rect_salvo, rect_padrao, "C322 canhoto salvo muda a regiao do stick")
+	assert_eq(
+		rect_salvo,
+		ControlesToqueConfig.layout(_insets(0, 0, 0, 0), not ControlesToqueConfig.CANHOTO_PADRAO)["stick"],
+		"C322 a regiao do stick e a do layout canhoto"
+	)
+	SaveUsuario.grava_opcoes(Dados.caminho_save, ControlesToqueConfig.MODO_PADRAO, ControlesToqueConfig.CANHOTO_PADRAO)
 
 
 func test_fim_da_luta_avisa_os_controles() -> void:

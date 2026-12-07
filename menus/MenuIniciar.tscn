@@ -190,6 +190,17 @@ theme_override_styles/focus = SubResource( 6 )
 icon = ExtResource( 7 )
 icon_alignment = 1
 
+[node name="Opcoes" type="Button" parent="."]
+offset_left = 196.0
+offset_top = 4.0
+offset_right = 260.0
+offset_bottom = 36.0
+theme_override_styles/normal = SubResource( 1 )
+theme_override_styles/hover = SubResource( 1 )
+theme_override_styles/pressed = SubResource( 2 )
+theme_override_styles/focus = SubResource( 3 )
+text = "Opções"
+
 [node name="Infos" type="Panel" parent="."]
 visible = false
 offset_left = 24.0
@@ -318,4 +329,5 @@ text = "iM"
 [connection signal="button_down" from="GridContainer/Mestre" to="." method="_on_Mestre_button_down"]
 [connection signal="mouse_entered" from="GridContainer/Mestre" to="." method="_on_Mestre_mouse_entered"]
 [connection signal="button_down" from="Sobre" to="." method="_on_Sobre_button_down"]
+[connection signal="button_down" from="Opcoes" to="." method="_on_Opcoes_button_down"]
 [connection signal="button_down" from="Infos/Fechar" to="." method="_on_Fechar_button_down"]

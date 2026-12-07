@@ -5,7 +5,7 @@ extends RefCounted
 # sem ler a arvore de cena. `publish` e o unico ponto com `JavaScriptBridge` do jogo e so age em web de debug; em
 # headless, desktop e release e no-op. Contrato em `.claude/dev-stacks/godot.md` (workspace).
 #
-# Campos publicados: `fase` (menu|selecao|luta|resultado|rei|loja), `dinheiro` (float), `campeao` (int, -1 sem campeao),
+# Campos publicados: `fase` (menu|selecao|luta|resultado|rei|loja|aviario), `dinheiro` (float), `campeao` (int, -1 sem campeao),
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
@@ -19,6 +19,7 @@ const FASE_LUTA := "luta"
 const FASE_RESULTADO := "resultado"
 const FASE_REI := "rei"
 const FASE_LOJA := "loja"
+const FASE_AVIARIO := "aviario"
 
 const RESULTADO_GANHOU := "ganhou"
 const RESULTADO_PERDEU := "perdeu"
@@ -28,7 +29,7 @@ const RESULTADO_REI := "rei"
 const TIPO_LUTA_RINHA := "rinha"
 const TIPO_LUTA_REI := "rei"
 
-const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA]
+const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO]
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
 const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
 

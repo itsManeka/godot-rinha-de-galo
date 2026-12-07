@@ -14,6 +14,9 @@ const MAX_ATRIBUTO: int = 1000000000
 const MAX_DINHEIRO: float = 1e12
 const MAX_RACAO: int = 1000000
 const MAX_GALOS: int = 1000
+# Opcoes de toque (f684): campos opcionais do mesmo arquivo, sem subir VERSAO. Ausente ou invalido = padrao do `ControlesToqueConfig`.
+const CHAVE_MODO: String = "modo_stick"
+const CHAVE_CANHOTO: String = "canhoto"
 
 
 static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictionary:
@@ -82,10 +85,18 @@ static func caminho_valido(caminho: String) -> bool:
 # por uma escrita que falha. Devolve OK ou o erro (res:// recusado: ERR_UNAUTHORIZED).
 static func grava(caminho: String, dados: Dictionary) -> Error:
 	if not caminho_valido(caminho): return ERR_UNAUTHORIZED
+	var completo: Dictionary = dados
+	if not (dados.has(CHAVE_MODO) and dados.has(CHAVE_CANHOTO)):
+		# O autosave do estado (dinheiro, galos, racao) nao conhece as opcoes: preserva as que ja estao no arquivo.
+		completo = dados.duplicate()
+		var antigo: Dictionary = _le_cru(caminho)
+		for chave: String in [CHAVE_MODO, CHAVE_CANHOTO]:
+			if not completo.has(chave) and antigo.has(chave):
+				completo[chave] = antigo[chave]
 	var tmp: String = caminho + ".tmp"
 	var arquivo: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if arquivo == null: return FileAccess.get_open_error()
-	var escreveu: bool = arquivo.store_string(JSON.stringify(dados))
+	var escreveu: bool = arquivo.store_string(JSON.stringify(completo))
 	arquivo.close()
 	if not escreveu:
 		DirAccess.remove_absolute(tmp)
@@ -106,6 +117,51 @@ static func le(caminho: String) -> Variant:
 	var json: JSON = JSON.new()
 	if json.parse(texto) != OK: return null
 	return de_dicionario(json.data)
+
+
+# Opcoes de toque `{ "modo": ControlesToqueConfig.ModoStick, "canhoto": bool }` de um dicionario de save. Campo ausente,
+# modo fora do enum ou canhoto que nao e bool = padrao (nunca invalida o save).
+static func opcoes_de_dicionario(dados: Variant) -> Dictionary:
+	var modo: ControlesToqueConfig.ModoStick = ControlesToqueConfig.MODO_PADRAO
+	var canhoto: bool = ControlesToqueConfig.CANHOTO_PADRAO
+	if typeof(dados) == TYPE_DICTIONARY:
+		var d: Dictionary = dados
+		var nome: Variant = d.get(CHAVE_MODO)
+		if typeof(nome) == TYPE_STRING:
+			var nome_modo: String = nome
+			if ControlesToqueConfig.ModoStick.has(nome_modo):
+				modo = ControlesToqueConfig.ModoStick[nome_modo]
+		var lido: Variant = d.get(CHAVE_CANHOTO)
+		if typeof(lido) == TYPE_BOOL:
+			canhoto = lido
+	return {"modo": modo, "canhoto": canhoto}
+
+
+# Le so as opcoes do arquivo (independe de o resto do save ser valido). Arquivo ausente ou ilegivel = padroes.
+static func le_opcoes(caminho: String) -> Dictionary:
+	return opcoes_de_dicionario(_le_cru(caminho))
+
+
+# Grava as opcoes sem tocar no resto do arquivo (dinheiro, galos e racao seguem como estavam).
+static func grava_opcoes(caminho: String, modo: ControlesToqueConfig.ModoStick, canhoto: bool) -> Error:
+	var cru: Dictionary = _le_cru(caminho)
+	cru[CHAVE_MODO] = str(ControlesToqueConfig.ModoStick.find_key(modo))
+	cru[CHAVE_CANHOTO] = canhoto
+	return grava(caminho, cru)
+
+
+# JSON do arquivo como dicionario, sem validar o save; qualquer falha (caminho, ausente, vazio, invalido, raiz) = {}.
+static func _le_cru(caminho: String) -> Dictionary:
+	if not caminho_valido(caminho): return {}
+	var arquivo: FileAccess = FileAccess.open(caminho, FileAccess.READ)
+	if arquivo == null: return {}
+	var texto: String = arquivo.get_as_text()
+	arquivo.close()
+	var json: JSON = JSON.new()
+	if texto.strip_edges().is_empty() or json.parse(texto) != OK: return {}
+	if typeof(json.data) != TYPE_DICTIONARY: return {}
+	var cru: Dictionary = json.data
+	return cru
 
 
 # int exato (o JSON devolve todo numero como float): 80.0 vira 80; 80.5, NaN, inf, bool e texto = null.
