@@ -18,7 +18,7 @@ static func aplica(codigo: String, is_debug: bool) -> String:
 		"macacoagiota":
 			var valor: float = Balanceamento.padrao().cheat_dinheiro
 			Dados.soma_dinheiro(valor)
-			return "Adicionou R$ %.2f." % valor
+			return "Adicionou R$ %s." % Formato.dinheiro(valor)
 		"anungunrama":
 			return _compra_galo("HellGalo")
 		"packdogalinho":

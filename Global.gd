@@ -27,6 +27,13 @@ var rng_plateia: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	aplicar_semente(SeedSource.decide(SeedSource.read_raw(), OS.is_debug_build()))
+	# Entrada direta de debug (`--tela=`/`?tela=`): adiada ate todos os autoloads estarem prontos; release ignora
+	var alvo_tela: Dictionary = TelaDebug.alvo_do_ambiente()
+	if not alvo_tela.is_empty():
+		_abrir_tela_debug.call_deferred(alvo_tela)
+
+func _abrir_tela_debug(alvo: Dictionary) -> void:
+	TelaDebug.aplicar(alvo, get_tree().change_scene_to_file)
 
 # Em runtime so o _ready chama: recriar rng_plateia reinicia a sequencia da plateia (os testes chamam direto).
 func aplicar_semente(semente: Variant) -> void:

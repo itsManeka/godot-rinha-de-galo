@@ -13,7 +13,7 @@ func _ready() -> void:
 		label_dinheiro.visible = false
 		dinheiro.visible = false
 
-	dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
 	grid_galos.preenche(Dados.get_galos())
 
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:

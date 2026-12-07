@@ -30,7 +30,7 @@ var abrir_url: Callable = Callable()
 
 func _ready() -> void:
 	informacao.visible = false
-	dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
 	for botao: TextureButton in botoes_modo():
 		_liga_estados(botao)
 	_liga_links()
@@ -119,9 +119,9 @@ func _on_Rinha_mouse_entered() -> void:
 func texto_rinha() -> String:
 	var balanceamento: Balanceamento = Balanceamento.padrao()
 	return (
-		"Aposte R$%.2f e lute uma rinha com um galo aleatório. Ganhe %d%% das apostas se vencer e %d%% se terminar em empate."
+		"Aposte R$%s e lute uma rinha com um galo aleatório. Ganhe %d%% das apostas se vencer e %d%% se terminar em empate."
 		% [
-			balanceamento.entrada_rinha,
+			Formato.dinheiro(balanceamento.entrada_rinha),
 			int(round(balanceamento.fator_vitoria * 100)),
 			int(round(balanceamento.fator_empate * 100))
 		]

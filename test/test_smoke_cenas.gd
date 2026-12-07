@@ -60,6 +60,6 @@ func test_menu_iniciar_instancia_entra_na_arvore_e_roda_ready() -> void:
 	add_child_autofree(menu)
 	assert_true(menu.is_inside_tree(), "MenuIniciar esta na arvore apos add_child")
 	var dinheiro: Label = menu.get_node("Dinheiro") as Label
-	assert_eq(dinheiro.text, "%.2f" % Dados.get_dinheiro(), "_ready preencheu o dinheiro")
+	assert_eq(dinheiro.text, Formato.dinheiro(Dados.get_dinheiro()), "_ready preencheu o dinheiro")
 	var infos: Panel = menu.get_node("Infos") as Panel
 	assert_false(infos.visible, "painel de infos comeca fechado")

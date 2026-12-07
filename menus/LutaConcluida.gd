@@ -23,13 +23,13 @@ func _ready() -> void:
 				titulo.text = "Derrota!"
 				valor_aposta = PagamentoLuta.derrota(Global.get_valor_aposta(), bal)
 
-		valor.text = ("%.2f" % valor_aposta)
+		valor.text = Formato.dinheiro(valor_aposta)
 		Dados.soma_dinheiro(valor_aposta)
 	else:
 		if Global.get_resultado_luta() == Global.resultado.REI_DOS_GALOS:
 			titulo.text = "Você venceu os campeões e agora é o Rei dos Galos!"
 			var premio: float = PagamentoLuta.rei_dos_galos(Balanceamento.padrao())
-			valor.text = ("%.2f" % premio)
+			valor.text = Formato.dinheiro(premio)
 			Dados.soma_dinheiro(premio)
 		else:
 			valor.visible = false

@@ -50,7 +50,7 @@ func test_C90_macacoagiota_so_soma_dinheiro_em_debug() -> void:
 	var msg: String = CheatsLoja.aplica("macacoagiota", true)
 	assert_eq(Dados.dinheiro, 100.0 + Balanceamento.padrao().cheat_dinheiro, "C90: debug soma o cheat_dinheiro")
 	assert_eq(Balanceamento.padrao().cheat_dinheiro, 500.0, "C90: cheat_dinheiro vale 500")
-	assert_eq(msg, "Adicionou R$ 500.00.", "C90: mensagem do debug")
+	assert_eq(msg, "Adicionou R$ 500,00.", "C90: mensagem do debug")
 
 
 func test_C91_anungunrama_adiciona_hellgalo_so_em_debug() -> void:
@@ -137,4 +137,4 @@ func test_C102_handler_em_release_nao_erra_e_em_debug_delega() -> void:
 	(debug.get_node("CheatCodes") as LineEdit).text = "macacoagiota"
 	debug.call("_on_Cheat_button_down")
 	assert_eq(Dados.dinheiro, 100.0 + Balanceamento.padrao().cheat_dinheiro, "C102: debug soma o dinheiro")
-	assert_eq((debug.get_node("SeuDinheiro") as Label).text, "%.2f" % Dados.dinheiro, "C102: seu_dinheiro atualizado")
+	assert_eq((debug.get_node("SeuDinheiro") as Label).text, Formato.dinheiro(Dados.dinheiro), "C102: seu_dinheiro atualizado")

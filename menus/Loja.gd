@@ -22,9 +22,9 @@ var _arraste_acumulado: float = 0.0
 
 func _ready() -> void:
 	MovimentoUI.entra_tela(painel_lista)
-	preco_galo_normal_texto.text = "R$ " + ("%.2f" % valor_galo_normal)
-	preco_galo_especial_texto.text = "R$ " + ("%.2f" % valor_galo_especial)
-	preco_racao_texto.text = "R$ " + ("%.2f" % valor_racao)
+	preco_galo_normal_texto.text = "R$ " + Formato.dinheiro(valor_galo_normal)
+	preco_galo_especial_texto.text = "R$ " + Formato.dinheiro(valor_galo_especial)
+	preco_racao_texto.text = "R$ " + Formato.dinheiro(valor_racao)
 
 	atualiza_seu_dinheiro()
 	atualiza_mensagem("")
@@ -95,7 +95,7 @@ func _on_Racao_button_down() -> void:
 		atualiza_mensagem("Dinheiro insuficiente.")
 
 func atualiza_seu_dinheiro() -> void:
-	seu_dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	seu_dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
 	# Ponte do smoke: a fase `loja` e o saldo corrente (no _ready e depois de cada compra/cheat)
 	GameState.publicar(PonteEstado.FASE_LOJA)
 

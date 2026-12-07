@@ -106,6 +106,15 @@ func _ready() -> void:
 	FpsOverlay.montar_em(self, OS.is_debug_build())
 	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
 	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
+	# Entrada direta `--tela=hud_ko` (so debug): a luta abre ja terminada por K.O., parada para captura
+	if TelaDebug.forcar_ko:
+		TelaDebug.forcar_ko = false
+		_forcar_ko_debug.call_deferred()
+
+# Debug: o jogador cai do ringue (K.O.); o timer de fim para para a tela nao trocar sozinha
+func _forcar_ko_debug() -> void:
+	_terminar_por_saida(jogador)
+	timer_terminou.stop()
 
 # Desloca o HUD para dentro da area segura (insets logicos). Apostas: +esq, +topo; Tempo: -dir, +topo. A base nao move.
 func aplicar_safe_area(insets: Dictionary) -> void:
@@ -242,25 +251,29 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		return
 
 	if area.get_parent() in [jogador, inimigo]:
-		terminou = true
+		_terminar_por_saida(area.get_parent())
 
-		para_timers()
+# Fim por K.O.: quem saiu do ringue perde, o outro comemora
+func _terminar_por_saida(quem_saiu: Node) -> void:
+	terminou = true
 
-		inimigo.set_terminou(terminou)
-		jogador.set_terminou(terminou)
-		controles.set_terminou(terminou)
+	para_timers()
 
-		if area.get_parent() == jogador:
-			resultado_luta = Global.resultado.PERDEU
-			jogador.fim_de_luta(CLIPE_DERROTA)
-			inimigo.fim_de_luta(CLIPE_VITORIA)
-		else:
-			resultado_luta = Global.resultado.GANHOU
-			jogador.fim_de_luta(CLIPE_VITORIA)
-			inimigo.fim_de_luta(CLIPE_DERROTA)
+	inimigo.set_terminou(terminou)
+	jogador.set_terminou(terminou)
+	controles.set_terminou(terminou)
 
-		label_fim.visible = true
-		timer_terminou.start(balanceamento.tempo_ko)
+	if quem_saiu == jogador:
+		resultado_luta = Global.resultado.PERDEU
+		jogador.fim_de_luta(CLIPE_DERROTA)
+		inimigo.fim_de_luta(CLIPE_VITORIA)
+	else:
+		resultado_luta = Global.resultado.GANHOU
+		jogador.fim_de_luta(CLIPE_VITORIA)
+		inimigo.fim_de_luta(CLIPE_DERROTA)
+
+	label_fim.visible = true
+	timer_terminou.start(balanceamento.tempo_ko)
 
 func para_timers() -> void:
 	timer_aposta.stop()
