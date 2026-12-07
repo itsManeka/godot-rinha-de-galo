@@ -44,6 +44,9 @@ jobs:
       - name: Oraculo (import, compile, GUT, run)
         run: node .verify.mjs ci
 
+      - name: Testes dos scripts Node
+        run: node --test scripts/*.test.mjs
+
   export-web:
     name: export-web
     runs-on: ubuntu-24.04
@@ -93,10 +96,31 @@ jobs:
           ls -l export/web
           exit "$fail"
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # Zip do itch (sem butler na CI): valida a pasta e o zip, e a guarda confere workflow, preset e conteudo do zip.
+      - name: Zip do itch e guarda de release
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip || { echo "::error::zip nao encontrado no runner"; exit 1; }
+          command -v unzip || { echo "::error::unzip nao encontrado no runner"; exit 1; }
+          node scripts/itch-push.mjs --sem-export --so-zip
+          unzip -Z1 export/rinha-web.zip | node scripts/guarda-release.mjs --zip-stdin
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: export-web
           path: export/web/
+          retention-days: 7
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rinha-web-zip
+          path: export/rinha-web.zip
           retention-days: 7
           if-no-files-found: error
 

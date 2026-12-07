@@ -62,5 +62,7 @@ Para gerar a versão web de release:
 godot --headless --path . --export-release "Web" <pasta de saída>/index.html
 ```
 
+Para publicar a versão web no itch.io, veja a [wiki do build privado](wiki/itch-build-privado.md).
+
 ---
 Jogo desenvolvido na Godot Engine
