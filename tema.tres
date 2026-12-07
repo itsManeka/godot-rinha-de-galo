@@ -11,9 +11,61 @@
 [ext_resource type="Texture2D" path="res://assets/ui/campo-desligado.png" id="TexCampoDesligado"]
 [ext_resource type="Texture2D" path="res://assets/ui/trilho-normal.png" id="TexTrilho"]
 [ext_resource type="Texture2D" path="res://assets/ui/cheio-normal.png" id="TexCheio"]
+[ext_resource type="Texture2D" path="res://assets/ui/cta-normal.png" id="TexCtaNormal"]
+[ext_resource type="Texture2D" path="res://assets/ui/cta-apertado.png" id="TexCtaApertado"]
+[ext_resource type="Texture2D" path="res://assets/ui/cta-foco.png" id="TexCtaFoco"]
+[ext_resource type="Texture2D" path="res://assets/ui/cta-desligado.png" id="TexCtaDesligado"]
+
+[sub_resource type="StyleBoxTexture" id="CtaNormal"]
+texture = ExtResource("TexCtaNormal")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+texture_margin_left = 23.0
+texture_margin_top = 23.0
+texture_margin_right = 23.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="CtaApertado"]
+texture = ExtResource("TexCtaApertado")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+texture_margin_left = 23.0
+texture_margin_top = 23.0
+texture_margin_right = 23.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="CtaFoco"]
+texture = ExtResource("TexCtaFoco")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+texture_margin_left = 23.0
+texture_margin_top = 23.0
+texture_margin_right = 23.0
+texture_margin_bottom = 27.0
+
+[sub_resource type="StyleBoxTexture" id="CtaDesligado"]
+texture = ExtResource("TexCtaDesligado")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+texture_margin_left = 23.0
+texture_margin_top = 23.0
+texture_margin_right = 23.0
+texture_margin_bottom = 27.0
 
 [sub_resource type="StyleBoxTexture" id="BotaoNormal"]
 texture = ExtResource("TexBotaoNormal")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 texture_margin_left = 17.0
 texture_margin_top = 17.0
 texture_margin_right = 17.0
@@ -21,6 +73,10 @@ texture_margin_bottom = 19.0
 
 [sub_resource type="StyleBoxTexture" id="BotaoPressionado"]
 texture = ExtResource("TexBotaoApertado")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 texture_margin_left = 17.0
 texture_margin_top = 17.0
 texture_margin_right = 17.0
@@ -28,6 +84,10 @@ texture_margin_bottom = 19.0
 
 [sub_resource type="StyleBoxTexture" id="BotaoFoco"]
 texture = ExtResource("TexBotaoFoco")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 texture_margin_left = 17.0
 texture_margin_top = 17.0
 texture_margin_right = 17.0
@@ -35,6 +95,10 @@ texture_margin_bottom = 19.0
 
 [sub_resource type="StyleBoxTexture" id="BotaoDesativado"]
 texture = ExtResource("TexBotaoDesligado")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 texture_margin_left = 17.0
 texture_margin_top = 17.0
 texture_margin_right = 17.0
@@ -135,6 +199,14 @@ Button/styles/focus = SubResource("BotaoFoco")
 Button/styles/hover = SubResource("BotaoNormal")
 Button/styles/normal = SubResource("BotaoNormal")
 Button/styles/pressed = SubResource("BotaoPressionado")
+Cta/base_type = &"Button"
+Cta/styles/disabled = SubResource("CtaDesligado")
+Cta/styles/focus = SubResource("CtaFoco")
+Cta/styles/hover = SubResource("CtaNormal")
+Cta/styles/normal = SubResource("CtaNormal")
+Cta/styles/pressed = SubResource("CtaApertado")
+LabelPlaca/base_type = &"Label"
+LabelPlaca/colors/font_color = Color(0.2, 0.101961, 0.0627451, 1)
 LineEdit/styles/focus = SubResource("CampoFoco")
 LineEdit/styles/normal = SubResource("CampoNormal")
 LineEdit/styles/read_only = SubResource("CampoDesligado")

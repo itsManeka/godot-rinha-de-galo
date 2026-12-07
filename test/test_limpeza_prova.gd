@@ -84,7 +84,8 @@ func test_C296_so_existe_um_fps_medidor_e_o_overlay_vive_na_raiz() -> void:
 func test_C297_a_luta_monta_o_overlay_so_em_build_debug() -> void:
 	var texto: String = FileAccess.get_file_as_string("res://Ringue.gd")
 	assert_true(
-		texto.contains("FpsOverlay.montar_em(self, OS.is_debug_build())"), "C297: o Ringue monta o overlay com a trava de build debug"
+		texto.contains("FpsOverlay.montar_em(self, FpsOverlay.ligado_por_flag(OS.is_debug_build(), DebugArgs.param(\"fps\")))"),
+		"C297: o Ringue monta o overlay com a trava de build debug e a flag fps"
 	)
 	var pai: Node = Node.new()
 	add_child_autofree(pai)

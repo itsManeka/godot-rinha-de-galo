@@ -1,43 +1,41 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource path="res://assets/galos/galo_rhode_island_red.png" type="Texture2D" id=1]
-[ext_resource path="res://menus/grids/GaloPanel.gd" type="Script" id=3]
+[ext_resource type="Texture2D" path="res://assets/galos/galo_rhode_island_red.png" id="1"]
+[ext_resource type="Script" path="res://menus/grids/GaloPanel.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-normal.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-foco.png" id="5"]
 
-[sub_resource type="StyleBoxFlat" id=1]
-bg_color = Color( 0.764706, 0.635294, 0.333333, 1 )
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+[sub_resource type="StyleBoxTexture" id="Normal"]
+texture = ExtResource("4")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
 
-[sub_resource type="StyleBoxFlat" id=4]
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color( 1, 1, 1, 1 )
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="StyleBoxTexture" id="Foco"]
+texture = ExtResource("5")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
 
 [node name="GaloPanel" type="Panel"]
-offset_right = 48.0
-offset_bottom = 48.0
-custom_minimum_size = Vector2( 48, 48 )
-theme_override_styles/panel = SubResource( 1 )
-script = ExtResource( 3 )
-[node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2( 24, 24 )
-scale = Vector2( 1.5, 1.5 )
-texture = ExtResource( 1 )
-vframes = 3
-hframes = 3
-frame = 6
+custom_minimum_size = Vector2(56, 52)
+offset_right = 56.0
+offset_bottom = 52.0
+theme_override_styles/panel = SubResource("Normal")
+script = ExtResource("3")
 
 [node name="Seleciona" type="Panel" parent="."]
-offset_right = 48.0
-offset_bottom = 48.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource( 4 )
+offset_right = 56.0
+offset_bottom = 52.0
+theme_override_styles/panel = SubResource("Foco")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(28, 26)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("1")
+hframes = 3
+vframes = 3
+frame = 6

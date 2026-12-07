@@ -1,67 +1,59 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource path="res://menus/grids/GridVerticalGalos.tscn" type="PackedScene" id=1]
-[ext_resource path="res://menus/SelecionarGalo.gd" type="Script" id=2]
-[ext_resource path="res://assets/fontes/alterebro-pixel-font.ttf" type="FontFile" id=3]
-[ext_resource path="res://menus/PainelGalo.tscn" type="PackedScene" id=4]
+[ext_resource type="PackedScene" path="res://menus/grids/GridVerticalGalos.tscn" id="1"]
+[ext_resource type="Script" path="res://menus/SelecionarGalo.gd" id="2"]
+[ext_resource type="PackedScene" path="res://menus/PainelGalo.tscn" id="4"]
 
 [node name="Aviario" type="Control"]
-script = ExtResource( 2 )
+script = ExtResource("2")
+
 [node name="ColorRect" type="ColorRect" parent="."]
 offset_right = 320.0
 offset_bottom = 180.0
-color = Color( 0.533333, 0.478431, 0.368627, 1 )
-[node name="GridGalos" parent="." instance=ExtResource( 1 )]
+color = Color(0.235294, 0.133333, 0.0784314, 1)
+
+[node name="GridGalos" parent="." instance=ExtResource("1")]
 offset_left = 24.0
-offset_top = 8.0
-offset_right = 92.0
-offset_bottom = 112.0
+offset_top = 4.0
+offset_right = 88.0
+offset_bottom = 120.0
+
+[node name="PainelGalo" parent="." instance=ExtResource("4")]
+offset_left = 90.0
+offset_top = 4.0
+offset_right = 296.0
+offset_bottom = 122.0
 
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
-offset_top = 116.0
+offset_top = 124.0
 offset_right = 80.0
 offset_bottom = 168.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
 text = "Voltar"
+
+[node name="DinheiroLabel" type="Label" parent="."]
+offset_left = 92.0
+offset_top = 140.0
+offset_right = 166.0
+offset_bottom = 152.0
+text = "Dinheiro (R$):"
+
+[node name="Dinheiro" type="Label" parent="."]
+offset_left = 168.0
+offset_top = 140.0
+offset_right = 216.0
+offset_bottom = 152.0
+theme_override_colors/font_color = Color(0.301961, 0.835294, 0.14902, 1)
+text = "100,00"
+
 [node name="Batalhar" type="Button" parent="."]
 offset_left = 224.0
-offset_top = 116.0
+offset_top = 124.0
 offset_right = 296.0
 offset_bottom = 168.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"Cta"
 text = "Batalhar"
-[node name="DinheiroLabel" type="Label" parent="."]
-offset_left = 96.0
-offset_top = 152.0
-offset_right = 131.0
-offset_bottom = 165.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-text = "Dinheiro (R$):"
-[node name="Dinheiro" type="Label" parent="."]
-offset_left = 152.0
-offset_top = 152.0
-offset_right = 200.0
-offset_bottom = 165.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( 3 )
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color( 0.301961, 0.835294, 0.14902, 1 )
-text = "R$ 100.00"
-horizontal_alignment = 2
-[node name="PainelGalo" parent="." instance=ExtResource( 4 )]
-offset_top = 8.0
-offset_bottom = 114.0
+
 [connection signal="selecionou" from="GridGalos" to="." method="_on_GridGalos_selecionou"]
 [connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]
 [connection signal="button_down" from="Batalhar" to="." method="_on_Batalhar_button_down"]

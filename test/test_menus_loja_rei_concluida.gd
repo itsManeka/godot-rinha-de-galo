@@ -193,7 +193,7 @@ func _cobrem(raiz: Node, alvo: Control) -> Array[String]:
 	var cobrem: Array[String] = []
 	for i: int in range(todos.size()):
 		var item: CanvasItem = todos[i]
-		if item == alvo or not item.is_visible_in_tree() or item.is_ancestor_of(alvo):
+		if item == alvo or not item.is_visible_in_tree() or item.is_ancestor_of(alvo) or _em_rolagem(item):
 			continue
 		var z: int = _z_efetivo(item)
 		if z < z_alvo or (z == z_alvo and i < idx_alvo):
@@ -201,6 +201,17 @@ func _cobrem(raiz: Node, alvo: Control) -> Array[String]:
 		if _rect_mundo(item).intersects(rect_alvo):
 			cobrem.append(String(raiz.get_path_to(item)))
 	return cobrem
+
+
+# f770 T7: filho de `ScrollContainer` (descricao do PainelGalo) e recortado pela janela da rolagem, que ja e conferida
+# como no proprio; o retangulo do conteudo inteiro nao cobre nem recebe toque fora dela.
+func _em_rolagem(item: Node) -> bool:
+	var pai: Node = item.get_parent()
+	while pai != null:
+		if pai is ScrollContainer:
+			return true
+		pai = pai.get_parent()
+	return false
 
 
 func _rei_instanciado() -> Control:

@@ -1,0 +1,126 @@
+extends GutTest
+
+# HUD da luta na composicao da f760 (f770 T12): pausa desacoplada do Tempo, flag de FPS, "K.O!" so no fim por K.O.,
+# placas de Apostas e Tempo nas posicoes de telas/hud.yaml. Valores literais vindos da YAML.
+
+const CENA_RINGUE := "res://Ringue.tscn"
+
+var _galo_anterior: Galo = null
+var _inimigo_anterior: Galo = null
+var _tipo_anterior: Variant = null
+var _insets_anteriores: Dictionary = {}
+
+
+func before_each() -> void:
+	_galo_anterior = Global.get_galo_selecionado()
+	_inimigo_anterior = Global.galo_inimigo
+	_tipo_anterior = Global.get_tipo_luta_iniciado()
+	_insets_anteriores = GameState.safe_insets
+	Global.set_galo_selecionado(GaloManager.catalogo[0])
+	Global.set_galo_inimigo(GaloManager.catalogo[1])
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	GameState.safe_insets = SafeArea.zerados()
+	ControlesToque.esquecer_toque_real()
+
+
+func after_each() -> void:
+	Global.set_galo_selecionado(_galo_anterior)
+	Global.set_galo_inimigo(_inimigo_anterior)
+	Global.set_tipo_luta_iniciado(_tipo_anterior)
+	GameState.safe_insets = _insets_anteriores
+	ControlesToque.esquecer_toque_real()
+	randomize()
+
+
+func _ringue() -> Ringue:
+	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
+	add_child_autofree(ringue)
+	return ringue
+
+
+func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
+	var ringue: Ringue = _ringue()
+	var esperada: Rect2 = Rect2(252, 0, 24, 24)
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa na base fixa (x 252) com o Tempo em x 196")
+	ringue.label_tempo.position.x = 280.0
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 mover o Tempo para x 280 nao move a regiao da pausa")
+	ringue.label_tempo.position.x = 196.0
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 o Tempo em x 196 nao move a regiao da pausa")
+	ringue.aplicar_safe_area({"esq": 0, "topo": 6, "dir": 10, "base": 0})
+	assert_eq(ringue.regiao_pausa(), Rect2(242, 6, 24, 24), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
+	var botao: Panel = ringue.botao_pausa
+	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
+	assert_almost_eq(botao.modulate.a, 0.45, 0.001, "C375 opacidade da pausa segue 0,45 (ADR 0010)")
+	assert_true(botao.get_theme_stylebox("panel") is StyleBoxFlat, "C375 forma plana da pausa (ADR 0010), sem arte do kit")
+
+
+func test_C376_flag_fps_so_em_debug_e_gamestate_fps_zero_sem_ela() -> void:
+	assert_false(FpsOverlay.ligado_por_flag(true, null), "C376 debug sem a flag: sem overlay")
+	assert_true(FpsOverlay.ligado_por_flag(true, ""), "C376 debug com --fps (valor vazio): overlay")
+	assert_true(FpsOverlay.ligado_por_flag(true, "1"), "C376 debug com --fps=1: overlay")
+	assert_false(FpsOverlay.ligado_por_flag(false, ""), "C376 release ignora a flag")
+	var args: PackedStringArray = PackedStringArray(["--fps"])
+	assert_true(FpsOverlay.ligado_por_flag(true, DebugArgs.param_de(false, true, args, null, "fps")), "C376 DebugArgs.param le --fps no debug")
+	assert_false(FpsOverlay.ligado_por_flag(true, DebugArgs.param_de(false, true, PackedStringArray(), null, "fps")), "C376 sem --fps nos args")
+	assert_false(FpsOverlay.ligado_por_flag(false, DebugArgs.param_de(false, false, args, null, "fps")), "C376 release com --fps nos args")
+	var ringue: Ringue = _ringue()
+	var overlays: int = 0
+	for filho: Node in ringue.get_children():
+		if filho is FpsOverlay:
+			overlays += 1
+	assert_eq(overlays, 0, "C376 luta sem a flag nao monta o FpsOverlay")
+	assert_false(GameState.is_processing(), "C376 sem a flag a medicao de FPS fica desligada")
+	var fps: Dictionary = GameState.montar()["fps"] as Dictionary
+	assert_eq(fps["atual"], 0, "C376 GameState publica fps 0 sem a flag")
+	assert_eq(fps["minimo"], 0, "C376 GameState publica fps minimo 0 sem a flag")
+
+
+func test_C377_ko_visivel_so_apos_luta_terminada_por_ko() -> void:
+	var durante: Ringue = _ringue()
+	assert_false(durante.label_fim.visible, "C377 durante a luta o K.O! esta invisivel")
+	durante._on_timeout()
+	assert_false(durante.label_fim.visible, "C377 tick de tempo com a luta em curso nao mostra K.O!")
+
+	var empate: Ringue = _ringue()
+	empate.tempo = 1
+	empate._on_timeout()
+	assert_true(empate.terminou, "C377 fixture: o tempo esgotou")
+	assert_eq(empate.resultado_luta, Global.resultado.EMPATE, "C377 fixture: fim por tempo e empate")
+	assert_false(empate.label_fim.visible, "C377 empate por tempo nao mostra K.O!")
+	empate.timer_terminou.stop()
+
+	var derrota: Ringue = _ringue()
+	derrota._on_saiu_do_ringue(derrota.jogador.area_colisao)
+	assert_eq(derrota.resultado_luta, Global.resultado.PERDEU, "C377 fixture: jogador fora do ringue perde")
+	assert_true(derrota.label_fim.visible, "C377 derrota por K.O. mostra K.O!")
+	derrota.timer_terminou.stop()
+
+	var vitoria: Ringue = _ringue()
+	vitoria._on_saiu_do_ringue(vitoria.inimigo.get_node("AreaColisao") as Area2D)
+	assert_eq(vitoria.resultado_luta, Global.resultado.GANHOU, "C377 fixture: inimigo fora do ringue perde")
+	assert_true(vitoria.label_fim.visible, "C377 vitoria por K.O. mostra K.O!")
+	vitoria.timer_terminou.stop()
+
+
+func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
+	var ringue: Ringue = _ringue()
+	assert_eq(ringue.aposta.get_rect(), Rect2(24, 4, 92, 46), "C378 placa de Apostas em 24,4 92x46")
+	assert_eq(ringue.label_tempo.get_rect(), Rect2(196, 4, 44, 40), "C378 placa do Tempo em 196,4 44x40")
+	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(126, 73, 72, 30), "C378 K.O! em 126,73 72x30")
+	var seu_galo: Label = ringue.aposta.get_node("Panel/SeuGalo") as Label
+	var galo_adv: Label = ringue.aposta.get_node("Panel/GaloAdv") as Label
+	assert_true(seu_galo.text.begins_with("Seu galo"), "C378 rotulo Seu galo")
+	assert_true(galo_adv.text.begins_with("Galo adv"), "C378 rotulo Galo adv")
+	ringue.aposta.aposta_galo = 12.5
+	ringue.aposta.aposta_adv = 7.0
+	ringue.aposta.atualiza_texto_aposta()
+	assert_eq(ringue.aposta.label_aposta_galo.text, "12,50", "C378 aposta do galo com virgula")
+	assert_eq(ringue.aposta.label_aposta_adv.text, "7,00", "C378 aposta do adversario com virgula")
+	assert_eq(ringue.label_tempo.text, "%02d" % ringue.tempo, "C378 o Tempo mostra o tempo da luta com 2 digitos")
+	assert_false(ringue.controles.visible, "C378 sem toque os controles de toque estao escondidos (Q2)")
+	assert_false(ringue.botao_pausa.visible, "C378 sem toque o botao de pausa esta escondido (Q2)")
+	var toque: InputEventScreenTouch = InputEventScreenTouch.new()
+	toque.pressed = true
+	ringue.controles._input(toque)
+	assert_true(ringue.controles.visible, "C378 o 1o toque revela os controles de toque")
+	assert_true(ringue.botao_pausa.visible, "C378 o 1o toque revela o botao de pausa")

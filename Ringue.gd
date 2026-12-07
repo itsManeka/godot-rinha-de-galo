@@ -28,9 +28,9 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
-# Folga da area da pausa (f681) a esquerda do Tempo: 24x24 logicos a 4 px dele (ADR 0007, decisao 6)
+# Area da pausa (f681): 24x24 logicos em x 252 (ADR 0007, decisao 6); fixa, nao acompanha o Tempo (f770)
 const PAUSA_LADO: float = 24.0
-const PAUSA_FOLGA: float = 4.0
+const PAUSA_BASE_X: float = 252.0
 
 # Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
@@ -102,8 +102,8 @@ func _ready() -> void:
 	inimigo.inicia(self)
 
 	GameState.iniciar_luta(self)
-	# Overlay de FPS so em build debug (release nao instancia nada); nao captura toque
-	FpsOverlay.montar_em(self, OS.is_debug_build())
+	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
+	FpsOverlay.montar_em(self, FpsOverlay.ligado_por_flag(OS.is_debug_build(), DebugArgs.param("fps")))
 	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
 	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
 	# Entrada direta `--tela=hud_ko` (so debug): a luta abre ja terminada por K.O., parada para captura
@@ -235,12 +235,12 @@ func _exit_tree() -> void:
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
-# Regiao livre reservada a pausa: relativa ao Tempo deslocado (28 a 4 px a esquerda dele), de topo a topo + 24
+# Regiao livre reservada a pausa: base fixa (x 252, o mesmo ponto de antes da f770), deslocada so pelo inset direito;
+# independe da posicao do Tempo (a placa do Tempo ficou a esquerda, em x 196-240). Vai de topo a topo + 24.
 func regiao_pausa() -> Rect2:
 	var topo: float = float(_insets.get("topo", 0))
-	return Rect2(
-		label_tempo.position.x - PAUSA_LADO - PAUSA_FOLGA, topo, PAUSA_LADO, PAUSA_LADO
-	)
+	var dir: float = float(_insets.get("dir", 0))
+	return Rect2(PAUSA_BASE_X - dir, topo, PAUSA_LADO, PAUSA_LADO)
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()
@@ -311,7 +311,7 @@ func _on_timeout() -> void:
 		resultado_luta = Global.resultado.EMPATE
 		jogador.fim_de_luta(CLIPE_EMPATE)
 		inimigo.fim_de_luta(CLIPE_EMPATE)
-		label_fim.visible = true
+		# "K.O!" so no fim por K.O. (hud_ko, f770): empate por tempo nao mostra o letreiro
 		timer_terminou.start(balanceamento.tempo_ko)
 
 func _on_Jogador_foi_atacado() -> void:

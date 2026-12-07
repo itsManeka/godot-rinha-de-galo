@@ -42,8 +42,8 @@ func test_C224_fonte_do_overlay_nao_fica_abaixo_do_piso() -> void:
 
 
 func test_C224_texto_do_overlay_nao_cobre_o_painel_de_apostas() -> void:
-	# Painel de Apostas da luta em px logicos (ADR 0006): x 0-72, y 0-56
-	var apostas: Rect2 = Rect2(0, 0, 72, 56)
+	# Placa de Apostas da luta em px logicos (hud.yaml, f770): x 24-116, y 4-50
+	var apostas: Rect2 = Rect2(24, 4, 92, 46)
 	var pai: Node = Node.new()
 	add_child_autofree(pai)
 	var overlay: FpsOverlay = FpsOverlay.montar_em(pai, true)

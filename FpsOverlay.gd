@@ -2,7 +2,8 @@ class_name FpsOverlay
 extends CanvasLayer
 
 ## Overlay de FPS da luta no celular: um Label a esquerda, logo abaixo do painel de Apostas, com os quadros por
-## segundo atuais e o menor valor desde o inicio. So existe em build debug (`montar_em` nao instancia em release) e nao captura toque
+## segundo atuais e o menor valor desde o inicio. So existe em build debug com a flag `fps` (`ligado_por_flag`; sem a
+## flag ou em release `montar_em` nao instancia e `GameState.fps` fica 0) e nao captura toque
 ## (`mouse_filter` ignorar), para nao atrapalhar os controles de toque da luta. Ao entrar na arvore liga a medicao da
 ## ponte (`GameState.medir_fps`); ao sair, desliga. O texto usa um medidor proprio, alimentado pelo mesmo `delta`,
 ## porque o medidor do `GameState` e privado.
@@ -14,7 +15,7 @@ const FONTE_TAMANHO: int = 10
 const FONTE_MINIMA: int = 8
 # Distancia do canto (px logicos): fora de notch/barra do navegador na ampliacao do celular
 const MARGEM: int = 8
-# Topo do texto (px logicos): abaixo do painel de Apostas (x 0-72, y 0-56, ADR 0006), que o overlay cobria
+# Topo do texto (px logicos): abaixo da placa de Apostas (x 24-116, y 4-50, hud.yaml)
 const TOPO: int = 60
 
 var _label: Label = null
@@ -45,14 +46,20 @@ func _process(delta: float) -> void:
 		_label.text = texto_para(_medidor.atual, _medidor.minimo)
 
 
-## Decisor puro: o overlay so aparece em build debug.
-static func deve_mostrar(is_debug: bool) -> bool:
-	return is_debug
+## Decisor puro: o overlay aparece quando `ligado` (build debug com a flag `fps`, ver `ligado_por_flag`).
+static func deve_mostrar(ligado: bool) -> bool:
+	return ligado
 
 
-## Instancia o overlay como filho de `pai` se `deve_mostrar(is_debug)`; em release devolve null e nao toca a arvore.
-static func montar_em(pai: Node, is_debug: bool) -> FpsOverlay:
-	if not deve_mostrar(is_debug):
+## Decisor puro da flag de debug `fps` (valor de `DebugArgs.param("fps")`: String ou null): so build debug com a flag
+## presente (`--fps`/`?fps`, valor vazio vale). Release devolve false mesmo com a flag.
+static func ligado_por_flag(is_debug: bool, valor_flag: Variant) -> bool:
+	return is_debug and valor_flag != null
+
+
+## Instancia o overlay como filho de `pai` se `deve_mostrar(ligado)`; desligado devolve null e nao toca a arvore.
+static func montar_em(pai: Node, ligado: bool) -> FpsOverlay:
+	if not deve_mostrar(ligado):
 		return null
 	var overlay: FpsOverlay = FpsOverlay.new()
 	pai.add_child(overlay)

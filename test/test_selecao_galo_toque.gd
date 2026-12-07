@@ -5,7 +5,7 @@ extends GutTest
 
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
 const CENA_GRID := "res://menus/grids/GridVerticalGalos.tscn"
-const CAMINHO_RACA := "PainelGalo/VBoxContainer/Raca"
+const CAMINHO_RACA := "PainelGalo/Raca"
 const PONTO_NO_ITEM: Vector2 = Vector2(20, 20)
 
 var _tipo_luta: Variant = null
