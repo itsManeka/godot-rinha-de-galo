@@ -10,11 +10,18 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
 | `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 110 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
-| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> compra de `Ração Especial` (R$ 100) -> `dinheiro` 60 |
+| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> 2 `drag` rolam a lista ao fim -> toque na `Ração Especial` (R$ 100) -> `dinheiro` 60 |
+| `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
-| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, cliques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
 
-Convencoes: viewport `[640, 360]` (clique = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
+Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
+`click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
+Alvo do `tap` = centro do botao no layout das `.tscn` (x2): Aviario (116, 144), Loja (252, 144), Rinha (388, 144),
+Mestre (524, 144), `Batalhar` (520, 284), `Lutar` (528, 284), `Voltar` (107, 284), `Ração Especial` com a lista rolada
+ao fim (356, 138). A luta nao toca na regiao de pausa (canto superior, y < 48).
+
+Convencoes: viewport `[640, 360]` (toque = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.

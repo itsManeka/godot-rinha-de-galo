@@ -6,7 +6,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "rinha-menu", "moving": false },
-    { "click": [360, 162] },
+    { "tap": [388, 144] },
     { "wait": 1500 },
     {
       "expect": {
@@ -18,7 +18,7 @@
       "timeout_ms": 5000
     },
     { "shots": 2, "every": 300, "name": "rinha-selecao", "moving": false },
-    { "click": [558, 316] },
+    { "tap": [520, 284] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-rinha-inicio", "moving": false },

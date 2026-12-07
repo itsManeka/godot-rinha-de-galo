@@ -1,0 +1,16 @@
+{
+  "path": "index.html?seed=42",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "tap": [116, 144] },
+    { "wait": 1500 },
+    { "expect": { "fase": "aviario" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "aviario-aberto", "moving": false },
+    { "tap": [107, 284] },
+    { "wait": 1500 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 }
+  ]
+}

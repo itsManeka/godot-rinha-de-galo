@@ -1,7 +1,7 @@
 extends GutTest
 
 # Validacao estatica dos roteiros de captura em 2 janelas (tela-safe-area-*.smoke.json): seed e override de safe area
-# no path, viewport, `expect` de tela/safe, chaves da ponte e cliques do retrato. A rodada real e do game-smoke.
+# no path, viewport, `expect` de tela/safe, chaves da ponte e toques (`tap`) do retrato. A rodada real e do game-smoke.
 
 const PASTA: String = "res://test/smoke/"
 const PAISAGEM: String = "tela-safe-area-paisagem"
@@ -32,8 +32,8 @@ func _passos(nome: String) -> Array:
 func _cliques(nome: String) -> Array:
 	var out: Array = []
 	for passo: Dictionary in _passos(nome):
-		if passo.has("click"):
-			out.append(passo["click"])
+		if passo.has("tap"):
+			out.append(passo["tap"])
 	return out
 
 

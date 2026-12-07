@@ -6,7 +6,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "rei-menu", "moving": false },
-    { "click": [508, 162] },
+    { "tap": [524, 144] },
     { "wait": 1500 },
     {
       "expect": {
@@ -17,7 +17,7 @@
       "timeout_ms": 5000
     },
     { "shots": 2, "every": 300, "name": "rei-selecao", "moving": false },
-    { "click": [558, 316] },
+    { "tap": [520, 284] },
     { "wait": 1500 },
     {
       "expect": {
@@ -28,7 +28,7 @@
       "timeout_ms": 5000
     },
     { "shots": 2, "every": 300, "name": "rei-campeao", "moving": false },
-    { "click": [566, 316] },
+    { "tap": [528, 284] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rei" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-rei-inicio", "moving": false }
