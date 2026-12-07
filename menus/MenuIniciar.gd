@@ -1,5 +1,9 @@
 extends Control
 
+const COR_NORMAL: Color = Color(1, 1, 1, 1)
+const COR_FOCO: Color = Color(1.3, 1.3, 1.3, 1)
+const COR_APERTADO: Color = Color(0.7, 0.7, 0.7, 1)
+
 @onready var dinheiro: Label = $Dinheiro
 @onready var descricao: Label = $Descricao
 @onready var informacao: Panel = $Infos
@@ -7,7 +11,28 @@ extends Control
 func _ready() -> void:
 	informacao.visible = false
 	dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	for botao: TextureButton in botoes_modo():
+		_liga_estados(botao)
 	GameState.publicar(PonteEstado.FASE_MENU)
+
+func botoes_modo() -> Array[TextureButton]:
+	var botoes: Array[TextureButton] = []
+	for nome_botao: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
+		botoes.append($GridContainer.get_node(nome_botao) as TextureButton)
+	return botoes
+
+# Foco (teclado) e pressionado (toque/clique) do TextureButton: a textura e a mesma, o estado muda so o brilho
+func _liga_estados(botao: TextureButton) -> void:
+	botao.focus_entered.connect(_pinta.bind(botao, COR_FOCO))
+	botao.focus_exited.connect(_pinta.bind(botao, COR_NORMAL))
+	botao.button_down.connect(_pinta.bind(botao, COR_APERTADO))
+	botao.button_up.connect(_pinta_solto.bind(botao))
+
+func _pinta_solto(botao: TextureButton) -> void:
+	_pinta(botao, COR_FOCO if botao.has_focus() else COR_NORMAL)
+
+func _pinta(botao: TextureButton, cor: Color) -> void:
+	botao.self_modulate = cor
 
 func _on_Rinha_button_down() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)

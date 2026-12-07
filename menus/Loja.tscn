@@ -18,9 +18,9 @@ offset_right = 320.0
 offset_bottom = 180.0
 color = Color( 0.533333, 0.478431, 0.368627, 1 )
 [node name="Voltar" type="Button" parent="."]
-offset_left = 265.0
-offset_top = 149.0
-offset_right = 302.0
+offset_left = 24.0
+offset_top = 116.0
+offset_right = 80.0
 offset_bottom = 168.0
 theme_override_fonts/font = ExtResource( 3 )
 theme_override_font_sizes/font_size = 16
@@ -179,18 +179,20 @@ text = "Comprou %s"
 horizontal_alignment = 1
 
 [node name="CheatCodes" type="LineEdit" parent="."]
-offset_left = 5.0
-offset_top = 152.0
-offset_right = 77.0
-offset_bottom = 176.0
+offset_left = 128.0
+offset_top = 116.0
+offset_right = 232.0
+offset_bottom = 168.0
+custom_minimum_size = Vector2( 0, 24 )
 theme_override_fonts/font = ExtResource( 3 )
 theme_override_font_sizes/font_size = 16
 text = "cheat codes"
 [node name="Cheat" type="Button" parent="."]
-offset_left = 80.0
-offset_top = 152.0
-offset_right = 101.0
-offset_bottom = 176.0
+offset_left = 236.0
+offset_top = 116.0
+offset_right = 296.0
+offset_bottom = 168.0
+custom_minimum_size = Vector2( 24, 24 )
 theme_override_fonts/font = ExtResource( 3 )
 theme_override_font_sizes/font_size = 16
 text = "Ok"[connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]

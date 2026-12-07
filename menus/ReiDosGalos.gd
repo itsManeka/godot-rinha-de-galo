@@ -1,5 +1,7 @@
 extends Control
 
+const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+
 @onready var painel_galo: Panel = $PainelGalo
 @onready var sprite_personagem: Sprite2D = $Personagem
 @onready var sprite_galo: Sprite2D = $Galo
@@ -21,3 +23,10 @@ func _ready() -> void:
 
 func _on_Lutar_button_down() -> void:
 	get_tree().change_scene_to_file("res://Ringue.tscn")
+
+# Voltar leva ao menu (D1); nao paga nem grava nada: o campeao ja avancou na Selecao, o proximo Mestre o reseta
+func destino_voltar() -> String:
+	return CENA_MENU
+
+func _on_Voltar_pressed() -> void:
+	get_tree().change_scene_to_file(destino_voltar())

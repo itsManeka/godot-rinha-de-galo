@@ -63,24 +63,32 @@ metadata/_edit_group_ = true
 offset_right = 64.0
 offset_bottom = 64.0
 texture_normal = ExtResource( 2 )
+texture_pressed = ExtResource( 2 )
+texture_focused = ExtResource( 2 )
 
 [node name="Comprar" type="TextureButton" parent="GridContainer"]
 offset_left = 74.0
 offset_right = 138.0
 offset_bottom = 64.0
 texture_normal = ExtResource( 5 )
+texture_pressed = ExtResource( 5 )
+texture_focused = ExtResource( 5 )
 
 [node name="Rinha" type="TextureButton" parent="GridContainer"]
 offset_left = 148.0
 offset_right = 212.0
 offset_bottom = 64.0
 texture_normal = ExtResource( 3 )
+texture_pressed = ExtResource( 3 )
+texture_focused = ExtResource( 3 )
 
 [node name="Mestre" type="TextureButton" parent="GridContainer"]
 offset_left = 222.0
 offset_right = 286.0
 offset_bottom = 64.0
 texture_normal = ExtResource( 4 )
+texture_pressed = ExtResource( 4 )
+texture_focused = ExtResource( 4 )
 
 [node name="Aviario_" type="Label" parent="GridContainer"]
 offset_top = 68.0
