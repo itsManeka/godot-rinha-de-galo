@@ -1,74 +1,86 @@
-[gd_resource type="Theme" load_steps=9 format=3]
+[gd_resource type="Theme" load_steps=26 format=3]
 
-[sub_resource type="StyleBoxFlat" id="BotaoNormal"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.235294, 0.227451, 0.266667, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.294118, 0.282353, 0.333333, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 2
+[ext_resource type="FontFile" path="res://assets/ui/ArkPixel10-Latin.ttf" id="Fonte"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-normal.png" id="TexBotaoNormal"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-apertado.png" id="TexBotaoApertado"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-foco.png" id="TexBotaoFoco"]
+[ext_resource type="Texture2D" path="res://assets/ui/botao-desligado.png" id="TexBotaoDesligado"]
+[ext_resource type="Texture2D" path="res://assets/ui/placa-normal.png" id="TexPlaca"]
+[ext_resource type="Texture2D" path="res://assets/ui/campo-normal.png" id="TexCampoNormal"]
+[ext_resource type="Texture2D" path="res://assets/ui/campo-foco.png" id="TexCampoFoco"]
+[ext_resource type="Texture2D" path="res://assets/ui/campo-desligado.png" id="TexCampoDesligado"]
+[ext_resource type="Texture2D" path="res://assets/ui/trilho-normal.png" id="TexTrilho"]
+[ext_resource type="Texture2D" path="res://assets/ui/cheio-normal.png" id="TexCheio"]
 
-[sub_resource type="StyleBoxFlat" id="BotaoHover"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.27451, 0.266667, 0.313726, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.34902, 0.337255, 0.392157, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 2
+[sub_resource type="StyleBoxTexture" id="BotaoNormal"]
+texture = ExtResource("TexBotaoNormal")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
 
-[sub_resource type="StyleBoxFlat" id="BotaoPressionado"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.164706, 0.156863, 0.192157, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.294118, 0.282353, 0.333333, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 2
+[sub_resource type="StyleBoxTexture" id="BotaoPressionado"]
+texture = ExtResource("TexBotaoApertado")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
 
-[sub_resource type="StyleBoxFlat" id="BotaoDesativado"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.235294, 0.227451, 0.266667, 0.5)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.294118, 0.282353, 0.333333, 0.5)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="StyleBoxTexture" id="BotaoFoco"]
+texture = ExtResource("TexBotaoFoco")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+
+[sub_resource type="StyleBoxTexture" id="BotaoDesativado"]
+texture = ExtResource("TexBotaoDesligado")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+
+[sub_resource type="StyleBoxTexture" id="Placa"]
+texture = ExtResource("TexPlaca")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="CampoNormal"]
+texture = ExtResource("TexCampoNormal")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 17.0
+
+[sub_resource type="StyleBoxTexture" id="CampoFoco"]
+texture = ExtResource("TexCampoFoco")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 17.0
+
+[sub_resource type="StyleBoxTexture" id="CampoDesligado"]
+texture = ExtResource("TexCampoDesligado")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 17.0
+
+[sub_resource type="StyleBoxTexture" id="Trilho"]
+texture = ExtResource("TexTrilho")
+texture_margin_left = 6.0
+texture_margin_top = 3.0
+texture_margin_right = 6.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="Cheio"]
+texture = ExtResource("TexCheio")
+texture_margin_left = 6.0
+texture_margin_top = 3.0
+texture_margin_right = 6.0
+texture_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="BarraTrilho"]
 content_margin_left = 4.0
@@ -109,10 +121,27 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [resource]
+default_font = ExtResource("Fonte")
+default_font_size = 10
+Button/colors/font_color = Color(1, 0.992157, 0.960784, 1)
+Button/colors/font_disabled_color = Color(0.894118, 0.909804, 0.933333, 1)
+Button/colors/font_focus_color = Color(1, 0.992157, 0.960784, 1)
+Button/colors/font_hover_color = Color(1, 0.992157, 0.960784, 1)
+Button/colors/font_outline_color = Color(0.14902, 0.0627451, 0.0470588, 1)
+Button/colors/font_pressed_color = Color(1, 0.992157, 0.960784, 1)
+Button/constants/outline_size = 1
 Button/styles/disabled = SubResource("BotaoDesativado")
-Button/styles/hover = SubResource("BotaoHover")
+Button/styles/focus = SubResource("BotaoFoco")
+Button/styles/hover = SubResource("BotaoNormal")
 Button/styles/normal = SubResource("BotaoNormal")
 Button/styles/pressed = SubResource("BotaoPressionado")
+LineEdit/styles/focus = SubResource("CampoFoco")
+LineEdit/styles/normal = SubResource("CampoNormal")
+LineEdit/styles/read_only = SubResource("CampoDesligado")
+Panel/styles/panel = SubResource("Placa")
+PanelContainer/styles/panel = SubResource("Placa")
+ProgressBar/styles/background = SubResource("Trilho")
+ProgressBar/styles/fill = SubResource("Cheio")
 VScrollBar/styles/grabber = SubResource("BarraPegador")
 VScrollBar/styles/grabber_highlight = SubResource("BarraPegadorDestaque")
 VScrollBar/styles/grabber_pressed = SubResource("BarraPegadorDestaque")
