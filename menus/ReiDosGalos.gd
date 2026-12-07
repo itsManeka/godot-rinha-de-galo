@@ -24,6 +24,14 @@ func _ready() -> void:
 	retrato_campeao.texture = _retrato_do_campeao(str(nome_campeao))
 	MovimentoUI.entra_tela(painel_galo)
 	GameState.publicar(PonteEstado.FASE_REI)
+	_foca_principal.call_deferred()
+
+
+# Foco inicial no `cta` (Lutar)
+func _foca_principal() -> void:
+	if is_inside_tree():
+		($Lutar as Button).grab_focus()
+
 
 # Recorte do quadro 0 de `<campeao>_retrato`; campeao sem folha (ou sem nome) fica sem retrato.
 func _retrato_do_campeao(nome_campeao: String) -> Texture2D:

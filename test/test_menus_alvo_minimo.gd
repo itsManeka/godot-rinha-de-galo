@@ -113,6 +113,35 @@ func test_C327_todo_botao_campo_e_item_de_lista_tem_alvo_minimo() -> void:
 	assert_gt(total, 0, "C327: a varredura encontrou controles interativos")
 
 
+# C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre
+func test_C382_toda_cena_de_menus_esta_em_CENAS() -> void:
+	var achadas: int = 0
+	for arquivo: String in DirAccess.get_files_at("res://menus/"):
+		if not arquivo.ends_with(".tscn"):
+			continue
+		achadas += 1
+		assert_true(CENAS.has("res://menus/" + arquivo), "C382: res://menus/%s fora de CENAS (o C327 nao a varre)" % arquivo)
+	assert_gt(achadas, 0, "C382: a pasta menus/ tem cenas")
+
+
+# C382 (f770 T13): a luta (Ringue, Node2D) nao cabe em CENAS (Control); o HUD de pausa montado por codigo tem alvo minimo
+func test_C382_hud_de_pausa_da_luta_tem_alvo_minimo() -> void:
+	Global.set_galo_selecionado(Dados.galos[0])
+	Global.set_galo_inimigo(GaloManager.get_galo_por_raca(TelaDebug.RACA_INIMIGO))
+	var ringue: Ringue = (load("res://Ringue.tscn") as PackedScene).instantiate() as Ringue
+	add_child_autofree(ringue)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	ringue.overlay_pausa.visible = true
+	var regiao: Rect2 = ringue.regiao_pausa()
+	assert_gte(regiao.size.x, ControlesToqueConfig.ALVO, "C382: area da pausa largura >= ALVO")
+	assert_gte(regiao.size.y, ControlesToqueConfig.ALVO, "C382: area da pausa altura >= ALVO")
+	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
+		assert_gte(botao.size.x, ControlesToqueConfig.ALVO, "C382: %s largura >= ALVO" % botao.text)
+		assert_gte(botao.size.y, ControlesToqueConfig.ALVO, "C382: %s altura >= ALVO" % botao.text)
+	ringue.overlay_pausa.visible = false
+
+
 func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 	var total: int = 0
 	for caminho: String in CENAS:

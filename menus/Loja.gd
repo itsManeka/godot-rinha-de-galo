@@ -29,6 +29,23 @@ func _ready() -> void:
 	atualiza_seu_dinheiro()
 	atualiza_mensagem("")
 	aplica_visibilidade_cheats(OS.is_debug_build())
+	_foca_principal.call_deferred()
+
+
+# Foco inicial no 1o item que o saldo compra; nenhum comprável cai no Voltar
+func _foca_principal() -> void:
+	if not is_inside_tree():
+		return
+	var base: String = "ItemList/Rolagem/VBoxContainer/"
+	var saldo: float = Dados.get_dinheiro()
+	var alvo: Button = $Voltar as Button
+	if saldo >= valor_galo_normal:
+		alvo = get_node(base + "HBoxContainer/Galo") as Button
+	elif saldo >= valor_galo_especial:
+		alvo = get_node(base + "HBoxContainer2/GaloEsp") as Button
+	elif saldo >= valor_racao:
+		alvo = get_node(base + "HBoxContainer3/Racao") as Button
+	alvo.grab_focus()
 
 func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")

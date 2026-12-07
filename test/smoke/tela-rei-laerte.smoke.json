@@ -1,0 +1,10 @@
+{
+  "path": "index.html?seed=42&tela=rei_laerte",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 2500 },
+    { "expect": { "fase": "rei", "campeao": { "eq": 4 } }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "rei-laerte", "moving": false }
+  ]
+}

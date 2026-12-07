@@ -175,3 +175,110 @@ func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
 		assert_gte(no.position.x, AREA_X_MIN, "C303: %s dentro da area segura (x)" % nome_no)
 		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.LOGICO.x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
 		assert_lte(no.position.y + no.size.y, AREA_Y_MAX, "C303: %s dentro da area segura (y)" % nome_no)
+
+
+# --- f770 T13: cadeia de foco por teclado (cima/baixo/esquerda/direita) ---
+
+
+func _focaveis(raiz: Node) -> Array[Control]:
+	var achados: Array[Control] = []
+	var pilha: Array[Node] = [raiz]
+	while not pilha.is_empty():
+		var atual: Node = pilha.pop_back()
+		if atual != raiz and (atual is BaseButton or atual is LineEdit):
+			var controle: Control = atual as Control
+			var desligado: bool = atual is BaseButton and (atual as BaseButton).disabled
+			if controle.focus_mode == Control.FOCUS_ALL and controle.is_visible_in_tree() and not desligado:
+				achados.append(controle)
+		for filho: Node in atual.get_children():
+			pilha.append(filho)
+	return achados
+
+
+func _vizinhos(no: Control, conjunto: Array[Control]) -> Array[Control]:
+	var lados: Array[Side] = [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]
+	var achados: Array[Control] = []
+	for lado: Side in lados:
+		var vizinho: Control = no.find_valid_focus_neighbor(lado)
+		if vizinho != null and vizinho != no and conjunto.has(vizinho) and not achados.has(vizinho):
+			achados.append(vizinho)
+	return achados
+
+
+func _alcancaveis(origem: Control, conjunto: Array[Control]) -> Array[Control]:
+	var vistos: Array[Control] = [origem]
+	var fila: Array[Control] = [origem]
+	while not fila.is_empty():
+		var atual: Control = fila.pop_front()
+		for vizinho: Control in _vizinhos(atual, conjunto):
+			if not vistos.has(vizinho):
+				vistos.append(vizinho)
+				fila.append(vizinho)
+	return vistos
+
+
+# Todo controle focavel alcanca todos os outros por setas (nenhum no preso, nenhum foco sem retorno)
+func _confere_cadeia(raiz: Control, rotulo: String, esperados: Array[String]) -> Array[Control]:
+	var conjunto: Array[Control] = _focaveis(raiz)
+	assert_gt(conjunto.size(), 0, "%s: ha controle focavel" % rotulo)
+	for nome_no: String in esperados:
+		var no: Control = raiz.get_node_or_null(nome_no) as Control
+		assert_not_null(no, "%s: %s existe" % [rotulo, nome_no])
+		assert_true(conjunto.has(no), "%s: %s e focavel" % [rotulo, nome_no])
+	for no: Control in conjunto:
+		var alcance: Array[Control] = _alcancaveis(no, conjunto)
+		var faltam: Array[String] = []
+		for outro: Control in conjunto:
+			if not alcance.has(outro):
+				faltam.append(str(raiz.get_path_to(outro)))
+		assert_eq(faltam.size(), 0, "%s: de %s as setas nao chegam a %s" % [rotulo, raiz.get_path_to(no), str(faltam)])
+	return conjunto
+
+
+func _confere_foco_inicial_e_voltar(caminho: String, voltar: String) -> void:
+	var cena: Control = await _cena(caminho)
+	var dono: Control = get_viewport().gui_get_focus_owner()
+	assert_not_null(dono, "%s: tem foco inicial" % caminho)
+	if dono != null:
+		assert_true(cena.is_ancestor_of(dono), "%s: o foco inicial esta na cena" % caminho)
+	var conjunto: Array[Control] = _confere_cadeia(cena, caminho.get_file(), [voltar])
+	var no_voltar: Control = cena.get_node_or_null(voltar) as Control
+	if dono != null and no_voltar != null and conjunto.has(dono):
+		assert_true(_alcancaveis(dono, conjunto).has(no_voltar), "%s: %s alcancavel a partir do foco inicial" % [caminho, voltar])
+
+
+# C380 (f770 T13): MenuIniciar = 4 modos + `?` (Sobre) + engrenagem (Opcoes)
+func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_sobre_e_engrenagem() -> void:
+	var menu: Control = await _cena(CENA_MENU)
+	var conjunto: Array[Control] = _confere_cadeia(
+		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes"]
+	)
+	assert_eq(conjunto.size(), 6, "C380: 4 modos + Sobre + Opcoes sao os unicos focaveis com o Infos fechado")
+
+
+func test_C381_cadeia_de_foco_do_selecionar_galo_tem_foco_inicial_e_voltar() -> void:
+	await _confere_foco_inicial_e_voltar(CENA_SELECAO, "Voltar")
+
+
+func test_C381_cadeia_de_foco_do_aviario_tem_foco_inicial_e_voltar() -> void:
+	# Com racao o `Melhorar` (Usar racao) fica ligado e entra na cadeia; restaura o estado no fim
+	var racao: int = Dados.qtd_racao_especial
+	Dados.qtd_racao_especial = 5
+	await _confere_foco_inicial_e_voltar(CENA_AVIARIO, "Voltar")
+	Dados.qtd_racao_especial = racao
+
+
+func test_C381_cadeia_de_foco_da_loja_tem_foco_inicial_e_voltar() -> void:
+	Dados.dinheiro = 1000.0
+	await _confere_foco_inicial_e_voltar(CENA_LOJA, "Voltar")
+
+
+func test_C381_cadeia_de_foco_do_rei_dos_galos_tem_foco_inicial_e_voltar() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.proximo_campeao()
+	await _confere_foco_inicial_e_voltar(CENA_REI, "Voltar")
+
+
+func test_C381_cadeia_de_foco_da_luta_concluida_tem_foco_inicial_e_saida() -> void:
+	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
+	await _confere_foco_inicial_e_voltar(CENA_RESULTADO, "VoltarMenu")

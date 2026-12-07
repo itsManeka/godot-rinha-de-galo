@@ -11,25 +11,87 @@ const ACOES_RUNNER: Array[String] = [
 	"down", "up", "press", "click", "tap", "hold", "drag", "touches", "wait", "shots", "expect", "reload", "blur", "hidden"
 ]
 
-# Centro logico (320x180) do botao no layout das `.tscn` x2 (viewport 640x360), medido em `get_global_rect()` das cenas:
-# MenuIniciar (botoes de modo 64x64 em x 26/94/162/230, y 40), SelecionarGalo `Batalhar` (224,116 72x52),
-# ReiDosGalos `Lutar` (232,116 64x52), Aviario/Loja `Voltar` (24,116 ~60x52). A `Racao` da Loja so aparece depois de
-# rolar a lista ao fim (2 arrastes): centro com `scroll_vertical` no maximo (178, 69).
-const TAP_AVIARIO: Array[float] = [116.0, 144.0]
-const TAP_LOJA: Array[float] = [252.0, 144.0]
-const TAP_RINHA: Array[float] = [388.0, 144.0]
-const TAP_MESTRE: Array[float] = [524.0, 144.0]
-const TAP_BATALHAR: Array[float] = [520.0, 284.0]
-const TAP_LUTAR: Array[float] = [528.0, 284.0]
-const TAP_RACAO: Array[float] = [356.0, 138.0]
-const TAP_VOLTAR: Array[float] = [107.0, 284.0]
-# Pausa da luta (f684 T8): botao em regiao_pausa() (535, 22) e Retomar do overlay (320, 152)
-const TAP_PAUSA: Array[float] = [535.0, 22.0]
+# Centro logico (320x180) do no alvo na composicao da f770, x2 (viewport 640x360); o C379 mede cada um em
+# `get_global_rect()` da cena. MenuIniciar: botoes de modo 64x64 em x 26/94/162/230, y 42 (centro y 74);
+# SelecionarGalo/Aviario/ReiDosGalos `Voltar` (24,124 56x44, centro 52,146); SelecionarGalo `Batalhar` (224,124 72x44,
+# centro 260,146); ReiDosGalos `Lutar` (240,124 56x44, centro 268,146). `Racao` da Loja: 3a linha da lista, centro
+# medido (222,108) depois da animacao de entrada, visivel sem rolar (a lista de 3 itens cabe na Rolagem).
+const TAP_AVIARIO: Array[float] = [116.0, 148.0]
+const TAP_LOJA: Array[float] = [252.0, 148.0]
+const TAP_RINHA: Array[float] = [388.0, 148.0]
+const TAP_MESTRE: Array[float] = [524.0, 148.0]
+const TAP_BATALHAR: Array[float] = [520.0, 292.0]
+const TAP_LUTAR: Array[float] = [536.0, 292.0]
+const TAP_RACAO: Array[float] = [444.0, 216.0]
+const TAP_VOLTAR: Array[float] = [104.0, 292.0]
+# Pausa da luta: centro de regiao_pausa() (252,0 24x24 -> 264,12) e Retomar do overlay (320, 152)
+const TAP_PAUSA: Array[float] = [528.0, 24.0]
 const TAP_RETOMAR: Array[float] = [320.0, 152.0]
+
+const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
+const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
+const CENA_LOJA: String = "res://menus/Loja.tscn"
+const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
+const ESCALA_ROTEIRO: float = 2.0
+# Tolerancia do centro medido x o tap, em px do viewport do roteiro (640x360)
+const TOLERANCIA_TAP: float = 1.0
+
+# Roteiros de entrada direta (`?tela=<alvo>`): roteiro -> [alvo de TelaDebug, fase da ponte]
+const ROTEIROS_TELA_DIRETA: Dictionary = {
+	"tela-hud-ko": ["hud_ko", "luta"],
+	"tela-rei-laerte": ["rei_laerte", "rei"],
+	"tela-rei-maneka": ["rei_maneka", "rei"],
+	"tela-rei-viniboy": ["rei_viniboy", "rei"],
+	"tela-rei-wilk": ["rei_wilk", "rei"],
+	"tela-selecao-galos": ["selecao_3", "selecao"],
+	"tela-aviario-galos": ["aviario_3", "aviario"],
+}
+
+var _tipo_luta: Variant = null
+var _campeao: int = -1
+var _galo_inimigo: Galo = null
+var _galo_selecionado: Galo = null
+var _dinheiro: float = 0.0
 
 # 60 s do empate + 1,5 s do TimerTerminou
 const ESPERA_EMPATE_MS: int = 65000
 const TIMEOUT_EMPATE_MS: int = 70000
+
+
+func before_each() -> void:
+	_tipo_luta = Global.tipo_luta_iniciado
+	_campeao = Global.campeao
+	_galo_inimigo = Global.galo_inimigo
+	_galo_selecionado = Global.galo_selecionado
+	_dinheiro = Dados.dinheiro
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.reseta_campeao()
+
+
+func after_each() -> void:
+	Global.tipo_luta_iniciado = _tipo_luta
+	Global.campeao = _campeao
+	Global.galo_inimigo = _galo_inimigo
+	Global.galo_selecionado = _galo_selecionado
+	Dados.dinheiro = _dinheiro
+
+
+# Retangulo do no alvo no viewport do roteiro (coordenadas da cena x2, sem o deslocamento da animacao de entrada)
+func _rect_do_no(caminho: String, no_caminho: String, modo_rei: bool = false) -> Rect2:
+	if modo_rei:
+		Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+		Global.proximo_campeao()
+	var cena: PackedScene = load(caminho) as PackedScene
+	var raiz: Control = cena.instantiate() as Control
+	add_child_autofree(raiz)
+	# Mesma espera do roteiro entre o toque e o `expect` (1500 ms): animacoes de entrada ja assentaram
+	await wait_seconds(1.5)
+	var no: Control = raiz.get_node_or_null(no_caminho) as Control
+	if no == null:
+		return Rect2()
+	var global: Rect2 = no.get_global_rect()
+	return Rect2((global.position - raiz.global_position) * ESCALA_ROTEIRO, global.size * ESCALA_ROTEIRO)
 
 
 func _carregar(nome: String) -> Dictionary:
@@ -497,3 +559,81 @@ func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
 	var anterior: Dictionary = passos[i_resultado - 1]
 	assert_eq(int(anterior.get("wait", 0)), ESPERA_EMPATE_MS, "C252: wait do empate exatamente 65000 ms")
 	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")
+
+
+# C379 (f770 T13): cada TAP_* e o centro do no alvo medido na cena nova (nao uma coordenada antiga) e o toque cai dentro dele
+func test_C379_cada_tap_cai_no_centro_do_no_alvo_da_cena_nova() -> void:
+	var alvos: Array = [
+		[CENA_MENU, "GridContainer/Aviario", TAP_AVIARIO, false],
+		[CENA_MENU, "GridContainer/Comprar", TAP_LOJA, false],
+		[CENA_MENU, "GridContainer/Rinha", TAP_RINHA, false],
+		[CENA_MENU, "GridContainer/Mestre", TAP_MESTRE, false],
+		[CENA_SELECAO, "Batalhar", TAP_BATALHAR, false],
+		[CENA_SELECAO, "Voltar", TAP_VOLTAR, false],
+		[CENA_AVIARIO, "Voltar", TAP_VOLTAR, false],
+		[CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao", TAP_RACAO, false],
+		[CENA_REI, "Lutar", TAP_LUTAR, true],
+		[CENA_REI, "Voltar", TAP_VOLTAR, true],
+	]
+	for alvo: Array in alvos:
+		var caminho: String = alvo[0]
+		var no_caminho: String = alvo[1]
+		var tap: Array[float] = alvo[2]
+		var rotulo: String = "%s/%s" % [caminho.get_file(), no_caminho]
+		var rect: Rect2 = await _rect_do_no(caminho, no_caminho, alvo[3])
+		assert_gt(rect.size.x, 0.0, "C379: %s existe e tem largura" % rotulo)
+		var ponto: Vector2 = Vector2(tap[0], tap[1])
+		assert_true(rect.has_point(ponto), "C379: tap %s fora do retangulo %s de %s" % [str(ponto), str(rect), rotulo])
+		var centro: Vector2 = rect.get_center()
+		assert_almost_eq(centro.x, tap[0], TOLERANCIA_TAP, "C379: %s tap x %s != centro x %s" % [rotulo, tap[0], centro.x])
+		assert_almost_eq(centro.y, tap[1], TOLERANCIA_TAP, "C379: %s tap y %s != centro y %s" % [rotulo, tap[1], centro.y])
+	# Pausa e Retomar nascem por codigo no Ringue: o retangulo sai das constantes dele
+	var pausa: Rect2 = Rect2(
+		Vector2(Ringue.PAUSA_BASE_X, 0.0) * ESCALA_ROTEIRO, Vector2(Ringue.PAUSA_LADO, Ringue.PAUSA_LADO) * ESCALA_ROTEIRO
+	)
+	assert_almost_eq(pausa.get_center().x, TAP_PAUSA[0], TOLERANCIA_TAP, "C379: TAP_PAUSA x e o centro da regiao_pausa")
+	assert_almost_eq(pausa.get_center().y, TAP_PAUSA[1], TOLERANCIA_TAP, "C379: TAP_PAUSA y e o centro da regiao_pausa")
+	var retomar: Rect2 = Rect2(
+		Vector2((ControlesToqueConfig.LOGICO.x - Ringue.PAUSA_BOTAO_LARGURA) / 2.0, Ringue.PAUSA_BOTAO_Y) * ESCALA_ROTEIRO,
+		Vector2(Ringue.PAUSA_BOTAO_LARGURA, ControlesToqueConfig.ALVO) * ESCALA_ROTEIRO
+	)
+	assert_true(retomar.has_point(Vector2(TAP_RETOMAR[0], TAP_RETOMAR[1])), "C379: TAP_RETOMAR dentro do botao Retomar do overlay")
+
+
+# C383 (f770 T13): hud_ko, as 4 variantes do Rei e a lista com mais de 1 galo rodam por `?tela=` com `expect` de fase
+func test_C383_roteiros_de_tela_direta_usam_tela_e_expect_de_fase() -> void:
+	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
+	var campeoes: Array[int] = []
+	for nome: String in ROTEIROS_TELA_DIRETA.keys():
+		var par: Array = ROTEIROS_TELA_DIRETA[nome]
+		var alvo_texto: String = par[0]
+		var fase_esperada: String = par[1]
+		var spec: Dictionary = _carregar(nome)
+		assert_gt(spec.size(), 0, "C383: %s deve existir e parsear como objeto JSON" % nome)
+		var caminho: String = str(spec.get("path", ""))
+		assert_true("seed=" in caminho, "C383: %s com seed=" % nome)
+		assert_true(caminho.ends_with("tela=" + alvo_texto) or ("tela=%s&" % alvo_texto) in caminho, "C383: %s com tela=%s no path" % [nome, alvo_texto])
+		assert_eq(spec.get("viewport", null), [640.0, 360.0], "C383: %s viewport 640x360" % nome)
+		var alvo: Dictionary = TelaDebug.decide(alvo_texto, true)
+		assert_false(alvo.is_empty(), "C383: %s alvo %s aceito pelo TelaDebug" % [nome, alvo_texto])
+		assert_ne(TelaDebug.cena_do_alvo(alvo), "", "C383: %s alvo tem cena" % nome)
+		var i_fase: int = _indice_expect_fase(nome, fase_esperada)
+		assert_gte(i_fase, 0, "C383: %s tem expect fase %s" % [nome, fase_esperada])
+		var problemas: Array[String] = _problemas_passos(_passos(nome))
+		for i in _indices_expect(nome):
+			problemas.append_array(_problemas_expect(_exigencia(nome, i)))
+			problemas.append_array(_problemas_fase(_exigencia(nome, i)))
+		assert_eq(problemas.size(), 0, "C383: %s: %s" % [nome, str(problemas)])
+		assert_true((nome + ".smoke.json") in leiame, "C383: %s listado no LEIAME.md" % nome)
+		if alvo["tipo"] == TelaDebug.TIPO_REI:
+			var campeao: int = int(alvo["campeao"])
+			campeoes.append(campeao)
+			assert_eq(_operador(_exigencia(nome, i_fase).get("campeao", null), "eq"), float(campeao), "C383: %s expect campeao eq %d" % [nome, campeao])
+		if alvo["tipo"] == TelaDebug.TIPO_SELECAO or alvo["tipo"] == TelaDebug.TIPO_AVIARIO:
+			assert_gt(int(alvo["galos"]), 1, "C383: %s semeia mais de 1 galo" % nome)
+		for passo: Dictionary in _passos(nome):
+			if passo.has("shots") and fase_esperada == "luta":
+				var print_nome: String = str(passo.get("name", ""))
+				assert_true(print_nome.begins_with("luta-") and print_nome in leiame, "C383: %s print de luta com prefixo e no LEIAME: %s" % [nome, print_nome])
+	campeoes.sort()
+	assert_eq(campeoes, [1, 2, 3, 4] as Array[int], "C383: as 4 variantes do Rei (viniboy, wilk, maneka, laerte) tem roteiro")

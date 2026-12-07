@@ -10,16 +10,22 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
 | `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 110 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
-| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> 2 `drag` rolam a lista ao fim -> toque na `Ração Especial` (R$ 100) -> `dinheiro` 60 |
+| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
 | `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
+| `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
+| `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
+| `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
+
+Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
+nao tocam: o save do `?tela=` e um temporario (`TelaDebug`). Validacao estatica: `test_smoke_roteiros.gd` (C383).
 
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
 `click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
-Alvo do `tap` = centro do botao no layout das `.tscn` (x2): Aviario (116, 144), Loja (252, 144), Rinha (388, 144),
-Mestre (524, 144), `Batalhar` (520, 284), `Lutar` (528, 284), `Voltar` (107, 284), `Ração Especial` com a lista rolada
-ao fim (356, 138). Pausa: `toque-luta` toca a pausa (535, 22) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (320, 152). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
+Alvo do `tap` = centro do no no layout das `.tscn` (x2; o GUT `test_smoke_roteiros.gd` C379 mede cada um na cena):
+Aviario (116, 148), Loja (252, 148), Rinha (388, 148), Mestre (524, 148), `Batalhar` (520, 292), `Lutar` (536, 292),
+`Voltar` (104, 292), `Ração Especial` (444, 216; a lista cabe sem rolar). Pausa: `toque-luta` toca a pausa (528, 24) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (320, 152). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
 Convencoes: viewport `[640, 360]` (toque = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
@@ -41,6 +47,7 @@ Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem 
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
+- `luta-hud-ko` (roteiro `tela-hud-ko`)
 - `luta-toque-inicio`, `luta-toque-arraste`, `luta-toque-pausa-aberta` e `luta-toque-pausa-retomada` (roteiro `toque-luta`)
 - `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
   `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)

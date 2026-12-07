@@ -1,0 +1,10 @@
+{
+  "path": "index.html?seed=42&tela=aviario_3",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 2500 },
+    { "expect": { "fase": "aviario" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "aviario-3-galos", "moving": false }
+  ]
+}

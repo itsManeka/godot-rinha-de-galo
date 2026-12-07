@@ -6,7 +6,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "toque-menu", "moving": false },
-    { "tap": [388, 144] },
+    { "tap": [388, 148] },
     { "wait": 1500 },
     {
       "expect": {
@@ -16,7 +16,7 @@
       },
       "timeout_ms": 5000
     },
-    { "tap": [520, 284] },
+    { "tap": [520, 292] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-toque-inicio", "moving": false },
@@ -37,7 +37,7 @@
       "timeout_ms": 3000
     },
     { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false },
-    { "tap": [535, 22] },
+    { "tap": [528, 24] },
     { "wait": 700 },
     { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
     { "shots": 4, "every": 400, "name": "luta-toque-pausa-aberta", "still": true },

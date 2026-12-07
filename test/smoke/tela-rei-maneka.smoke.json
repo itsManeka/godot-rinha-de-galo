@@ -1,0 +1,10 @@
+{
+  "path": "index.html?seed=42&tela=rei_maneka",
+  "viewport": [640, 360],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 2500 },
+    { "expect": { "fase": "rei", "campeao": { "eq": 3 } }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "rei-maneka", "moving": false }
+  ]
+}

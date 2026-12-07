@@ -5,11 +5,11 @@
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "tap": [116, 144] },
+    { "tap": [116, 148] },
     { "wait": 1500 },
     { "expect": { "fase": "aviario" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "aviario-aberto", "moving": false },
-    { "tap": [107, 284] },
+    { "tap": [104, 292] },
     { "wait": 1500 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 }
   ]

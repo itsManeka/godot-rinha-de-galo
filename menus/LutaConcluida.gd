@@ -42,6 +42,14 @@ func _ready() -> void:
 
 	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final
 	GameState.publicar(PonteEstado.FASE_RESULTADO)
+	_foca_principal.call_deferred()
+
+
+# Foco inicial no `cta` (Inicio)
+func _foca_principal() -> void:
+	if is_inside_tree():
+		($VoltarMenu as Button).grab_focus()
+
 
 func _on_VoltarMenu_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
