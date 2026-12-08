@@ -1,5 +1,5 @@
 {
-  "path": "index.html?seed=42&semderrota=1",
+  "path": "index.html?seed=42&semderrota=1&iaparada=1",
   "viewport": [640, 360],
   "boot_ms": 8000,
   "steps": [

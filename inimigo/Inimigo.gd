@@ -40,6 +40,13 @@ var dentro_da_area: bool = true
 
 var terminou : bool = false
 
+# Flag de debug `iaparada` (f778 T10): o adversario nao inicia nada (nem anda, nem ataca); recuo, dano e K.O. seguem.
+var ia_parada: bool = false
+# Costura de teste: valor cru da flag (o que `DebugArgs.param` devolveria) e `is_debug`, injetados antes do _ready.
+var _flag_ia_injetada: bool = false
+var _is_debug_injetado: bool = true
+var _valor_flag_injetado: Variant = null
+
 # Visual do galo (f685 T7): top_level, logo nao gira com o corpo (look_at) nem herda o scale da colisao.
 var visual: GaloVisual = null
 
@@ -70,6 +77,11 @@ func _ready() -> void:
 	forca = dados_galo.get_forca()
 	resistencia = dados_galo.get_resistencia()
 
+	if _flag_ia_injetada:
+		ia_parada = ia_parada_por_flag(_is_debug_injetado, _valor_flag_injetado)
+	else:
+		ia_parada = ia_parada_por_flag(OS.is_debug_build(), DebugArgs.param("iaparada"))
+
 	visual = GaloVisual.new()
 	visual.top_level = true
 	visual.configurar(dados_galo)
@@ -93,6 +105,17 @@ func _atualizar_visual(delta: float) -> void:
 		passo = delta * GaloVisual.escala_tempo_ataque(visual.duracao("attack"), DURACAO_ATAQUE)
 	visual.avancar(passo)
 
+# Decisor puro da flag de debug `iaparada` (valor de `DebugArgs.param("iaparada")`: String ou null): so build debug com
+# a flag presente (valor vazio vale). Release devolve false mesmo com a flag.
+static func ia_parada_por_flag(is_debug: bool, valor_flag: Variant) -> bool:
+	return is_debug and valor_flag != null
+
+# Teste: injeta `is_debug` e o valor cru da flag; vale so se chamado antes de entrar na arvore (o _ready le).
+func configurar_flag_ia_parada(is_debug: bool, valor_flag: Variant) -> void:
+	_flag_ia_injetada = true
+	_is_debug_injetado = is_debug
+	_valor_flag_injetado = valor_flag
+
 func inicia(_ringue : Ringue) -> void:
 	ringue = _ringue
 	jogador = ringue.get_jogador()
@@ -109,7 +132,12 @@ func _physics_process(delta: float) -> void:
 	if jogador:
 		look_at(jogador.global_position)
 
-	match estado:
+	# IA parada: BUSCAR e PERAMBULAR (movimento iniciado pela IA) viram PARADO; o recuo do ATACADO segue igual.
+	var estado_ia: int = estado
+	if ia_parada and (estado == BUSCAR or estado == PERAMBULAR):
+		estado_ia = PARADO
+
+	match estado_ia:
 		ATACADO:
 			if not processa_recebeu_ataque(delta):
 				return
@@ -161,7 +189,9 @@ func processa_recebeu_ataque(delta: float) -> bool:
 	return true
 
 func troca_estado(estados: Array) -> void:
-	if dentro_da_area:
+	if ia_parada:
+		estado = PARADO
+	elif dentro_da_area:
 		estados.shuffle()
 		estado = estados.pop_front()
 	else:
@@ -188,6 +218,8 @@ func ataque_finalizado() -> void:
 
 func _on_area_entered(_area: Area2D) -> void:
 	entrou_area_jogador = true
+	if ia_parada:
+		return
 
 	timer_atacar.start(Balanceamento.padrao().atacar)
 
@@ -195,7 +227,7 @@ func _on_area_exited(_area: Area2D) -> void:
 	entrou_area_jogador = false
 
 func _on_TimerAtacar_timeout() -> void:
-	if estado == ATACADO:
+	if estado == ATACADO or ia_parada:
 		return
 
 	estado = ATAQUE
@@ -228,7 +260,7 @@ func _on_TimerControleRingue_timeout() -> void:
 
 func set_dentro_area_controle(dentro : bool) -> void:
 	dentro_da_area = dentro
-	if !dentro_da_area:
+	if !dentro_da_area and not ia_parada:
 		estado = PERAMBULAR
 		atualiza_perambular()
 

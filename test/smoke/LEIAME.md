@@ -40,6 +40,12 @@ adversario ainda da `ganhou` e o tempo ainda da `empate`. Serve para roteiro de 
 jogador do ringue antes do `expect` (toque-luta 6/10 na linha de base); `loja`, `rei-dos-galos`, `aviario` e os de
 tela nao a usam. O `rinha` chega a `resultado` pelo empate (60 s + 1,5 s), dentro do `wait` 65000.
 
+Flag de debug `iaparada` (f778 T10; `?iaparada=1` no web debug, `-- --iaparada` no nativo debug; valor vazio vale; release
+ignora): o adversario nao inicia nada (nao anda nem perambula, nao ataca); recuo ao receber golpe, colisao, dano, K.O. do
+adversario e fim de luta seguem iguais. Decisor: `Inimigo.ia_parada_por_flag`. `toque-luta` e `rinha` usam
+`?seed=42&semderrota=1&iaparada=1`: a medicao da T8 mostrou que so `semderrota` deixava 6/10 e 8/10 (jogador empurrado
+para tras, golpe perdido), sem nenhuma derrota. Os demais roteiros nao a usam.
+
 Rajada de golpes da Rinha (`Space` x7; o ultimo cobre um golpe perdido por dano do adversario): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
 (2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
 `expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
