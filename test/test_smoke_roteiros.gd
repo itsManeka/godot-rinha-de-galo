@@ -469,11 +469,28 @@ func test_C254_toque_luta_viewport_seed_42_e_cliques_pelos_centros() -> void:
 	var spec: Dictionary = _carregar(nome)
 	assert_true(ROTEIROS.has(nome), "C254: toque-luta esta em ROTEIROS")
 	assert_eq(spec.get("viewport", null), [640.0, 360.0], "C254: viewport exatamente 640x360")
-	assert_eq(str(spec.get("path", "")), "index.html?seed=42", "C254: path exatamente index.html?seed=42")
+	assert_eq(str(spec.get("path", "")), "index.html?seed=42&semderrota=1", "C254: path exatamente index.html?seed=42&semderrota=1")
 	assert_gte(_indice_tap(nome, TAP_RINHA), 0, "C254: toca no centro de Rinha")
 	assert_gt(_indice_tap(nome, TAP_BATALHAR), _indice_tap(nome, TAP_RINHA), "C254: Batalhar depois de Rinha")
 	assert_gte(_indice_expect_fase(nome, "luta"), 0, "C254: ha expect fase luta")
 	assert_true("toque-luta.smoke.json" in FileAccess.get_file_as_string(PASTA + "LEIAME.md"), "C254: roteiro listado no LEIAME")
+
+
+# C430/C431 (f778 T8): so os roteiros de luta longa (toque-luta e rinha) ligam `semderrota`; os demais nao
+func test_C430_toque_luta_e_rinha_carregam_seed_42_e_semderrota_1() -> void:
+	for nome: String in ["toque-luta", "rinha"]:
+		var caminho: String = str(_carregar(nome).get("path", ""))
+		assert_eq(caminho, "index.html?seed=42&semderrota=1", "C430: %s com seed=42 e semderrota=1 no path" % nome)
+
+
+func test_C431_demais_roteiros_nao_carregam_semderrota() -> void:
+	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario"]
+	nomes.append_array(ROTEIROS_TELA_DIRETA.keys())
+	assert_eq(nomes.size(), 10, "C431: 3 roteiros de menu + 7 de tela direta")
+	for nome: String in nomes:
+		var spec: Dictionary = _carregar(nome)
+		assert_gt(spec.size(), 0, "C431: %s existe" % nome)
+		assert_false("semderrota" in str(spec.get("path", "")), "C431: %s sem semderrota no path" % nome)
 
 
 # C255: na luta so ha `touches` (stick e ataque ao mesmo tempo), sem tecla nem mouse, e expect de movimento e ataque

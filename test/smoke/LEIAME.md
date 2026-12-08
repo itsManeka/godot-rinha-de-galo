@@ -36,6 +36,9 @@ Flag de debug `semderrota` (f778; `?semderrota=1` no web debug, `-- --semderrota
 release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do
 adversario ainda da `ganhou` e o tempo ainda da `empate`. Serve para roteiro de gesto longo ficar determinista
 (ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa.
+`toque-luta` e `rinha` usam `?seed=42&semderrota=1` (f778 T8): a luta longa sob CPU disputada perdia por saida do
+jogador do ringue antes do `expect` (toque-luta 6/10 na linha de base); `loja`, `rei-dos-galos`, `aviario` e os de
+tela nao a usam. O `rinha` chega a `resultado` pelo empate (60 s + 1,5 s), dentro do `wait` 65000.
 
 Rajada de golpes da Rinha (`Space` x7; o ultimo cobre um golpe perdido por dano do adversario): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
 (2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
