@@ -32,6 +32,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
   selecao, luta, resultado, rei, loja, aviario).
+- Flag `semderrota` (f778): so build debug, `?semderrota=1` (web) ou `-- --semderrota` (nativo; valor vazio vale); a
+  saida do jogador do ringue nao termina a luta (adversario e tempo seguem). Decisor: `Ringue.sem_derrota_por_flag`.
 - Seed do RNG: so build debug, `?seed=N` (web) ou `-- --seed=N` (nativo); release ignora e sem seed segue `randomize()`.
 
 ## Comandos (Godot 4)

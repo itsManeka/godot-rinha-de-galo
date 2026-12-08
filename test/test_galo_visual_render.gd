@@ -114,6 +114,52 @@ func test_yaw_pequeno_nao_renderiza_e_yaw_grande_renderiza() -> void:
 	assert_eq(_modos(espiao), [SubViewport.UPDATE_ONCE, SubViewport.UPDATE_ONCE, SubViewport.UPDATE_ONCE] as Array[int], "yaw +5 graus: renderiza")
 
 
+func _espiao_com_sidecar(sidecar: Dictionary) -> EspiaoQuadro:
+	var espiao: EspiaoQuadro = EspiaoQuadro.new()
+	var cor: EspiaoModelo = EspiaoModelo.new()
+	cor.sidecar = sidecar
+	espiao.add_child(cor)
+	espiao.cor = cor
+	for i: int in range(3):
+		espiao.add_child(SubViewport.new())
+	return espiao
+
+
+func test_C409_frame_ms_nao_e_relido_a_cada_quadro() -> void:
+	var par: Array = _galo_com_viewports()
+	var galo: GaloVisual = par[0]
+	var espiao: EspiaoQuadro = par[1]
+	espiao.cor.sidecar["animacoes"]["walk"] = {"frame_ms": QUADROS_MS}
+	galo.tocar("walk")
+	galo.avancar(0.15)
+	assert_eq(int(galo._ultimo_render["indice"]), 1, "fixture: 150 ms em quadros de 100 ms = indice 1")
+	espiao.cor.sidecar["animacoes"]["walk"]["frame_ms"] = [1000]
+	galo.avancar(0.0)
+	assert_eq(int(galo._ultimo_render["indice"]), 1, "sidecar alterado depois do tocar: o indice segue o frame_ms lido no tocar")
+
+
+func test_C410_tocar_do_mesmo_clipe_mantem_frame_ms_e_outro_clipe_carrega_o_novo() -> void:
+	var par: Array = _galo_com_viewports()
+	var galo: GaloVisual = par[0]
+	var espiao: EspiaoQuadro = par[1]
+	espiao.cor.sidecar["animacoes"]["walk"] = {"frame_ms": QUADROS_MS}
+	galo.tocar("walk")
+	espiao.cor.sidecar["animacoes"]["walk"]["frame_ms"] = [1000]
+	galo.tocar("walk")
+	galo.avancar(0.15)
+	assert_eq(int(galo._ultimo_render["indice"]), 1, "mesmo clipe e no-op: mantem o frame_ms antigo (indice 1)")
+	galo.tocar("idle")
+	galo.tocar("walk")
+	galo.avancar(0.15)
+	assert_eq(int(galo._ultimo_render["indice"]), 0, "outro clipe e de volta: carrega o frame_ms novo (indice 0)")
+	# injetar_quadro zera clipe_atual: o mesmo clipe "walk" volta a carregar, agora o frame_ms do quadro novo (indice 0)
+	var novo: EspiaoQuadro = _espiao_com_sidecar({"animacoes": {"walk": {"frame_ms": [50, 50, 50, 50]}}})
+	galo.injetar_quadro(novo)
+	galo.tocar("walk")
+	galo.avancar(0.15)
+	assert_eq(int(galo._ultimo_render["indice"]), 3, "tocar depois de injetar_quadro carrega o frame_ms do quadro novo (indice 3)")
+
+
 func test_clipe_novo_renderiza_mesmo_no_quadro_zero() -> void:
 	var par: Array = _galo_com_viewports()
 	var galo: GaloVisual = par[0]

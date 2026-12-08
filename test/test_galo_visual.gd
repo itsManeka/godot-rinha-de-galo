@@ -109,6 +109,30 @@ func test_C269_yaw_continuo_vai_ao_quadro_sem_passo_e_o_no_nao_gira() -> void:
 	assert_eq(galo.sprite.rotation, 0.0, "o Sprite2D nao gira")
 
 
+func test_C407_yaw_do_angulo_nos_4_lados_e_8_intermediarios() -> void:
+	# angulo do plano em graus (0 = +x, y para baixo) -> yaw esperado pela conta 90 - graus, reduzido a 0..360
+	var tabela: Array = [
+		[0.0, 90.0], [90.0, 0.0], [180.0, 270.0], [-90.0, 180.0],
+		[30.0, 60.0], [60.0, 30.0], [120.0, 330.0], [150.0, 300.0],
+		[-30.0, 120.0], [-60.0, 150.0], [-120.0, 210.0], [-150.0, 240.0],
+	]
+	for linha: Array in tabela:
+		var graus: float = float(linha[0])
+		var obtido: float = GaloVisual.yaw_do_angulo(deg_to_rad(graus))
+		var dif: float = absf(wrapf(fposmod(obtido, 360.0) - float(linha[1]), -180.0, 180.0))
+		assert_lt(dif, 0.001, "angulo %s: yaw = %s mod 360 (obtido %s)" % [str(graus), str(linha[1]), str(obtido)])
+		assert_between(obtido, -180.0, 180.0, "angulo %s: yaw na faixa canonica -180..180" % str(graus))
+
+
+func test_C408_escala_tempo_ataque_cabe_o_clipe_na_janela() -> void:
+	assert_almost_eq(GaloVisual.escala_tempo_ataque(0.0, 0.5), 1.0, TOL, "sem duracao do kit o tempo nao muda")
+	for duracao_clipe: float in [0.25, 0.5, 0.8, 1.0, 2.0]:
+		assert_almost_eq(GaloVisual.escala_tempo_ataque(duracao_clipe, 0.5), duracao_clipe / 0.5, TOL, "clipe de %s s na janela de 0,5 s" % str(duracao_clipe))
+	assert_almost_eq(GaloVisual.escala_tempo_ataque(0.6, 0.3), 2.0, TOL, "a janela e argumento, nao constante")
+	assert_eq(Inimigo.DURACAO_ATAQUE, 0.5, "janela do Inimigo = 0,5 s")
+	assert_eq(Jogador.ATAQUE_DURACAO, 0.5, "janela do Jogador = 0,5 s")
+
+
 func test_C270_doze_racas_tem_duracao_nos_cinco_clipes() -> void:
 	var tres: Array[String] = _tres_do_disco()
 	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")

@@ -43,3 +43,7 @@ func test_C395_param_de_com_query_web_devolve_null_em_release() -> void:
 		DebugArgs.param_de(true, false, PackedStringArray(), "1", "fps"),
 		"C395: ?fps=1 em web release devolve null"
 	)
+	assert_null(
+		DebugArgs.param_de(true, false, PackedStringArray(), "1", "semderrota"),
+		"C426: ?semderrota=1 em web release devolve null"
+	)

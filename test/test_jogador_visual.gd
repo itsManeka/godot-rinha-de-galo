@@ -255,10 +255,34 @@ func test_C278_yaw_do_visual_deriva_do_look_at_nos_4_lados() -> void:
 		assert_almost_eq(j.global_rotation, deslocamento.angle(), TOL, "%s: look_at aponta para inimigo.global_position" % lado)
 		var yaw: float = espiao.giros.back()
 		assert_lt(_dif_angular(yaw, float(dados[1])), 0.01, "%s: yaw do kit = %s (obtido %s)" % [lado, str(dados[1]), str(yaw)])
+		assert_lt(_dif_angular(yaw, GaloVisual.yaw_do_angulo(deslocamento.angle())), 0.01, "%s: Jogador usa a mesma conta do GaloVisual" % lado)
 		yaws.append(yaw)
 	for a: int in range(yaws.size()):
 		for b: int in range(a + 1, yaws.size()):
 			assert_gt(_dif_angular(yaws[a], yaws[b]), 45.0, "yaw distinto para cada lado (%d x %d)" % [a, b])
+
+
+func test_C407_jogador_devolve_o_yaw_do_galo_visual_nos_4_lados_e_8_intermediarios() -> void:
+	var par: Array = await _jogador_com_espiao()
+	var j: Jogador = par[0]
+	var espiao: EspiaoVisual = par[1]
+	var e: Inimigo = _inimigo()
+	j.inimigo = e
+	var centro: Vector2 = Vector2(160.0, 88.0)
+	j.global_position = centro
+	# angulo do plano (graus, 0 = +x) -> yaw pela conta 90 - graus, comparado mod 360
+	var tabela: Array = [
+		[0.0, 90.0], [90.0, 0.0], [180.0, 270.0], [-90.0, 180.0],
+		[30.0, 60.0], [60.0, 30.0], [120.0, 330.0], [150.0, 300.0],
+		[-30.0, 120.0], [-60.0, 150.0], [-120.0, 210.0], [-150.0, 240.0],
+	]
+	for linha: Array in tabela:
+		var rad: float = deg_to_rad(float(linha[0]))
+		e.global_position = centro + Vector2.from_angle(rad) * 50.0
+		j._physics_process(DELTA)
+		var yaw: float = espiao.giros.back()
+		assert_lt(absf(wrapf(fposmod(yaw, 360.0) - float(linha[1]), -180.0, 180.0)), 0.01, "angulo %s: yaw = %s mod 360 (obtido %s)" % [str(linha[0]), str(linha[1]), str(yaw)])
+		assert_lt(_dif_angular(yaw, GaloVisual.yaw_do_angulo(j.global_rotation)), 0.001, "angulo %s: mesmo yaw do GaloVisual" % str(linha[0]))
 
 
 func test_C279_corpo_fica_no_plano_e_o_visual_na_posicao_projetada() -> void:

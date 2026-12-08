@@ -11,7 +11,8 @@ extends Node
 ## Um quadro:
 ##   Godot_console --path <projeto> -- --modelo=res://x.glb --clipe=idle --tempo=0.14 --yaw=90 --pitch=38
 ##       --centro=0,1.2,0 --px=20 --tamanho=96x96 --saida=<abs>.png
-## Sai com 0 se todos os quadros foram gravados, 1 se algum falhou.
+## Sai com 0 se todos os quadros foram gravados, 1 se algum falhou, 2 se o lote/argumentos sao invalidos (validado
+## inteiro antes do 1o quadro: nenhum PNG e gravado; a mensagem cita a chave e o indice do job).
 
 const QUADROS_ESPERA: int = 3
 const ARGUMENTO: String = "--"
@@ -29,11 +30,21 @@ func _ready() -> void:
 			push_error("captura: lote invalido: %s" % argumentos["lote"])
 			get_tree().quit(2)
 			return
+		var erro_lote: String = _validar_lote(lote as Dictionary)
+		if erro_lote != "":
+			push_error("captura: lote invalido: %s" % erro_lote)
+			get_tree().quit(2)
+			return
 		modelo = (lote as Dictionary)["modelo"] as String
 		jobs = (lote as Dictionary)["jobs"] as Array
 	elif argumentos.has("modelo") and argumentos.has("saida"):
 		modelo = argumentos["modelo"] as String
 		jobs = [_job_de_argumentos(argumentos)]
+		var erro_job: String = _validar_lote({"modelo": modelo, "jobs": jobs})
+		if erro_job != "":
+			push_error("captura: argumentos invalidos: %s" % erro_job)
+			get_tree().quit(2)
+			return
 	else:
 		push_error("captura: uso: --lote=<abs.json> ou --modelo=res://x.glb --saida=<abs.png> (ver cabecalho)")
 		get_tree().quit(2)
@@ -78,6 +89,41 @@ func _capturar(modelo: String, job: Dictionary) -> bool:
 	quadro.queue_free()
 	await get_tree().process_frame
 	return ok
+
+
+## Valida o lote inteiro antes do 1o quadro. Devolve "" se valido, senao a mensagem com a chave e o indice do job.
+func _validar_lote(lote: Dictionary) -> String:
+	if not (lote.get("modelo") is String) or (lote["modelo"] as String) == "":
+		return "chave 'modelo' ausente ou nao e String nao vazia"
+	if not (lote.get("jobs") is Array):
+		return "chave 'jobs' ausente ou nao e Array"
+	var jobs: Array = lote["jobs"] as Array
+	for i: int in jobs.size():
+		if not (jobs[i] is Dictionary):
+			return "job %d: nao e Dictionary" % i
+		var job: Dictionary = jobs[i] as Dictionary
+		if not _numeros(job.get("tamanho"), 2):
+			return "job %d: chave 'tamanho' ausente ou nao e Array de 2 numeros" % i
+		if not _numeros(job.get("centro"), 3):
+			return "job %d: chave 'centro' ausente ou nao e Array de 3 numeros" % i
+		if not _numero(job.get("px")) or float(job["px"]) <= 0.0:
+			return "job %d: chave 'px' ausente ou nao e numero > 0" % i
+		if not (job.get("saida") is String) or (job["saida"] as String) == "":
+			return "job %d: chave 'saida' ausente ou nao e String nao vazia" % i
+	return ""
+
+
+func _numero(valor: Variant) -> bool:
+	return valor is int or valor is float
+
+
+func _numeros(valor: Variant, quantidade: int) -> bool:
+	if not (valor is Array) or (valor as Array).size() != quantidade:
+		return false
+	for item: Variant in valor as Array:
+		if not _numero(item):
+			return false
+	return true
 
 
 func _job_de_argumentos(a: Dictionary) -> Dictionary:

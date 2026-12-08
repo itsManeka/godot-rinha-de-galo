@@ -102,6 +102,44 @@ func test_C291_inimigo_fora_do_ringue_perde_e_o_jogador_comemora() -> void:
 	assert_eq(qi.clipes.back(), "lose", "inimigo fora toca lose")
 
 
+func test_C424_decisor_semderrota_debug_com_valor_vazio_ou_1_liga() -> void:
+	assert_true(Ringue.sem_derrota_por_flag(true, ""), "C424: debug + valor vazio liga")
+	assert_true(Ringue.sem_derrota_por_flag(true, "1"), "C424: debug + 1 liga")
+
+
+func test_C425_decisor_semderrota_debug_sem_flag_desliga() -> void:
+	assert_false(Ringue.sem_derrota_por_flag(true, null), "C425: debug + null desliga")
+
+
+func test_C426_decisor_semderrota_release_com_flag_desliga() -> void:
+	assert_false(Ringue.sem_derrota_por_flag(false, "1"), "C426: release + 1 desliga")
+	assert_false(Ringue.sem_derrota_por_flag(false, ""), "C426: release + vazio desliga")
+
+
+func test_C427_semderrota_saida_do_jogador_nao_termina_a_luta() -> void:
+	var ringue: Ringue = _ringue()
+	ringue.sem_derrota = true
+	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	assert_false(ringue.terminou, "C427: com a flag a saida do jogador nao termina a luta")
+	assert_null(ringue.resultado_luta, "C427: com a flag resultado_luta segue null")
+
+
+func test_C428_sem_a_flag_saida_do_jogador_da_perdeu() -> void:
+	var ringue: Ringue = _ringue()
+	assert_false(ringue.sem_derrota, "C428: sem flag no debug do teste")
+	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	assert_true(ringue.terminou, "C428: sem a flag a luta termina")
+	assert_eq(ringue.resultado_luta, Global.resultado.PERDEU, "C428: sem a flag o jogador fora = PERDEU")
+
+
+func test_C429_semderrota_saida_do_inimigo_ainda_da_ganhou() -> void:
+	var ringue: Ringue = _ringue()
+	ringue.sem_derrota = true
+	ringue._on_saiu_do_ringue(ringue.inimigo.get_node("AreaColisao") as Area2D)
+	assert_true(ringue.terminou, "C429: a saida do inimigo termina a luta mesmo com a flag")
+	assert_eq(ringue.resultado_luta, Global.resultado.GANHOU, "C429: inimigo fora com a flag = GANHOU")
+
+
 func test_C292_tempo_esgotado_empata_com_os_dois_em_idle_e_destino_inalterado() -> void:
 	var ringue: Ringue = _ringue()
 	var qj: EspiaoQuadro = _quadro_do(ringue, true)

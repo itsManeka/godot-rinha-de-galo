@@ -29,6 +29,8 @@ var sem_gpu: bool = false
 var clipe_atual: String = ""
 var tempo_clipe: float = 0.0
 var _duracao: float = 1.0
+## `frame_ms` do clipe atual, lido do sidecar no tocar (nao a cada quadro de jogo).
+var _frame_ms: Array = []
 var _yaw: float = YAW_INICIAL_GRAUS
 var _viewports: Array[SubViewport] = []
 var _ultimo_render: Dictionary = {}
@@ -40,6 +42,19 @@ static func lado_do_quadro(porte: float) -> int:
 
 static func px_do_quadro(porte: float) -> float:
 	return PX_BASE * porte
+
+
+## Yaw do kit (graus, faixa -180..180) para o angulo `angulo_rad` do plano (0 = olhando +x = yaw 90; sul = yaw 0, de
+## frente para a camera). Mesma conta do Jogador e do Inimigo.
+static func yaw_do_angulo(angulo_rad: float) -> float:
+	return wrapf(YAW_INICIAL_GRAUS - rad_to_deg(angulo_rad), -180.0, 180.0)
+
+
+## Fator de tempo do clipe `attack`: o kit e esticado/encolhido para caber na `janela` (s) do relogio do jogo.
+static func escala_tempo_ataque(duracao_clipe: float, janela: float) -> float:
+	if duracao_clipe <= 0.0:
+		return 1.0
+	return duracao_clipe / janela
 
 
 ## Define raca (modelo e porte). Antes do add_child o quadro monta no _ready; depois, remonta na hora.
@@ -63,6 +78,7 @@ func _montar() -> void:
 		quadro = null
 	clipe_atual = ""
 	tempo_clipe = 0.0
+	_frame_ms = []
 	lado_quadro = lado_do_quadro(tamanho)
 	px_por_unidade = px_do_quadro(tamanho)
 	sprite = Sprite2D.new()
@@ -101,6 +117,7 @@ func injetar_quadro(novo: QuadroLinhas) -> void:
 		add_child(novo)
 	clipe_atual = ""
 	tempo_clipe = 0.0
+	_frame_ms = []
 	_coletar_viewports()
 
 
@@ -117,6 +134,7 @@ func tocar(clipe: String) -> void:
 		return
 	clipe_atual = clipe
 	tempo_clipe = 0.0
+	_frame_ms = _ler_frame_ms(clipe)
 	_duracao = duracao(clipe)
 	if _duracao <= 0.0:
 		push_warning("GaloVisual: clipe sem duracao: %s" % clipe)
@@ -179,11 +197,7 @@ static func precisa_renderizar(anterior: Dictionary, clipe: String, indice: int,
 func _sincronizar_quadro() -> void:
 	if clipe_atual == "":
 		return
-	var info: Variant = (quadro.cor.sidecar.get("animacoes", {}) as Dictionary).get(clipe_atual) if quadro.cor != null else null
-	var frames: Array = []
-	if info is Dictionary:
-		frames = (info as Dictionary).get("frame_ms", []) as Array
-	var indice: int = indice_do_quadro(frames, tempo_clipe)
+	var indice: int = indice_do_quadro(_frame_ms, tempo_clipe)
 	if not precisa_renderizar(_ultimo_render, clipe_atual, indice, tempo_clipe, _yaw):
 		return
 	_ultimo_render = {"clipe": clipe_atual, "indice": indice, "tempo": tempo_clipe, "yaw": _yaw}
@@ -191,6 +205,16 @@ func _sincronizar_quadro() -> void:
 	quadro.girar(_yaw)
 	for v: SubViewport in _viewports:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## `frame_ms` do `clipe` no sidecar do modelo; vazio sem quadro, sem modelo ou sem a lista.
+func _ler_frame_ms(clipe: String) -> Array:
+	if quadro == null or quadro.cor == null:
+		return []
+	var info: Variant = (quadro.cor.sidecar.get("animacoes", {}) as Dictionary).get(clipe)
+	if info is Dictionary:
+		return ((info as Dictionary).get("frame_ms", []) as Array).duplicate()
+	return []
 
 
 ## Guarda as SubViewports do quadro e as deixa paradas: so renderizam sob pedido (_renderizar_se_mudou).

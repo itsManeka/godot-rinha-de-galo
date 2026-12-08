@@ -22,6 +22,9 @@ var ataques_recebidos_inimigo: int = 0
 
 var is_rei_dos_galos: bool = false
 
+# Debug `semderrota` (f778): a saida do jogador do ringue nao termina a luta (roteiros de smoke deterministas)
+var sem_derrota: bool = false
+
 # Valores de luta e plateia (f638). Teste injeta uma copia (duplicate) antes de entrar na arvore.
 var balanceamento: Balanceamento = null
 
@@ -104,12 +107,19 @@ func _ready() -> void:
 	GameState.iniciar_luta(self)
 	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
 	FpsOverlay.montar_em(self, FpsOverlay.ligado_por_flag(OS.is_debug_build(), DebugArgs.param("fps")))
+	# Flag `semderrota` (so debug): teste que injetou `sem_derrota = true` antes do _ready o mantem
+	sem_derrota = sem_derrota or sem_derrota_por_flag(OS.is_debug_build(), DebugArgs.param("semderrota"))
 	# Posicao por frame so existe para a ponte web de debug; fora dela nenhum custo por frame
 	set_physics_process(PonteEstado.deve_publicar(OS.has_feature("web"), OS.is_debug_build()))
 	# Entrada direta `--tela=hud_ko` (so debug): a luta abre ja terminada por K.O., parada para captura
 	if TelaDebug.forcar_ko:
 		TelaDebug.forcar_ko = false
 		_forcar_ko_debug.call_deferred()
+
+# Decisor puro da flag de debug `semderrota` (valor de `DebugArgs.param("semderrota")`: String ou null): so build debug
+# com a flag presente (`--semderrota`/`?semderrota`, valor vazio vale). Release devolve false mesmo com a flag.
+static func sem_derrota_por_flag(is_debug: bool, valor_flag: Variant) -> bool:
+	return is_debug and valor_flag != null
 
 # Debug: o jogador cai do ringue (K.O.); o timer de fim para para a tela nao trocar sozinha
 func _forcar_ko_debug() -> void:
@@ -250,6 +260,9 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 	if not is_inside_tree() or not timer_terminou.is_inside_tree():
 		return
 
+	# Debug `semderrota` (f778): a saida do jogador nao termina a luta; a do adversario e o tempo seguem como sempre
+	if sem_derrota and area.get_parent() == jogador:
+		return
 	if area.get_parent() in [jogador, inimigo]:
 		_terminar_por_saida(area.get_parent())
 

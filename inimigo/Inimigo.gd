@@ -55,16 +55,6 @@ static func clipe_do_estado(estado_ia: int) -> String:
 			return "walk"
 	return "idle"
 
-## Yaw do kit (graus, 0 = frente para a camera, 90 = direita) a partir da rotacao do corpo no plano (0 = direita).
-static func yaw_do_visual(rotacao: float) -> float:
-	return fposmod(90.0 - rad_to_deg(rotacao), 360.0)
-
-## Fator de tempo do clipe `attack`: o kit e esticado/encolhido para caber na janela de 0,5 s do relogio do jogo.
-static func escala_tempo_ataque(duracao_clipe: float) -> float:
-	if duracao_clipe <= 0.0:
-		return 1.0
-	return duracao_clipe / DURACAO_ATAQUE
-
 func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		dados_galo = Global.get_galo_inimigo()
@@ -92,13 +82,13 @@ func _atualizar_visual(delta: float) -> void:
 	if visual == null:
 		return
 	visual.posicionar(global_position)
-	visual.girar(yaw_do_visual(rotation))
+	visual.girar(GaloVisual.yaw_do_angulo(rotation))
 	# Fim de luta: o clipe de fim substitui o mapa estado->clipe e toca ate o ultimo quadro
 	var clipe: String = clipe_do_estado(estado) if _clipe_fim == "" else _clipe_fim
 	visual.tocar(clipe)
 	var passo: float = delta
 	if clipe == "attack":
-		passo = delta * escala_tempo_ataque(visual.duracao("attack"))
+		passo = delta * GaloVisual.escala_tempo_ataque(visual.duracao("attack"), DURACAO_ATAQUE)
 	visual.avancar(passo)
 
 func inicia(_ringue : Ringue) -> void:

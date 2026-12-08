@@ -190,12 +190,8 @@ func _sincronizar_visual(delta: float) -> void:
 	if _clipe == CLIPE_ATAQUE:
 		var duracao_clipe: float = visual.duracao(CLIPE_ATAQUE)
 		if duracao_clipe > 0.0:
-			passo = delta * duracao_clipe / ATAQUE_DURACAO
+			passo = delta * GaloVisual.escala_tempo_ataque(duracao_clipe, ATAQUE_DURACAO)
 	visual.avancar(passo)
 	if inimigo:
-		visual.girar(yaw_do_angulo(global_rotation))
+		visual.girar(GaloVisual.yaw_do_angulo(global_rotation))
 	visual.posicionar(global_position)
-
-## Yaw do kit (graus) para o angulo `angulo_rad` do plano (0 = olhando +x = yaw 90; sul = yaw 0, de frente para a camera).
-static func yaw_do_angulo(angulo_rad: float) -> float:
-	return wrapf(GaloVisual.YAW_INICIAL_GRAUS - rad_to_deg(angulo_rad), -180.0, 180.0)

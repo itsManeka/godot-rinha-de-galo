@@ -32,6 +32,11 @@ transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints pre
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
+Flag de debug `semderrota` (f778; `?semderrota=1` no web debug, `-- --semderrota` no nativo debug; valor vazio vale;
+release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do
+adversario ainda da `ganhou` e o tempo ainda da `empate`. Serve para roteiro de gesto longo ficar determinista
+(ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa.
+
 Rajada de golpes da Rinha (`Space` x7; o ultimo cobre um golpe perdido por dano do adversario): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
 (2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
 `expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o

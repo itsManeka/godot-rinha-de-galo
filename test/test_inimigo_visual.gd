@@ -90,6 +90,11 @@ func after_each() -> void:
 	await wait_process_frames(2)
 
 
+## Distancia angular (graus) entre `obtido` (reduzido a 0..360) e `esperado`, sem o salto do corte 0/360.
+func _dif_mod360(obtido: float, esperado: float) -> float:
+	return absf(wrapf(fposmod(obtido, 360.0) - esperado, -180.0, 180.0))
+
+
 func _tres_do_disco() -> Array[String]:
 	var tres: Array[String] = []
 	for arquivo: String in DirAccess.get_files_at(PASTA_GALOS):
@@ -215,8 +220,8 @@ func test_C282_clipe_attack_cabe_na_janela_de_meio_segundo_do_relogio() -> void:
 	assert_almost_eq(espiao.tempos.back(), 0.5, 0.01, "0,25 s de relogio = meio clipe de 1,0 s")
 	e._process(0.25)
 	assert_almost_eq(espiao.tempos.back(), 0.999, 0.01, "0,5 s de relogio = clipe de 1,0 s inteiro (ultimo quadro)")
-	assert_almost_eq(Inimigo.escala_tempo_ataque(0.0), 1.0, TOL, "sem duracao do kit (headless) o tempo nao muda")
-	assert_almost_eq(Inimigo.escala_tempo_ataque(0.25), 0.5, TOL, "clipe de 0,25 s e esticado para 0,5 s")
+	assert_almost_eq(GaloVisual.escala_tempo_ataque(0.0, Inimigo.DURACAO_ATAQUE), 1.0, TOL, "sem duracao do kit (headless) o tempo nao muda")
+	assert_almost_eq(GaloVisual.escala_tempo_ataque(0.25, Inimigo.DURACAO_ATAQUE), 0.5, TOL, "clipe de 0,25 s e esticado para 0,5 s")
 
 
 func test_C282_ataque_finalizado_a_meio_segundo_de_relogio() -> void:
@@ -284,18 +289,39 @@ func test_C282_segundo_ataque_reinicia_o_relogio_e_finaliza_de_novo() -> void:
 
 
 func test_C282_yaw_deriva_do_angulo_do_look_at_nos_quatro_lados() -> void:
-	assert_almost_eq(Inimigo.yaw_do_visual(0.0), 90.0, TOL, "adversario a direita (E) = 90")
-	assert_almost_eq(wrapf(Inimigo.yaw_do_visual(PI / 2.0), -180.0, 180.0), 0.0, TOL, "adversario abaixo (S) = 0")
-	assert_almost_eq(Inimigo.yaw_do_visual(PI), 270.0, TOL, "adversario a esquerda (O) = 270")
-	assert_almost_eq(Inimigo.yaw_do_visual(-PI / 2.0), 180.0, TOL, "adversario acima (N) = 180")
+	# Faixa canonica -180..180 (GaloVisual, D2): os valores 90/0/270/180 de antes comparam por fposmod(., 360).
+	assert_almost_eq(_dif_mod360(GaloVisual.yaw_do_angulo(0.0), 90.0), 0.0, TOL, "adversario a direita (E) = 90")
+	assert_almost_eq(_dif_mod360(GaloVisual.yaw_do_angulo(PI / 2.0), 0.0), 0.0, TOL, "adversario abaixo (S) = 0")
+	assert_almost_eq(_dif_mod360(GaloVisual.yaw_do_angulo(PI), 270.0), 0.0, TOL, "adversario a esquerda (O) = 270")
+	assert_almost_eq(_dif_mod360(GaloVisual.yaw_do_angulo(-PI / 2.0), 180.0), 0.0, TOL, "adversario acima (N) = 180")
 	var e: Inimigo = _inimigo()
 	var espiao: EspiaoQuadro = await _com_espiao(e, {"idle": 1.0, "walk": 1.0})
 	e.rotation = PI / 2.0
 	e._process(DELTA)
-	assert_almost_eq(wrapf(espiao.giros.back(), -180.0, 180.0), 0.0, TOL, "o yaw do quadro deriva da rotacao do corpo (S = 0)")
+	assert_almost_eq(_dif_mod360(espiao.giros.back(), 0.0), 0.0, TOL, "o yaw do quadro deriva da rotacao do corpo (S = 0)")
 	e.rotation = PI
 	e._process(DELTA)
-	assert_almost_eq(espiao.giros.back(), 270.0, TOL, "o yaw do quadro deriva da rotacao do corpo (O = 270)")
+	assert_almost_eq(_dif_mod360(espiao.giros.back(), 270.0), 0.0, TOL, "o yaw do quadro deriva da rotacao do corpo (O = 270)")
+	e.rotation = 0.7
+	e._process(DELTA)
+	assert_almost_eq(espiao.giros.back(), GaloVisual.yaw_do_angulo(0.7), TOL, "Inimigo usa a mesma conta do GaloVisual (sem copia propria)")
+
+
+func test_C407_inimigo_devolve_o_yaw_do_galo_visual_nos_4_lados_e_8_intermediarios() -> void:
+	var e: Inimigo = _inimigo()
+	var espiao: EspiaoQuadro = await _com_espiao(e, {"idle": 1.0, "walk": 1.0})
+	# angulo do plano (graus, 0 = +x) -> yaw pela conta 90 - graus, comparado mod 360
+	var tabela: Array = [
+		[0.0, 90.0], [90.0, 0.0], [180.0, 270.0], [-90.0, 180.0],
+		[30.0, 60.0], [60.0, 30.0], [120.0, 330.0], [150.0, 300.0],
+		[-30.0, 120.0], [-60.0, 150.0], [-120.0, 210.0], [-150.0, 240.0],
+	]
+	for linha: Array in tabela:
+		e.rotation = deg_to_rad(float(linha[0]))
+		e._process(DELTA)
+		var yaw: float = espiao.giros.back()
+		assert_almost_eq(_dif_mod360(yaw, float(linha[1])), 0.0, 0.01, "angulo %s: yaw = %s mod 360 (obtido %s)" % [str(linha[0]), str(linha[1]), str(yaw)])
+		assert_almost_eq(_dif_mod360(yaw, GaloVisual.yaw_do_angulo(e.rotation)), 0.0, TOL, "angulo %s: mesmo yaw do GaloVisual" % str(linha[0]))
 
 
 func test_C280_ia_com_seed_com_visual_ligado_mantem_estados_destinos_e_posicoes() -> void:
