@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   caminhoBsdtar,
   conferirZip,
+  executorPadrao,
   gerarZip,
   lerPasta,
   listarZip,
@@ -175,6 +176,18 @@ describe('gerarZip', () => {
       () => gerarZip('/p', '/z.zip', { plataforma: 'linux', executor: ausente.executor }),
       /zip: nao foi possivel executar \(ENOENT\)/,
     );
+  });
+});
+
+describe('executorPadrao', () => {
+  it('repassa opcoes.env ao processo filho', () => {
+    const r = executorPadrao(process.execPath, ['-e', 'process.stdout.write(process.env.SENTINELA_F687 ?? "")'], {
+      env: { ...process.env, SENTINELA_F687: 'x1' },
+    });
+    assert.equal(r.status, 0);
+    assert.equal(r.stdout, 'x1');
+    const herda = executorPadrao(process.execPath, ['-e', 'process.stdout.write("ok")']);
+    assert.equal(herda.stdout, 'ok');
   });
 });
 

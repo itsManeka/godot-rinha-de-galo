@@ -1,6 +1,7 @@
 // CLI: exporta o preset Web (release), valida e zipa a pasta e envia ao itch.io com `butler`.
 // Sem --publicar o butler roda com --dry-run. Destino (usuario/jogo) vem de ITCH_DESTINO ou argumento; canal fixo html5.
-// A chave BUTLER_API_KEY so e lida da env e nunca aparece na saida.
+// A chave pode vir da env BUTLER_API_KEY ou da credencial salva pelo `butler login`; quando vem da env nunca aparece
+// na saida e so vai ao butler (godot, tar e zip rodam sem ela). O destino e validado (usuario/jogo) antes de qualquer chamada externa.
 import { readdirSync, rmSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,10 +18,11 @@ export const AJUDA = `Uso: node scripts/itch-push.mjs [destino] [--sem-export] [
   destino        usuario/jogo (vence ITCH_DESTINO)
   --sem-export   nao chama o godot; usa o conteudo atual de export/web
   --so-zip       exporta (se couber), valida e gera o zip; sai 0 sem chamar o butler
-  --publicar     push real (sem ele o butler roda com --dry-run); exige BUTLER_API_KEY e destino
+  --publicar     push real (sem ele o butler roda com --dry-run); exige destino
   --ajuda        mostra esta ajuda
 
-Env: GODOT_PATH (executavel do godot), ITCH_DESTINO, BUTLER_API_KEY.`;
+Env: GODOT_PATH (executavel do godot), ITCH_DESTINO, BUTLER_API_KEY (opcional: sem ela o butler usa a
+credencial salva por \`butler login\`).`;
 
 export function parseArgs(argv) {
   const opcoes = { semExport: false, soZip: false, publicar: false, ajuda: false, destino: undefined, desconhecidos: [] };
@@ -33,6 +35,12 @@ export function parseArgs(argv) {
     else opcoes.destino = a;
   }
   return opcoes;
+}
+
+/** Destino `usuario/jogo` (ASCII, `.`, `_`, `-`); nenhum segmento pode comecar por `-` (viraria flag do butler). */
+export function destinoValido(destino) {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(destino)) return false;
+  return destino.split('/').every((s) => !s.startsWith('-') && s !== '.' && s !== '..');
 }
 
 /** Troca toda ocorrencia da chave por `***`. */
@@ -68,24 +76,26 @@ export function executar(argv, deps = {}) {
   }
 
   const destino = opcoes.destino || env.ITCH_DESTINO || '';
-  if (opcoes.publicar && !opcoes.soZip) {
-    const faltando = [];
-    if (!chave) faltando.push('BUTLER_API_KEY');
-    if (!destino) faltando.push('destino (ITCH_DESTINO ou argumento usuario/jogo)');
-    if (faltando.length > 0) {
-      err(`--publicar exige ${faltando.join(' e ')}; nada foi executado`);
-      return 1;
-    }
+  if (destino && !destinoValido(destino)) {
+    err(`destino invalido: "${destino}" (formato usuario/jogo, so letras, numeros, ".", "_" e "-", sem comecar por "-"); nada foi executado`);
+    return 1;
+  }
+  if (opcoes.publicar && !opcoes.soZip && !destino) {
+    err('--publicar exige destino (ITCH_DESTINO ou argumento usuario/jogo); nada foi executado');
+    return 1;
   }
 
   const pasta = resolve(cwd, PASTA_EXPORT);
   const zip = resolve(cwd, ARQUIVO_ZIP);
 
+  // so o butler recebe a chave: godot, tar e zip/unzip rodam com a env sem ela
+  const { BUTLER_API_KEY: _chaveButler, ...envSemChave } = env;
+
   try {
     if (!opcoes.semExport) {
       const godot = env.GODOT_PATH || 'godot';
       out('exportando preset Web (release)');
-      const r = executor(godot, ['--headless', '--path', '.', '--export-release', 'Web', SAIDA_HTML], { cwd });
+      const r = executor(godot, ['--headless', '--path', '.', '--export-release', 'Web', SAIDA_HTML], { cwd, env: envSemChave });
       if (r.error || r.status !== 0) {
         err(`export do godot falhou (${godot}): ${r.error?.message ?? `codigo ${r.status}`}`);
         if (r.stderr) err(String(r.stderr).trim());
@@ -100,8 +110,8 @@ export function executar(argv, deps = {}) {
     }
 
     fs.rmSync(zip, { force: true });
-    gerarZip(pasta, zip, { plataforma, executor, env });
-    const violacoesZip = conferirZip(zip, { plataforma, executor, env });
+    gerarZip(pasta, zip, { plataforma, executor, env: envSemChave });
+    const violacoesZip = conferirZip(zip, { plataforma, executor, env: envSemChave });
     if (violacoesZip.length > 0) {
       err(`zip invalido:\n- ${violacoesZip.join('\n- ')}`);
       return 1;
@@ -113,9 +123,11 @@ export function executar(argv, deps = {}) {
   }
 
   if (opcoes.soZip) {
+    if (opcoes.publicar) out('aviso: --publicar ignorado com --so-zip (nada foi enviado)');
     out('--so-zip: butler nao chamado');
     return 0;
   }
+  if (opcoes.publicar && !chave) out('sem BUTLER_API_KEY: o butler usa a credencial salva pelo `butler login`');
 
   if (!destino) {
     err('butler: falta o destino (ITCH_DESTINO ou argumento usuario/jogo)');

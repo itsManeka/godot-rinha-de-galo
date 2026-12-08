@@ -132,11 +132,13 @@ describe('butler ausente', () => {
 });
 
 describe('--publicar sem requisitos', () => {
-  it('C400 --publicar sem chave ou sem destino sai != 0 citando o que falta sem chamar o executor; argumento vence ITCH_DESTINO', () => {
+  it('C400 --publicar sem destino (ITCH_DESTINO/arg) sai != 0 citando o destino sem chamar o executor; com destino e sem BUTLER_API_KEY chama o butler (credencial do butler login) sem --dry-run; argumento vence ITCH_DESTINO', () => {
     const semChave = ambiente({ env: { ITCH_DESTINO: 'dono/jogo' } });
-    assert.notEqual(executar(['--sem-export', '--publicar'], semChave.deps), 0);
-    assert.match(semChave.err.join('\n'), /BUTLER_API_KEY/);
-    assert.equal(semChave.chamadas.length, 0);
+    assert.equal(executar(['--sem-export', '--publicar'], semChave.deps), 0);
+    const push = semChave.por('butler');
+    assert.equal(push.length, 1);
+    assert.equal(push[0].args.includes('--dry-run'), false);
+    assert.equal(push[0].args.at(-1), 'dono/jogo:html5');
 
     const semDestino = ambiente({ env: { BUTLER_API_KEY: SENTINELA } });
     assert.notEqual(executar(['--sem-export', '--publicar'], semDestino.deps), 0);
@@ -147,6 +149,79 @@ describe('--publicar sem requisitos', () => {
     const arg = ambiente({ env: ENV_COMPLETA });
     assert.equal(executar(['outro/jogo', '--sem-export'], arg.deps), 0);
     assert.equal(arg.por('butler')[0].args.at(-1), 'outro/jogo:html5');
+  });
+});
+
+describe('destino invalido nunca chega ao executor', () => {
+  const adversarias = ['-flag/jogo', 'usuario/-jogo', 'usuario/jogo:canal-extra', 'usuario/jogo/extra', 'usuario jogo/x', 'usuário/jogo', '/jogo', 'usuario/', 'usuario/..', './jogo'];
+
+  for (const destino of adversarias) {
+    it(`destino adversario "${destino}" recusado antes de qualquer executor (dry-run e publicar)`, () => {
+      for (const args of [[destino], [destino, '--publicar'], [destino, '--so-zip']]) {
+        const a = ambiente({ env: ENV_COMPLETA });
+        assert.notEqual(executar(['--sem-export', ...args], a.deps), 0);
+        assert.match(a.err.join('\n'), /destino invalido/);
+        assert.match(a.err.join('\n'), /usuario\/jogo/);
+        assert.equal(a.chamadas.length, 0);
+      }
+      const comExport = ambiente({ env: { ...ENV_COMPLETA, GODOT_PATH: 'godot' } });
+      assert.notEqual(executar([destino], comExport.deps), 0);
+      assert.equal(comExport.chamadas.length, 0);
+    });
+  }
+
+  it('destino invalido vindo de ITCH_DESTINO tambem e recusado sem chamar o executor', () => {
+    const a = ambiente({ env: { BUTLER_API_KEY: SENTINELA, ITCH_DESTINO: '-flag/jogo' } });
+    assert.notEqual(executar(['--sem-export', '--publicar'], a.deps), 0);
+    assert.match(a.err.join('\n'), /destino invalido/);
+    assert.equal(a.chamadas.length, 0);
+  });
+
+  it('destino valido real chega intacto em <destino>:html5', () => {
+    const a = ambiente({ env: {} });
+    assert.equal(executar(['itsmaneka/super-galo-fighter-alpha-zero', '--sem-export'], a.deps), 0);
+    assert.equal(a.por('butler')[0].args.at(-1), 'itsmaneka/super-galo-fighter-alpha-zero:html5');
+  });
+});
+
+describe('env do godot', () => {
+  it('o godot nao recebe BUTLER_API_KEY e mantem as outras variaveis; o butler recebe a chave', () => {
+    const a = ambiente({ env: { ...ENV_COMPLETA, GODOT_PATH: 'godot', SENTINELA_OUTRA: 'v1' } });
+    assert.equal(executar(['--publicar'], a.deps), 0);
+    const envGodot = a.por('godot')[0].opcoes.env;
+    assert.ok(envGodot, 'godot recebe env explicita');
+    assert.equal('BUTLER_API_KEY' in envGodot, false);
+    assert.equal(envGodot.SENTINELA_OUTRA, 'v1');
+    assert.equal(envGodot.GODOT_PATH, 'godot');
+    assert.equal(a.por('butler')[0].opcoes.env.BUTLER_API_KEY, SENTINELA);
+  });
+
+  it('--publicar com --so-zip avisa que o --publicar foi ignorado e nao chama o butler', () => {
+    const a = ambiente({ env: ENV_COMPLETA });
+    assert.equal(executar(['--sem-export', '--so-zip', '--publicar'], a.deps), 0);
+    assert.match(a.out.join('\n'), /--publicar ignorado com --so-zip/);
+    assert.equal(a.por('butler').length, 0);
+  });
+
+  it('--publicar sem BUTLER_API_KEY avisa que usa a credencial do butler login; com a chave nao avisa', () => {
+    const semChave = ambiente({ env: { ITCH_DESTINO: 'dono/jogo' } });
+    assert.equal(executar(['--sem-export', '--publicar'], semChave.deps), 0);
+    assert.match(semChave.out.join('\n'), /credencial salva pelo `butler login`/);
+    const comChave = ambiente({ env: ENV_COMPLETA });
+    assert.equal(executar(['--sem-export', '--publicar'], comChave.deps), 0);
+    assert.doesNotMatch(comChave.out.join('\n'), /credencial salva/);
+  });
+
+  it('zip e unzip recebem a env sem BUTLER_API_KEY; so o butler recebe a chave', () => {
+    const a = ambiente({ env: { ...ENV_COMPLETA, SENTINELA_OUTRA: 'v2' } });
+    assert.equal(executar(['--sem-export', '--publicar'], a.deps), 0);
+    for (const cmd of ['zip', 'unzip']) {
+      const envCmd = a.por(cmd)[0].opcoes.env;
+      assert.ok(envCmd, `${cmd} recebe env explicita`);
+      assert.equal('BUTLER_API_KEY' in envCmd, false, `${cmd} nao recebe a chave`);
+      assert.equal(envCmd.SENTINELA_OUTRA, 'v2');
+    }
+    assert.equal(a.por('butler')[0].opcoes.env.BUTLER_API_KEY, SENTINELA);
   });
 });
 

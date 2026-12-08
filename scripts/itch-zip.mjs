@@ -80,7 +80,7 @@ export function caminhoBsdtar(env = process.env) {
 
 /** Executor padrao: `{status, stdout, stderr, error}` sem lancar. */
 export function executorPadrao(cmd, args, opcoes = {}) {
-  const r = spawnSync(cmd, args, { cwd: opcoes.cwd, encoding: 'utf8', windowsHide: true });
+  const r = spawnSync(cmd, args, { cwd: opcoes.cwd, env: opcoes.env, encoding: 'utf8', windowsHide: true });
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', error: r.error };
 }
 
@@ -99,9 +99,9 @@ function rodar(executor, cmd, args, opcoes, ferramenta) {
 /** Gera o zip. `zip` deve ser caminho absoluto (no linux o cwd muda para a pasta). */
 export function gerarZip(pasta, zip, { plataforma = process.platform, executor = executorPadrao, env = process.env } = {}) {
   if (plataforma === 'win32') {
-    rodar(executor, caminhoBsdtar(env), ['-a', '-cf', zip, '-C', pasta, '.'], {}, 'bsdtar (tar.exe)');
+    rodar(executor, caminhoBsdtar(env), ['-a', '-cf', zip, '-C', pasta, '.'], { env }, 'bsdtar (tar.exe)');
   } else {
-    rodar(executor, 'zip', ['-r', zip, '.'], { cwd: pasta }, 'zip');
+    rodar(executor, 'zip', ['-r', zip, '.'], { cwd: pasta, env }, 'zip');
   }
 }
 
@@ -109,8 +109,8 @@ export function gerarZip(pasta, zip, { plataforma = process.platform, executor =
 export function listarZip(zip, { plataforma = process.platform, executor = executorPadrao, env = process.env } = {}) {
   const r =
     plataforma === 'win32'
-      ? rodar(executor, caminhoBsdtar(env), ['-tf', zip], {}, 'bsdtar (tar.exe)')
-      : rodar(executor, 'unzip', ['-Z1', zip], {}, 'unzip');
+      ? rodar(executor, caminhoBsdtar(env), ['-tf', zip], { env }, 'bsdtar (tar.exe)')
+      : rodar(executor, 'unzip', ['-Z1', zip], { env }, 'unzip');
   const linhas = (r.stdout || '')
     .split(/\r?\n/)
     .map((l) => l.trim())

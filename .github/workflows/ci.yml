@@ -4,6 +4,8 @@ name: CI
 # um PR so de docs ficaria pendente para sempre (o check nunca e reportado); nesse caso remova o paths-ignore.
 # push em `epic/**`: o epic tem 1 PR so, no fim; sem isso o CI nao roda no branch do epic antes do PR.
 # workflow_dispatch: rodada manual (nao aceita paths-ignore).
+# scripts/guarda-release.mjs varre este arquivo inteiro, comentarios inclusive: nenhuma linha (nem comentario) pode
+# citar as flags de export de depuracao do Godot, senao o job export-web reprova.
 on:
   pull_request:
     paths-ignore:
