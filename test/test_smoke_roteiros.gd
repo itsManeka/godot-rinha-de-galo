@@ -428,8 +428,7 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 
 
 # C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
-# trecho de golpes tem teto explicito (7 x (150 + 380) = 3710 ms; teto 4000 ms; o 7o golpe cobre o golpe perdido
-# quando o galo leva um golpe do adversario e a animacao de dano come o toque)
+# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
 func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -459,8 +458,33 @@ func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 				assert_gt(float(gte), ultimo_gte - 0.5, "C251 steps[%d]: gte monotonico (nao decresce)" % i)
 				ultimo_gte = maxf(ultimo_gte, float(gte))
 	assert_gte(golpes_antes_do_1o_expect, 2, "C251: >= 2 down Space antes do 1o expect jogador.ataques gte 1")
-	assert_true(soma_wait <= 4000, "C251: soma dos wait dos golpes (%d ms) nao passa de 4000 ms" % soma_wait)
+	assert_true(soma_wait <= 3500, "C251: soma dos wait dos golpes (%d ms) nao passa de 3500 ms" % soma_wait)
 	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
+
+
+# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (150 +
+# 380) = 3180 ms, <= 3500 ms) e o `path` mantem semderrota=1
+func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> void:
+	var nome: String = "rinha"
+	var passos: Array = _passos(nome)
+	var i_inicio: int = _indice_down(nome, "Space")
+	var i_fim: int = _indice_down(nome, "ArrowRight")
+	assert_gte(i_inicio, 0, "C432: ha golpe (down Space)")
+	assert_gt(i_fim, i_inicio, "C432: a seta vem depois dos golpes")
+	var golpes: int = 0
+	var soma_wait: int = 0
+	for i in range(i_inicio, i_fim):
+		var passo: Dictionary = passos[i]
+		if passo.get("down", "") == "Space":
+			golpes += 1
+		if passo.has("wait"):
+			soma_wait += int(passo["wait"])
+	# teto atual do C251 = 3500 ms; 7 golpes somam 3710 ms e so cabiam no teto antigo de 4000 ms
+	assert_eq(golpes, 6, "C432: o rinha tem 6 golpes com teto 3500 ms (7 golpes pedem teto 4000 ms), tem %d" % golpes)
+	assert_eq(soma_wait, 3180, "C432: 6 golpes somam 3180 ms de wait, soma %d ms" % soma_wait)
+	assert_true(soma_wait <= 3500, "C432: soma dos wait (%d ms) passa do teto de 3500 ms" % soma_wait)
+	var caminho: String = str(_carregar(nome).get("path", ""))
+	assert_true("semderrota=1" in caminho, "C432: path do rinha mantem semderrota=1: %s" % caminho)
 
 
 # C254: o roteiro de toque usa viewport 640x360 e `?seed=42` exatos, entra na luta pelos centros de TAP_*
