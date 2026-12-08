@@ -261,10 +261,11 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		return
 
 	# Debug `semderrota` (f778): a saida do jogador nao termina a luta; a do adversario e o tempo seguem como sempre
-	if sem_derrota and area.get_parent() == jogador:
+	var galo: Node = area.get_parent()
+	if sem_derrota and galo == jogador:
 		return
-	if area.get_parent() in [jogador, inimigo]:
-		_terminar_por_saida(area.get_parent())
+	if galo in [jogador, inimigo]:
+		_terminar_por_saida(galo)
 
 # Fim por K.O.: quem saiu do ringue perde, o outro comemora
 func _terminar_por_saida(quem_saiu: Node) -> void:

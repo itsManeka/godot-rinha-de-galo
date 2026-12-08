@@ -32,25 +32,26 @@ transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints pre
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
-Flag de debug `semderrota` (f778; `?semderrota=1` no web debug, `-- --semderrota` no nativo debug; valor vazio vale;
+Flag de debug `semderrota` (`?semderrota=1` no web debug, `-- --semderrota` no nativo debug; valor vazio vale;
 release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do
-adversario ainda da `ganhou` e o tempo ainda da `empate`. Serve para roteiro de gesto longo ficar determinista
+adversario ainda da `ganhou` e o tempo ainda da `empate`. Decisor: `Ringue.sem_derrota_por_flag`. A camera nao segue o
+galo: com a flag, o jogador que sai do ringue pode sumir da tela. Serve para roteiro de gesto longo ficar determinista
 (ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa.
-`toque-luta` e `rinha` usam `?seed=42&semderrota=1` (f778 T8): a luta longa sob CPU disputada perdia por saida do
+`toque-luta` e `rinha` usam `?seed=42&semderrota=1`: a luta longa sob CPU disputada perdia por saida do
 jogador do ringue antes do `expect` (toque-luta 6/10 na linha de base); `loja`, `rei-dos-galos`, `aviario` e os de
 tela nao a usam. O `rinha` chega a `resultado` pelo empate (60 s + 1,5 s), dentro do `wait` 65000.
 
-Flag de debug `iaparada` (f778 T10; `?iaparada=1` no web debug, `-- --iaparada` no nativo debug; valor vazio vale; release
+Flag de debug `iaparada` (`?iaparada=1` no web debug, `-- --iaparada` no nativo debug; valor vazio vale; release
 ignora): o adversario nao inicia nada (nao anda nem perambula, nao ataca); recuo ao receber golpe, colisao, dano, K.O. do
 adversario e fim de luta seguem iguais. Decisor: `Inimigo.ia_parada_por_flag`. `toque-luta` e `rinha` usam
-`?seed=42&semderrota=1&iaparada=1`: a medicao da T8 mostrou que so `semderrota` deixava 6/10 e 8/10 (jogador empurrado
+`?seed=42&semderrota=1&iaparada=1`: a medicao de 10 rodadas mostrou que so `semderrota` deixava 6/10 e 8/10 (jogador empurrado
 para tras, golpe perdido), sem nenhuma derrota. Os demais roteiros nao a usam.
 
 Rajada de golpes da Rinha (`Space` x6): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
 (2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
 `expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
 galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `expect` confirma o golpe pela ponte, sem
-`wait` fixo de 400 ms. O 7o golpe foi removido na f778 T9 com 20/20 da variante de 6 golpes sob
+`wait` fixo de 400 ms. O 7o golpe foi removido com 20/20 da variante de 6 golpes sob
 `semderrota=1&iaparada=1` (adversario parado; com a IA ativa a causa A5 nao foi medida de novo).
 
 ## Prints que se espera diferir (`game-bot --ref`)

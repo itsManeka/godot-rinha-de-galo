@@ -182,6 +182,7 @@ func _sonda_ordem(ringue: Ringue, tela_y: float) -> Array[String]:
 func test_C415_ordem_de_desenho_igual_com_e_sem_y_sort_da_raiz() -> void:
 	var ringue: Ringue = _ringue()
 	var linhas: Array[float] = [27.0, 149.0]
+	assert_gt(ringue.pessoas.get_child_count(), 0, "C415 o ringue tem torcedores para ordenar")
 	for pessoa: Node in ringue.pessoas.get_children():
 		linhas.append((pessoa as Node2D).position.y)
 	var galo: String = str(ringue.get_path_to(ringue.jogador.visual.sprite))
@@ -203,6 +204,7 @@ func test_C415_ordem_de_desenho_igual_com_e_sem_y_sort_da_raiz() -> void:
 
 func test_C416_z_do_torcedor_e_o_y_e_a_ordem_nao_depende_da_flag() -> void:
 	var ringue: Ringue = _ringue()
+	assert_gt(ringue.pessoas.get_child_count(), 0, "C416 o ringue tem torcedores para medir")
 	for pessoa: Node in ringue.pessoas.get_children():
 		var torcedor: Node2D = pessoa as Node2D
 		assert_eq(_z_efetivo(torcedor), roundi(torcedor.position.y), "C416 z do %s = y do pe (%s)" % [torcedor.name, torcedor.position.y])

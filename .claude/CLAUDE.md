@@ -32,11 +32,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
   selecao, luta, resultado, rei, loja, aviario).
-- Flag `semderrota` (f778): so build debug, `?semderrota=1` (web) ou `-- --semderrota` (nativo; valor vazio vale); a
-  saida do jogador do ringue nao termina a luta (adversario e tempo seguem). Decisor: `Ringue.sem_derrota_por_flag`.
-- Flag `iaparada` (f778 T10): so build debug, `?iaparada=1` (web) ou `-- --iaparada` (nativo; valor vazio vale); o
-  adversario nao anda nem ataca (recuo, dano e K.O. seguem). Decisor: `Inimigo.ia_parada_por_flag`.
-- Seed do RNG: so build debug, `?seed=N` (web) ou `-- --seed=N` (nativo); release ignora e sem seed segue `randomize()`.
+- Seed do RNG e flags de luta `semderrota`/`iaparada`: so build debug (`?seed=N` web, `-- --seed=N` nativo; release usa `randomize()`); contrato das flags em [`test/smoke/LEIAME.md`](../test/smoke/LEIAME.md).
 
 ## Comandos (Godot 4)
 
