@@ -171,6 +171,41 @@ func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
 		assert_eq(e.visual.global_transform.get_rotation(), 0.0, "%s: visual sem rotacao efetiva" % caminho)
 
 
+## Para cada raca de dados/galos/: instancia o Inimigo e confere o scale do no `caminho_no` ("" = a raiz); `tamanho` = true
+## espera Vector2(tamanho, tamanho), false espera Vector2.ONE.
+func _confere_scale_nas_doze_racas(caminho_no: String, com_tamanho: bool, rotulo: String) -> void:
+	var tres: Array[String] = _tres_do_disco()
+	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
+	for caminho: String in tres:
+		var galo: Galo = load(caminho) as Galo
+		Global.set_galo_inimigo(galo)
+		var e: Inimigo = _inimigo()
+		var alvo: Node2D = e if caminho_no == "" else e.get_node(caminho_no) as Node2D
+		var esperado: Vector2 = Vector2(galo.get_tamanho(), galo.get_tamanho()) if com_tamanho else Vector2.ONE
+		assert_eq(alvo.scale, esperado, "%s: %s" % [caminho, rotulo])
+
+
+func test_C411_inimigo_scale_da_raiz_e_one_nas_doze_racas() -> void:
+	var tres: Array[String] = _tres_do_disco()
+	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
+	for caminho: String in tres:
+		Global.set_galo_inimigo(load(caminho) as Galo)
+		var e: Inimigo = _inimigo()
+		assert_eq(e.scale, Vector2.ONE, "Inimigo.scale = ONE")
+
+
+func test_C412_corpo_scale_igual_ao_tamanho_nas_doze_racas() -> void:
+	_confere_scale_nas_doze_racas("Corpo", true, "Corpo.scale = tamanho")
+
+
+func test_C413_area_colisao_scale_igual_ao_tamanho_nas_doze_racas() -> void:
+	_confere_scale_nas_doze_racas("AreaColisao", true, "AreaColisao.scale = tamanho")
+
+
+func test_C414_area_limite_scale_igual_ao_tamanho_nas_doze_racas() -> void:
+	_confere_scale_nas_doze_racas("AreaLimite", true, "AreaLimite.scale = tamanho")
+
+
 func test_C281_visual_nao_gira_com_o_corpo_e_fica_na_posicao_projetada() -> void:
 	var e: Inimigo = _inimigo()
 	e.global_position = Vector2(200.0, 40.0)

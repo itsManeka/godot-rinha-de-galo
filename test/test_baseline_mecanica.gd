@@ -164,8 +164,8 @@ func test_C260_trajetoria_com_adversario_gira_o_galo_igual_ao_head() -> void:
 
 func test_C261_trajetoria_nao_depende_de_sprite_nem_de_gpu() -> void:
 	var j: Jogador = _jogador()
-	j.sprite.texture = null
-	j.sprite.visible = false
+	j.visual.sprite.texture = null
+	j.visual.sprite.visible = false
 	j.global_position = Vector2(104.0, 88.0)
 	await _andar_a_direita(j, 30)
 	assert_almost_eq(j.global_position.x, TRAJ_X, TOL, "mesma trajetoria sem textura nem sprite visivel")

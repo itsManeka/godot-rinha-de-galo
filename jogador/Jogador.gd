@@ -32,7 +32,6 @@ var terminou : bool = false
 var ataques_iniciados: int = 0
 
 var visual: GaloVisual = null
-var sprite: Sprite2D = null
 
 @onready var animacao: AnimationPlayer = $AnimationPlayer
 @onready var corpo: CollisionShape2D = $Corpo
@@ -81,7 +80,6 @@ func injetar_visual(novo: GaloVisual) -> void:
 	visual.top_level = true
 	if visual.get_parent() == null:
 		add_child(visual)
-	sprite = visual.sprite
 	visual.posicionar(global_position)
 
 func inicia(_ringue: Ringue) -> void:

@@ -61,9 +61,11 @@ func _ready() -> void:
 	else:
 		dados_galo = GaloManager.get_galo_aleatorio_normal()
 
-	# O scale do corpo continua so para a colisao (mesmo tamanho efetivo do HEAD); o visual e top_level e nao o herda.
-	scale.x = dados_galo.get_tamanho()
-	scale.y = dados_galo.get_tamanho()
+	# O tamanho vai so nos shapes (padrao do Jogador): a raiz fica com scale ONE e a colisao efetiva e a do HEAD.
+	var tamanho: Vector2 = Vector2(dados_galo.get_tamanho(), dados_galo.get_tamanho())
+	$Corpo.scale = tamanho
+	$AreaColisao.scale = tamanho
+	$AreaLimite.scale = tamanho
 	VELOCIDADE_MAXIMA = dados_galo.get_velocidade_maxima()
 	forca = dados_galo.get_forca()
 	resistencia = dados_galo.get_resistencia()
