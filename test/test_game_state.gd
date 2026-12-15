@@ -42,7 +42,7 @@ func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
 
 
 func test_C201_chaves_publicadas_tem_as_novas_e_build_publica_o_mesmo_conjunto() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps + tela.dpr")
 	var publicadas: Array[String] = _chaves_planas(_com_tela("luta", 640, 360, 2))
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
 	publicadas.sort()
@@ -67,6 +67,22 @@ func test_C202_chave_publicada_aceita_cada_chave_nova_e_recusa_parecida() -> voi
 	assert_false(PonteEstado.chave_publicada("tela.escalas"), "C202: recusa tela.escalas")
 	assert_false(PonteEstado.chave_publicada("safe.esquerda"), "C202: recusa safe.esquerda")
 	assert_false(PonteEstado.chave_publicada("tela"), "C202: recusa o grupo sem folha")
+
+
+func test_C458_build_publica_tela_dpr_inteiro_em_milesimos() -> void:
+	var estado: Dictionary = PonteEstado.build(
+		"luta", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 640, 360, 480, 270, 2, 0, 0, 0, 0, 0, 0, 2.625
+	)
+	var tela: Dictionary = estado["tela"] as Dictionary
+	assert_eq(tela["dpr"], 2625, "C458: tela.dpr = dpr 2,625 em milesimos")
+	assert_eq(typeof(tela["dpr"]), TYPE_INT, "C458: tela.dpr e int")
+	assert_eq(PonteEstado.build("menu")["tela"]["dpr"], 1000, "C458: dpr padrao 1,0 = 1000")
+
+
+func test_C459_chave_tela_dpr_e_publicada_e_listada() -> void:
+	assert_true(PonteEstado.chave_publicada("tela.dpr"), "C459: aceita tela.dpr")
+	assert_true(PonteEstado.CHAVES_PUBLICADAS.has("tela.dpr"), "C459: CHAVES_PUBLICADAS contem tela.dpr")
+	assert_false(PonteEstado.chave_publicada("tela.dprs"), "C459: recusa tela.dprs")
 
 
 func test_C203_menu_e_luta_carregam_as_mesmas_chaves_de_tela_e_safe() -> void:
@@ -254,7 +270,7 @@ func test_C294_fases_sao_as_7_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
 	assert_eq(PonteEstado.build("prova")["fase"], "", "C294: prova nao e mais fase valida (vira vazio)")
 	for fase_jogo: String in PonteEstado.FASES:
 		assert_eq(PonteEstado.build(fase_jogo)["fase"], fase_jogo, "C294: fase %s publicada" % fase_jogo)
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C294: CHAVES_PUBLICADAS inalterada")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C294: CHAVES_PUBLICADAS = 23 antigas + tela.dpr")
 
 
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
@@ -312,7 +328,7 @@ func test_C220_medicao_ligada_republica_1x_por_segundo_e_desligar_volta_a_zero()
 
 
 func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C221: 23 chaves publicadas")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C221: 24 chaves publicadas")
 	assert_true(PonteEstado.chave_publicada("fps.atual"), "C221: aceita fps.atual")
 	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
 	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")

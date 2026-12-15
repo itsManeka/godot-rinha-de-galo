@@ -24,6 +24,37 @@ var ataques_recebidos_inimigo: int = 0
 
 var is_rei_dos_galos: bool = false
 
+# Move o Ringue (com a camera de centralizacao) para o SubViewport do mundo; CamadaToque e HudPausa (CanvasLayers) vao para
+# o pai do container, fora do mundo (ADR 0006 clausula 7). Os filhos do Ringue nao mudam de caminho. O wrapper e liberado
+# quando o Ringue sai da arvore (troca de cena, teste).
+func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
+	var pai: Node = get_parent()
+	if pai == null or mundo != null or not is_inside_tree():
+		return
+	var janela: Vector2 = Vector2(SafeAreaFonte.tamanho_janela())
+	var quadro: Vector2 = Vector2(SafeAreaFonte.tamanho_logico())
+	var montagem: MundoSubViewport.Montagem = MundoSubViewport.criar(variante, janela, quadro)
+	var indice: int = get_index()
+	montagem.stretch_anterior = MundoSubViewport.aplicar_raiz(get_tree().root, variante)
+	pai.remove_child(self)
+	montagem.mundo.add_child(self)
+	for camada: CanvasLayer in [$CamadaToque as CanvasLayer, camada_pausa]:
+		remove_child(camada)
+		camada.owner = null
+		montagem.raiz.add_child(camada)
+	pai.add_child(montagem.raiz)
+	pai.move_child(montagem.raiz, indice)
+	mundo = montagem
+	tree_exited.connect(_liberar_mundo)
+
+func _liberar_mundo() -> void:
+	if mundo != null:
+		var arvore: SceneTree = Engine.get_main_loop() as SceneTree
+		MundoSubViewport.restaurar_raiz(arvore.root, mundo.stretch_anterior)
+	if mundo != null and is_instance_valid(mundo.raiz):
+		mundo.raiz.queue_free()
+	mundo = null
+
 # Debug `semderrota` (f778): a saida do jogador do ringue nao termina a luta (roteiros de smoke deterministas)
 var sem_derrota: bool = false
 
@@ -66,8 +97,19 @@ var botao_retomar: Button = null
 var botao_inicio: Button = null
 var aviso_entrada: Label = null
 var trocar_cena: Callable = Callable()
+var camada_pausa: CanvasLayer = null
+
+# Mundo em SubViewport (f851 T5): `variante_mundo` < 0 le a chave de debug `mundo`; teste injeta uma variante antes do
+# add_child. `mundo` e a montagem (null sem container). A mudanca de pai roda adiada (o pai ainda esta montando os filhos).
+var variante_mundo: int = -1
+var mundo: MundoSubViewport.Montagem = null
 
 func _ready() -> void:
+	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual()
+	if variante_mundo >= 0:
+		variante = variante_mundo as MundoSubViewport.Variante
+	if variante != MundoSubViewport.Variante.OFF:
+		_entrar_no_mundo.call_deferred(variante)
 	# Layout provisorio (f851 T3): a raiz fica em (0,0); a camera centraliza o mundo 320x180 no quadro e o Fundo o cobre
 	LayoutLegado.ajustar_camera(camera_legado)
 	LayoutLegado.ajustar_fundo(fundo_arena)
@@ -155,6 +197,7 @@ func _montar_pausa() -> void:
 	camada.layer = PAUSA_CAMADA
 	camada.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(camada)
+	camada_pausa = camada
 
 	overlay_pausa = Control.new()
 	overlay_pausa.name = "OverlayPausa"

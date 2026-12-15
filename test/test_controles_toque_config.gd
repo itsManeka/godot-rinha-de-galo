@@ -51,6 +51,20 @@ func test_C222_alvo_24x24_no_fator_x2_e_derivado_de_48dp() -> void:
 			assert_eq(r.size, Vector2(24, 24), "alvo %s e 24x24" % chave)
 
 
+func test_C460_dp_para_px_logicos_e_teto_de_dp_vezes_dpr_sobre_fator() -> void:
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(48.0, 2.625, 2.0), 63, "C460: 48 dp, dpr 2,625, fator 2 = 63")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(8.0, 3.75, 1.0), 30, "C460: 8 dp, dpr 3,75, fator 1 = 30")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(8.0, 2.0, 3.0), 6, "C460: 8 dp, dpr 2, fator 3 = 6 (teto de 5,33)")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(10.0, 1.0, 4.0), 3, "C460: 2,5 sobe para 3")
+
+
+func test_C461_fator_ou_dpr_invalido_rende_zero_sem_dividir_por_zero() -> void:
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(48.0, 2.0, 0.0), 0, "C461: fator 0 rende 0")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(48.0, 2.0, -1.0), 0, "C461: fator negativo rende 0")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(48.0, 0.0, 2.0), 0, "C461: dpr 0 rende 0")
+	assert_eq(ControlesToqueConfig.dp_para_px_logicos(48.0, -2.0, 2.0), 0, "C461: dpr negativo rende 0")
+
+
 func test_C223_margem_lateral_24_base_12_separacao_entre_alvos_4_e_slot_ataque_6() -> void:
 	assert_eq(ControlesToqueConfig.SEPARACAO, 4.0, "separacao entre alvos = 4 px logicos")
 	assert_eq(ControlesToqueConfig.DISTANCIA_SLOT_ATAQUE, 6.0, "slot->ataque = 6 px logicos")

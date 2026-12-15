@@ -155,7 +155,8 @@ func montar() -> Dictionary:
 		int(safe_insets.get("dir", 0)),
 		int(safe_insets.get("base", 0)),
 		_fps_medidor.atual if _medindo_fps else 0,
-		_fps_medidor.minimo if _medindo_fps else 0
+		_fps_medidor.minimo if _medindo_fps else 0,
+		SafeAreaFonte.dpr_atual()
 	)
 
 

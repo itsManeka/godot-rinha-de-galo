@@ -59,6 +59,14 @@ static func alvo_para_fator(fator: float) -> float:
 	return ALVO_DP / fator
 
 
+## `dp` em px logicos para o dpr e o fator reais: `ceil(dp * dpr / fator)` (ADR 0011 item 11; teto, nunca abaixo
+## do dp convertido). `fator <= 0` ou `dpr <= 0` rende 0. Infraestrutura: nenhum consumidor de layout ainda.
+static func dp_para_px_logicos(dp: float, dpr: float, fator: float) -> int:
+	if fator <= 0.0 or dpr <= 0.0:
+		return 0
+	return ceili(dp * dpr / fator)
+
+
 ## Area segura em px logicos a partir dos insets.
 static func area_segura(insets: Dictionary) -> Rect2:
 	var esq: float = float(insets.get("esq", 0))

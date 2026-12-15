@@ -27,6 +27,16 @@ func test_debug_web_le_query_safe() -> void:
 	assert_eq(r, ESPERADO, "debug web: ?safe=24,0,24,12 vira insets logicos")
 
 
+func test_C463_dpr_nativo_e_1_e_web_le_o_dpr_do_js() -> void:
+	var leitor_web: Callable = func() -> Variant: return 2.625
+	var leitor_proibido: Callable = func() -> Variant: return 9.0
+	assert_eq(SafeAreaFonte.dpr_de(false, leitor_proibido), 1.0, "C463: nativo/desktop = 1,0 sem ler o JS")
+	assert_eq(SafeAreaFonte.dpr_de(true, leitor_web), 2.625, "C463: web devolve o dpr lido pelo JS")
+	assert_eq(SafeAreaFonte.dpr_de(true, func() -> Variant: return null), 1.0, "C463: leitura nula = 1,0")
+	assert_eq(SafeAreaFonte.dpr_de(true, func() -> Variant: return 0.0), 1.0, "C463: dpr 0 = 1,0")
+	assert_eq(SafeAreaFonte.dpr_atual(), 1.0, "C463: headless/desktop real = 1,0")
+
+
 func test_valor_com_tres_campos_e_ignorado() -> void:
 	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "24,0,24")
 	assert_null(r, "3 campos = sem override")

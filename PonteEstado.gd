@@ -9,7 +9,7 @@ extends RefCounted
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
-# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
+# logico, fator inteiro; `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
 # quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
@@ -33,6 +33,9 @@ const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
 const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
 
+# `tela.dpr` e o devicePixelRatio em milesimos, inteiro (2,625 -> 2625; 1000 = dpr 1,0)
+const DPR_MILESIMOS: float = 1000.0
+
 # Chaves (caminho com ponto) que a ponte publica e que um `expect` de roteiro de smoke pode ler: fonte unica do
 # validador dos roteiros; `build` tem de publicar cada uma delas
 const CHAVES_PUBLICADAS: Array[String] = [
@@ -53,6 +56,7 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"tela.logica_largura",
 	"tela.logica_altura",
 	"tela.escala",
+	"tela.dpr",
 	"safe.esq",
 	"safe.topo",
 	"safe.dir",
@@ -89,7 +93,8 @@ static func build(
 	safe_dir: int = 0,
 	safe_base: int = 0,
 	fps_atual: int = 0,
-	fps_minimo: int = 0
+	fps_minimo: int = 0,
+	dpr: float = 1.0
 ) -> Dictionary:
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
@@ -108,6 +113,7 @@ static func build(
 			"logica_largura": logica_largura,
 			"logica_altura": logica_altura,
 			"escala": escala,
+			"dpr": roundi(dpr * DPR_MILESIMOS),
 		},
 		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},
 		"fps": {"atual": fps_atual, "minimo": fps_minimo},

@@ -17,6 +17,7 @@ const JS_CSS_INSETS: String = (
 	+ "var r=[s.paddingLeft,s.paddingTop,s.paddingRight,s.paddingBottom,window.devicePixelRatio].join(',');"
 	+ "document.body.removeChild(d);return r;})()"
 )
+const JS_DPR: String = "window.devicePixelRatio"
 const MAX_DIGITOS: int = 3
 
 # Cache do `?safe` do web: a query string nao muda sem recarregar a pagina (o `env()` muda e segue lido a cada recalculo)
@@ -89,6 +90,32 @@ static func tamanho_janela() -> Vector2i:
 ## Tamanho do quadro logico (viewport do projeto, pela fonte unica `Quadro`).
 static func tamanho_logico() -> Vector2i:
 	return Quadro.tamanho()
+
+
+## Fator de escala inteiro real agora (janela x quadro logico), o mesmo publicado em `tela.escala`.
+static func fator_atual() -> int:
+	return int(fator_escala(Vector2(tamanho_janela()), Vector2(tamanho_logico())))
+
+
+## devicePixelRatio real: web le `window.devicePixelRatio` por `leitor` (Callable sem argumentos; padrao = JS);
+## nativo/desktop/headless = 1,0. Leitura invalida (nao numerica, <= 0) = 1,0.
+static func dpr_de(is_web: bool, leitor: Callable) -> float:
+	if not is_web:
+		return 1.0
+	var lido: Variant = leitor.call()
+	if not (lido is float or lido is int):
+		return 1.0
+	var dpr: float = float(lido)
+	return dpr if dpr > 0.0 else 1.0
+
+
+## dpr real agora (leitura fina do ambiente).
+static func dpr_atual() -> float:
+	return dpr_de(OS.has_feature("web"), Callable(SafeAreaFonte, "_ler_dpr_js"))
+
+
+static func _ler_dpr_js() -> Variant:
+	return JavaScriptBridge.eval(JS_DPR, true)
 
 
 ## `?safe` lido 1x por `leitor` (Callable sem argumentos) e guardado; as chamadas seguintes devolvem o valor guardado.

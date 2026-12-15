@@ -161,6 +161,25 @@ atual >= 30 FPS e minimo >= 20, `docs/adr/0010-direcao-visual-toon-pixel-da-este
 8. **Embed do itch e janela do navegador do PC:** tamanho configurado do projeto e altura util nao estao no repo;
    `premissa a confirmar` ate o dono medir.
 
+## 7. Medido no prototipo (Godot 4.7.2, `MundoSubViewport.gd`, chave `?mundo=A|B|off` / `-- --mundo=`)
+
+Respostas as incognitas da secao 6 (itens 2 a 4); o custo em celular (item 5) fica com a medida de FPS.
+
+- **Filtro (item 2):** o `SubViewport` nasce com `canvas_item_default_texture_filter` = Linear (nao herda o Nearest do
+  projeto) e o `SubViewportContainer` nasce com `texture_filter` = herdar. O prototipo grava Nearest nos dois e o teste
+  le o valor de volta; `default_texture_filter` do projeto segue 0.
+- **Dupla escala (item 3):** com a janela maior que o quadro, `get_visible_rect()` do raiz continua 480x270
+  (janela 1280x720: escala 2, origem (160, 90)); as barras ficam fora do raiz. A variante B (container na escala 1 do
+  raiz) cai no fator inteiro do raiz. Um container ampliado alem disso e cortado pelo raiz, entao **preencher a janela em
+  fator fracionario exige mudar o raiz**: sob a flag `mundo=A` o codigo troca em runtime o `content_scale_stretch` do
+  raiz para fracionario (decisao do dono; `project.godot` intacto) e restaura ao sair. Com a troca, a escala real do raiz
+  e janela / quadro (janela 1280x533: 1,974, mundo preenchendo a altura) e a UI tambem escala fracionario nessa variante.
+- **Aninhamento (item 4):** os 3 `SubViewport` de cada galo montam e renderizam dentro do `SubViewport` do mundo
+  (A, B e sem container: 3 por galo, textura do porte do galo com pixels opacos). Fisica, ring-out e IA iguais nas tres
+  configuracoes (o `Ringue` inteiro entra no `SubViewport`; as areas, os galos e a camera dividem o mesmo mundo).
+- **Entrada:** toque e mouse pelo container chegam ao mundo na posicao dividida pela escala do container;
+  `mouse_filter = IGNORE` no container corta a entrada. Controles de toque e overlay de pausa ficam fora do mundo.
+
 ## Fontes externas (Godot 4, versao `stable` da doc)
 
 - Multiple resolutions: https://docs.godotengine.org/en/stable/tutorials/rendering/multiple_resolutions.html
