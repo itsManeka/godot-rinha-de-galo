@@ -36,7 +36,9 @@ Flag de debug `semderrota` (`?semderrota=1` no web debug, `-- --semderrota` no n
 release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do
 adversario ainda da `ganhou` e o tempo ainda da `empate`. Decisor: `Ringue.sem_derrota_por_flag`. A camera nao segue o
 galo: com a flag, o jogador que sai do ringue pode sumir da tela. Serve para roteiro de gesto longo ficar determinista
-(ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa.
+(ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa. Os roteiros sem o parametro levam `notes`
+com a palavra "derrota" (o aviso do `final` de roteiro sem `semderrota` checa `name`/`notes`): os que nao lutam dizem "nao ha
+derrota possivel"; os que entram na luta sem esperar o fim dizem "sem derrota em jogo"; `tela-hud-ko` diz "prova a derrota".
 `toque-luta` e `rinha` usam `?seed=42&semderrota=1`: a luta longa sob CPU disputada perdia por saida do
 jogador do ringue antes do `expect` (toque-luta 6/10 na linha de base); `loja`, `rei-dos-galos`, `aviario` e os de
 tela nao a usam. O `rinha` chega a `resultado` pelo empate (60 s + 1,5 s), dentro do `wait` 65000.

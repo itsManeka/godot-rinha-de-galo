@@ -1,5 +1,6 @@
 {
   "path": "index.html?seed=42",
+  "notes": "So entra na luta do Rei (Wendel) e confere a fase; sem derrota em jogo (o roteiro nao espera o fim da luta).",
   "viewport": [640, 360],
   "boot_ms": 8000,
   "steps": [

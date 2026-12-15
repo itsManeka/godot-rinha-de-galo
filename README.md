@@ -62,7 +62,36 @@ Para gerar a versão web de release:
 godot --headless --path . --export-release "Web" <pasta de saída>/index.html
 ```
 
-Para publicar a versão web no itch.io, veja a [wiki do build privado](wiki/itch-build-privado.md).
+Para publicar a versão web no itch.io, veja a [wiki do build privado](wiki/itch-build-privado.md). O envio usa o
+butler (canal `html5`) e exporta o preset `Web` de release antes de zipar. Sem `--publicar` o butler só faz
+`--dry-run`:
+
+```
+node scripts/itch-push.mjs <usuario/jogo> --publicar
+```
+
+Opções: `--sem-export` (usa o export já existente em `export/web`), `--so-zip` (exporta e gera o zip, sem enviar),
+`--ajuda`. O destino também vem da variável `ITCH_DESTINO`; a chave do butler vem de `BUTLER_API_KEY` ou do
+`butler login`.
+
+Para conferir que o workflow de CI e o preset `Web` não usam flags de depuração (`--export-debug`, `--debug` ou a
+feature `debug`):
+
+```
+node scripts/guarda-release.mjs
+```
+
+Para jogar a versão de depuração no celular por um túnel temporário (a URL é pública enquanto o túnel estiver no ar;
+peça autorização antes de subir):
+
+```
+godot --headless --path . --export-debug "Web" <pasta de saída absoluta, fora do repo>/index.html
+node <workspace>/.claude/scripts/playtest-remoto.mjs up ecossistemas/rinha-de-galo/godot-rinha-de-galo --autorizado --dir=<pasta de saída absoluta>
+node <workspace>/.claude/scripts/playtest-remoto.mjs down ecossistemas/rinha-de-galo/godot-rinha-de-galo
+```
+
+`--dir` serve a pasta exportada como está (sem exportar de novo; precisa ter `index.html`). `down` derruba só o que o
+`up` subiu e, quando o `up` gerou a exportação (sem `--dir`), apaga a pasta temporária.
 
 ---
 Jogo desenvolvido na Godot Engine

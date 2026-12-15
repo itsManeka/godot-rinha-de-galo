@@ -1,5 +1,6 @@
 {
   "path": "index.html?seed=42",
+  "notes": "Nao luta: menu -> Aviario -> Voltar; nao ha derrota possivel neste roteiro.",
   "viewport": [640, 360],
   "boot_ms": 8000,
   "steps": [

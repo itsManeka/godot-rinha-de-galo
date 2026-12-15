@@ -1,5 +1,6 @@
 {
   "path": "index.html?seed=42&tela=selecao_3",
+  "notes": "Entrada direta na selecao com 3 galos; nao luta: nao ha derrota possivel neste roteiro.",
   "viewport": [640, 360],
   "boot_ms": 8000,
   "steps": [

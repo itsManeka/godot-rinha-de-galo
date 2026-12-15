@@ -1,5 +1,6 @@
 {
   "path": "index.html?seed=42&tela=rei_wilk",
+  "notes": "Entrada direta na tela do campeao Wilk; so confere a fase rei, nao ha luta: nao ha derrota possivel.",
   "viewport": [640, 360],
   "boot_ms": 8000,
   "steps": [
