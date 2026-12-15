@@ -18,9 +18,13 @@ const ALVO_DP: float = 48.0
 const ALVO: float = ALVO_DP / FATOR_PADRAO
 ## Separacao minima entre alvos: 4 px logicos = 8 dp (ADR 0007 d4).
 const SEPARACAO: float = 4.0
-## Distancia entre stick/ataque e a borda da area segura: 12 px logicos = 24 dp. Decisao do dono no QA do E2 no celular
-## (2026-12-15); a ADR 0007 traz a nota. Nao e separacao entre alvos (essa e `SEPARACAO`).
-const MARGEM_BORDA: float = 12.0
+## Distancia entre stick/ataque e a borda FISICA lateral da tela (quadro 320): 24 px logicos = 48 dp. Se o inset da
+## safe area obriga mais, o alvo fica `SEPARACAO` (4 px) dentro da area segura (ver `x_lado_esquerdo`/`x_lado_direito`).
+## Decisao do dono no QA no celular (2026-12-15); a ADR 0007 traz a nota. Nao e separacao entre alvos (essa e `SEPARACAO`).
+const MARGEM_BORDA_LATERAL: float = 24.0
+## Distancia entre stick/ataque e a borda inferior da area segura (`limite_inferior`): 12 px logicos = 24 dp.
+## Decisao do dono no QA no celular (2026-12-15): a distancia inferior ja estava boa.
+const MARGEM_BORDA_BASE: float = 12.0
 ## Distancia entre o slot reservado do E3 e o botao de ataque (ADR 0007 d4).
 const DISTANCIA_SLOT_ATAQUE: float = 6.0
 ## Deslocamento do slot para a esquerda do ataque (o slot fica acima e a esquerda).
@@ -65,12 +69,24 @@ static func limite_inferior(insets: Dictionary) -> float:
 	return minf(seguro.end.y, LIMITE_HOME_Y)
 
 
-## Botao de ataque: canto inferior direito da area segura (destro).
-static func rect_ataque(insets: Dictionary) -> Rect2:
+## Borda esquerda de um alvo do lado esquerdo: 24 px da borda fisica; se o inset esquerdo obriga, `SEPARACAO` da area segura.
+static func x_lado_esquerdo(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
+	return maxf(MARGEM_BORDA_LATERAL, seguro.position.x + SEPARACAO)
+
+
+## Borda esquerda de um alvo do lado direito: 24 px da borda fisica (fim em 320 - 24); se o inset direito obriga,
+## `SEPARACAO` da area segura.
+static func x_lado_direito(insets: Dictionary) -> float:
+	var seguro: Rect2 = area_segura(insets)
+	return minf(LOGICO.x - MARGEM_BORDA_LATERAL, seguro.end.x - SEPARACAO) - ALVO
+
+
+## Botao de ataque: canto inferior direito (destro).
+static func rect_ataque(insets: Dictionary) -> Rect2:
 	return Rect2(
-		seguro.end.x - MARGEM_BORDA - ALVO,
-		limite_inferior(insets) - MARGEM_BORDA - ALVO,
+		x_lado_direito(insets),
+		limite_inferior(insets) - MARGEM_BORDA_BASE - ALVO,
 		ALVO,
 		ALVO
 	)
@@ -87,12 +103,11 @@ static func rect_slot_e3(insets: Dictionary) -> Rect2:
 	)
 
 
-## Zona do stick: canto inferior esquerdo da area segura (destro).
+## Zona do stick: canto inferior esquerdo (destro).
 static func rect_stick(insets: Dictionary) -> Rect2:
-	var seguro: Rect2 = area_segura(insets)
 	return Rect2(
-		seguro.position.x + MARGEM_BORDA,
-		limite_inferior(insets) - MARGEM_BORDA - ALVO,
+		x_lado_esquerdo(insets),
+		limite_inferior(insets) - MARGEM_BORDA_BASE - ALVO,
 		ALVO,
 		ALVO
 	)
@@ -110,11 +125,16 @@ static func espelhar(rect: Rect2, insets: Dictionary) -> Rect2:
 static func layout(insets: Dictionary, canhoto: bool = CANHOTO_PADRAO) -> Dictionary:
 	var stick: Rect2 = rect_stick(insets)
 	var ataque: Rect2 = rect_ataque(insets)
+	if canhoto:
+		# Canhoto troca o lado de stick e ataque; cada um segue a regra do lado onde cai (borda fisica de 24, minimo 4
+		# da area segura). Espelhar a posicao destra nao serve: os insets podem ser assimetricos.
+		var troca: Rect2 = stick
+		stick = ataque
+		ataque = troca
 	var slot: Rect2 = rect_slot_e3(insets)
 	if canhoto:
-		stick = espelhar(stick, insets)
-		ataque = espelhar(ataque, insets)
-		slot = espelhar(slot, insets)
+		# Slot segue o ataque canhoto: 6 px acima e deslocado para dentro (espelho do destro).
+		slot = Rect2(ataque.position.x + DESLOCAMENTO_SLOT_X, slot.position.y, ALVO, ALVO)
 	return {"stick": stick, "ataque": ataque, "slot": slot}
 
 

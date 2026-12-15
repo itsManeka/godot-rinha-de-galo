@@ -118,7 +118,14 @@ regiao da pausa segue reservada). A luta da Rinha e a do Rei dos Galos usam os m
 
 ## Nota (2026-12-15): margem da borda
 
-Decisao do dono no QA do E2 no celular: a distancia entre stick e ataque e a borda da area segura passa de
-4 px logicos (8 dp) para **12 px logicos (24 dp)**, em retrato, paisagem e canhoto, com qualquer inset de safe area e
-respeitando o limite do indicador de Home. A separacao minima entre alvos segue 4 px logicos (decisao 3 e 4 acima); a
-regiao da pausa nao muda (decisao 6). O slot do E3 segue a 6 px do ataque e acompanha o novo deslocamento.
+Decisao do dono no QA do E2 no celular, em duas conferencias. Na 1a, a distancia entre stick e ataque e a borda da area
+segura passou de 4 px logicos (8 dp) para 12 px logicos (24 dp). Na 2a (ajuste apos essa conferencia), a distancia
+inferior ficou boa e a lateral pediu mais folga. Decisao final (2026-12-15):
+
+- **Lateral: 24 px logicos (48 dp) da borda fisica da tela.** Se o inset da safe area obriga mais, o alvo fica no
+  minimo 4 px logicos dentro da area segura (sem entalhe: 24 px; inset de 24 px: 28 px da borda e 4 px da area segura).
+- **Inferior: 12 px logicos (24 dp) da area segura**, respeitando o limite do indicador de Home.
+
+Vale em retrato, paisagem e canhoto (o canhoto troca o lado de stick e ataque, cada um pela regra do seu lado). A separacao
+minima entre alvos segue 4 px logicos (decisao 3 e 4 acima); a regiao da pausa nao muda (decisao 6). O slot do E3 segue
+a 6 px do ataque, relativo a ele.
