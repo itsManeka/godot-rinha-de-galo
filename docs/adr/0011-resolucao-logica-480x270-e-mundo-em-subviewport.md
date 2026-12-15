@@ -58,8 +58,8 @@ O mundo 3D (ringue, plateia, galos) vive num `SubViewport` proprio; a UI usa fat
 ### 5. Plateia: refazer, com limite de razao
 
 Refazer a plateia (torcedor maior, re-render na esteira junto com as arenas de 480x270). Galos, `tamanho` e colisao
-ficam intactos. **Limite: razao galo/torcedor mediano <= 3,0 em largura de lado**, cobrado por teste de dado para todas
-as racas. Pela medida do anexo de porte, a plateia precisa de fator ~1,31, ditado pelo `hell_galo` (3,93 hoje).
+ficam intactos. **Limite: razao galo/torcedor mediano <= 3,0 em largura de lado**, cobrado por teste de dado para as 12
+racas. Pela medida do anexo de porte, a plateia precisa de fator ~1,31, ditado pelo `hell_galo` (3,93 hoje).
 
 - **Dona:** luta, ringue, plateia, galos e HUD na resolucao nova (plateia nova e teste de razao).
 
@@ -83,8 +83,6 @@ Regra de separacao de 8 dp: `ceil(8 dp * dpr / fator)` px logicos, calculada em 
 celular). Vale para engrenagem x `?` e para qualquer par de botoes tocaveis. O dono escolheu a regra, nao um valor de 2 a
 4 px: os 2 a 4 px medidos ficam abaixo de 8 dp (2,9 a 5,7 dp no S23).
 
-- **DERIVADO (nao e escolha do dono):** tela de posicao fixa da esteira, sem runtime, usa o pior caso: 8 px logicos
-  (dpr 2, altura de 360 px CSS).
 - **Dona:** menu inicial, opcoes e sobre na resolucao nova; controles de toque na resolucao nova (separacao no codigo).
 
 ### 9. Stick
@@ -138,8 +136,16 @@ Regra: usar o espaco novo antes de rolagem. Medido: em 480x270, a descricao do p
   - O teste de razao <= 3,0 em largura depende de racas com largura estimada pelo `.glb` (`indio_gigante` em 3,01 e
     `asil` sao premissa do anexo de porte).
   - Janela do S23 (duas leituras) e embed do itch nao medidos; altura util da janela maximizada do PC dentro do
-    navegador nao lida.
+    navegador nao lida. A leitura no S23 fica como conferencia manual do dono no QA final do epic.
   - Minimo de 10 dp para texto e premissa sem fonte.
+- **Calculo derivado (nao e escolha do dono):** tela de posicao fixa da esteira, sem runtime, aplica a regra do item 8
+  no pior caso: 8 px logicos de separacao (dpr 2, altura de 360 px CSS).
+- **Mantido do ADR 0006:** paisagem (decisao 1); fator inteiro como regra da UI (decisao 3, com o fator recalculado para
+  480x270); barras quando o aspecto difere de 16:9 (decisao 5); controles e HUD dentro da area segura (decisao 6, com as
+  margens do item 10); escala da UI independente do mundo (decisao 7, que este ADR aplica).
+- **Consumidores a atualizar:** o `.claude/CLAUDE.md` do repo (linha "Viewport: 320x180"), o planejamento, os LEIAME de
+  teste e os ADRs que citam 320x180 mudam so na feature de quadro novo e infraestrutura de layout, quando o
+  `project.godot` muda; ate la descrevem o estado atual do jogo.
 
 ## Alternativas consideradas
 

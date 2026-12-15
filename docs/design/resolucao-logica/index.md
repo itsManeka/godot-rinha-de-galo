@@ -1,7 +1,8 @@
 # Resolucao logica do Rinha de Galo: documento de design
 
 Documento de medida e de comparacao para o dono decidir a resolucao logica, a politica de escala e a politica galo x
-plateia. **Nao decide**: a secao "Decisoes do dono" fica vazia ate a decisao. Nenhum `.gd`, `.tscn`, `.tres` ou
+plateia. As escolhas estao na secao "Decisoes do dono" e no
+[ADR 0011](../../adr/0011-resolucao-logica-480x270-e-mundo-em-subviewport.md). Nenhum `.gd`, `.tscn`, `.tres` ou
 `project.godot` foi alterado para produzi-lo.
 
 O problema, nas palavras do dono: falta espaco para componente de UI; o jogo precisa rodar em celular e no
