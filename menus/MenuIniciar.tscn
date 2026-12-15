@@ -1,6 +1,7 @@
 [gd_scene load_steps=21 format=3]
 
 [ext_resource path="res://menus/MenuIniciar.gd" type="Script" id=1]
+[ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
 [ext_resource path="res://assets/composicao/ilustracoes/modo_aviario.png" type="Texture2D" id=2]
 [ext_resource path="res://assets/composicao/ilustracoes/modo_rinha.png" type="Texture2D" id=3]
 [ext_resource path="res://assets/composicao/ilustracoes/modo_rei.png" type="Texture2D" id=4]
@@ -85,7 +86,8 @@ texture_margin_bottom = 19.0
 [node name="MenuIniciar" type="Control"]
 script = ExtResource( 1 )
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Fundo" type="ColorRect" parent="."]
+script = ExtResource( "fundo_legado" )
 offset_right = 320.0
 offset_bottom = 180.0
 mouse_filter = 2

@@ -11,7 +11,9 @@ class_name Ringue
 @onready var label_fim: Label = $Fim
 @onready var pessoas: Node2D = $Pessoas
 @onready var timer_empate: Timer = $Timer
-@onready var controles: ControlesToque = $ControlesToque
+@onready var controles: ControlesToque = $CamadaToque/ControlesToque
+@onready var camera_legado: Camera2D = $Camera
+@onready var fundo_arena: ColorRect = $Fundo
 
 var tempo: int = 0  # valor real vem do Balanceamento no _ready
 var terminou : bool = false
@@ -65,6 +67,9 @@ var aviso_entrada: Label = null
 var trocar_cena: Callable = Callable()
 
 func _ready() -> void:
+	# Layout provisorio (f851 T3): a raiz fica em (0,0); a camera centraliza o mundo 320x180 no quadro e o Fundo o cobre
+	LayoutLegado.ajustar_camera(camera_legado)
+	LayoutLegado.ajustar_fundo(fundo_arena)
 	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
 	# quem tem o pe mais abaixo na tela desenha por cima. O Sprite2D do torcedor tem o pe em `position`. O HUD fica em
 	# z 1000 no .tscn, acima de todo y de galo possivel.

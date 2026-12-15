@@ -1,0 +1,210 @@
+extends GutTest
+
+# f851 T3: cenas legadas (desenhadas em 320x180) jogaveis e centralizadas no quadro maior. O quadro vem de
+# `ProjectSettings` (fonte unica, lida por `SafeAreaFonte.tamanho_logico`); o teste o troca e restaura no `after_each`.
+# O deslocamento esperado e calculado aqui, de `(quadro - (320, 180)) / 2`, nunca da funcao sob teste.
+
+const QUADRO_BASE: Vector2i = Vector2i(320, 180)
+const QUADRO_NOVO: Vector2i = Vector2i(480, 270)
+const CHAVE_LARGURA: String = "display/window/size/viewport_width"
+const CHAVE_ALTURA: String = "display/window/size/viewport_height"
+
+const CENA_MENU := "res://menus/MenuIniciar.tscn"
+const CENA_AVIARIO := "res://menus/Aviario.tscn"
+const CENA_LOJA := "res://menus/Loja.tscn"
+const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
+const CENA_REI := "res://menus/ReiDosGalos.tscn"
+const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
+const CENA_OPCOES := "res://menus/Opcoes.tscn"
+const CENA_RINGUE := "res://Ringue.tscn"
+
+var _largura: Variant = null
+var _altura: Variant = null
+var _tipo_luta: Variant = null
+var _campeao: int = -1
+var _galo_selecionado: Galo = null
+var _galo_inimigo: Galo = null
+var _dinheiro: float = 0.0
+var _insets_anteriores: Dictionary = {}
+
+
+func before_each() -> void:
+	_largura = ProjectSettings.get_setting(CHAVE_LARGURA)
+	_altura = ProjectSettings.get_setting(CHAVE_ALTURA)
+	_tipo_luta = Global.tipo_luta_iniciado
+	_campeao = Global.campeao
+	_galo_selecionado = Global.galo_selecionado
+	_galo_inimigo = Global.galo_inimigo
+	_dinheiro = Dados.dinheiro
+	_insets_anteriores = GameState.safe_insets
+	GameState.safe_insets = SafeArea.zerados()
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.reseta_campeao()
+	ControlesToque.esquecer_toque_real()
+
+
+func after_each() -> void:
+	ProjectSettings.set_setting(CHAVE_LARGURA, _largura)
+	ProjectSettings.set_setting(CHAVE_ALTURA, _altura)
+	Global.tipo_luta_iniciado = _tipo_luta
+	Global.campeao = _campeao
+	Global.galo_selecionado = _galo_selecionado
+	Global.galo_inimigo = _galo_inimigo
+	Dados.dinheiro = _dinheiro
+	GameState.safe_insets = _insets_anteriores
+	ControlesToque.esquecer_toque_real()
+	randomize()
+
+
+func _quadro(quadro: Vector2i) -> void:
+	ProjectSettings.set_setting(CHAVE_LARGURA, quadro.x)
+	ProjectSettings.set_setting(CHAVE_ALTURA, quadro.y)
+
+
+# Deslocamento esperado: (quadro - (320, 180)) / 2
+func _esperado(quadro: Vector2i) -> Vector2:
+	return Vector2(float(quadro.x - 320) / 2.0, float(quadro.y - 180) / 2.0)
+
+
+func _menu(caminho: String) -> Control:
+	var no: Control = (load(caminho) as PackedScene).instantiate() as Control
+	add_child_autofree(no)
+	# Espera a entrada (tween de 140 ms do MovimentoUI na raiz) terminar antes de medir
+	await wait_seconds(0.4)
+	return no
+
+
+func _confere_fundo_do_menu(caminho: String, quadro: Vector2i, rotulo: String) -> void:
+	_quadro(quadro)
+	var cena: Control = await _menu(caminho)
+	var fundo: Control = cena.get_node("Fundo") as Control
+	assert_eq(cena.position, _esperado(quadro), "%s: raiz em (quadro - 320x180) / 2" % rotulo)
+	assert_eq(
+		fundo.get_global_rect(), Rect2(Vector2.ZERO, Vector2(quadro)), "%s: Fundo cobre Rect2(0,0,quadro) %s" % [rotulo, quadro]
+	)
+
+
+func _ringue() -> Ringue:
+	Global.set_galo_selecionado(GaloManager.catalogo[0])
+	Global.set_galo_inimigo(GaloManager.catalogo[1])
+	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
+	add_child_autofree(ringue)
+	return ringue
+
+
+func test_deslocamento_e_zero_na_base_e_80_45_no_quadro_novo() -> void:
+	_quadro(QUADRO_BASE)
+	assert_eq(LayoutLegado.deslocamento(), Vector2(0, 0), "320x180: sem deslocamento")
+	_quadro(QUADRO_NOVO)
+	assert_eq(LayoutLegado.deslocamento(), Vector2(80, 45), "480x270: deslocamento (80,45)")
+	assert_eq(LayoutLegado.BASE, QUADRO_BASE, "a base legada e 320x180")
+
+
+func test_C438_menu_iniciar_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu(CENA_MENU, QUADRO_NOVO, "C438 MenuIniciar 480x270")
+	await _confere_fundo_do_menu(CENA_MENU, QUADRO_BASE, "C438 MenuIniciar 320x180")
+
+
+func test_C439_aviario_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu(CENA_AVIARIO, QUADRO_NOVO, "C439 Aviario 480x270")
+	await _confere_fundo_do_menu(CENA_AVIARIO, QUADRO_BASE, "C439 Aviario 320x180")
+
+
+func test_C440_loja_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu(CENA_LOJA, QUADRO_NOVO, "C440 Loja 480x270")
+	await _confere_fundo_do_menu(CENA_LOJA, QUADRO_BASE, "C440 Loja 320x180")
+
+
+func test_C441_luta_concluida_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)
+	await _confere_fundo_do_menu(CENA_RESULTADO, QUADRO_NOVO, "C441 LutaConcluida 480x270")
+	await _confere_fundo_do_menu(CENA_RESULTADO, QUADRO_BASE, "C441 LutaConcluida 320x180")
+
+
+func test_C441_rei_dos_galos_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.proximo_campeao()
+	await _confere_fundo_do_menu(CENA_REI, QUADRO_NOVO, "C441 ReiDosGalos 480x270")
+	await _confere_fundo_do_menu(CENA_REI, QUADRO_BASE, "C441 ReiDosGalos 320x180")
+
+
+func test_C442_selecao_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu(CENA_SELECAO, QUADRO_NOVO, "C442 Selecao 480x270")
+	await _confere_fundo_do_menu(CENA_SELECAO, QUADRO_BASE, "C442 Selecao 320x180")
+
+
+func test_opcoes_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu(CENA_OPCOES, QUADRO_NOVO, "Opcoes 480x270")
+	await _confere_fundo_do_menu(CENA_OPCOES, QUADRO_BASE, "Opcoes 320x180")
+
+
+func test_C443_ringue_fundo_cobre_o_quadro_na_tela() -> void:
+	for quadro: Vector2i in [QUADRO_NOVO, QUADRO_BASE]:
+		_quadro(quadro)
+		var ringue: Ringue = _ringue()
+		await wait_process_frames(2)
+		var fundo: ColorRect = ringue.get_node("Fundo") as ColorRect
+		assert_eq(fundo.size, Vector2(quadro), "C443 Fundo do Ringue com o tamanho do quadro %s (SafeAreaFonte)" % quadro)
+		var na_tela: Rect2 = fundo.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, fundo.size)
+		assert_eq(na_tela, Rect2(Vector2.ZERO, Vector2(quadro)), "C443 Fundo do Ringue cobre Rect2(0,0,quadro) na tela %s" % quadro)
+		ringue.timer_terminou.stop()
+		ringue.queue_free()
+		await get_tree().process_frame
+
+
+func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void:
+	# cena, caminho do filho, posicao local de antes (320x180)
+	var casos: Array = [
+		[CENA_MENU, "Opcoes", Vector2(264, 134)],
+		[CENA_AVIARIO, "Voltar", Vector2(24, 124)],
+		[CENA_LOJA, "Voltar", Vector2(24, 132)],
+		[CENA_RESULTADO, "VoltarMenu", Vector2(108, 120)],
+		[CENA_REI, "Voltar", Vector2(24, 124)],
+		[CENA_SELECAO, "Voltar", Vector2(24, 124)],
+		[CENA_OPCOES, "Placa", Vector2(24, 8)],
+	]
+	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.proximo_campeao()
+	for quadro: Vector2i in [QUADRO_NOVO, QUADRO_BASE]:
+		_quadro(quadro)
+		for caso: Array in casos:
+			var cena: Control = await _menu(caso[0] as String)
+			var filho: Control = cena.get_node(caso[1] as String) as Control
+			var rotulo: String = "C444 %s/%s %s" % [caso[0], caso[1], quadro]
+			assert_eq(filho.position, caso[2] as Vector2, "%s: posicao local intacta" % rotulo)
+			assert_eq(filho.get_global_rect().position, (caso[2] as Vector2) + _esperado(quadro), "%s: global = antiga + deslocamento" % rotulo)
+			cena.queue_free()
+			await get_tree().process_frame
+
+
+func test_C479_ringue_centralizado_pela_camera_sem_mover_a_raiz_nem_os_galos() -> void:
+	for quadro: Vector2i in [QUADRO_NOVO, QUADRO_BASE]:
+		_quadro(quadro)
+		var ringue: Ringue = _ringue()
+		# Posicoes iniciais: lidas antes de qualquer quadro (a IA do Inimigo anda a partir do 1o tick de fisica)
+		assert_eq(ringue.position, Vector2.ZERO, "C479 a raiz do Ringue fica em (0,0) %s" % quadro)
+		assert_eq(ringue.jogador.global_position, Vector2(104, 88), "C479 Jogador na posicao de antes %s" % quadro)
+		assert_eq(ringue.inimigo.global_position, Vector2(216, 88), "C479 Inimigo na posicao de antes %s" % quadro)
+		await wait_process_frames(2)
+		assert_eq(ringue.get_canvas_transform() * Vector2.ZERO, _esperado(quadro), "C479 a camera leva o (0,0) do mundo a (quadro - 320x180) / 2 %s" % quadro)
+		ringue.timer_terminou.stop()
+		ringue.queue_free()
+		await get_tree().process_frame
+
+
+func test_C480_controles_de_toque_ficam_na_camada_fora_da_camera_do_ringue() -> void:
+	_quadro(QUADRO_NOVO)
+	var ringue: Ringue = _ringue()
+	await wait_process_frames(2)
+	var camada: CanvasLayer = ringue.controles.get_parent() as CanvasLayer
+	assert_not_null(camada, "C480 ControlesToque fica sob uma CanvasLayer")
+	assert_lt(camada.layer, Ringue.PAUSA_CAMADA, "C480 a camada de toque fica abaixo da camada da pausa")
+	var stick: Control = ringue.controles.stick
+	assert_eq(stick.get_global_transform_with_canvas().origin, stick.position, "C480 a camera nao desloca o Stick")
+	assert_eq(
+		ringue.aposta.get_global_transform_with_canvas().origin,
+		ringue.aposta.position + _esperado(QUADRO_NOVO),
+		"C480 ao contrario do HUD do mundo, que a camera desloca"
+	)
+	ringue.timer_terminou.stop()

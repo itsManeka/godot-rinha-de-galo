@@ -1,6 +1,7 @@
 [gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://menus/Opcoes.gd" id="1"]
+[ext_resource type="Script" path="res://FundoLegado.gd" id="fundo_legado"]
 [ext_resource type="Texture2D" path="res://assets/ui/botao-normal.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/botao-apertado.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/ui/botao-foco.png" id="4"]
@@ -41,7 +42,8 @@ texture_margin_bottom = 19.0
 [node name="Opcoes" type="Control"]
 script = ExtResource("1")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Fundo" type="ColorRect" parent="."]
+script = ExtResource("fundo_legado")
 offset_right = 320.0
 offset_bottom = 180.0
 mouse_filter = 2

@@ -134,7 +134,9 @@ func test_fundo_da_luta_terra_8a6a48_e_ladrilhos_no_passo_da_arena() -> void:
 	var fundo: ColorRect = ringue.get_node("Fundo") as ColorRect
 	var chao: Node2D = ringue.get_node("Chao") as Node2D
 	assert_eq(fundo.color, Color("#8a6a48"), "A1 fundo na cor da terra da arena (#8a6a48)")
-	assert_eq(fundo.get_rect(), Rect2(0, 0, 320, 180), "A1 o fundo cobre o quadro logico inteiro")
+	var quadro: Vector2i = SafeAreaFonte.tamanho_logico()
+	var deslocamento: Vector2 = Vector2(float(quadro.x - 320) / 2.0, float(quadro.y - 180) / 2.0)
+	assert_eq(fundo.get_rect(), Rect2(-deslocamento, Vector2(quadro)), "A1 o fundo cobre o quadro logico inteiro (a camera leva o mundo 320x180 ao centro)")
 	assert_lt(fundo.z_index, chao.z_index, "A1 o fundo fica abaixo do Chao")
 	var centros: Array[Vector2] = []
 	for y: int in [15, 64, 113, 162]:
