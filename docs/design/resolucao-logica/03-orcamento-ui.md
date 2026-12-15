@@ -209,6 +209,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 960x540 | 20 | 20 a 40 | 2 a 2,19 | 72 a 96 | 88 a 96,36 | 18/18 | 47 a 56 | 0 | 18/18 | 26,67 a 59,72 | 2 | 56 a 56 | 0 | 0 |
 | 1280x720 | 20 a 40 | 20 a 40 | 2 a 4,1 | 84 a 180 | 88 a 180,4 | 17/18 | 0 a 75 | largura 32 / altura 18 | 18/18 | 20 a 44,79 | 2 a 2,19 | 70 a 75 | 0 | 0 |
 
+Ressalva (linha 384x216, "Cabe P1/P2" 18/18): so por area; a montagem contradiz (ver `index.md` sec. 6).
+
 ### 4. Selecao/painel do galo: computador/navegador
 
 | Opcao | Fonte logica P1 (px) | Fonte fisica P1 (px) | Fator de ampliacao P1 | Alvo exigido (px logicos) | Menor alvo da tela x fator P1 (px logicos) | Cabe P1 | Sobra P1 (% do quadro) | Falta P1 (px logicos) | Cabe P2 | Fonte fisica P2 (px) | Fator de ampliacao P2 | Sobra P2 (% do quadro) | Falta P2 (px logicos) | Janelas sem x1 em P1 |
@@ -219,6 +221,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 640x360 | 10 a 20 | 10 a 30 | 1 a 2 | 8 a 36 | 44 a 88 | 15/15 | 0 a 75 | 0 | 15/15 | 15,66 a 30 | 1 a 2 | 0 a 75 | 0 | 0 |
 | 960x540 | 10 a 20 | 10 a 20 | 1 a 2 | 12 a 36 | 44 a 88 | 14/15 | 56 a 89 | 0 | 15/15 | 11,02 a 28,44 | 1 a 2 | 56 a 89 | 0 | 1 |
 | 1280x720 | 10 a 20 | 10 a 20 | 1 a 2 | 24 a 36 | 44 a 88 | 9/15 | 75 a 94 | 0 | 15/15 | 10,67 a 24,79 | 1 a 3 | 44 a 94 | 0 | 6 |
+
+Ressalva (linha 384x216, "Cabe P1/P2" 15/15): so por area; a montagem contradiz (ver `index.md` sec. 6).
 
 ### 5. Aviario: celular
 
@@ -231,6 +235,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 960x540 | 20 | 20 a 40 | 2 a 2,19 | 72 a 96 | 88 a 96,36 | 18/18 | 47 a 56 | 0 | 18/18 | 26,67 a 59,72 | 2 | 56 a 56 | 0 | 0 |
 | 1280x720 | 20 a 40 | 20 a 40 | 2 a 4,1 | 84 a 180 | 88 a 180,4 | 17/18 | 0 a 75 | largura 32 / altura 18 | 18/18 | 20 a 44,79 | 2 a 2,19 | 70 a 75 | 0 | 0 |
 
+Ressalva (linha 384x216, "Cabe P1/P2" 18/18): so por area; a montagem contradiz (ver `index.md` sec. 6).
+
 ### 5. Aviario: computador/navegador
 
 | Opcao | Fonte logica P1 (px) | Fonte fisica P1 (px) | Fator de ampliacao P1 | Alvo exigido (px logicos) | Menor alvo da tela x fator P1 (px logicos) | Cabe P1 | Sobra P1 (% do quadro) | Falta P1 (px logicos) | Cabe P2 | Fonte fisica P2 (px) | Fator de ampliacao P2 | Sobra P2 (% do quadro) | Falta P2 (px logicos) | Janelas sem x1 em P1 |
@@ -241,6 +247,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 640x360 | 10 a 20 | 10 a 30 | 1 a 2 | 8 a 36 | 44 a 88 | 15/15 | 0 a 75 | 0 | 15/15 | 15,66 a 30 | 1 a 2 | 0 a 75 | 0 | 0 |
 | 960x540 | 10 a 20 | 10 a 20 | 1 a 2 | 12 a 36 | 44 a 88 | 14/15 | 56 a 89 | 0 | 15/15 | 11,02 a 28,44 | 1 a 2 | 56 a 89 | 0 | 1 |
 | 1280x720 | 10 a 20 | 10 a 20 | 1 a 2 | 24 a 36 | 44 a 88 | 9/15 | 75 a 94 | 0 | 15/15 | 10,67 a 24,79 | 1 a 3 | 44 a 94 | 0 | 6 |
+
+Ressalva (linha 384x216, "Cabe P1/P2" 15/15): so por area; a montagem contradiz (ver `index.md` sec. 6).
 
 ### 6. Loja: celular
 
@@ -275,6 +283,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 960x540 | 20 | 20 a 40 | 2 a 2,19 | 72 a 96 | 88 a 96,36 | 18/18 | 47 a 56 | 0 | 18/18 | 26,67 a 59,72 | 2 | 56 a 56 | 0 | 0 |
 | 1280x720 | 20 a 40 | 20 a 40 | 2 a 4,1 | 84 a 180 | 88 a 180,4 | 17/18 | 0 a 75 | largura 32 / altura 18 | 18/18 | 20 a 44,79 | 2 a 2,19 | 70 a 75 | 0 | 0 |
 
+Ressalva (linha 384x216, "Cabe P1/P2" 18/18): so por area; a montagem contradiz (ver `index.md` sec. 6).
+
 ### 7. Rei dos galos: computador/navegador
 
 | Opcao | Fonte logica P1 (px) | Fonte fisica P1 (px) | Fator de ampliacao P1 | Alvo exigido (px logicos) | Menor alvo da tela x fator P1 (px logicos) | Cabe P1 | Sobra P1 (% do quadro) | Falta P1 (px logicos) | Cabe P2 | Fonte fisica P2 (px) | Fator de ampliacao P2 | Sobra P2 (% do quadro) | Falta P2 (px logicos) | Janelas sem x1 em P1 |
@@ -285,6 +295,8 @@ entre as janelas da plataforma. A tela 11 (controles de toque) vem no fim, so no
 | 640x360 | 10 a 20 | 10 a 30 | 1 a 2 | 8 a 36 | 44 a 88 | 15/15 | 0 a 75 | 0 | 15/15 | 15,66 a 30 | 1 a 2 | 0 a 75 | 0 | 0 |
 | 960x540 | 10 a 20 | 10 a 20 | 1 a 2 | 12 a 36 | 44 a 88 | 14/15 | 56 a 89 | 0 | 15/15 | 11,02 a 28,44 | 1 a 2 | 56 a 89 | 0 | 1 |
 | 1280x720 | 10 a 20 | 10 a 20 | 1 a 2 | 24 a 36 | 44 a 88 | 9/15 | 75 a 94 | 0 | 15/15 | 10,67 a 24,79 | 1 a 3 | 44 a 94 | 0 | 6 |
+
+Ressalva (linha 384x216, "Cabe P1/P2" 15/15): so por area; a montagem contradiz (ver `index.md` sec. 6).
 
 ### 8. Apostas/HUD: celular
 
@@ -407,7 +419,11 @@ Teste so por area: pede `245*5*12*s2` px2 menos a rolagem atual ampliada (`92*24
 | 960x540 | computador/navegador | 14/15 | 15/15 | 12492 a 49968 | 288000 a 460800 |
 | 1280x720 | computador/navegador | 9/15 | 15/15 | 12492 a 49968 | 691200 a 864000 |
 
+Ressalva (secao 7, linhas 384x216 celular e computador/navegador, "Cabe P1/P2" 18/18 e 15/15): so por area; a montagem contradiz (ver `index.md` sec. 6).
+
 ## 8. Telas recuperadas, por opcao e politica
+
+Nota: para 384x216, as linhas desta secao (9 de 11, 11 de 11, 8 de 10, 10 de 10 e as colunas "Fora") valem so por area; a montagem contradiz. O valor do layout real e o do `index.md` sec. 6: 384x216 nao recupera as telas 4, 5 e 7 (6 de 11 no celular, 5 de 10 no computador).
 
 "Com anel" aplica o criterio de que o HUD nao invade o anel (premissa a confirmar, secao 2); "sem anel" so aplica cabe e descricao. O anel dos controles de toque (tela 11) vale nos dois: o codigo ja o aplica. Em todas as janelas da plataforma.
 
@@ -438,7 +454,11 @@ Teste so por area: pede `245*5*12*s2` px2 menos a rolagem atual ampliada (`92*24
 | 1280x720 | computador/navegador | P1 | 0 de 10 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | 0 de 10 | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | 9/15 |
 | 1280x720 | computador/navegador | P2 | 10 de 10 | - | 10 de 10 | - | 15/15 |
 
+Ressalva (linhas 384x216, celular e computador/navegador, P1 e P2, e as colunas "Fora"): so por area; a montagem contradiz (ver `index.md` sec. 6).
+
 ## 9. Linhas do S23 Ultra (duas leituras; cada uma e so uma janela entre as 18)
+
+Nota: para 384x216, o "9 de 11" das leituras A e B vale so por area; o valor do layout real e o do `index.md` sec. 6 (6 de 11 no celular).
 
 | Opcao | Leitura | Politica | Fator | Texto de 10 px logicos em dp | Alvo 48 dp em px logicos | Fonte logica minima para 10 dp | Telas recuperadas (das 11, com anel) |
 |---|---|---|---|---|---|---|---|
@@ -479,7 +499,7 @@ do HUD e **sem** ele (premissa do doc), e entre parenteses as janelas em que tod
 Celular (18 janelas):
 
 - **320x180:** P1 e P2 recuperam 6 de 11 com anel (fora 4, 5, 7, 8, 9) e 8 de 11 sem (fora 4, 5, 7: descricao completa); 0/18; sobra de 0% a 2% do quadro.
-- **384x216:** P1 e P2 recuperam 9 de 11 com anel (fora 8 e 9) e 11 de 11 sem; 0/18 (o anel do HUD derruba todas as janelas).
+- **384x216:** P1 e P2 recuperam 9 de 11 com anel (fora 8 e 9) e 11 de 11 sem; 0/18 (o anel do HUD derruba todas as janelas). Ressalva: so por area; a montagem contradiz (ver `index.md` sec. 6: 6 de 11, fora 4, 5, 7, 8, 9).
 - **480x270:** P1 recupera 8 de 11 (fora 2, 3, 6: alvo de 48 dp com menor alvo de 30; igual sem anel; 16/18); P2 recupera 11 de 11 (18/18).
 - **640x360:** P1 recupera 6 de 11 com anel (fora 4, 5, 7, 8, 9) e 8 sem (fora 4, 5, 7; 15/18); P2 recupera 11 de 11 (18/18).
 - **960x540:** P1 recupera 8 de 11 (fora 2, 3, 6; igual sem anel; 14/18); P2 recupera 11 de 11 (18/18).
@@ -488,7 +508,7 @@ Celular (18 janelas):
 Computador/navegador (15 janelas):
 
 - **320x180:** P1 e P2 recuperam 5 de 10 com anel (fora 4, 5, 7, 8, 9) e 7 de 10 sem (fora 4, 5, 7); 0/15.
-- **384x216:** P1 e P2 recuperam 8 de 10 com anel (fora 8 e 9) e 10 de 10 sem; 0/15.
+- **384x216:** P1 e P2 recuperam 8 de 10 com anel (fora 8 e 9) e 10 de 10 sem; 0/15. Ressalva: so por area; a montagem contradiz (ver `index.md` sec. 6: 5 de 10, fora 4, 5, 7, 8, 9).
 - **480x270:** P1 recupera 0 de 10 com anel e 2 sem, porque a janela maximizada de 1280x720 com dpr 1,5 cai em `k = 1` e `r = 2` (14/15 janelas recuperam as 10); P2 recupera 10 de 10 (15/15).
 - **640x360:** P1 recupera 5 de 10 com anel e 7 sem (fora 4, 5, 7 sem anel; 11/15); P2 recupera 5 e 7 (14/15; o "5" vem de **uma** janela, a de 1280x720 maximizada com dpr 1,5, onde `dpr/k = 1,0135` e o `ceil` dobra o layout: ver secao 11, item 1).
 - **960x540:** P1 recupera 0 de 10 (a mesma janela cai em `k < 1`; 14/15); P2 recupera 10 de 10 (15/15).
