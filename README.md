@@ -84,10 +84,13 @@ node scripts/guarda-release.mjs
 Para jogar a versão de depuração no celular por um túnel temporário (a URL é pública enquanto o túnel estiver no ar;
 peça autorização antes de subir):
 
+Rode da raiz do dev-workspace (`<workspace>`); `<repo>` é o caminho deste repo relativo a ela
+(`ecossistemas/rinha-de-galo/godot-rinha-de-galo`) e `<saida>` uma pasta absoluta fora do repo:
+
 ```
-godot --headless --path . --export-debug "Web" <pasta de saída absoluta, fora do repo>/index.html
-node <workspace>/.claude/scripts/playtest-remoto.mjs up ecossistemas/rinha-de-galo/godot-rinha-de-galo --autorizado --dir=<pasta de saída absoluta>
-node <workspace>/.claude/scripts/playtest-remoto.mjs down ecossistemas/rinha-de-galo/godot-rinha-de-galo
+godot --headless --path <repo> --export-debug "Web" <saida>/index.html
+node .claude/scripts/playtest-remoto.mjs up <repo> --autorizado --dir=<saida>
+node .claude/scripts/playtest-remoto.mjs down <repo>
 ```
 
 `--dir` serve a pasta exportada como está (sem exportar de novo; precisa ter `index.html`). `down` derruba só o que o

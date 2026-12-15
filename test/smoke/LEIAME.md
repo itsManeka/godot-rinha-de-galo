@@ -59,7 +59,10 @@ galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `e
 ## Prints que se espera diferir (`game-bot --ref`)
 
 A luta e o resultado dependem de sorteio (galo adversario, IA, apostas): o `pairs[].same` desses prints nao e exigido.
-Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem dar `same == true`.
+Os prints de menu, selecao e tela do campeao do Rei sao deterministicos, mas tambem diferem da ref do E1 (`4754c25`)
+desde os menus tocaveis (f684) e a composicao da esteira (f760/f770): layout, icones, botoes, acentos e o numero com
+virgula decimal (`Formato.gd`, f770: `160,00` no lugar de `160.00`). Contra essa ref, compare-os pelo print lado a lado,
+nao pelo `same`; `same == true` so vale contra uma ref posterior a f770.
 
 - `luta-rinha-inicio`
 - `luta-rinha-seta`

@@ -16,8 +16,11 @@ const FATOR_PADRAO: float = 2.0
 const ALVO_DP: float = 48.0
 ## Alvo no fator padrao: 24 px logicos.
 const ALVO: float = ALVO_DP / FATOR_PADRAO
-## Separacao entre alvos e entre alvo e a borda da area segura: 4 px logicos = 8 dp (ADR 0007 d4).
+## Separacao minima entre alvos: 4 px logicos = 8 dp (ADR 0007 d4).
 const SEPARACAO: float = 4.0
+## Distancia entre stick/ataque e a borda da area segura: 12 px logicos = 24 dp. Decisao do dono no QA do E2 no celular
+## (2026-12-15); a ADR 0007 traz a nota. Nao e separacao entre alvos (essa e `SEPARACAO`).
+const MARGEM_BORDA: float = 12.0
 ## Distancia entre o slot reservado do E3 e o botao de ataque (ADR 0007 d4).
 const DISTANCIA_SLOT_ATAQUE: float = 6.0
 ## Deslocamento do slot para a esquerda do ataque (o slot fica acima e a esquerda).
@@ -66,8 +69,8 @@ static func limite_inferior(insets: Dictionary) -> float:
 static func rect_ataque(insets: Dictionary) -> Rect2:
 	var seguro: Rect2 = area_segura(insets)
 	return Rect2(
-		seguro.end.x - SEPARACAO - ALVO,
-		limite_inferior(insets) - SEPARACAO - ALVO,
+		seguro.end.x - MARGEM_BORDA - ALVO,
+		limite_inferior(insets) - MARGEM_BORDA - ALVO,
 		ALVO,
 		ALVO
 	)
@@ -88,8 +91,8 @@ static func rect_slot_e3(insets: Dictionary) -> Rect2:
 static func rect_stick(insets: Dictionary) -> Rect2:
 	var seguro: Rect2 = area_segura(insets)
 	return Rect2(
-		seguro.position.x + SEPARACAO,
-		limite_inferior(insets) - SEPARACAO - ALVO,
+		seguro.position.x + MARGEM_BORDA,
+		limite_inferior(insets) - MARGEM_BORDA - ALVO,
 		ALVO,
 		ALVO
 	)

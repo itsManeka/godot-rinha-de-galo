@@ -115,3 +115,10 @@ de visibilidade so-toque do no nao e usado, pois o motor o mostra com mouse emul
 
 Modo do stick, canhoto e opacidade existem so como mecanismo; a opcao salva e o botao de pausa ainda nao existem (a
 regiao da pausa segue reservada). A luta da Rinha e a do Rei dos Galos usam os mesmos controles.
+
+## Nota (2026-12-15): margem da borda
+
+Decisao do dono no QA do E2 no celular: a distancia entre stick e ataque e a borda da area segura passa de
+4 px logicos (8 dp) para **12 px logicos (24 dp)**, em retrato, paisagem e canhoto, com qualquer inset de safe area e
+respeitando o limite do indicador de Home. A separacao minima entre alvos segue 4 px logicos (decisao 3 e 4 acima); a
+regiao da pausa nao muda (decisao 6). O slot do E3 segue a 6 px do ataque e acompanha o novo deslocamento.
