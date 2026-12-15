@@ -50,6 +50,10 @@ static var _padrao: Balanceamento = null
 @export var centro_ringue_x_max: float = 225.0
 @export var centro_ringue_y_min: float = 50.0
 @export var centro_ringue_y_max: float = 125.0
+# Area onde o adversario sorteia o destino de perambular (px do mundo, de 0 ate o limite). Congelada no quadro em que a
+# mecanica foi calibrada (nao segue o quadro da UI); a f855 recalcula como dado do quadro novo.
+@export var perambular_limite_x: float = 320.0
+@export var perambular_limite_y: float = 180.0
 
 
 # Instancia unica carregada do .tres. Quem precisar alterar valores usa duplicate().

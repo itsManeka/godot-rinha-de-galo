@@ -15,6 +15,8 @@ const SALDO_INICIAL: float = 160.0
 const AREA_X_MIN: float = 24.0
 const AREA_X_MAX: float = 296.0
 const AREA_Y_MAX: float = 168.0
+## A YAML esta em 320x180; no quadro 480x270 a cena legada fica centralizada e o retangulo GLOBAL soma (80, 45) (f851).
+const DESLOC: Vector2 = Vector2(80, 45)
 
 # nome do no -> posicao (x, y) da YAML; tamanho 64x64
 const MODOS: Dictionary = {
@@ -46,7 +48,7 @@ func after_each() -> void:
 
 func _menu_em_viewport() -> Dictionary:
 	var vp: SubViewport = SubViewport.new()
-	vp.size = Vector2i(320, 180)
+	vp.size = Quadro.tamanho()
 	add_child_autofree(vp)
 	var menu: Control = (load(CENA_MENU) as PackedScene).instantiate() as Control
 	menu.set("trocar_cena", func(destino: String) -> void: _destinos.append(destino))
@@ -128,7 +130,7 @@ func test_C350_placa_do_rotulo_e_a_descricao_acompanham_cada_um_dos_4_modos() ->
 		await get_tree().process_frame
 		assert_eq(menu.get("modo_selecionado"), nome_modo, "C350: %s fica selecionado ao receber o foco" % nome_modo)
 		assert_true(placa.visible, "C350: a placa aparece com %s selecionado" % nome_modo)
-		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 110.0), "C350: a placa fica sob o card %s" % nome_modo)
+		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 110.0) + DESLOC, "C350: a placa fica sob o card %s" % nome_modo)
 		var texto: String = esperado[nome_modo]["texto"]
 		if nome_modo == "Rinha":
 			assert_true(descricao.text.begins_with(texto), "C350: a descricao da Rinha comeca com 'Aposte R$'")
@@ -143,10 +145,10 @@ func test_C348_opcoes_tem_alvo_minimo_dentro_da_area_e_nao_cobre_nada() -> void:
 	var rect: Rect2 = botao.get_global_rect()
 	assert_gte(rect.size.x, ControlesToqueConfig.ALVO, "C348: Opcoes largura >= ALVO")
 	assert_gte(rect.size.y, ControlesToqueConfig.ALVO, "C348: Opcoes altura >= ALVO")
-	assert_gte(rect.position.x, AREA_X_MIN, "C348: Opcoes x >= 24")
-	assert_lte(rect.end.x, AREA_X_MAX, "C348: Opcoes x fim <= 296")
-	assert_lte(rect.end.y, AREA_Y_MAX, "C348: Opcoes y fim <= 168")
-	assert_eq(rect.position, Vector2(264, 134), "C348: engrenagem no canto inferior direito (264,134)")
+	assert_gte(rect.position.x, AREA_X_MIN + DESLOC.x, "C348: Opcoes x >= 24")
+	assert_lte(rect.end.x, AREA_X_MAX + DESLOC.x, "C348: Opcoes x fim <= 296")
+	assert_lte(rect.end.y, AREA_Y_MAX + DESLOC.y, "C348: Opcoes y fim <= 168")
+	assert_eq(rect.position, Vector2(264, 134) + DESLOC, "C348: engrenagem no canto inferior direito (264,134)")
 	assert_not_null(botao.icon, "C348: o botao Opcoes mostra o icone da engrenagem")
 	assert_eq(botao.text, "", "C348: o icone substitui o texto")
 	assert_false(rect.intersects((menu.get_node("Logo") as Control).get_global_rect()), "C348: Opcoes nao cobre o Logo")
@@ -168,7 +170,7 @@ func test_C349_modos_nas_posicoes_da_yaml_e_cada_toque_leva_a_fase_esperada() ->
 	}
 	for nome_modo: String in MODOS:
 		var rect: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
-		assert_eq(rect.position, MODOS[nome_modo], "C349: %s na posicao da YAML" % nome_modo)
+		assert_eq(rect.position, MODOS[nome_modo] + DESLOC, "C349: %s na posicao da YAML" % nome_modo)
 		assert_eq(rect.size, Vector2(64, 64), "C349: %s 64x64" % nome_modo)
 		_destinos.clear()
 		await _toca(vp, rect.get_center())
@@ -186,7 +188,7 @@ func test_C350_placa_e_saldo_com_virgula_e_o_texto_da_rinha_cabe_na_placa() -> v
 	var rolagem: ScrollContainer = menu.get_node("RolagemDescricao") as ScrollContainer
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq((menu.get_node("Dinheiro") as Label).text, "160,00", "C350: o saldo aparece como 160,00")
-	assert_eq(placa, Rect2(24, 125, 236, 28), "C350: a placa e a da YAML (x 24-260)")
+	assert_eq(placa, Rect2(Vector2(24, 125) + DESLOC, Vector2(236, 28)), "C350: a placa e a da YAML (x 24-260)")
 	assert_true(placa.encloses(rolagem.get_global_rect()), "C350: a area da descricao fica dentro da placa")
 	# O texto da Rinha tem 3 linhas e a placa 28 px: nao cabe parado, entao rola dentro da placa (nunca vaza dela).
 	menu.call("selecionar", "Rinha")

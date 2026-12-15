@@ -40,14 +40,14 @@ func _ringue() -> Ringue:
 
 func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
 	var ringue: Ringue = _ringue()
-	var esperada: Rect2 = Rect2(252, 0, 24, 24)
-	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa na base fixa (x 252) com o Tempo em x 196")
+	var esperada: Rect2 = Rect2(412, 0, 24, 24)
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa na base fixa (x 412, 68 da borda direita) com o Tempo em x 196")
 	ringue.label_tempo.position.x = 280.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 mover o Tempo para x 280 nao move a regiao da pausa")
 	ringue.label_tempo.position.x = 196.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 o Tempo em x 196 nao move a regiao da pausa")
 	ringue.aplicar_safe_area({"esq": 0, "topo": 6, "dir": 10, "base": 0})
-	assert_eq(ringue.regiao_pausa(), Rect2(242, 6, 24, 24), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
+	assert_eq(ringue.regiao_pausa(), Rect2(402, 6, 24, 24), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
 	var botao: Panel = ringue.botao_pausa
 	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
 	assert_almost_eq(botao.modulate.a, 0.45, 0.001, "C375 opacidade da pausa segue 0,45 (ADR 0010)")

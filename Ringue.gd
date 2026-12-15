@@ -33,9 +33,10 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
-# Area da pausa (f681): 24x24 logicos em x 252 (ADR 0007, decisao 6); fixa, nao acompanha o Tempo (f770)
+# Area da pausa (f681): 24x24 logicos, a 68 px da borda direita do quadro (ADR 0007, decisao 6); fixa, nao acompanha o
+# Tempo (f770). Fica na borda do quadro, nao do conteudo legado centralizado: o polegar alcanca a borda fisica.
 const PAUSA_LADO: float = 24.0
-const PAUSA_BASE_X: float = 252.0
+const PAUSA_MARGEM_DIREITA: float = 68.0
 
 # Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
@@ -157,17 +158,19 @@ func _montar_pausa() -> void:
 
 	overlay_pausa = Control.new()
 	overlay_pausa.name = "OverlayPausa"
-	overlay_pausa.size = ControlesToqueConfig.LOGICO
+	var quadro: Vector2 = ControlesToqueConfig.logico()
+	overlay_pausa.size = quadro
 	overlay_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_pausa.visible = false
 	camada.add_child(overlay_pausa)
 	var veu: ColorRect = ColorRect.new()
 	veu.color = PAUSA_COR_VEU
-	veu.size = ControlesToqueConfig.LOGICO
+	veu.size = quadro
 	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_pausa.add_child(veu)
-	var x: float = (ControlesToqueConfig.LOGICO.x - PAUSA_BOTAO_LARGURA) / 2.0
-	botao_retomar = _botao_overlay("Retomar", Vector2(x, PAUSA_BOTAO_Y))
+	# Retomar/Inicio acompanham o conteudo legado centralizado: x no centro do quadro, y do desenho antigo + deslocamento
+	var x: float = (quadro.x - PAUSA_BOTAO_LARGURA) / 2.0
+	botao_retomar = _botao_overlay("Retomar", Vector2(x, PAUSA_BOTAO_Y + LayoutLegado.deslocamento().y))
 	botao_retomar.pressed.connect(retomar)
 	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
 	var y_inicio: float = botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO
@@ -179,7 +182,7 @@ func _montar_pausa() -> void:
 	aviso_entrada.text = PAUSA_AVISO
 	aviso_entrada.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso_entrada.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso_entrada.size = Vector2(ControlesToqueConfig.LOGICO.x, aviso_entrada.get_minimum_size().y)
+	aviso_entrada.size = Vector2(quadro.x, aviso_entrada.get_minimum_size().y)
 	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
 	aviso_entrada.position = Vector2(0.0, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO)
 	overlay_pausa.add_child(aviso_entrada)
@@ -250,12 +253,12 @@ func _exit_tree() -> void:
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
-# Regiao livre reservada a pausa: base fixa (x 252, o mesmo ponto de antes da f770), deslocada so pelo inset direito;
-# independe da posicao do Tempo (a placa do Tempo ficou a esquerda, em x 196-240). Vai de topo a topo + 24.
+# Regiao livre reservada a pausa: a `PAUSA_MARGEM_DIREITA` da borda direita do quadro, deslocada so pelo inset direito;
+# independe da posicao do Tempo. Vai de topo a topo + 24.
 func regiao_pausa() -> Rect2:
 	var topo: float = float(_insets.get("topo", 0))
 	var dir: float = float(_insets.get("dir", 0))
-	return Rect2(PAUSA_BASE_X - dir, topo, PAUSA_LADO, PAUSA_LADO)
+	return Rect2(ControlesToqueConfig.logico().x - PAUSA_MARGEM_DIREITA - dir, topo, PAUSA_LADO, PAUSA_LADO)
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()

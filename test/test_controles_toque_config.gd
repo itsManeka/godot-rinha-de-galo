@@ -64,12 +64,12 @@ func test_C223_margem_lateral_24_base_12_separacao_entre_alvos_4_e_slot_ataque_6
 				ControlesToqueConfig.distancia_entre(slot, ataque), 6.0, "distancia medida slot->ataque = 6"
 			)
 			var seguro: Rect2 = ControlesToqueConfig.area_segura(insets)
-			var limite: float = minf(seguro.end.y, 168.0)
+			var limite: float = minf(seguro.end.y, Quadro.logico().y - 12.0)
 			assert_eq(limite - ataque.end.y, 12.0, "folga do ataque ate a borda inferior = 12 (MARGEM_BORDA_BASE)")
 			assert_eq(limite - stick.end.y, 12.0, "folga do stick ate a borda inferior = 12 (MARGEM_BORDA_BASE)")
 			var esq: float = float(insets.get("esq", 0))
 			var dir: float = float(insets.get("dir", 0))
-			var folga_x: float = ataque.position.x if canhoto else ControlesToqueConfig.LOGICO.x - ataque.end.x
+			var folga_x: float = ataque.position.x if canhoto else ControlesToqueConfig.logico().x - ataque.end.x
 			var inset_do_lado: float = esq if canhoto else dir
 			assert_eq(folga_x, maxf(24.0, inset_do_lado + 4.0), "folga do ataque ate a borda fisica = 24, ou 4 da area segura se o inset obriga (MARGEM_BORDA_LATERAL, canhoto=%s)" % canhoto)
 			assert_gte(ControlesToqueConfig.distancia_entre(stick, ataque), 4.0, "stick x ataque >= 4")
@@ -94,7 +94,7 @@ func test_C225_nenhum_rect_toca_anel_home_nem_pausa() -> void:
 			for chave: String in ["stick", "ataque", "slot"]:
 				var r: Rect2 = l[chave]
 				assert_false(ControlesToqueConfig.intersecta_anel(r), "%s %s toca o anel" % [chave, r])
-				assert_lte(r.end.y, 168.0, "%s %s passa do Home (y > 168)" % [chave, r])
+				assert_lte(r.end.y, Quadro.logico().y - 12.0, "%s %s passa do Home (faixa de 12 no pe do quadro)" % [chave, r])
 				assert_false(r.intersects(pausa), "%s %s toca a regiao da pausa %s" % [chave, r, pausa])
 
 
@@ -128,7 +128,7 @@ func test_C226_canhoto_espelha_x_e_pausa_nao_muda() -> void:
 		assert_eq(ca.position.y, da.position.y, "y do ataque nao muda")
 		assert_eq(cl.position.y, dl.position.y, "y do slot nao muda")
 		var pausa: Rect2 = _pausa(insets)
-		var esperada: Rect2 = Rect2(252, 0, 24, 24) if insets == SafeArea.zerados() else Rect2(228, 0, 24, 24)
+		var esperada: Rect2 = Rect2(412, 0, 24, 24) if insets == SafeArea.zerados() else Rect2(388, 0, 24, 24)
 		assert_eq(pausa, esperada, "regiao_pausa fica onde esta (nao espelha) com canhoto")
 		for r: Rect2 in [cs, ca, cl]:
 			assert_false(r.intersects(pausa), "rect canhoto %s fora da pausa %s" % [r, pausa])
@@ -157,7 +157,7 @@ func test_C227_arquivos_de_toque_sem_literais_da_guarda() -> void:
 func test_degenerado_insets_vazios_usam_zero() -> void:
 	var vazio: Dictionary = {}
 	var seguro: Rect2 = ControlesToqueConfig.area_segura(vazio)
-	assert_eq(seguro, Rect2(0, 0, 320, 180), "dicionario vazio = insets zerados")
+	assert_eq(seguro, Rect2(Vector2.ZERO, Quadro.logico()), "dicionario vazio = insets zerados")
 	assert_eq(ControlesToqueConfig.layout(vazio), ControlesToqueConfig.layout(SafeArea.zerados()), "layout igual")
 
 
@@ -178,7 +178,7 @@ func test_margem_lateral_da_borda_fisica_e_base_12_para_stick_e_ataque_destro_e_
 			var esquerdo: Rect2 = ataque if canhoto else stick
 			var direito: Rect2 = stick if canhoto else ataque
 			var folga_esquerda: float = esquerdo.position.x
-			var folga_direita: float = ControlesToqueConfig.LOGICO.x - direito.end.x
+			var folga_direita: float = ControlesToqueConfig.logico().x - direito.end.x
 			assert_eq(folga_esquerda, maxf(24.0, esq + 4.0), "lado esquerdo a 24 da borda fisica, minimo 4 da area segura (canhoto=%s, insets %s)" % [canhoto, insets])
 			assert_eq(folga_direita, maxf(24.0, dir + 4.0), "lado direito a 24 da borda fisica, minimo 4 da area segura (canhoto=%s, insets %s)" % [canhoto, insets])
 			assert_gte(esquerdo.position.x - seguro.position.x, 4.0, "lado esquerdo a 4 px ou mais da area segura (canhoto=%s)" % canhoto)
@@ -195,7 +195,7 @@ func test_lateral_sem_inset_fica_24_da_borda_fisica_destro_e_canhoto() -> void:
 		var esquerdo: Rect2 = ataque if canhoto else stick
 		var direito: Rect2 = stick if canhoto else ataque
 		assert_eq(esquerdo.position.x, 24.0, "sem inset: lado esquerdo a 24 px da borda fisica (canhoto=%s)" % canhoto)
-		assert_eq(ControlesToqueConfig.LOGICO.x - direito.end.x, 24.0, "sem inset: lado direito a 24 px da borda fisica (canhoto=%s)" % canhoto)
+		assert_eq(ControlesToqueConfig.logico().x - direito.end.x, 24.0, "sem inset: lado direito a 24 px da borda fisica (canhoto=%s)" % canhoto)
 
 
 func test_lateral_com_inset_24_fica_28_da_borda_fisica_e_4_da_area_segura_destro_e_canhoto() -> void:
@@ -208,7 +208,7 @@ func test_lateral_com_inset_24_fica_28_da_borda_fisica_e_4_da_area_segura_destro
 		var direito: Rect2 = stick if canhoto else ataque
 		assert_eq(esquerdo.position.x, 28.0, "inset 24: lado esquerdo a 28 px da borda fisica (canhoto=%s)" % canhoto)
 		assert_eq(esquerdo.position.x - seguro.position.x, 4.0, "inset 24: lado esquerdo a 4 px da area segura (canhoto=%s)" % canhoto)
-		assert_eq(ControlesToqueConfig.LOGICO.x - direito.end.x, 28.0, "inset 24: lado direito a 28 px da borda fisica (canhoto=%s)" % canhoto)
+		assert_eq(ControlesToqueConfig.logico().x - direito.end.x, 28.0, "inset 24: lado direito a 28 px da borda fisica (canhoto=%s)" % canhoto)
 		assert_eq(seguro.end.x - direito.end.x, 4.0, "inset 24: lado direito a 4 px da area segura (canhoto=%s)" % canhoto)
 
 

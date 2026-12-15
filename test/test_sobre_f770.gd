@@ -5,7 +5,9 @@ extends GutTest
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const DESTINO_OPCOES := "res://menus/Opcoes.tscn"
-const CENTRO_FECHAR: Vector2 = Vector2(277, 27)
+## A YAML esta em 320x180; no quadro 480x270 a cena legada fica centralizada e as posicoes GLOBAIS somam (80, 45) (f851).
+const DESLOC: Vector2 = Vector2(80, 45)
+const CENTRO_FECHAR: Vector2 = Vector2(277, 27) + DESLOC
 const URLS: Dictionary = {
 	"Link1J": "https://itch.io/jam/1jam-secreto",
 	"LinkJT": "https://twitter.com/jamtasticgd",
@@ -83,7 +85,7 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 		assert_eq(_destinos.size(), 0, "C352: tocar o modo %s por baixo do painel nao troca de cena" % nome_modo)
 		assert_eq(modo.focus_mode, Control.FOCUS_NONE, "C352: o modo %s nao recebe foco com o painel aberto" % nome_modo)
 		assert_false(modo.has_focus(), "C352: o modo %s nao tem foco" % nome_modo)
-	await _gesto(Vector2(278, 150))
+	await _gesto(Vector2(278, 150) + DESLOC)
 	assert_eq(_destinos.size(), 0, "C352: tocar onde fica a engrenagem nao abre Opcoes")
 	assert_false((menu.get_node("Opcoes") as Control).visible, "C352: Opcoes some com o painel aberto")
 	assert_true((infos.get_node("Link1J") as Button).has_focus(), "C352: o foco vai para o 1o link (1J)")
@@ -99,7 +101,7 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 func test_C352_com_o_painel_aberto_um_no_opaco_cobre_a_tela_logica_inteira() -> void:
 	var menu: Control = await _menu_na_camada()
 	var infos: Control = menu.get_node("Infos") as Control
-	var tela: Rect2 = Rect2(0, 0, 320, 180)
+	var tela: Rect2 = Rect2(DESLOC, Vector2(320, 180))
 	(menu.get_node("Sobre") as Button).button_down.emit()
 	await get_tree().process_frame
 	var cobre: bool = false
@@ -108,7 +110,7 @@ func test_C352_com_o_painel_aberto_um_no_opaco_cobre_a_tela_logica_inteira() -> 
 		if fundo.is_visible_in_tree() and fundo.color.a >= 1.0 and fundo.get_global_rect().encloses(tela):
 			cobre = true
 	assert_true(cobre, "C352: com o Sobre aberto um ColorRect opaco cobre os 320x180 (o menu nao aparece nas bordas)")
-	await _gesto(Vector2(4, 4))
+	await _gesto(Vector2(4, 4) + DESLOC)
 	assert_true(infos.visible, "C352: tocar na borda coberta nao fecha o painel nem aciona o menu")
 	assert_eq(_destinos.size(), 0, "C352: tocar na borda coberta nao troca de cena")
 	await _gesto(CENTRO_FECHAR)

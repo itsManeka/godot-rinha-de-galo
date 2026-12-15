@@ -1,7 +1,7 @@
 {
   "path": "index.html?seed=42&tela=hud_ko",
   "notes": "Prova a derrota (K.O.): entrada direta com a luta ja terminada (fase luta, tipo rinha).",
-  "viewport": [640, 360],
+  "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
     { "wait": 2500 },

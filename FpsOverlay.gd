@@ -10,7 +10,7 @@ extends CanvasLayer
 
 # Camada acima da cena da luta
 const CAMADA: int = 100
-# Tamanho da fonte (px logicos do viewport 320x180, ampliados pelo stretch) e o piso que o teste confere
+# Tamanho da fonte (px logicos do quadro do projeto, ampliados pelo stretch) e o piso que o teste confere
 const FONTE_TAMANHO: int = 10
 const FONTE_MINIMA: int = 8
 # Distancia do canto (px logicos): fora de notch/barra do navegador na ampliacao do celular

@@ -19,7 +19,7 @@ static func zerados() -> Dictionary:
 
 
 ## Insets logicos `{esq, topo, dir, base}` (int) para a janela `janela` (px), o retangulo seguro `seguro`
-## (px da janela), o tamanho logico `logico` (ex.: 320x180) e o `fator` de escala.
+## (px da janela), o tamanho logico `logico` (o quadro do projeto, `Quadro.tamanho()`) e o `fator` de escala.
 static func insets_logicos(janela: Vector2, seguro: Rect2, logico: Vector2, fator: float) -> Dictionary:
 	if fator <= 0.0:
 		return zerados()

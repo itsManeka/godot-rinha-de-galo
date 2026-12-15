@@ -62,8 +62,8 @@ func _confere_voltar_inferior_esquerdo(caminho: String) -> void:
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
 	assert_gte(voltar.position.x, AREA_X_MIN, "%s: Voltar.position.x >= 24 (area segura)" % caminho)
 	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "%s: Voltar termina em y <= 168" % caminho)
-	assert_lt(centro.x, ControlesToqueConfig.LOGICO.x / 2.0, "%s: centro do Voltar na metade esquerda" % caminho)
-	assert_gt(centro.y, ControlesToqueConfig.LOGICO.y / 2.0, "%s: centro do Voltar na metade inferior" % caminho)
+	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "%s: centro do Voltar na metade esquerda" % caminho)
+	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "%s: centro do Voltar na metade inferior" % caminho)
 
 
 func test_C300_voltar_fica_no_canto_inferior_esquerdo_nas_cenas_com_voltar() -> void:
@@ -173,7 +173,7 @@ func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
 		assert_gte(no.size.x, ControlesToqueConfig.ALVO, "C303: %s largura >= ALVO" % nome_no)
 		assert_gte(no.size.y, ControlesToqueConfig.ALVO, "C303: %s altura >= ALVO" % nome_no)
 		assert_gte(no.position.x, AREA_X_MIN, "C303: %s dentro da area segura (x)" % nome_no)
-		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.LOGICO.x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
+		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.logico().x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
 		assert_lte(no.position.y + no.size.y, AREA_Y_MAX, "C303: %s dentro da area segura (y)" % nome_no)
 
 

@@ -86,12 +86,9 @@ static func tamanho_janela() -> Vector2i:
 	return DisplayServer.window_get_size()
 
 
-## Tamanho do quadro logico (viewport do projeto; padrao 320x180).
+## Tamanho do quadro logico (viewport do projeto, pela fonte unica `Quadro`).
 static func tamanho_logico() -> Vector2i:
-	return Vector2i(
-		int(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
-		int(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
-	)
+	return Quadro.tamanho()
 
 
 ## `?safe` lido 1x por `leitor` (Callable sem argumentos) e guardado; as chamadas seguintes devolvem o valor guardado.

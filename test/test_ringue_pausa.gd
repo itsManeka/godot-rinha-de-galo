@@ -170,7 +170,7 @@ func test_T8_corr1_pausado_o_overlay_avisa_que_sair_perde_a_entrada() -> void:
 	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
 		assert_false(rect_aviso.intersects(botao.get_global_rect()), "o aviso nao cobre %s" % botao.text)
 	assert_gte(rect_aviso.position.y, 0.0, "o aviso cabe na tela")
-	assert_lte(rect_aviso.end.y, ControlesToqueConfig.LOGICO.y, "o aviso cabe na tela (fundo)")
+	assert_lte(rect_aviso.end.y, ControlesToqueConfig.logico().y, "o aviso cabe na tela (fundo)")
 	ringue.botao_retomar.pressed.emit()
 	assert_false(aviso.is_visible_in_tree(), "retomado, o aviso some")
 

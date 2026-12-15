@@ -247,8 +247,8 @@ func atualiza_perambular() -> void:
 	var bal: Balanceamento = Balanceamento.padrao()
 	timer_perambular.start(randf_range(bal.perambular_min, bal.perambular_max))
 	if dentro_da_area:
-		destino_perambular = Vector2(randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_width")),
-									 randf_range(0, ProjectSettings.get_setting("display/window/size/viewport_height")))
+		destino_perambular = Vector2(randf_range(0, bal.perambular_limite_x),
+									 randf_range(0, bal.perambular_limite_y))
 	else:
 		#centro do ringue
 		destino_perambular = Vector2(randf_range(bal.centro_ringue_x_min, bal.centro_ringue_x_max),

@@ -9,6 +9,9 @@ const SAVE_REAL: String = "user://save.json"
 const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
 const AREA_X_MAX: float = 296.0
+## Cenas legadas ficam centralizadas no quadro 480x270 (f851): o retangulo GLOBAL de um no soma o deslocamento (80, 45).
+const DESLOC_X: float = 80.0
+const DESLOC_Y: float = 45.0
 
 var _destinos: Array[String] = []
 
@@ -45,8 +48,8 @@ func test_C322_voltar_fica_no_canto_inferior_esquerdo_e_leva_ao_menu() -> void:
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
 	assert_gte(voltar.position.x, AREA_X_MIN, "C322: Voltar.position.x >= 24 (area segura)")
 	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "C322: Voltar termina em y <= 168")
-	assert_lt(centro.x, ControlesToqueConfig.LOGICO.x / 2.0, "C322: centro do Voltar na metade esquerda")
-	assert_gt(centro.y, ControlesToqueConfig.LOGICO.y / 2.0, "C322: centro do Voltar na metade inferior")
+	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "C322: centro do Voltar na metade esquerda")
+	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "C322: centro do Voltar na metade inferior")
 	assert_gte(voltar.size.x, ControlesToqueConfig.ALVO, "C322: Voltar largura >= ALVO")
 	assert_gte(voltar.size.y, ControlesToqueConfig.ALVO, "C322: Voltar altura >= ALVO")
 	voltar.button_down.emit()
@@ -77,10 +80,10 @@ func test_C322_opcoes_nao_cobre_titulo_sobre_modos_placa_nem_dinheiro() -> void:
 	await wait_seconds(0.6)
 	var botao: Button = menu.get_node("Opcoes") as Button
 	var rect: Rect2 = botao.get_global_rect()
-	assert_gte(rect.position.x, AREA_X_MIN, "C322: Opcoes dentro da area segura (x >= 24)")
+	assert_gte(rect.position.x, AREA_X_MIN + DESLOC_X, "C322: Opcoes dentro da area segura (x >= 24)")
 	assert_gte(rect.position.y, 0.0, "C322: Opcoes nao sai pelo topo")
-	assert_lte(rect.end.y, AREA_Y_MAX, "C322: Opcoes termina em y <= 168")
-	assert_lte(rect.end.x, AREA_X_MAX, "C322: Opcoes termina em x <= 296")
+	assert_lte(rect.end.y, AREA_Y_MAX + DESLOC_Y, "C322: Opcoes termina em y <= 168")
+	assert_lte(rect.end.x, AREA_X_MAX + DESLOC_X, "C322: Opcoes termina em x <= 296")
 	assert_gte(rect.size.x, ControlesToqueConfig.ALVO, "C322: Opcoes largura >= ALVO")
 	assert_gte(rect.size.y, ControlesToqueConfig.ALVO, "C322: Opcoes altura >= ALVO")
 	var titulo: Rect2 = (menu.get_node("Logo") as Control).get_global_rect()

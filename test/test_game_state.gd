@@ -22,7 +22,7 @@ func _completo() -> Dictionary:
 
 func _com_tela(fase: String, largura: int, altura: int, escala: int) -> Dictionary:
 	return PonteEstado.build(
-		fase, 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", largura, altura, 320, 180, escala, 24, 6, 12, 3
+		fase, 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", largura, altura, 480, 270, escala, 24, 6, 12, 3
 	)
 
 
@@ -32,8 +32,8 @@ func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
 	var safe: Dictionary = estado["safe"] as Dictionary
 	assert_eq(tela["largura"], 640, "C200: tela.largura")
 	assert_eq(tela["altura"], 360, "C200: tela.altura")
-	assert_eq(tela["logica_largura"], 320, "C200: tela.logica_largura")
-	assert_eq(tela["logica_altura"], 180, "C200: tela.logica_altura")
+	assert_eq(tela["logica_largura"], 480, "C200: tela.logica_largura")
+	assert_eq(tela["logica_altura"], 270, "C200: tela.logica_altura")
 	assert_eq(tela["escala"], 2, "C200: tela.escala")
 	assert_eq(safe["esq"], 24, "C200: safe.esq")
 	assert_eq(safe["topo"], 6, "C200: safe.topo")
@@ -84,10 +84,10 @@ func test_C203_menu_e_luta_carregam_as_mesmas_chaves_de_tela_e_safe() -> void:
 func test_C204_build_antigo_publica_padroes_de_tela_e_safe() -> void:
 	var estado: Dictionary = PonteEstado.build("menu")
 	var tela: Dictionary = estado["tela"] as Dictionary
-	assert_eq(tela["largura"], 320, "C204: tela.largura padrao")
-	assert_eq(tela["altura"], 180, "C204: tela.altura padrao")
-	assert_eq(tela["logica_largura"], 320, "C204: tela.logica_largura padrao")
-	assert_eq(tela["logica_altura"], 180, "C204: tela.logica_altura padrao")
+	assert_eq(tela["largura"], 480, "C204: tela.largura padrao")
+	assert_eq(tela["altura"], 270, "C204: tela.altura padrao")
+	assert_eq(tela["logica_largura"], 480, "C204: tela.logica_largura padrao")
+	assert_eq(tela["logica_altura"], 270, "C204: tela.logica_altura padrao")
 	assert_eq(tela["escala"], 1, "C204: tela.escala padrao")
 	for lado: String in ["esq", "topo", "dir", "base"]:
 		assert_eq((estado["safe"] as Dictionary)[lado], 0, "C204: safe.%s padrao 0" % lado)
@@ -317,7 +317,7 @@ func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
 	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
 	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")
 	var com_fps: Dictionary = PonteEstado.build(
-		"menu", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 320, 180, 320, 180, 1, 0, 0, 0, 0, 58, 31
+		"menu", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 480, 270, 480, 270, 1, 0, 0, 0, 0, 58, 31
 	)
 	var publicadas: Array[String] = _chaves_planas(com_fps)
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()

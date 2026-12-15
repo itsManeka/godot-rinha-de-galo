@@ -61,7 +61,7 @@ func _hud_fora(ringue: Ringue, regiao: Rect2) -> bool:
 func test_C211_folga_da_pausa_com_insets_zero() -> void:
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
 	var regiao: Rect2 = ringue.regiao_pausa()
-	assert_eq(regiao, Rect2(252, 0, 24, 24), "C211 regiao x 252-276 e y 0-24")
+	assert_eq(regiao, Rect2(412, 0, 24, 24), "C211 regiao x 412-436 (68 px da borda direita do quadro) e y 0-24")
 	assert_eq(ringue.label_tempo.get_rect().end.x, 240.0, "C211 a placa do Tempo termina em x 240, a esquerda da pausa")
 	assert_true(_hud_fora(ringue, regiao), "C211 nenhum no do HUD intersecta a regiao")
 
@@ -69,10 +69,10 @@ func test_C211_folga_da_pausa_com_insets_zero() -> void:
 func test_C212_regiao_da_pausa_acompanha_so_o_inset_direito() -> void:
 	var ringue: Ringue = _ringue(_insets(24, 0, 24, 12))
 	var regiao: Rect2 = ringue.regiao_pausa()
-	assert_eq(regiao, Rect2(228, 0, 24, 24), "C212 regiao x 228-252 e y 0-24")
+	assert_eq(regiao, Rect2(388, 0, 24, 24), "C212 regiao x 388-412 e y 0-24")
 	assert_true(_hud_fora(ringue, regiao), "C212 Apostas (borda direita 140) e Tempo (172-216) fora da regiao")
 	ringue.aplicar_safe_area(_insets(24, 12, 24, 0))
-	assert_eq(ringue.regiao_pausa(), Rect2(228, 12, 24, 24), "C212 com topo 12 a regiao vai a y 12-36")
+	assert_eq(ringue.regiao_pausa(), Rect2(388, 12, 24, 24), "C212 com topo 12 a regiao vai a y 12-36")
 
 
 func test_C213_mudanca_de_safe_area_depois_do_ready_reposiciona_sem_acumular() -> void:

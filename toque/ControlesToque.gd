@@ -91,7 +91,7 @@ static func esquecer_toque_real() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = ControlesToqueConfig.LOGICO
+	size = ControlesToqueConfig.logico()
 	if not fonte_flag_debug.is_valid():
 		fonte_flag_debug = ler_flag_debug
 	if not fonte_dispositivo_toque.is_valid():

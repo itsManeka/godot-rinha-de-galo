@@ -1,17 +1,17 @@
 {
   "path": "index.html?seed=42&safe=24,0,24,12",
   "notes": "So entra na luta para conferir a fase e o safe area; sem derrota em jogo (o roteiro nao espera o fim da luta).",
-  "viewport": [640, 360],
+  "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "paisagem-menu", "moving": false },
-    { "tap": [388, 148] },
+    { "tap": [548, 238] },
     { "wait": 1500 },
     { "expect": { "fase": "selecao", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "paisagem-selecao", "moving": false },
-    { "tap": [520, 292] },
+    { "tap": [680, 382] },
     { "wait": 1500 },
     {
       "expect": {

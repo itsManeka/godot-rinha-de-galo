@@ -89,7 +89,7 @@ func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	Global.set_dados_luta(Global.resultado.GANHOU, APOSTA)
 	var vp: SubViewport = SubViewport.new()
-	vp.size = Vector2i(320, 180)
+	vp.size = Quadro.tamanho()
 	add_child_autofree(vp)
 	var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
 	vp.add_child(cena)

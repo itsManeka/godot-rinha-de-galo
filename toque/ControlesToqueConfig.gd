@@ -4,12 +4,17 @@ extends RefCounted
 ## Constantes e layout puro dos controles de toque da luta (ADR 0007 d1-d8, ADR 0008:58, ADR 0006 d6).
 ## Fonte unica: nenhum script de cena guarda numero de tamanho, posicao ou separacao dos controles.
 ## Funcoes puras (sem no, sem arvore): recebem os insets de `SafeArea` `{esq, topo, dir, base}` em px logicos
-## e devolvem `Rect2` em px logicos (quadro 320x180).
+## e devolvem `Rect2` em px logicos (quadro do projeto, `logico()`). Os controles ficam nas BORDAS do quadro, nao do
+## conteudo legado centralizado (`LayoutLegado`): o polegar fica na borda fisica.
 
 enum ModoStick { FIXO, FLUTUANTE }
 
-## Quadro logico da UI (ADR 0006).
-const LOGICO: Vector2 = Vector2(320, 180)
+## Quadro logico da UI (ADR 0006/0011): fonte unica em `Quadro` (le o `project.godot`).
+static func logico() -> Vector2:
+	return Quadro.logico()
+
+
+
 ## Fator de escala em que o quadro logico vale 1 px logico = 2 px de janela (ADR 0006).
 const FATOR_PADRAO: float = 2.0
 ## Alvo tocavel minimo em dp (ADR 0007 d3): 48 dp; em px logicos vale `48 dp / k` (ADR 0008:58).
@@ -18,7 +23,7 @@ const ALVO_DP: float = 48.0
 const ALVO: float = ALVO_DP / FATOR_PADRAO
 ## Separacao minima entre alvos: 4 px logicos = 8 dp (ADR 0007 d4).
 const SEPARACAO: float = 4.0
-## Distancia entre stick/ataque e a borda FISICA lateral da tela (quadro 320): 24 px logicos = 48 dp. Se o inset da
+## Distancia entre stick/ataque e a borda FISICA lateral da tela (quadro): 24 px logicos = 48 dp. Se o inset da
 ## safe area obriga mais, o alvo fica `SEPARACAO` (4 px) dentro da area segura (ver `x_lado_esquerdo`/`x_lado_direito`).
 ## Decisao do dono no QA no celular (2026-12-15); a ADR 0007 traz a nota. Nao e separacao entre alvos (essa e `SEPARACAO`).
 const MARGEM_BORDA_LATERAL: float = 24.0
@@ -33,8 +38,8 @@ const DESLOCAMENTO_SLOT_X: float = 12.0
 ## Anel da luta (`Ringue.tscn`, AreaRingue): centro e raio.
 const ANEL_CENTRO: Vector2 = Vector2(160, 88)
 const ANEL_RAIO: float = 80.0
-## Faixa do indicador de Home: nenhum controle passa daqui (ADR 0006 d6).
-const LIMITE_HOME_Y: float = 168.0
+## Faixa do indicador de Home no pe do quadro: nenhum controle passa de `logico().y - MARGEM_HOME_Y` (ADR 0006 d6).
+const MARGEM_HOME_Y: float = 12.0
 
 ## Stick virtual (valores iniciais, calibragem no playtest: ADR 0007 d2).
 const DEADZONE_RATIO: float = 0.2
@@ -60,13 +65,14 @@ static func area_segura(insets: Dictionary) -> Rect2:
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
 	var base: float = float(insets.get("base", 0))
-	return Rect2(esq, topo, LOGICO.x - esq - dir, LOGICO.y - topo - base)
+	var quadro: Vector2 = logico()
+	return Rect2(esq, topo, quadro.x - esq - dir, quadro.y - topo - base)
 
 
 ## Linha inferior que os controles nao ultrapassam: fim da area segura, limitado ao indicador de Home.
 static func limite_inferior(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
-	return minf(seguro.end.y, LIMITE_HOME_Y)
+	return minf(seguro.end.y, logico().y - MARGEM_HOME_Y)
 
 
 ## Borda esquerda de um alvo do lado esquerdo: 24 px da borda fisica; se o inset esquerdo obriga, `SEPARACAO` da area segura.
@@ -75,11 +81,11 @@ static func x_lado_esquerdo(insets: Dictionary) -> float:
 	return maxf(MARGEM_BORDA_LATERAL, seguro.position.x + SEPARACAO)
 
 
-## Borda esquerda de um alvo do lado direito: 24 px da borda fisica (fim em 320 - 24); se o inset direito obriga,
-## `SEPARACAO` da area segura.
+## Borda esquerda de um alvo do lado direito: 24 px da borda fisica (fim em largura do quadro - 24); se o inset direito
+## obriga, `SEPARACAO` da area segura.
 static func x_lado_direito(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
-	return minf(LOGICO.x - MARGEM_BORDA_LATERAL, seguro.end.x - SEPARACAO) - ALVO
+	return minf(logico().x - MARGEM_BORDA_LATERAL, seguro.end.x - SEPARACAO) - ALVO
 
 
 ## Botao de ataque: canto inferior direito (destro).

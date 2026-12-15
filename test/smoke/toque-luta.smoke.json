@@ -1,12 +1,12 @@
 {
   "path": "index.html?seed=42&semderrota=1&iaparada=1",
-  "viewport": [640, 360],
+  "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "toque-menu", "moving": false },
-    { "tap": [388, 148] },
+    { "tap": [548, 238] },
     { "wait": 1500 },
     {
       "expect": {
@@ -16,16 +16,16 @@
       },
       "timeout_ms": 5000
     },
-    { "tap": [520, 292] },
+    { "tap": [680, 382] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-toque-inicio", "moving": false },
     {
       "touches": [
-        { "from": [72, 288], "to": [112, 288], "at": 0, "ms": 1300 },
-        { "from": [568, 288], "at": 200, "ms": 300 },
-        { "from": [568, 288], "at": 600, "ms": 300 },
-        { "from": [568, 288], "at": 950, "ms": 300 }
+        { "from": [72, 468], "to": [112, 468], "at": 0, "ms": 1300 },
+        { "from": [888, 468], "at": 200, "ms": 300 },
+        { "from": [888, 468], "at": 600, "ms": 300 },
+        { "from": [888, 468], "at": 950, "ms": 300 }
       ]
     },
     { "wait": 600 },
@@ -37,11 +37,11 @@
       "timeout_ms": 3000
     },
     { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false },
-    { "tap": [528, 24] },
+    { "tap": [848, 24] },
     { "wait": 700 },
     { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
     { "shots": 4, "every": 400, "name": "luta-toque-pausa-aberta", "still": true },
-    { "tap": [320, 152] },
+    { "tap": [480, 242] },
     { "wait": 900 },
     { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
     { "shots": 3, "every": 400, "name": "luta-toque-pausa-retomada", "moving": true }
