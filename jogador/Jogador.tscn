@@ -1,7 +1,6 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource path="res://jogador/Jogador.gd" type="Script" id=1]
-[ext_resource path="res://assets/galos/galo_american_game.png" type="Texture2D" id=2]
 
 [sub_resource type="CapsuleShape2D" id=1]
 radius = 7.0
@@ -9,41 +8,17 @@ height = 26.0
 
 [sub_resource type="Animation" id=2]
 length = 0.4
-tracks/0/type = "value"
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"times": PackedFloat32Array( 0, 0.1, 0.2, 0.3 ),
-"transitions": PackedFloat32Array( 1, 1, 1, 1 ),
-"update": 1,
-"values": [ 0, 1, 2, 3 ]
-}
 
 [sub_resource type="Animation" id=3]
 resource_name = "ataque"
 length = 0.5
-tracks/0/type = "value"
-tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/type = "method"
+tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
-"times": PackedFloat32Array( 0, 0.1, 0.2, 0.3, 0.4 ),
-"transitions": PackedFloat32Array( 1, 1, 1, 1, 1 ),
-"update": 1,
-"values": [ 4, 5, 4, 5, 4 ]
-}
-tracks/1/type = "method"
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/keys = {
 "times": PackedFloat32Array( 0.5 ),
 "transitions": PackedFloat32Array( 1 ),
 "values": [ {
@@ -54,18 +29,6 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id=4]
 length = 0.1
-tracks/0/type = "value"
-tracks/0/path = NodePath("Sprite2D:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"times": PackedFloat32Array( 0 ),
-"transitions": PackedFloat32Array( 1 ),
-"update": 1,
-"values": [ 0 ]
-}
 
 [sub_resource type="AnimationLibrary" id=7]
 _data = {
@@ -86,12 +49,6 @@ collision_layer = 2
 collision_mask = 4
 motion_mode = 1
 script = ExtResource( 1 )
-
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource( 2 )
-vframes = 3
-hframes = 3
-frame = 4
 
 [node name="Corpo" type="CollisionShape2D" parent="."]
 rotation = 1.5708

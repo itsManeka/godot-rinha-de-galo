@@ -81,6 +81,9 @@ const step = (name, res) => {
   else console.log(`ok  ${name}`);
 };
 
+// Aquecimento: numa copia limpa (sem .godot/) o 1o import imprime ERROR: (theme/custom carrega assets/ui antes do
+// import). Um import sem checagem primeiro gera o cache; o import checado abaixo e o que vale.
+run(bin, ['--headless', '--path', '.', '--import']);
 step('import', run(bin, ['--headless', '--path', '.', '--import']));
 step('compile all .gd', run(bin, ['--headless', '--path', '.', '-s', 'res://.verify-compile.gd']));
 if (fs.existsSync(path.join(root, 'addons', 'gut'))) {

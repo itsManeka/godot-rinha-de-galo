@@ -134,6 +134,30 @@ func test_arg_save_user_em_maiuscula_e_recusado() -> void:
 	assert_null(_arg("USER://x.json"), "USER:// recusado (esquema exato)")
 
 
+func _snapshot(caminho: String) -> Dictionary:
+	var existe: bool = FileAccess.file_exists(caminho)
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(caminho) if existe else PackedByteArray()
+	return {"existe": existe, "hash": bytes.hex_encode()}
+
+
+func test_seed_de_galos_da_tela_debug_grava_so_no_temporario_antes_de_mutar() -> void:
+	var real_antes: Dictionary = _snapshot_real()
+	var gut_antes: Dictionary = _snapshot(SAVE_GUT)
+	var destino: Array[String] = []
+	TelaDebug.aplicar(TelaDebug.decide("selecao_5", true), func(cena: String) -> void: destino.append(cena))
+	assert_eq(destino.size(), 1, "a cena do alvo foi pedida uma vez")
+	assert_eq(Dados.caminho_save, TelaDebug.CAMINHO_SAVE_TEMPORARIO, "o save aponta para o temporario do debug")
+	assert_true(TelaDebug.CAMINHO_SAVE_TEMPORARIO.begins_with("user://"), "o temporario vive em user://")
+	assert_ne(TelaDebug.CAMINHO_SAVE_TEMPORARIO, SAVE_REAL, "o temporario nao e o save real")
+	assert_eq(Dados.get_galos().size(), 5, "5 galos semeados")
+	assert_true(FileAccess.file_exists(TelaDebug.CAMINHO_SAVE_TEMPORARIO), "a semeadura gravou o temporario")
+	assert_eq(_snapshot_real(), real_antes, "save real byte a byte igual (existe, mtime e conteudo)")
+	var gut_depois: Dictionary = _snapshot(SAVE_GUT)
+	assert_true(gut_depois["hash"] == gut_antes["hash"], "o save do GUT foi gravado: a troca do caminho nao veio antes")
+	DirAccess.remove_absolute(TelaDebug.CAMINHO_SAVE_TEMPORARIO)
+	Dados.caminho_save = SAVE_GUT
+
+
 func test_arg_save_em_web_ou_release_e_ignorado() -> void:
 	var args: PackedStringArray = PackedStringArray(["--save=user://x.json"])
 	assert_null(Dados.caminho_do_arg(true, true, args), "web ignora --save")

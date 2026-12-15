@@ -1,8 +1,13 @@
 extends Control
 
+const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+# Retrato do campeao da vez (f770 T11, `rei_dos_galos*.yaml`): folha de 160x160 por quadro; o quadro 0 (idle de frente)
+# recortado so na faixa da figura, para o retangulo nao cobrir o `Lutar` nem o painel do galo.
+const PASTA_RETRATOS: String = "res://assets/composicao/%s_retrato/%s_retrato.png"
+const REGIAO_RETRATO: Rect2 = Rect2(48, 0, 60, 160)
+
 @onready var painel_galo: Panel = $PainelGalo
-@onready var sprite_personagem: Sprite2D = $Personagem
-@onready var sprite_galo: Sprite2D = $Galo
+@onready var retrato_campeao: TextureRect = $Campeao
 @onready var nome: Label = $Nome
 
 var galo_inimigo : Galo = null
@@ -13,11 +18,35 @@ func _ready() -> void:
 	campeao = Global.get_campeao()
 	galo_inimigo = Global.get_galo_campeao()
 	Global.set_galo_inimigo(galo_inimigo)
-	sprite_personagem.frame = campeao
-	sprite_galo.texture = galo_inimigo.get_sprite()
 	painel_galo.preenche(galo_inimigo)
-	nome.text = Global.get_nome_campeao()
+	var nome_campeao: Variant = Global.get_nome_campeao()
+	nome.text = str(nome_campeao)
+	retrato_campeao.texture = _retrato_do_campeao(str(nome_campeao))
+	MovimentoUI.entra_tela(painel_galo)
 	GameState.publicar(PonteEstado.FASE_REI)
+	_foca_principal.call_deferred()
+
+
+# Foco inicial no `cta` (Lutar)
+func _foca_principal() -> void:
+	if is_inside_tree():
+		($Lutar as Button).grab_focus()
+
+
+# Recorte do quadro 0 de `<campeao>_retrato`; campeao sem folha (ou sem nome) fica sem retrato.
+func _retrato_do_campeao(nome_campeao: String) -> Texture2D:
+	var slug: String = nome_campeao.to_lower()
+	var caminho: String = PASTA_RETRATOS % [slug, slug]
+	if not ResourceLoader.exists(caminho):
+		return null
+	return RecorteFolha.recorte(load(caminho) as Texture2D, REGIAO_RETRATO)
 
 func _on_Lutar_button_down() -> void:
 	get_tree().change_scene_to_file("res://Ringue.tscn")
+
+# Voltar leva ao menu (D1); nao paga nem grava nada: o campeao ja avancou na Selecao, o proximo Mestre o reseta
+func destino_voltar() -> String:
+	return CENA_MENU
+
+func _on_Voltar_button_down() -> void:
+	get_tree().change_scene_to_file(destino_voltar())

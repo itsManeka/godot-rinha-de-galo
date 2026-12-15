@@ -440,6 +440,56 @@ func test_grava_e_le_recusam_barra_invertida() -> void:
 	assert_null(SaveUsuario.le(com_barra), "leitura com barra invertida = null")
 
 
+func test_C319_salvar_modo_e_canhoto_e_recarregar_devolve_os_mesmos_valores() -> void:
+	for modo: ControlesToqueConfig.ModoStick in ControlesToqueConfig.ModoStick.values():
+		for canhoto: bool in [false, true]:
+			var c: String = _caminho("opcoes_%d_%s" % [modo, canhoto])
+			assert_eq(SaveUsuario.grava_opcoes(c, modo, canhoto), OK, "C319 gravou modo %d canhoto %s" % [modo, canhoto])
+			var lidas: Dictionary = SaveUsuario.le_opcoes(c)
+			assert_eq(lidas["modo"], modo, "C319 modo %d volta igual" % modo)
+			assert_eq(lidas["canhoto"], canhoto, "C319 canhoto %s volta igual" % canhoto)
+
+
+func test_C319_opcoes_preservam_o_save_e_o_autosave_preserva_as_opcoes() -> void:
+	var c: String = _caminho("opcoes_convivem")
+	assert_eq(SaveUsuario.grava(c, _valido()), OK, "save de estado gravado")
+	assert_eq(SaveUsuario.grava_opcoes(c, ControlesToqueConfig.ModoStick.FIXO, true), OK, "opcoes gravadas")
+	assert_not_null(SaveUsuario.le(c), "o estado continua valido depois de gravar as opcoes")
+	assert_eq(SaveUsuario.VERSAO, 1, "gravar opcoes nao sobe a versao")
+	assert_eq(SaveUsuario.grava(c, _valido()), OK, "autosave do estado")
+	var lidas: Dictionary = SaveUsuario.le_opcoes(c)
+	assert_eq(lidas["modo"], ControlesToqueConfig.ModoStick.FIXO, "o autosave nao apaga o modo")
+	assert_eq(lidas["canhoto"], true, "o autosave nao apaga o canhoto")
+
+
+func test_C320_save_antigo_sem_os_campos_le_os_padroes_e_a_versao_nao_sobe() -> void:
+	var antigo: Dictionary = _valido()
+	assert_false(antigo.has("modo_stick") or antigo.has("canhoto"), "C320 fixture de save antigo sem os campos")
+	var opcoes: Dictionary = SaveUsuario.opcoes_de_dicionario(antigo)
+	assert_eq(opcoes["modo"], ControlesToqueConfig.MODO_PADRAO, "C320 sem modo = MODO_PADRAO")
+	assert_eq(opcoes["canhoto"], ControlesToqueConfig.CANHOTO_PADRAO, "C320 sem canhoto = CANHOTO_PADRAO")
+	assert_eq(SaveUsuario.VERSAO, 1, "C320 VERSAO nao subiu")
+	assert_not_null(SaveUsuario.de_dicionario(antigo), "C320 o save antigo continua valido")
+	var c: String = _caminho("opcoes_ausente")
+	assert_eq(SaveUsuario.le_opcoes(c)["modo"], ControlesToqueConfig.MODO_PADRAO, "C320 arquivo ausente = padrao")
+
+
+func test_C320_modo_fora_do_enum_e_canhoto_nao_bool_caem_no_padrao() -> void:
+	var d: Dictionary = _valido()
+	d["modo_stick"] = "TRIPLO"
+	d["canhoto"] = "sim"
+	var opcoes: Dictionary = SaveUsuario.opcoes_de_dicionario(d)
+	assert_eq(opcoes["modo"], ControlesToqueConfig.MODO_PADRAO, "C320 modo fora do enum = MODO_PADRAO")
+	assert_eq(opcoes["canhoto"], ControlesToqueConfig.CANHOTO_PADRAO, "C320 canhoto string = CANHOTO_PADRAO")
+	d["modo_stick"] = 7
+	d["canhoto"] = 1
+	opcoes = SaveUsuario.opcoes_de_dicionario(d)
+	assert_eq(opcoes["modo"], ControlesToqueConfig.MODO_PADRAO, "C320 modo numerico = MODO_PADRAO")
+	assert_eq(opcoes["canhoto"], ControlesToqueConfig.CANHOTO_PADRAO, "C320 canhoto numerico = CANHOTO_PADRAO")
+	assert_not_null(SaveUsuario.de_dicionario(d), "C320 opcao invalida nao invalida o save")
+	assert_eq(SaveUsuario.opcoes_de_dicionario(5)["modo"], ControlesToqueConfig.MODO_PADRAO, "C320 raiz que nao e dicionario = padrao")
+
+
 func test_escrita_atomica_falha_sem_crash_e_preserva_o_save_antigo() -> void:
 	# Diretorio inexistente: falha sem crash.
 	assert_ne(SaveUsuario.grava("user://pasta_que_nao_existe_t/x.json", _valido()), OK, "diretorio inexistente falha")

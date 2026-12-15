@@ -7,7 +7,7 @@ const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
 const CENA_APOSTAS := "res://menus/Apostas.tscn"
 const CENA_LOJA := "res://menus/Loja.tscn"
-const TEXTO_RINHA := "Aposte R$20.00 e lute uma rinha com um galo aleatório. Ganhe 25% das apostas se vencer e 10% se terminar em empate."
+const TEXTO_RINHA := "Aposte R$20,00 e lute uma rinha com um galo aleatório. Ganhe 25% das apostas se vencer e 10% se terminar em empate."
 
 var _dinheiro: float = 0.0
 var _racao: int = 0
@@ -41,7 +41,7 @@ func _cena(caminho: String) -> Node:
 func test_C83_texto_do_menu_iniciar_montado_e_identico_ao_original() -> void:
 	var menu: Control = _cena(CENA_MENU) as Control
 	menu.call("_on_Rinha_mouse_entered")
-	var descricao: Label = menu.get_node("Descricao") as Label
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq(descricao.text, TEXTO_RINHA, "C83: texto da Rinha montado do recurso igual ao literal original")
 
 
@@ -109,5 +109,5 @@ func test_C104_compra_de_racao_escreve_mensagem_com_especial() -> void:
 	Dados.dinheiro = 1000.0
 	var loja: Control = _cena(CENA_LOJA) as Control
 	loja.call("_on_Racao_button_down")
-	var mensagem: Label = loja.get_node("ItemList/VBoxContainer/HBoxContainer5/Mensagem") as Label
+	var mensagem: Label = loja.get_node("Mensagem") as Label
 	assert_eq(mensagem.text, "Comprou ração especial.", "C104: mensagem da compra de racao")

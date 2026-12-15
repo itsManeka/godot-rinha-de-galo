@@ -4,6 +4,8 @@ name: CI
 # um PR so de docs ficaria pendente para sempre (o check nunca e reportado); nesse caso remova o paths-ignore.
 # push em `epic/**`: o epic tem 1 PR so, no fim; sem isso o CI nao roda no branch do epic antes do PR.
 # workflow_dispatch: rodada manual (nao aceita paths-ignore).
+# scripts/guarda-release.mjs varre este arquivo inteiro, comentarios inclusive: nenhuma linha (nem comentario) pode
+# citar as flags de export de depuracao do Godot, senao o job export-web reprova.
 on:
   pull_request:
     paths-ignore:
@@ -44,6 +46,9 @@ jobs:
       - name: Oraculo (import, compile, GUT, run)
         run: node .verify.mjs ci
 
+      - name: Testes dos scripts Node
+        run: node --test scripts/*.test.mjs
+
   export-web:
     name: export-web
     runs-on: ubuntu-24.04
@@ -62,6 +67,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p export/web
+          # Aquecimento: o 1o import numa copia limpa imprime ERROR: (theme/custom carrega assets/ui antes do import);
+          # fica fora dos logs varridos. O import abaixo e o checado.
+          "$GODOT_PATH" --headless --path . --import > /dev/null 2>&1 || true
           "$GODOT_PATH" --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           "$GODOT_PATH" --headless --path . --export-release "Web" export/web/index.html 2>&1 | tee "$RUNNER_TEMP/export.log"
           # O Godot nem sempre muda o exit code em erro de export: varrer o log tambem.
@@ -90,10 +98,31 @@ jobs:
           ls -l export/web
           exit "$fail"
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # Zip do itch (sem butler na CI): valida a pasta e o zip, e a guarda confere workflow, preset e conteudo do zip.
+      - name: Zip do itch e guarda de release
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip || { echo "::error::zip nao encontrado no runner"; exit 1; }
+          command -v unzip || { echo "::error::unzip nao encontrado no runner"; exit 1; }
+          node scripts/itch-push.mjs --sem-export --so-zip
+          unzip -Z1 export/rinha-web.zip | node scripts/guarda-release.mjs --zip-stdin
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: export-web
           path: export/web/
+          retention-days: 7
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rinha-web-zip
+          path: export/rinha-web.zip
           retention-days: 7
           if-no-files-found: error
 

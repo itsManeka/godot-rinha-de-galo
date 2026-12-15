@@ -10,6 +10,10 @@ A versão final será publicada na web (itch.io) e no Android.
 
 - As setas movem o galo.
 - Espaço ataca.
+- No celular, um stick virtual à esquerda move o galo e o botão no canto inferior direito ataca. Os controles aparecem
+  só depois de um toque na tela, junto com o botão de pausa no topo. Sair da luta pela pausa perde a entrada.
+- Os menus funcionam por toque: botões no tamanho do dedo, listas roláveis arrastando e `Voltar` em todas as telas.
+- Em **Opções** (menu inicial) você escolhe o modo do stick e o modo canhoto; a escolha fica salva.
 - Empurre o adversário para fora do ringue para vencer. Se o tempo acabar, a luta termina em empate.
 
 ### Locais do jogo
@@ -44,13 +48,53 @@ Para gerar a versão web de depuração:
 godot --headless --path . --export-debug "Web" <pasta de saída>/index.html
 ```
 
+Na versão de depuração (nativa ou web), parâmetros abrem uma tela direto e ligam o contador de FPS; a versão de
+release os ignora:
+
+| Parâmetro | Nativo | Web | Efeito |
+|---|---|---|---|
+| Tela direta | `-- --tela=<alvo>` | `?tela=<alvo>` | `hud_ko` (luta já terminada por K.O.), `rei_laerte`, `rei_maneka`, `rei_viniboy`, `rei_wilk`, `selecao_<N>` ou `aviario_<N>` (N de 1 a 12 galos, num save temporário que não toca o save real) |
+| FPS | `-- --fps` | `?fps` | mostra o contador de FPS na luta |
+
 Para gerar a versão web de release:
 
 ```
 godot --headless --path . --export-release "Web" <pasta de saída>/index.html
 ```
 
-Obs.: o jogo não foi adaptado para dispositivos móveis.
+Para publicar a versão web no itch.io, veja a [wiki do build privado](wiki/itch-build-privado.md). O envio usa o
+butler (canal `html5`) e exporta o preset `Web` de release antes de zipar. Sem `--publicar` o butler só faz
+`--dry-run`:
+
+```
+node scripts/itch-push.mjs <usuario/jogo> --publicar
+```
+
+Opções: `--sem-export` (usa o export já existente em `export/web`), `--so-zip` (exporta e gera o zip, sem enviar),
+`--ajuda`. O destino também vem da variável `ITCH_DESTINO`; a chave do butler vem de `BUTLER_API_KEY` ou do
+`butler login`.
+
+Para conferir que o workflow de CI e o preset `Web` não usam flags de depuração (`--export-debug`, `--debug` ou a
+feature `debug`):
+
+```
+node scripts/guarda-release.mjs
+```
+
+Para jogar a versão de depuração no celular por um túnel temporário (a URL é pública enquanto o túnel estiver no ar;
+peça autorização antes de subir):
+
+Rode da raiz do dev-workspace (`<workspace>`); `<repo>` é o caminho deste repo relativo a ela
+(`ecossistemas/rinha-de-galo/godot-rinha-de-galo`) e `<saida>` uma pasta absoluta fora do repo:
+
+```
+godot --headless --path <repo> --export-debug "Web" <saida>/index.html
+node .claude/scripts/playtest-remoto.mjs up <repo> --autorizado --dir=<saida>
+node .claude/scripts/playtest-remoto.mjs down <repo>
+```
+
+`--dir` serve a pasta exportada como está (sem exportar de novo; precisa ter `index.html`). `down` derruba só o que o
+`up` subiu e, quando o `up` gerou a exportação (sem `--dir`), apaga a pasta temporária.
 
 ---
 Jogo desenvolvido na Godot Engine

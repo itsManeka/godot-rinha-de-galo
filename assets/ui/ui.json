@@ -1,0 +1,332 @@
+{
+ "pecas": {
+  "botao": {
+   "largura": 40,
+   "altura": 44,
+   "folga": 3,
+   "rotulo_desce": 3,
+   "rotulo_sobe": 2,
+   "margens": {
+    "esquerda": 17,
+    "direita": 17,
+    "cima": 17,
+    "baixo": 19
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "rotulo"
+  },
+  "cta": {
+   "largura": 56,
+   "altura": 64,
+   "folga": 3,
+   "rotulo_desce": 4,
+   "rotulo_sobe": 3,
+   "margens": {
+    "esquerda": 23,
+    "direita": 23,
+    "cima": 23,
+    "baixo": 27
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  },
+  "botao_hud": {
+   "largura": 40,
+   "altura": 44,
+   "folga": 3,
+   "rotulo_desce": 3,
+   "rotulo_sobe": 2,
+   "margens": {
+    "esquerda": 17,
+    "direita": 17,
+    "cima": 17,
+    "baixo": 19
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "rotulo"
+  },
+  "placa": {
+   "largura": 40,
+   "altura": 40,
+   "folga": 0,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 14,
+    "direita": 14,
+    "cima": 14,
+    "baixo": 14
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  },
+  "placa_madeira": {
+   "largura": 40,
+   "altura": 40,
+   "folga": 0,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 14,
+    "direita": 14,
+    "cima": 14,
+    "baixo": 14
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "rotulo"
+  },
+  "campo": {
+   "largura": 40,
+   "altura": 32,
+   "folga": 3,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 17,
+    "direita": 17,
+    "cima": 17,
+    "baixo": 17
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  },
+  "trilho": {
+   "largura": 16,
+   "altura": 8,
+   "folga": 0,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 6,
+    "direita": 6,
+    "cima": 3,
+    "baixo": 3
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  },
+  "cheio": {
+   "largura": 16,
+   "altura": 8,
+   "folga": 0,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 6,
+    "direita": 6,
+    "cima": 3,
+    "baixo": 3
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  },
+  "linha": {
+   "largura": 24,
+   "altura": 24,
+   "folga": 2,
+   "rotulo_desce": 0,
+   "rotulo_sobe": 0,
+   "margens": {
+    "esquerda": 12,
+    "direita": 12,
+    "cima": 12,
+    "baixo": 12
+   },
+   "estados": [
+    "normal",
+    "apertado",
+    "desligado",
+    "foco"
+   ],
+   "estilo": "placa"
+  }
+ },
+ "estilos": {
+  "titulo": {
+   "fonte": "pixel",
+   "escala": 3,
+   "cor": "#fffdf5",
+   "contorno": 2,
+   "cor_contorno": "#26100c"
+  },
+  "sobre_jogo": {
+   "fonte": "pixel",
+   "escala": 1,
+   "cor": "#fffdf5",
+   "contorno": 1,
+   "cor_contorno": "#26100c"
+  },
+  "dinheiro": {
+   "fonte": "pixel",
+   "escala": 1,
+   "cor": "#77f339",
+   "contorno": 1,
+   "cor_contorno": "#26100c"
+  },
+  "rotulo": {
+   "fonte": "pixel",
+   "escala": 1,
+   "cor": "#fffdf5",
+   "contorno": 1,
+   "cor_contorno": "#26100c",
+   "cor_desligado": "#e4e8ee"
+  },
+  "placa": {
+   "fonte": "pixel",
+   "escala": 1,
+   "cor": "#26100c"
+  },
+  "titulo_placa": {
+   "fonte": "pixel",
+   "escala": 2,
+   "cor": "#26100c"
+  },
+  "numero": {
+   "fonte": "pixel",
+   "escala": 2,
+   "cor": "#26100c"
+  },
+  "placa_sec": {
+   "fonte": "pixel",
+   "escala": 1,
+   "cor": "#5a3a2a"
+  }
+ },
+ "fontes": {
+  "pixel": {
+   "arquivo": "ArkPixel10-Latin.ttf",
+   "nativo": 10
+  }
+ },
+ "movimento": {
+  "aperta": {
+   "segura_ms": 80
+  },
+  "solta": {
+   "ms": 60,
+   "passa": 1
+  },
+  "entra_tela": {
+   "ms": 140,
+   "px": 12
+  },
+  "sai_tela": {
+   "ms": 90
+  },
+  "pop": {
+   "ms": 120,
+   "px": [
+    -4,
+    -2,
+    0
+   ]
+  }
+ },
+ "icones": {
+  "aviario": {
+   "largura": 22,
+   "altura": 22,
+   "quadros": 1
+  },
+  "loja": {
+   "largura": 22,
+   "altura": 22,
+   "quadros": 1
+  },
+  "rinha": {
+   "largura": 19,
+   "altura": 16,
+   "quadros": 1
+  },
+  "rei_dos_galos": {
+   "largura": 22,
+   "altura": 18,
+   "quadros": 1
+  },
+  "moeda": {
+   "largura": 22,
+   "altura": 22,
+   "quadros": 1
+  },
+  "forca": {
+   "largura": 22,
+   "altura": 18,
+   "quadros": 1
+  },
+  "resistencia": {
+   "largura": 20,
+   "altura": 22,
+   "quadros": 1
+  },
+  "velocidade": {
+   "largura": 15,
+   "altura": 21,
+   "quadros": 1
+  },
+  "tamanho": {
+   "largura": 16,
+   "altura": 22,
+   "quadros": 1
+  },
+  "pausa": {
+   "largura": 16,
+   "altura": 16,
+   "quadros": 1
+  },
+  "voltar": {
+   "largura": 16,
+   "altura": 16,
+   "quadros": 1
+  },
+  "fechar": {
+   "largura": 22,
+   "altura": 22,
+   "quadros": 1
+  },
+  "sobre": {
+   "largura": 14,
+   "altura": 22,
+   "quadros": 1
+  }
+ }
+}

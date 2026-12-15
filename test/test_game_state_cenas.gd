@@ -283,6 +283,41 @@ func test_C22_fora_da_web_debug_nao_publica_posicao_por_frame_e_so_publica_quand
 	assert_eq(PonteEstado.avaliacoes_js, antes, "C22: publicar em headless continua sem chamar JavaScriptBridge")
 
 
+func test_C203_cenas_de_menu_e_luta_publicam_tela_e_safe() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	_cena(CENA_MENU)
+	var menu: Dictionary = GameState.ultimo_estado
+	assert_true(menu.has("tela") and menu.has("safe"), "C203: menu publica tela e safe")
+	_ringue()
+	var luta: Dictionary = GameState.ultimo_estado
+	assert_true(luta.has("tela") and luta.has("safe"), "C203: luta publica tela e safe")
+	assert_eq(str((luta["tela"] as Dictionary).keys()), str((menu["tela"] as Dictionary).keys()), "C203: mesmas chaves")
+	var tela: Dictionary = luta["tela"] as Dictionary
+	var janela: Vector2 = Vector2(float(tela["largura"]), float(tela["altura"]))
+	var logico: Vector2 = Vector2(float(tela["logica_largura"]), float(tela["logica_altura"]))
+	assert_eq(tela["escala"], int(SafeAreaFonte.fator_escala(janela, logico)), "C203: escala coerente com a janela publicada")
+	assert_eq(tela["logica_largura"], 320, "C203: quadro logico 320 publicado na luta")
+	assert_eq(tela["logica_altura"], 180, "C203: quadro logico 180 publicado na luta")
+
+
+func test_C206_mudar_a_safe_area_republica_com_os_insets_novos() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	_cena(CENA_MENU)
+	assert_eq((GameState.ultimo_estado["safe"] as Dictionary)["esq"], 0, "C206: sem override, esq 0")
+	GameState.fonte_safe_insets = func() -> Dictionary: return {"esq": 24, "topo": 5, "dir": 7, "base": 9}
+	GameState.recalcular_safe_area()
+	var safe: Dictionary = GameState.ultimo_estado["safe"] as Dictionary
+	assert_eq(safe["esq"], 24, "C206: safe.esq republicado")
+	assert_eq(safe["topo"], 5, "C206: safe.topo republicado")
+	assert_eq(safe["dir"], 7, "C206: safe.dir republicado")
+	assert_eq(safe["base"], 9, "C206: safe.base republicado")
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
+
+
 func test_C23_menu_iniciar_do_smoke_existente_segue_verde_com_o_autoload() -> void:
 	var cena: PackedScene = load(CENA_MENU) as PackedScene
 	var menu: Control = cena.instantiate() as Control

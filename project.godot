@@ -38,6 +38,8 @@ window/size/window_width_override=640
 window/size/window_height_override=360
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
+window/handheld/orientation=0
 
 [editor]
 
@@ -58,6 +60,26 @@ ataque={
 "events": [ Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"command":false,"pressed":false,"keycode":32,"physical_keycode":0,"unicode":0,"echo":false,"script":null)
  ]
 }
+toque_esquerda={
+"deadzone": 0.5,
+"events": []
+}
+toque_direita={
+"deadzone": 0.5,
+"events": []
+}
+toque_cima={
+"deadzone": 0.5,
+"events": []
+}
+toque_baixo={
+"deadzone": 0.5,
+"events": []
+}
+toque_ataque={
+"deadzone": 0.5,
+"events": []
+}
 
 [input_devices]
 
@@ -76,4 +98,7 @@ pointing/emulate_touch_from_mouse=true
 
 [rendering]
 
+lights_and_shadows/directional_shadow/size=1024
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0

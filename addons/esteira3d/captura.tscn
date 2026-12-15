@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://esteira3d/captura.gd" id="1_captura"]
+
+[node name="Captura" type="Node"]
+script = ExtResource("1_captura")

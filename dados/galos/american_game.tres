@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/american_game/american_game.glb"
 tamanho = 0.8
 velocidade_maxima = 90
 resistencia = 25

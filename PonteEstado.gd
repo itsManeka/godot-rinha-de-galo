@@ -5,10 +5,13 @@ extends RefCounted
 # sem ler a arvore de cena. `publish` e o unico ponto com `JavaScriptBridge` do jogo e so age em web de debug; em
 # headless, desktop e release e no-op. Contrato em `.claude/dev-stacks/godot.md` (workspace).
 #
-# Campos publicados: `fase` (menu|selecao|luta|resultado|rei|loja), `dinheiro` (float), `campeao` (int, -1 sem campeao),
+# Campos publicados: `fase` (menu|selecao|luta|resultado|rei|loja|aviario), `dinheiro` (float), `campeao` (int, -1 sem campeao),
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
-# `tipo_luta` (rinha|rei|""). So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
+# `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
+# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
+# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
+# So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
 const FASE_SELECAO := "selecao"
@@ -16,6 +19,7 @@ const FASE_LUTA := "luta"
 const FASE_RESULTADO := "resultado"
 const FASE_REI := "rei"
 const FASE_LOJA := "loja"
+const FASE_AVIARIO := "aviario"
 
 const RESULTADO_GANHOU := "ganhou"
 const RESULTADO_PERDEU := "perdeu"
@@ -25,7 +29,7 @@ const RESULTADO_REI := "rei"
 const TIPO_LUTA_RINHA := "rinha"
 const TIPO_LUTA_REI := "rei"
 
-const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA]
+const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO]
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
 const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
 
@@ -44,6 +48,17 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"inimigo.y",
 	"resultado",
 	"tipo_luta",
+	"tela.largura",
+	"tela.altura",
+	"tela.logica_largura",
+	"tela.logica_altura",
+	"tela.escala",
+	"safe.esq",
+	"safe.topo",
+	"safe.dir",
+	"safe.base",
+	"fps.atual",
+	"fps.minimo",
 ]
 
 # Quantas vezes `publish` chegou ao `JavaScriptBridge.eval` (so os testes leem: prova que headless nao chama a ponte)
@@ -63,7 +78,18 @@ static func build(
 	inimigo_x: float = 0.0,
 	inimigo_y: float = 0.0,
 	resultado_luta: String = "",
-	tipo_luta_atual: String = ""
+	tipo_luta_atual: String = "",
+	tela_largura: int = 320,
+	tela_altura: int = 180,
+	logica_largura: int = 320,
+	logica_altura: int = 180,
+	escala: int = 1,
+	safe_esq: int = 0,
+	safe_topo: int = 0,
+	safe_dir: int = 0,
+	safe_base: int = 0,
+	fps_atual: int = 0,
+	fps_minimo: int = 0
 ) -> Dictionary:
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
@@ -75,6 +101,16 @@ static func build(
 		"inimigo": {"x": roundi(inimigo_x), "y": roundi(inimigo_y)},
 		"resultado": resultado_luta if RESULTADOS.has(resultado_luta) else "",
 		"tipo_luta": tipo_luta_atual if TIPOS_LUTA.has(tipo_luta_atual) else "",
+		"tela":
+		{
+			"largura": tela_largura,
+			"altura": tela_altura,
+			"logica_largura": logica_largura,
+			"logica_altura": logica_altura,
+			"escala": escala,
+		},
+		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},
+		"fps": {"atual": fps_atual, "minimo": fps_minimo},
 	}
 
 

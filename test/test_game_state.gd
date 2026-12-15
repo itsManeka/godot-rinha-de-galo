@@ -20,6 +20,92 @@ func _completo() -> Dictionary:
 	return PonteEstado.build("luta", 160.0, 0, "Wendel", "Rhode Island Red", 10.6, 10.4, 2, 20.5, 30.4, "ganhou", "rei")
 
 
+func _com_tela(fase: String, largura: int, altura: int, escala: int) -> Dictionary:
+	return PonteEstado.build(
+		fase, 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", largura, altura, 320, 180, escala, 24, 6, 12, 3
+	)
+
+
+func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
+	var estado: Dictionary = _com_tela("luta", 640, 360, 2)
+	var tela: Dictionary = estado["tela"] as Dictionary
+	var safe: Dictionary = estado["safe"] as Dictionary
+	assert_eq(tela["largura"], 640, "C200: tela.largura")
+	assert_eq(tela["altura"], 360, "C200: tela.altura")
+	assert_eq(tela["logica_largura"], 320, "C200: tela.logica_largura")
+	assert_eq(tela["logica_altura"], 180, "C200: tela.logica_altura")
+	assert_eq(tela["escala"], 2, "C200: tela.escala")
+	assert_eq(safe["esq"], 24, "C200: safe.esq")
+	assert_eq(safe["topo"], 6, "C200: safe.topo")
+	assert_eq(safe["dir"], 12, "C200: safe.dir")
+	assert_eq(safe["base"], 3, "C200: safe.base")
+
+
+func test_C201_chaves_publicadas_tem_as_novas_e_build_publica_o_mesmo_conjunto() -> void:
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps")
+	var publicadas: Array[String] = _chaves_planas(_com_tela("luta", 640, 360, 2))
+	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
+	publicadas.sort()
+	esperadas.sort()
+	assert_eq(publicadas.size(), esperadas.size(), "C201: mesmo numero de chaves")
+	assert_eq(str(publicadas), str(esperadas), "C201: mesmo conjunto de chaves")
+
+
+func test_C202_chave_publicada_aceita_cada_chave_nova_e_recusa_parecida() -> void:
+	for chave: String in [
+		"tela.largura",
+		"tela.altura",
+		"tela.logica_largura",
+		"tela.logica_altura",
+		"tela.escala",
+		"safe.esq",
+		"safe.topo",
+		"safe.dir",
+		"safe.base"
+	]:
+		assert_true(PonteEstado.chave_publicada(chave), "C202: aceita %s" % chave)
+	assert_false(PonteEstado.chave_publicada("tela.escalas"), "C202: recusa tela.escalas")
+	assert_false(PonteEstado.chave_publicada("safe.esquerda"), "C202: recusa safe.esquerda")
+	assert_false(PonteEstado.chave_publicada("tela"), "C202: recusa o grupo sem folha")
+
+
+func test_C203_menu_e_luta_carregam_as_mesmas_chaves_de_tela_e_safe() -> void:
+	var menu: Dictionary = _com_tela("menu", 640, 360, 2)
+	var luta: Dictionary = _com_tela("luta", 640, 360, 2)
+	assert_eq(str(menu["tela"]), str(luta["tela"]), "C203: tela igual no menu e na luta")
+	assert_eq(str(menu["safe"]), str(luta["safe"]), "C203: safe igual no menu e na luta")
+	assert_eq(menu["tela"]["largura"], 640, "C203: menu publica tela.largura")
+	assert_eq(luta["safe"]["esq"], 24, "C203: luta publica safe.esq")
+	assert_eq(luta["safe"]["base"], 3, "C203: luta publica safe.base")
+	assert_eq(menu["safe"]["base"], 3, "C203: menu publica safe.base")
+	assert_eq(menu["tela"]["escala"], 2, "C203: menu publica tela.escala")
+
+
+func test_C204_build_antigo_publica_padroes_de_tela_e_safe() -> void:
+	var estado: Dictionary = PonteEstado.build("menu")
+	var tela: Dictionary = estado["tela"] as Dictionary
+	assert_eq(tela["largura"], 320, "C204: tela.largura padrao")
+	assert_eq(tela["altura"], 180, "C204: tela.altura padrao")
+	assert_eq(tela["logica_largura"], 320, "C204: tela.logica_largura padrao")
+	assert_eq(tela["logica_altura"], 180, "C204: tela.logica_altura padrao")
+	assert_eq(tela["escala"], 1, "C204: tela.escala padrao")
+	for lado: String in ["esq", "topo", "dir", "base"]:
+		assert_eq((estado["safe"] as Dictionary)[lado], 0, "C204: safe.%s padrao 0" % lado)
+
+
+func test_C205_escala_vem_do_parametro_2_em_paisagem_e_1_em_pe() -> void:
+	assert_eq(_com_tela("luta", 640, 360, 2)["tela"]["escala"], 2, "C205: 640x360 escala 2")
+	assert_eq(_com_tela("luta", 360, 640, 1)["tela"]["escala"], 1, "C205: 360x640 escala 1")
+	assert_eq(_com_tela("luta", 360, 640, 1)["tela"]["altura"], 640, "C205: altura em pe")
+
+
+func test_C207_valores_novos_sao_so_inteiros() -> void:
+	var estado: Dictionary = _com_tela("luta", 640, 360, 2)
+	for grupo: String in ["tela", "safe"]:
+		for chave: String in (estado[grupo] as Dictionary).keys():
+			assert_eq(typeof((estado[grupo] as Dictionary)[chave]), TYPE_INT, "C207: %s.%s e int" % [grupo, chave])
+
+
 func test_C1_build_publica_cada_chave_de_chaves_publicadas_e_nenhuma_orfa() -> void:
 	var publicadas: Array[String] = _chaves_planas(_completo())
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
@@ -158,6 +244,19 @@ func test_C134_fase_loja_e_valida_e_fase_parecida_continua_vazia() -> void:
 	assert_eq(PonteEstado.build("")["fase"], "", "C134: fase vazia continua vazia")
 
 
+func test_C294_fases_sao_as_7_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
+	assert_eq(PonteEstado.FASES.size(), 7, "C294: 7 fases do jogo, sem prova")
+	assert_eq(
+		str(PonteEstado.FASES),
+		str(["menu", "selecao", "luta", "resultado", "rei", "loja", "aviario"]),
+		"C294: FASES = as fases do jogo"
+	)
+	assert_eq(PonteEstado.build("prova")["fase"], "", "C294: prova nao e mais fase valida (vira vazio)")
+	for fase_jogo: String in PonteEstado.FASES:
+		assert_eq(PonteEstado.build(fase_jogo)["fase"], fase_jogo, "C294: fase %s publicada" % fase_jogo)
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C294: CHAVES_PUBLICADAS inalterada")
+
+
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	# (a) os 4 resultados validos passam
 	for valido: String in ["ganhou", "perdeu", "empate", "rei"]:
@@ -171,3 +270,62 @@ func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
 	assert_eq(ruim["fase"], "", "C8: fase invalida nao e emitida")
 	assert_eq(ruim["resultado"], "", "C8: resultado invalido nao e emitido")
 	assert_eq(ruim["tipo_luta"], "", "C8: tipo_luta invalido nao e emitido")
+
+
+# Instancia do autoload `GameState` (script novo na arvore: o autoload real nao e tocado), na fase `menu`
+func _novo_game_state() -> Node:
+	var estado_jogo: Node = (load("res://GameState.gd") as GDScript).new() as Node
+	add_child_autofree(estado_jogo)
+	estado_jogo.publicar(PonteEstado.FASE_MENU)
+	return estado_jogo
+
+
+func _quadros(estado_jogo: Node, quantidade: int) -> void:
+	for i: int in quantidade:
+		estado_jogo._process(1.0 / 60.0)
+
+
+func _fps_publicado(estado_jogo: Node) -> Dictionary:
+	return (estado_jogo.ultimo_estado as Dictionary)["fps"] as Dictionary
+
+
+func test_C219_medicao_desligada_publica_fps_zero_e_nao_republica() -> void:
+	var estado_jogo: Node = _novo_game_state()
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C219: fps.atual 0 com a medicao desligada")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 0, "C219: fps.minimo 0 com a medicao desligada")
+	estado_jogo.ultimo_estado = {"marca": 1}
+	_quadros(estado_jogo, 120)
+	assert_true(estado_jogo.ultimo_estado.has("marca"), "C219: sem republish por tempo com a medicao desligada")
+
+
+func test_C220_medicao_ligada_republica_1x_por_segundo_e_desligar_volta_a_zero() -> void:
+	var estado_jogo: Node = _novo_game_state()
+	estado_jogo.medir_fps(true)
+	_quadros(estado_jogo, 59)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C220: antes de 1 s nao republica")
+	_quadros(estado_jogo, 1)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 60, "C220: a janela de 1 s republica fps.atual 60")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 60, "C220: fps.minimo 60 na 1a janela")
+	estado_jogo.medir_fps(false)
+	assert_eq(_fps_publicado(estado_jogo)["atual"], 0, "C220: medir_fps(false) volta a fps.atual 0")
+	assert_eq(_fps_publicado(estado_jogo)["minimo"], 0, "C220: medir_fps(false) volta a fps.minimo 0")
+
+
+func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 23, "C221: 23 chaves publicadas")
+	assert_true(PonteEstado.chave_publicada("fps.atual"), "C221: aceita fps.atual")
+	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
+	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")
+	var com_fps: Dictionary = PonteEstado.build(
+		"menu", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 320, 180, 320, 180, 1, 0, 0, 0, 0, 58, 31
+	)
+	var publicadas: Array[String] = _chaves_planas(com_fps)
+	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
+	publicadas.sort()
+	esperadas.sort()
+	assert_eq(str(publicadas), str(esperadas), "C221: build publica exatamente CHAVES_PUBLICADAS")
+	assert_eq((com_fps["fps"] as Dictionary)["atual"], 58, "C221: fps.atual recebido")
+	assert_eq((com_fps["fps"] as Dictionary)["minimo"], 31, "C221: fps.minimo recebido")
+	var antigo: Dictionary = PonteEstado.build("menu")
+	assert_eq((antigo["fps"] as Dictionary)["atual"], 0, "C221: build sem os parametros novos publica fps.atual 0")
+	assert_eq((antigo["fps"] as Dictionary)["minimo"], 0, "C221: build sem os parametros novos publica fps.minimo 0")

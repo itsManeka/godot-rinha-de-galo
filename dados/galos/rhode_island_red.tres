@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/rhode_island_red/rhode_island_red.glb"
 tamanho = 0.8
 forca = 90
 raca = "Rhode Island Red"

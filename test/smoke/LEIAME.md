@@ -7,29 +7,71 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 
 | Roteiro | Fluxo |
 |---|---|
-| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x5, seta) -> resultado |
+| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
+| `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 110 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
-| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> compra de `Ração Especial` (R$ 100) -> `dinheiro` 60 |
+| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
+| `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
+| `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
+| `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
+| `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
+| `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
 
-Convencoes: viewport `[640, 360]` (clique = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
+Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
+nao tocam: o save do `?tela=` e um temporario (`TelaDebug`). Validacao estatica: `test_smoke_roteiros.gd` (C383).
+
+Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
+`click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
+Alvo do `tap` = centro do no no layout das `.tscn` (x2; o GUT `test_smoke_roteiros.gd` C379 mede cada um na cena):
+Aviario (116, 148), Loja (252, 148), Rinha (388, 148), Mestre (524, 148), `Batalhar` (520, 292), `Lutar` (536, 292),
+`Voltar` (104, 292), `Ração Especial` (444, 216; a lista cabe sem rolar). Pausa: `toque-luta` toca a pausa (528, 24) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (320, 152). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
+
+Convencoes: viewport `[640, 360]` (toque = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
-Rajada de golpes da Rinha (`Space` x5): cada golpe e `down` (150 ms), `up`, `wait` 380 ms e um `expect` de
-`jogador.ataques` com `gte` = numero do golpe. A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
+Flag de debug `semderrota` (`?semderrota=1` no web debug, `-- --semderrota` no nativo debug; valor vazio vale;
+release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do
+adversario ainda da `ganhou` e o tempo ainda da `empate`. Decisor: `Ringue.sem_derrota_por_flag`. A camera nao segue o
+galo: com a flag, o jogador que sai do ringue pode sumir da tela. Serve para roteiro de gesto longo ficar determinista
+(ex.: `index.html?seed=42&semderrota=1`); roteiro que prova a derrota nao a usa. Os roteiros sem o parametro levam `notes`
+com a palavra "derrota" (o aviso do `final` de roteiro sem `semderrota` checa `name`/`notes`): os que nao lutam dizem "nao ha
+derrota possivel"; os que entram na luta sem esperar o fim dizem "sem derrota em jogo"; `tela-hud-ko` diz "prova a derrota".
+`toque-luta` e `rinha` usam `?seed=42&semderrota=1`: a luta longa sob CPU disputada perdia por saida do
+jogador do ringue antes do `expect` (toque-luta 6/10 na linha de base); `loja`, `rei-dos-galos`, `aviario` e os de
+tela nao a usam. O `rinha` chega a `resultado` pelo empate (60 s + 1,5 s), dentro do `wait` 65000.
+
+Flag de debug `iaparada` (`?iaparada=1` no web debug, `-- --iaparada` no nativo debug; valor vazio vale; release
+ignora): o adversario nao inicia nada (nao anda nem perambula, nao ataca); recuo ao receber golpe, colisao, dano, K.O. do
+adversario e fim de luta seguem iguais. Decisor: `Inimigo.ia_parada_por_flag`. `toque-luta` e `rinha` usam
+`?seed=42&semderrota=1&iaparada=1`: a medicao de 10 rodadas mostrou que so `semderrota` deixava 6/10 e 8/10 (jogador empurrado
+para tras, golpe perdido), sem nenhuma derrota. Os demais roteiros nao a usam.
+
+Rajada de golpes da Rinha (`Space` x6): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
+(2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
+`expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
 galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `expect` confirma o golpe pela ponte, sem
-`wait` fixo de 400 ms.
+`wait` fixo de 400 ms. O 7o golpe foi removido com 20/20 da variante de 6 golpes sob
+`semderrota=1&iaparada=1` (adversario parado; com a IA ativa a causa A5 nao foi medida de novo).
 
 ## Prints que se espera diferir (`game-bot --ref`)
 
 A luta e o resultado dependem de sorteio (galo adversario, IA, apostas): o `pairs[].same` desses prints nao e exigido.
-Os prints de menu, selecao e tela do campeao do Rei sao deterministicos e devem dar `same == true`.
+Os prints de menu, selecao e tela do campeao do Rei sao deterministicos, mas tambem diferem da ref do E1 (`4754c25`)
+desde os menus tocaveis (f684) e a composicao da esteira (f760/f770): layout, icones, botoes, acentos e o numero com
+virgula decimal (`Formato.gd`, f770: `160,00` no lugar de `160.00`). Contra essa ref, compare-os pelo print lado a lado,
+nao pelo `same`; `same == true` so vale contra uma ref posterior a f770.
 
 - `luta-rinha-inicio`
 - `luta-rinha-seta`
 - `resultado-rinha`
 - `luta-rei-inicio`
+- `luta-hud-ko` (roteiro `tela-hud-ko`)
+- `luta-toque-inicio`, `luta-toque-arraste`, `luta-toque-pausa-aberta` e `luta-toque-pausa-retomada` (roteiro `toque-luta`)
+- `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
+  `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)
 
 No `game-smoke` (web, `?seed=42`) os mesmos prints de luta tambem nao se repetem entre rodadas: a posicao dos galos
 no instante do print depende do timing do navegador (o inimigo perambula desde o inicio da luta). Compare a luta pelo

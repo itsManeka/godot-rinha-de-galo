@@ -22,8 +22,8 @@ func adiciona_aposta_adv(valor: float) -> void:
 	atualiza_texto_aposta()
 
 func atualiza_texto_aposta() -> void:
-	label_aposta_galo.text = ("%.2f" % aposta_galo)
-	label_aposta_adv.text = ("%.2f" % aposta_adv)
+	label_aposta_galo.text = Formato.dinheiro(aposta_galo)
+	label_aposta_adv.text = Formato.dinheiro(aposta_adv)
 
 func get_total_aposta() -> float:
 	return aposta_galo + aposta_adv

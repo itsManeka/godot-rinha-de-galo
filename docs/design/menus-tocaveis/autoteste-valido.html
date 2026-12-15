@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autoteste do verificador: caso valido e conferencia da fonte</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<h1>Autoteste: caso valido e fonte alterebro</h1>
+<p class="leg">O verificador tem de passar: dois alvos 24x24 com folga 4, dentro da area segura. A linha de texto do jogo usa a alterebro (glifos de pixel); a anotacao em system-ui serve de contraste. Estados do botao: normal, pressionado, foco e desativado.</p>
+<div class="q">
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <div class="e btn alvo" data-nome="valido-a" style="--x:32;--y:8;--w:24;--h:24">A</div>
+  <div class="e btn alvo" data-nome="valido-b" style="--x:60;--y:8;--w:24;--h:24">B</div>
+  <div class="e alvo" data-nome="icone-menor" style="--x:88;--y:8;--w:24;--h:24"><div class="desenho" style="--dw:18;--dh:19">?</div></div>
+  <div class="j" style="--x:32;--y:40;--fs:20">Rinha de Galo 0123456789 Voltar Batalhar</div>
+  <div class="j" style="--x:32;--y:58;--fs:12">texto minimo 12: Usar ração, Início, Resistência</div>
+  <div class="t" style="--x:32;--y:76">system-ui (anotacao): Rinha de Galo 0123456789</div>
+
+  <div class="e btn" style="--x:32;--y:88;--w:56;--h:24">normal</div>
+  <div class="e btn pressionado" style="--x:96;--y:88;--w:56;--h:24">pressionado</div>
+  <div class="e btn foco" style="--x:160;--y:88;--w:56;--h:24">foco</div>
+  <div class="e btn desativado" style="--x:224;--y:88;--w:56;--h:24">desativado</div>
+
+  <div class="e grid-galos" style="--x:32;--y:114;--w:64;--h:54"><div class="col"><div class="galo-panel sel"><div class="spr"></div><div class="nome">galo</div></div></div></div>
+  <div class="e atual" style="--x:265;--y:149;--w:37;--h:19"></div>
+  <div class="t" style="--x:210;--y:150">.atual = posicao de hoje</div>
+</div>
+</body>
+</html>

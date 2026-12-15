@@ -3,6 +3,8 @@ extends Resource
 class_name Galo
 
 @export var sprite: Texture2D
+## Caminho (res://) do .glb do modelo 3D da raca; o .materiais.json fica ao lado, com o mesmo nome base.
+@export var modelo: String = ""
 @export var tamanho: float = 1.0
 @export var velocidade_maxima: int = 80
 @export var forca: int = 100

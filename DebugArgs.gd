@@ -23,6 +23,27 @@ static func find(args: PackedStringArray, nome: String) -> Variant:
 	return null
 
 
+## Decisor puro de um parametro de debug generico (`tela`, `fps`): release devolve null mesmo com o argumento presente;
+## web debug usa o valor da query (`query_web`, String ou null); nativo debug le os args de usuario via `find`.
+static func param_de(is_web: bool, is_debug: bool, args: PackedStringArray, query_web: Variant, nome: String) -> Variant:
+	if not is_debug or not nome.is_valid_identifier():
+		return null
+	if is_web:
+		return query_web if query_web is String else null
+	return find(args, nome)
+
+
+## Leitura do ambiente (unica com `JavaScriptBridge`; molde de `SeedSource.read_raw`): `?nome=` no web debug,
+## `-- --nome=valor` no nativo debug, null no release. `nome` so aceita identificador (entra no `eval`).
+static func param(nome: String) -> Variant:
+	if not OS.is_debug_build() or not nome.is_valid_identifier():
+		return null
+	var query: Variant = null
+	if OS.has_feature("web"):
+		query = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('%s')" % nome, true)
+	return param_de(OS.has_feature("web"), OS.is_debug_build(), OS.get_cmdline_user_args(), query, nome)
+
+
 ## Decisor da origem: web ou release nao leem args de usuario (null); nativo debug le via `find`.
 static func fonte(is_web: bool, is_debug: bool, args: PackedStringArray, nome: String) -> Variant:
 	if is_web or not is_debug:

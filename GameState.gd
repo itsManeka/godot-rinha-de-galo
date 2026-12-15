@@ -5,12 +5,58 @@ extends Node
 # `PonteEstado.gd`. Cada cena chama `publicar(fase)` uma vez no fim do `_ready`; a luta ainda republica a posicao
 # (`atualizar_posicoes`), e so o `Ringue` chama isso quando `PonteEstado.deve_publicar` (custo zero fora da web debug).
 
+signal safe_area_mudou(insets: Dictionary)
+
 var fase: String = ""
 var raca_selecionada: String = ""
 var ultimo_estado: Dictionary = {}
 var ringue: Ringue = null
+# Insets logicos `{esq, topo, dir, base}` (int) da safe area (ADR 0006); 0 em desktop/headless sem override.
+var safe_insets: Dictionary = SafeArea.zerados()
+# Fonte dos insets; vazia = `SafeAreaFonte.insets_atuais` (os testes injetam um `Callable` sem argumentos)
+var fonte_safe_insets: Callable = Callable()
 
 var _chave_luta: Array[int] = []
+# Medicao de FPS: desligada por padrao (a ponte publica `fps = 0` e nao republica por tempo)
+var _medindo_fps: bool = false
+var _fps_medidor: FpsMedidor = FpsMedidor.new()
+
+
+func _ready() -> void:
+	set_process(false)
+	recalcular_safe_area()
+	get_tree().root.size_changed.connect(recalcular_safe_area)
+
+
+# Mede os quadros por segundo e republica 1x por janela de 1 s; so o `_process` quando ligada
+func _process(delta: float) -> void:
+	if not _medindo_fps:
+		return
+	if _fps_medidor.registrar(delta) and fase != "":
+		_publicar_atual()
+
+
+# Liga/desliga a medicao de FPS. Reinicia o medidor; desligada, a ponte volta a publicar `fps = 0`.
+func medir_fps(ligar: bool) -> void:
+	_medindo_fps = ligar
+	_fps_medidor.reiniciar()
+	set_process(ligar)
+	if fase != "":
+		_publicar_atual()
+
+
+# Relê a fonte, guarda os insets novos e avisa os consumidores com o valor novo
+func recalcular_safe_area() -> void:
+	var novos: Dictionary = SafeArea.zerados()
+	if fonte_safe_insets.is_valid():
+		novos = fonte_safe_insets.call()
+	else:
+		novos = SafeAreaFonte.insets_atuais()
+	safe_insets = novos
+	safe_area_mudou.emit(safe_insets)
+	# Republica (janela redimensionada ou safe area nova); antes da 1a fase nao ha o que publicar
+	if fase != "":
+		_publicar_atual()
 
 
 # Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).
@@ -82,6 +128,10 @@ func montar() -> Dictionary:
 	if fase == PonteEstado.FASE_RESULTADO:
 		resultado_atual = _resultado_texto()
 
+	var janela: Vector2i = SafeAreaFonte.tamanho_janela()
+	var logico: Vector2i = SafeAreaFonte.tamanho_logico()
+	var escala: int = int(SafeAreaFonte.fator_escala(Vector2(janela), Vector2(logico)))
+
 	return PonteEstado.build(
 		fase,
 		Dados.get_dinheiro(),
@@ -94,7 +144,18 @@ func montar() -> Dictionary:
 		inimigo_x,
 		inimigo_y,
 		resultado_atual,
-		tipo
+		tipo,
+		janela.x,
+		janela.y,
+		logico.x,
+		logico.y,
+		escala,
+		int(safe_insets.get("esq", 0)),
+		int(safe_insets.get("topo", 0)),
+		int(safe_insets.get("dir", 0)),
+		int(safe_insets.get("base", 0)),
+		_fps_medidor.atual if _medindo_fps else 0,
+		_fps_medidor.minimo if _medindo_fps else 0
 	)
 
 

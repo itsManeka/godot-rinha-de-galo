@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
+modelo = "res://assets/modelos/indio_gigante/indio_gigante.glb"
 tamanho = 1.3
 velocidade_maxima = 70
 forca = 120

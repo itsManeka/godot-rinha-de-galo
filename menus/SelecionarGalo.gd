@@ -13,7 +13,7 @@ func _ready() -> void:
 		label_dinheiro.visible = false
 		dinheiro.visible = false
 
-	dinheiro.text = ("%.2f" % Dados.get_dinheiro())
+	dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
 	grid_galos.preenche(Dados.get_galos())
 
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
@@ -21,6 +21,18 @@ func _ready() -> void:
 			botao_batalhar.disabled = true
 
 	GameState.publicar(PonteEstado.FASE_SELECAO)
+	_foca_principal.call_deferred()
+
+
+# Foco inicial no `cta` (Batalhar); desligado por saldo, cai no Voltar
+func _foca_principal() -> void:
+	if not is_inside_tree():
+		return
+	var alvo: Button = $Voltar as Button
+	if not botao_batalhar.disabled:
+		alvo = botao_batalhar
+	alvo.grab_focus()
+
 
 func _on_GridGalos_selecionou(galo: Galo) -> void:
 	galo_selecionado = galo

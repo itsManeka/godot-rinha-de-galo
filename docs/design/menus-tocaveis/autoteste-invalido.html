@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Autoteste do verificador: caso invalido</title>
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<h1>Autoteste: caso invalido</h1>
+<p class="leg">O verificador tem de reprovar: alvo 23x24 (largura curta) e dois alvos 24x24 com folga 3.</p>
+<div class="q">
+  <div class="e insegura" style="--x:0;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:296;--y:0;--w:24;--h:180"></div>
+  <div class="e insegura" style="--x:24;--y:168;--w:272;--h:12"></div>
+  <div class="e seg" style="--x:24;--y:0;--w:272;--h:168"></div>
+
+  <div class="e btn alvo" data-nome="curto-23x24" style="--x:40;--y:10;--w:23;--h:24">23</div>
+  <div class="e btn alvo" data-nome="folga3-a" style="--x:40;--y:60;--w:24;--h:24">A</div>
+  <div class="e btn alvo" data-nome="folga3-b" style="--x:67;--y:60;--w:24;--h:24">B</div>
+  <div class="t" style="--x:100;--y:16">alvo 23x24: reprova</div>
+  <div class="t" style="--x:100;--y:66">folga 3 entre A e B: reprova</div>
+</div>
+</body>
+</html>

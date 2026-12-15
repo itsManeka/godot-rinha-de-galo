@@ -1,25 +1,97 @@
 extends GutTest
 
-# Validacao estatica dos roteiros de smoke (test/smoke/*.smoke.json): seed no path, chaves da ponte `PonteEstado`,
-# operadores do runner, coordenadas dos cliques, ordem dos `expect` e orcamento de tempo da luta (empate de 60 s).
-# Nao sobe export nem navegador; a rodada real e do game-smoke/game-bot.
+# Validacao estatica dos roteiros de smoke (test/smoke/*.smoke.json): seed no path, chaves e fases da ponte
+# `PonteEstado`, operadores do runner, coordenadas dos toques (`tap`; menu nunca usa `click`), ordem dos `expect` e
+# orcamento de tempo da luta (empate de 60 s). Nao sobe export nem navegador; a rodada real e do game-smoke/game-bot.
 
 const PASTA: String = "res://test/smoke/"
-const ROTEIROS: Array[String] = ["rinha", "rei-dos-galos"]
+const ROTEIROS: Array[String] = ["rinha", "rei-dos-galos", "toque-luta", "loja", "aviario"]
 const OPERADORES: Array[String] = ["eq", "ne", "gt", "gte", "lt", "lte"]
 const ACOES_RUNNER: Array[String] = [
 	"down", "up", "press", "click", "tap", "hold", "drag", "touches", "wait", "shots", "expect", "reload", "blur", "hidden"
 ]
 
-# Centro logico (320x180) dos `.tscn` x2 (viewport 640x360)
-const CLIQUE_RINHA: Array[float] = [360.0, 162.0]
-const CLIQUE_MESTRE: Array[float] = [508.0, 162.0]
-const CLIQUE_BATALHAR: Array[float] = [558.0, 316.0]
-const CLIQUE_LUTAR: Array[float] = [566.0, 316.0]
+# Centro logico (320x180) do no alvo na composicao da f770, x2 (viewport 640x360); o C379 mede cada um em
+# `get_global_rect()` da cena. MenuIniciar: botoes de modo 64x64 em x 26/94/162/230, y 42 (centro y 74);
+# SelecionarGalo/Aviario/ReiDosGalos `Voltar` (24,124 56x44, centro 52,146); SelecionarGalo `Batalhar` (224,124 72x44,
+# centro 260,146); ReiDosGalos `Lutar` (240,124 56x44, centro 268,146). `Racao` da Loja: 3a linha da lista, centro
+# medido (226,108) depois da animacao de entrada (f770 T9.corr1: barra escondida, itens 124 px), visivel sem rolar.
+const TAP_AVIARIO: Array[float] = [116.0, 148.0]
+const TAP_LOJA: Array[float] = [252.0, 148.0]
+const TAP_RINHA: Array[float] = [388.0, 148.0]
+const TAP_MESTRE: Array[float] = [524.0, 148.0]
+const TAP_BATALHAR: Array[float] = [520.0, 292.0]
+const TAP_LUTAR: Array[float] = [536.0, 292.0]
+const TAP_RACAO: Array[float] = [452.0, 216.0]
+const TAP_VOLTAR: Array[float] = [104.0, 292.0]
+# Pausa da luta: centro de regiao_pausa() (252,0 24x24 -> 264,12) e Retomar do overlay (320, 152)
+const TAP_PAUSA: Array[float] = [528.0, 24.0]
+const TAP_RETOMAR: Array[float] = [320.0, 152.0]
+
+const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
+const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
+const CENA_LOJA: String = "res://menus/Loja.tscn"
+const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
+const ESCALA_ROTEIRO: float = 2.0
+# Tolerancia do centro medido x o tap, em px do viewport do roteiro (640x360)
+const TOLERANCIA_TAP: float = 1.0
+
+# Roteiros de entrada direta (`?tela=<alvo>`): roteiro -> [alvo de TelaDebug, fase da ponte]
+const ROTEIROS_TELA_DIRETA: Dictionary = {
+	"tela-hud-ko": ["hud_ko", "luta"],
+	"tela-rei-laerte": ["rei_laerte", "rei"],
+	"tela-rei-maneka": ["rei_maneka", "rei"],
+	"tela-rei-viniboy": ["rei_viniboy", "rei"],
+	"tela-rei-wilk": ["rei_wilk", "rei"],
+	"tela-selecao-galos": ["selecao_3", "selecao"],
+	"tela-aviario-galos": ["aviario_3", "aviario"],
+}
+
+var _tipo_luta: Variant = null
+var _campeao: int = -1
+var _galo_inimigo: Galo = null
+var _galo_selecionado: Galo = null
+var _dinheiro: float = 0.0
 
 # 60 s do empate + 1,5 s do TimerTerminou
 const ESPERA_EMPATE_MS: int = 65000
 const TIMEOUT_EMPATE_MS: int = 70000
+
+
+func before_each() -> void:
+	_tipo_luta = Global.tipo_luta_iniciado
+	_campeao = Global.campeao
+	_galo_inimigo = Global.galo_inimigo
+	_galo_selecionado = Global.galo_selecionado
+	_dinheiro = Dados.dinheiro
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.reseta_campeao()
+
+
+func after_each() -> void:
+	Global.tipo_luta_iniciado = _tipo_luta
+	Global.campeao = _campeao
+	Global.galo_inimigo = _galo_inimigo
+	Global.galo_selecionado = _galo_selecionado
+	Dados.dinheiro = _dinheiro
+
+
+# Retangulo do no alvo no viewport do roteiro (coordenadas da cena x2, sem o deslocamento da animacao de entrada)
+func _rect_do_no(caminho: String, no_caminho: String, modo_rei: bool = false) -> Rect2:
+	if modo_rei:
+		Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+		Global.proximo_campeao()
+	var cena: PackedScene = load(caminho) as PackedScene
+	var raiz: Control = cena.instantiate() as Control
+	add_child_autofree(raiz)
+	# Mesma espera do roteiro entre o toque e o `expect` (1500 ms): animacoes de entrada ja assentaram
+	await wait_seconds(1.5)
+	var no: Control = raiz.get_node_or_null(no_caminho) as Control
+	if no == null:
+		return Rect2()
+	var global: Rect2 = no.get_global_rect()
+	return Rect2((global.position - raiz.global_position) * ESCALA_ROTEIRO, global.size * ESCALA_ROTEIRO)
 
 
 func _carregar(nome: String) -> Dictionary:
@@ -75,14 +147,14 @@ func _indice_expect_fase(nome: String, fase: String) -> int:
 	return -1
 
 
-# Indice do 1o `click` nas coordenadas dadas; -1 se nao houver
-func _indice_click(nome: String, alvo: Array[float]) -> int:
+# Indice do 1o `tap` nas coordenadas dadas; -1 se nao houver
+func _indice_tap(nome: String, alvo: Array[float]) -> int:
 	var passos: Array = _passos(nome)
 	for i in passos.size():
 		var passo: Dictionary = passos[i]
-		if not passo.has("click"):
+		if not passo.has("tap"):
 			continue
-		var ponto: Array = passo["click"]
+		var ponto: Array = passo["tap"]
 		if ponto.size() == 2 and float(ponto[0]) == alvo[0] and float(ponto[1]) == alvo[1]:
 			return i
 	return -1
@@ -113,6 +185,32 @@ func _problemas_expect(exigencia: Dictionary) -> Array[String]:
 			for operador: Variant in comparacao.keys():
 				if not OPERADORES.has(str(operador)):
 					ruins.append("%s: operador invalido %s" % [str(chave), str(operador)])
+	return ruins
+
+
+# Problemas da `fase` de um `expect`: so vale fase de `PonteEstado.FASES` (comparacao `eq` ou valor literal)
+func _problemas_fase(exigencia: Dictionary) -> Array[String]:
+	var ruins: Array[String] = []
+	if not exigencia.has("fase"):
+		return ruins
+	var valor: Variant = exigencia["fase"]
+	if typeof(valor) == TYPE_DICTIONARY and not (valor as Dictionary).has("eq"):
+		return ruins
+	var fase: Variant = _literal(valor)
+	if typeof(fase) != TYPE_STRING or not PonteEstado.FASES.has(str(fase)):
+		ruins.append("fase fora de PonteEstado.FASES: %s" % str(fase))
+	return ruins
+
+
+# Problemas dos passos: `click` (menu so recebe `tap`) e `expect` sem `wait` imediatamente antes
+func _problemas_passos(passos: Array) -> Array[String]:
+	var ruins: Array[String] = []
+	for i in passos.size():
+		var passo: Dictionary = passos[i]
+		if passo.has("click"):
+			ruins.append("steps[%d]: click em menu (so tap)" % i)
+		if passo.has("expect") and (i == 0 or not (passos[i - 1] as Dictionary).has("wait")):
+			ruins.append("steps[%d]: expect de transicao sem wait antes" % i)
 	return ruins
 
 
@@ -151,23 +249,26 @@ func test_C25_validador_reprova_chave_fora_da_ponte_e_operador_invalido() -> voi
 
 func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 	var esperados: Dictionary = {
-		"rinha": [CLIQUE_RINHA, CLIQUE_BATALHAR],
-		"rei-dos-galos": [CLIQUE_MESTRE, CLIQUE_BATALHAR, CLIQUE_LUTAR],
+		"rinha": [TAP_RINHA, TAP_BATALHAR],
+		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
+		"toque-luta": [TAP_RINHA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
+		"loja": [TAP_LOJA, TAP_RACAO],
+		"aviario": [TAP_AVIARIO, TAP_VOLTAR],
 	}
 	for nome in ROTEIROS:
-		var cliques: Array = []
+		var toques: Array = []
 		for passo: Dictionary in _passos(nome):
-			if passo.has("click"):
-				cliques.append(passo["click"])
+			if passo.has("tap"):
+				toques.append(passo["tap"])
 		var alvos: Array = esperados[nome]
-		assert_eq(cliques.size(), alvos.size(), "%s: numero de cliques" % nome)
-		for k in mini(cliques.size(), alvos.size()):
-			var ponto: Array = cliques[k]
+		assert_eq(toques.size(), alvos.size(), "%s: numero de toques" % nome)
+		for k in mini(toques.size(), alvos.size()):
+			var ponto: Array = toques[k]
 			var alvo: Array = alvos[k]
-			assert_true(float(ponto[0]) >= 0.0 and float(ponto[0]) < 640.0, "%s: clique %d com x fora do viewport" % [nome, k])
-			assert_true(float(ponto[1]) >= 0.0 and float(ponto[1]) < 360.0, "%s: clique %d com y fora do viewport" % [nome, k])
-			assert_eq(float(ponto[0]), float(alvo[0]), "%s: clique %d com x diferente do centro do botao" % [nome, k])
-			assert_eq(float(ponto[1]), float(alvo[1]), "%s: clique %d com y diferente do centro do botao" % [nome, k])
+			assert_true(float(ponto[0]) >= 0.0 and float(ponto[0]) < 640.0, "%s: toque %d com x fora do viewport" % [nome, k])
+			assert_true(float(ponto[1]) >= 0.0 and float(ponto[1]) < 360.0, "%s: toque %d com y fora do viewport" % [nome, k])
+			assert_eq(float(ponto[0]), float(alvo[0]), "%s: toque %d com x diferente do centro do botao" % [nome, k])
+			assert_eq(float(ponto[1]), float(alvo[1]), "%s: toque %d com y diferente do centro do botao" % [nome, k])
 
 
 func test_C28_cada_roteiro_termina_em_expect_de_fase_final() -> void:
@@ -207,6 +308,12 @@ func test_C136_loja_valida_passos_expect_de_dinheiro_e_esta_no_leiame() -> void:
 	var i_loja: int = _indice_expect_fase(nome, "loja")
 	assert_gte(i_loja, 0, "loja: ha expect fase loja")
 	assert_eq(_operador(_exigencia(nome, i_loja).get("dinheiro", null), "eq"), 160.0, "loja: dinheiro eq 160 ao abrir")
+	var indices: Array[int] = _indices_expect(nome)
+	var i_final: int = indices[indices.size() - 1]
+	assert_gt(i_final, i_loja, "loja: o ultimo expect vem depois do expect de abertura")
+	assert_eq(_operador(_exigencia(nome, i_final).get("dinheiro", null), "eq"), 60.0, "loja: dinheiro eq 60 depois da compra da Racao")
+	assert_gt(_indice_tap(nome, TAP_RACAO), i_loja, "loja: toque na Racao depois de abrir a Loja")
+	assert_lt(_indice_tap(nome, TAP_RACAO), i_final, "loja: toque na Racao antes do expect de 60")
 	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
 	assert_true("loja.smoke.json" in leiame, "loja: o roteiro esta listado no LEIAME.md")
 
@@ -214,9 +321,9 @@ func test_C136_loja_valida_passos_expect_de_dinheiro_e_esta_no_leiame() -> void:
 func test_C29_rinha_afirma_dinheiro_160_na_selecao_antes_de_batalhar() -> void:
 	var i_selecao: int = _indice_expect_fase("rinha", "selecao")
 	assert_gte(i_selecao, 0, "rinha: ha expect fase selecao")
-	var i_batalhar: int = _indice_click("rinha", CLIQUE_BATALHAR)
-	assert_gte(i_batalhar, 0, "rinha: ha clique em Batalhar")
-	assert_lt(i_selecao, i_batalhar, "rinha: expect da selecao antes do clique em Batalhar (depois o saldo e 140)")
+	var i_batalhar: int = _indice_tap("rinha", TAP_BATALHAR)
+	assert_gte(i_batalhar, 0, "rinha: ha toque em Batalhar")
+	assert_lt(i_selecao, i_batalhar, "rinha: expect da selecao antes do toque em Batalhar (depois o saldo e 140)")
 	var dinheiro: Variant = _exigencia("rinha", i_selecao).get("dinheiro", null)
 	assert_eq(typeof(dinheiro), TYPE_DICTIONARY, "rinha: dinheiro e comparacao")
 	assert_eq(_operador(dinheiro, "eq"), 160.0, "rinha: dinheiro eq 160 (saldo inicial de Dados.gd)")
@@ -227,10 +334,10 @@ func test_C30_rei_campeao_menos_1_na_selecao_e_0_wendel_no_rei() -> void:
 	var nome: String = "rei-dos-galos"
 	var i_selecao: int = _indice_expect_fase(nome, "selecao")
 	var i_rei: int = _indice_expect_fase(nome, "rei")
-	var i_batalhar: int = _indice_click(nome, CLIQUE_BATALHAR)
+	var i_batalhar: int = _indice_tap(nome, TAP_BATALHAR)
 	assert_gte(i_selecao, 0, "rei: ha expect fase selecao")
 	assert_gte(i_rei, 0, "rei: ha expect fase rei")
-	assert_gte(i_batalhar, 0, "rei: ha clique em Batalhar")
+	assert_gte(i_batalhar, 0, "rei: ha toque em Batalhar")
 	assert_lt(i_selecao, i_batalhar, "rei: campeao -1 so antes de Batalhar")
 	assert_gt(i_rei, i_batalhar, "rei: campeao 0 so depois de Batalhar")
 	assert_eq(_literal(_exigencia(nome, i_selecao).get("tipo_luta", null)), "rei", "rei: selecao com tipo_luta rei")
@@ -312,11 +419,17 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 			i_movimento = i
 	assert_gt(i_ataque, i_space, "rinha: expect jogador.ataques gte 1 depois do Space")
 	assert_gt(i_movimento, i_seta, "rinha: expect de jogador.x/jogador.y depois da seta")
+	# Reforco do 1o golpe: ao menos 2 down Space antes do 1o expect gte 1
+	var golpes_antes: int = 0
+	for i in i_ataque:
+		if (_passos(nome)[i] as Dictionary).get("down", "") == "Space":
+			golpes_antes += 1
+	assert_gte(golpes_antes, 2, "rinha: 1o golpe repetido (>= 2 down Space antes do 1o expect gte 1)")
 
 
-# C137: a rajada de golpes espera por estado (expect de jogador.ataques apos cada golpe), sem wait fixo de 400 ms
-# e com a soma dos wait do trecho de golpes <= 2750 ms (5 x (150 + 400) do HEAD)
-func test_C137_golpes_do_rinha_esperam_estado_sem_wait_de_400_e_soma_nao_sobe() -> void:
+# C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
+# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
+func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
 	var i_inicio: int = _indice_down(nome, "Space")
@@ -325,17 +438,246 @@ func test_C137_golpes_do_rinha_esperam_estado_sem_wait_de_400_e_soma_nao_sobe() 
 	assert_gt(i_fim, i_inicio, "rinha: a seta vem depois dos golpes")
 	var soma_wait: int = 0
 	var golpes: int = 0
-	var expects_ataques: int = 0
+	var golpes_antes_do_1o_expect: int = -1
+	var ultimo_gte: float = 0.0
 	for i in range(i_inicio, i_fim):
 		var passo: Dictionary = passos[i]
 		if passo.has("wait"):
 			var espera: int = int(passo["wait"])
-			assert_ne(espera, 400, "C137: nenhum wait fixo de 400 ms entre golpes (steps[%d])" % i)
+			assert_ne(espera, 400, "C251: nenhum wait fixo de 400 ms entre golpes (steps[%d])" % i)
 			soma_wait += espera
 		if passo.get("down", "") == "Space":
 			golpes += 1
 		if passo.has("expect") and (passo["expect"] as Dictionary).has("jogador.ataques"):
-			expects_ataques += 1
-	assert_true(soma_wait <= 2750, "C137: soma dos wait dos golpes (%d ms) nao passa de 2750 ms" % soma_wait)
-	assert_eq(golpes, 5, "C137: cinco golpes no trecho")
-	assert_eq(expects_ataques, golpes, "C137: um expect de jogador.ataques por golpe (espera por estado)")
+			var gte: Variant = _operador((passo["expect"] as Dictionary)["jogador.ataques"], "gte")
+			assert_not_null(gte, "C251 steps[%d]: expect de ataques usa gte" % i)
+			if gte != null:
+				if golpes_antes_do_1o_expect < 0:
+					golpes_antes_do_1o_expect = golpes
+					assert_eq(float(gte), 1.0, "C251: o 1o expect de ataques e gte 1")
+				assert_gt(float(gte), ultimo_gte - 0.5, "C251 steps[%d]: gte monotonico (nao decresce)" % i)
+				ultimo_gte = maxf(ultimo_gte, float(gte))
+	assert_gte(golpes_antes_do_1o_expect, 2, "C251: >= 2 down Space antes do 1o expect jogador.ataques gte 1")
+	assert_true(soma_wait <= 3500, "C251: soma dos wait dos golpes (%d ms) nao passa de 3500 ms" % soma_wait)
+	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
+
+
+# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (150 +
+# 380) = 3180 ms, <= 3500 ms) e o `path` mantem semderrota=1
+func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> void:
+	var nome: String = "rinha"
+	var passos: Array = _passos(nome)
+	var i_inicio: int = _indice_down(nome, "Space")
+	var i_fim: int = _indice_down(nome, "ArrowRight")
+	assert_gte(i_inicio, 0, "C432: ha golpe (down Space)")
+	assert_gt(i_fim, i_inicio, "C432: a seta vem depois dos golpes")
+	var golpes: int = 0
+	var soma_wait: int = 0
+	for i in range(i_inicio, i_fim):
+		var passo: Dictionary = passos[i]
+		if passo.get("down", "") == "Space":
+			golpes += 1
+		if passo.has("wait"):
+			soma_wait += int(passo["wait"])
+	# teto atual do C251 = 3500 ms; 7 golpes somam 3710 ms e so cabiam no teto antigo de 4000 ms
+	assert_eq(golpes, 6, "C432: o rinha tem 6 golpes com teto 3500 ms (7 golpes pedem teto 4000 ms), tem %d" % golpes)
+	assert_eq(soma_wait, 3180, "C432: 6 golpes somam 3180 ms de wait, soma %d ms" % soma_wait)
+	assert_true(soma_wait <= 3500, "C432: soma dos wait (%d ms) passa do teto de 3500 ms" % soma_wait)
+	var caminho: String = str(_carregar(nome).get("path", ""))
+	assert_true("semderrota=1" in caminho, "C432: path do rinha mantem semderrota=1: %s" % caminho)
+
+
+# C254: o roteiro de toque usa viewport 640x360 e `?seed=42` exatos, entra na luta pelos centros de TAP_*
+func test_C254_toque_luta_viewport_seed_42_e_cliques_pelos_centros() -> void:
+	var nome: String = "toque-luta"
+	var spec: Dictionary = _carregar(nome)
+	assert_true(ROTEIROS.has(nome), "C254: toque-luta esta em ROTEIROS")
+	assert_eq(spec.get("viewport", null), [640.0, 360.0], "C254: viewport exatamente 640x360")
+	assert_eq(str(spec.get("path", "")), "index.html?seed=42&semderrota=1&iaparada=1", "C254: path exatamente index.html?seed=42&semderrota=1&iaparada=1")
+	assert_gte(_indice_tap(nome, TAP_RINHA), 0, "C254: toca no centro de Rinha")
+	assert_gt(_indice_tap(nome, TAP_BATALHAR), _indice_tap(nome, TAP_RINHA), "C254: Batalhar depois de Rinha")
+	assert_gte(_indice_expect_fase(nome, "luta"), 0, "C254: ha expect fase luta")
+	assert_true("toque-luta.smoke.json" in FileAccess.get_file_as_string(PASTA + "LEIAME.md"), "C254: roteiro listado no LEIAME")
+
+
+# C430/C431 (f778 T8) e C435 (f778 T10): so os roteiros de luta longa (toque-luta e rinha) ligam `semderrota` e
+# `iaparada` (adversario passivo); os demais nao
+func test_C435_toque_luta_e_rinha_carregam_seed_42_semderrota_1_e_iaparada_1() -> void:
+	for nome: String in ["toque-luta", "rinha"]:
+		var caminho: String = str(_carregar(nome).get("path", ""))
+		assert_eq(caminho, "index.html?seed=42&semderrota=1&iaparada=1", "C430/C435: %s com seed=42, semderrota=1 e iaparada=1 no path" % nome)
+
+
+func test_C431_demais_roteiros_nao_carregam_semderrota() -> void:
+	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario"]
+	nomes.append_array(ROTEIROS_TELA_DIRETA.keys())
+	assert_eq(nomes.size(), 10, "C431: 3 roteiros de menu + 7 de tela direta")
+	for nome: String in nomes:
+		var spec: Dictionary = _carregar(nome)
+		assert_gt(spec.size(), 0, "C431: %s existe" % nome)
+		assert_false("semderrota" in str(spec.get("path", "")), "C431: %s sem semderrota no path" % nome)
+		assert_false("iaparada" in str(spec.get("path", "")), "C435: %s sem iaparada no path" % nome)
+
+
+# C255: na luta so ha `touches` (stick e ataque ao mesmo tempo), sem tecla nem mouse, e expect de movimento e ataque
+func test_C255_toque_luta_usa_so_touches_com_stick_e_ataque_simultaneos() -> void:
+	var nome: String = "toque-luta"
+	var passos: Array = _passos(nome)
+	var i_luta: int = _indice_expect_fase(nome, "luta")
+	assert_gte(i_luta, 0, "C255: ha expect fase luta")
+	var i_toque: int = -1
+	for i in range(maxi(i_luta, 0) + 1, passos.size()):
+		var passo: Dictionary = passos[i]
+		assert_false(passo.has("down") or passo.has("up") or passo.has("press") or passo.has("click"), "C255 steps[%d]: na luta so touches, sem tecla nem click" % i)
+		if i_toque < 0 and passo.has("touches"):
+			i_toque = i
+	assert_gt(i_toque, i_luta, "C255: ha passo touches depois da fase luta")
+	var dedos: Array = (passos[i_toque] as Dictionary)["touches"]
+	var stick: Dictionary = dedos[0]
+	assert_true(stick.has("from") and stick.has("to") and stick.has("ms"), "C255: dedo do stick com from, to e ms")
+	var de: Array = stick["from"]
+	var para: Array = stick["to"]
+	assert_gt(float(para[0]), float(de[0]), "C255: arraste do stick para a direita")
+	var ataques_sobrepostos: int = 0
+	for k in range(1, dedos.size()):
+		var dedo: Dictionary = dedos[k]
+		var inicio: float = float(dedo.get("at", 0))
+		if inicio >= float(stick.get("at", 0)) and inicio + float(dedo["ms"]) <= float(stick["ms"]) + float(stick.get("at", 0)):
+			ataques_sobrepostos += 1
+	assert_gte(ataques_sobrepostos, 1, "C255: ao menos um dedo de ataque durante o arraste do stick")
+	var i_expect: int = -1
+	for i in range(i_toque + 1, passos.size()):
+		if (passos[i] as Dictionary).has("expect"):
+			i_expect = i
+			break
+	assert_gt(i_expect, i_toque, "C255: expect depois do touches")
+	assert_true((passos[i_expect - 1] as Dictionary).has("wait"), "C255: wait antes do expect")
+	var exigencia: Dictionary = _exigencia(nome, i_expect)
+	assert_not_null(_operador(exigencia.get("jogador.x", null), "gt"), "C255: expect de jogador.x na direcao do arraste (gt)")
+	assert_eq(_operador(exigencia.get("jogador.ataques", null), "gte"), 1.0, "C255: expect jogador.ataques gte 1")
+
+
+# C329: a `fase` de todo expect e uma de PonteEstado.FASES (inclui `aviario`), lida da ponte e nao copiada aqui
+func test_C329_fase_dos_expect_pertence_a_ponte_estado_fases_e_inclui_aviario() -> void:
+	assert_true(PonteEstado.FASES.has("aviario"), "C329: PonteEstado.FASES inclui aviario")
+	var com_fase: int = 0
+	for nome in ROTEIROS:
+		for i in _indices_expect(nome):
+			var exigencia: Dictionary = _exigencia(nome, i)
+			var problemas: Array[String] = _problemas_fase(exigencia)
+			assert_eq(problemas.size(), 0, "C329: %s steps[%d]: %s" % [nome, i, str(problemas)])
+			if exigencia.has("fase"):
+				com_fase += 1
+	assert_gt(com_fase, 0, "C329: os roteiros tem expect de fase")
+	assert_gte(_indice_expect_fase("aviario", "aviario"), 0, "C329: o roteiro aviario afirma fase aviario")
+
+
+# C329: o validador reprova fase fora da ponte, `click` em menu e `expect` de transicao sem `wait` antes
+func test_C329_validador_reprova_fase_desconhecida_click_e_expect_sem_wait() -> void:
+	assert_eq(_problemas_fase({"fase": {"eq": "opcoes"}}).size(), 1, "C329: fase opcoes (fora de FASES) reprova")
+	assert_eq(_problemas_fase({"fase": "aviario"}).size(), 0, "C329: fase aviario passa")
+	assert_eq(_problemas_fase({"fase": {"eq": "luta"}, "tipo_luta": "rinha"}).size(), 0, "C329: fase luta passa")
+	assert_eq(_problemas_passos([{"wait": 1000}, {"click": [1, 1]}]).size(), 1, "C329: click em menu reprova")
+	assert_eq(_problemas_passos([{"wait": 1000}, {"tap": [1, 1]}, {"expect": {"fase": "menu"}}]).size(), 1, "C329: expect sem wait antes reprova")
+	assert_eq(_problemas_passos([{"expect": {"fase": "menu"}}]).size(), 1, "C329: expect como 1o passo reprova")
+	assert_eq(_problemas_passos([{"wait": 1000}, {"tap": [1, 1]}, {"wait": 1500}, {"expect": {"fase": "loja"}}]).size(), 0, "C329: tap + wait + expect passa")
+
+
+# C329: nenhum roteiro de menu usa `click` (so `tap`) e todo expect tem wait imediatamente antes
+func test_C329_roteiros_de_menu_so_usam_tap_e_todo_expect_tem_wait_antes() -> void:
+	for nome in ROTEIROS:
+		var problemas: Array[String] = _problemas_passos(_passos(nome))
+		assert_eq(problemas.size(), 0, "C329: %s: %s" % [nome, str(problemas)])
+		var toques: int = 0
+		for passo: Dictionary in _passos(nome):
+			if passo.has("tap"):
+				toques += 1
+		assert_gt(toques, 0, "C329: %s navega o menu por tap" % nome)
+
+
+# C252: o wait do empate (65000) e o timeout_ms do resultado (70000) seguem exatos no roteiro
+func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
+	var i_resultado: int = _indice_expect_fase("rinha", "resultado")
+	assert_gt(i_resultado, 0, "rinha: ha expect fase resultado")
+	var passos: Array = _passos("rinha")
+	var anterior: Dictionary = passos[i_resultado - 1]
+	assert_eq(int(anterior.get("wait", 0)), ESPERA_EMPATE_MS, "C252: wait do empate exatamente 65000 ms")
+	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")
+
+
+# C379 (f770 T13): cada TAP_* e o centro do no alvo medido na cena nova (nao uma coordenada antiga) e o toque cai dentro dele
+func test_C379_cada_tap_cai_no_centro_do_no_alvo_da_cena_nova() -> void:
+	var alvos: Array = [
+		[CENA_MENU, "GridContainer/Aviario", TAP_AVIARIO, false],
+		[CENA_MENU, "GridContainer/Comprar", TAP_LOJA, false],
+		[CENA_MENU, "GridContainer/Rinha", TAP_RINHA, false],
+		[CENA_MENU, "GridContainer/Mestre", TAP_MESTRE, false],
+		[CENA_SELECAO, "Batalhar", TAP_BATALHAR, false],
+		[CENA_SELECAO, "Voltar", TAP_VOLTAR, false],
+		[CENA_AVIARIO, "Voltar", TAP_VOLTAR, false],
+		[CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao", TAP_RACAO, false],
+		[CENA_REI, "Lutar", TAP_LUTAR, true],
+		[CENA_REI, "Voltar", TAP_VOLTAR, true],
+	]
+	for alvo: Array in alvos:
+		var caminho: String = alvo[0]
+		var no_caminho: String = alvo[1]
+		var tap: Array[float] = alvo[2]
+		var rotulo: String = "%s/%s" % [caminho.get_file(), no_caminho]
+		var rect: Rect2 = await _rect_do_no(caminho, no_caminho, alvo[3])
+		assert_gt(rect.size.x, 0.0, "C379: %s existe e tem largura" % rotulo)
+		var ponto: Vector2 = Vector2(tap[0], tap[1])
+		assert_true(rect.has_point(ponto), "C379: tap %s fora do retangulo %s de %s" % [str(ponto), str(rect), rotulo])
+		var centro: Vector2 = rect.get_center()
+		assert_almost_eq(centro.x, tap[0], TOLERANCIA_TAP, "C379: %s tap x %s != centro x %s" % [rotulo, tap[0], centro.x])
+		assert_almost_eq(centro.y, tap[1], TOLERANCIA_TAP, "C379: %s tap y %s != centro y %s" % [rotulo, tap[1], centro.y])
+	# Pausa e Retomar nascem por codigo no Ringue: o retangulo sai das constantes dele
+	var pausa: Rect2 = Rect2(
+		Vector2(Ringue.PAUSA_BASE_X, 0.0) * ESCALA_ROTEIRO, Vector2(Ringue.PAUSA_LADO, Ringue.PAUSA_LADO) * ESCALA_ROTEIRO
+	)
+	assert_almost_eq(pausa.get_center().x, TAP_PAUSA[0], TOLERANCIA_TAP, "C379: TAP_PAUSA x e o centro da regiao_pausa")
+	assert_almost_eq(pausa.get_center().y, TAP_PAUSA[1], TOLERANCIA_TAP, "C379: TAP_PAUSA y e o centro da regiao_pausa")
+	var retomar: Rect2 = Rect2(
+		Vector2((ControlesToqueConfig.LOGICO.x - Ringue.PAUSA_BOTAO_LARGURA) / 2.0, Ringue.PAUSA_BOTAO_Y) * ESCALA_ROTEIRO,
+		Vector2(Ringue.PAUSA_BOTAO_LARGURA, ControlesToqueConfig.ALVO) * ESCALA_ROTEIRO
+	)
+	assert_true(retomar.has_point(Vector2(TAP_RETOMAR[0], TAP_RETOMAR[1])), "C379: TAP_RETOMAR dentro do botao Retomar do overlay")
+
+
+# C383 (f770 T13): hud_ko, as 4 variantes do Rei e a lista com mais de 1 galo rodam por `?tela=` com `expect` de fase
+func test_C383_roteiros_de_tela_direta_usam_tela_e_expect_de_fase() -> void:
+	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
+	var campeoes: Array[int] = []
+	for nome: String in ROTEIROS_TELA_DIRETA.keys():
+		var par: Array = ROTEIROS_TELA_DIRETA[nome]
+		var alvo_texto: String = par[0]
+		var fase_esperada: String = par[1]
+		var spec: Dictionary = _carregar(nome)
+		assert_gt(spec.size(), 0, "C383: %s deve existir e parsear como objeto JSON" % nome)
+		var caminho: String = str(spec.get("path", ""))
+		assert_true("seed=" in caminho, "C383: %s com seed=" % nome)
+		assert_true(caminho.ends_with("tela=" + alvo_texto) or ("tela=%s&" % alvo_texto) in caminho, "C383: %s com tela=%s no path" % [nome, alvo_texto])
+		assert_eq(spec.get("viewport", null), [640.0, 360.0], "C383: %s viewport 640x360" % nome)
+		var alvo: Dictionary = TelaDebug.decide(alvo_texto, true)
+		assert_false(alvo.is_empty(), "C383: %s alvo %s aceito pelo TelaDebug" % [nome, alvo_texto])
+		assert_ne(TelaDebug.cena_do_alvo(alvo), "", "C383: %s alvo tem cena" % nome)
+		var i_fase: int = _indice_expect_fase(nome, fase_esperada)
+		assert_gte(i_fase, 0, "C383: %s tem expect fase %s" % [nome, fase_esperada])
+		var problemas: Array[String] = _problemas_passos(_passos(nome))
+		for i in _indices_expect(nome):
+			problemas.append_array(_problemas_expect(_exigencia(nome, i)))
+			problemas.append_array(_problemas_fase(_exigencia(nome, i)))
+		assert_eq(problemas.size(), 0, "C383: %s: %s" % [nome, str(problemas)])
+		assert_true((nome + ".smoke.json") in leiame, "C383: %s listado no LEIAME.md" % nome)
+		if alvo["tipo"] == TelaDebug.TIPO_REI:
+			var campeao: int = int(alvo["campeao"])
+			campeoes.append(campeao)
+			assert_eq(_operador(_exigencia(nome, i_fase).get("campeao", null), "eq"), float(campeao), "C383: %s expect campeao eq %d" % [nome, campeao])
+		if alvo["tipo"] == TelaDebug.TIPO_SELECAO or alvo["tipo"] == TelaDebug.TIPO_AVIARIO:
+			assert_gt(int(alvo["galos"]), 1, "C383: %s semeia mais de 1 galo" % nome)
+		for passo: Dictionary in _passos(nome):
+			if passo.has("shots") and fase_esperada == "luta":
+				var print_nome: String = str(passo.get("name", ""))
+				assert_true(print_nome.begins_with("luta-") and print_nome in leiame, "C383: %s print de luta com prefixo e no LEIAME: %s" % [nome, print_nome])
+	campeoes.sort()
+	assert_eq(campeoes, [1, 2, 3, 4] as Array[int], "C383: as 4 variantes do Rei (viniboy, wilk, maneka, laerte) tem roteiro")

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orientacao - paisagem x retrato</title>
+<style>
+/*
+  Cores do tema.tres (Color(r,g,b) x255 -> hex):
+  #3c3a44 = BotaoNormal bg        tema.tres:8
+  #4b4855 = BotaoNormal borda     tema.tres:13
+  #25252a = BarraTrilho bg        tema.tres:76
+  #1e1e23 = BarraTrilho borda     tema.tres:81
+  #62606a = BarraPegadorDestaque  tema.tres:100
+  token ausente: #ffd24a (destaque de "recomendada", anotacao do mockup)
+  token ausente: #e8e6ef (texto), #b8b6c2 (texto secundario)
+  Escala do jogo: INTEIRA (x2 na paisagem, x1 no retrato). A FIGURA toda (aparelho + quadro) e reduzida a metade so para
+  caber na pagina; essa reducao e da ilustracao, nao e fator de escala do jogo.
+*/
+body { margin: 0; padding: 20px; background: #25252a; color: #e8e6ef; font: 14px/1.4 system-ui, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+p.leg { margin: 0 0 14px; max-width: 1100px; color: #b8b6c2; }
+.par { display: flex; gap: 48px; align-items: flex-start; }
+.col h2 { font-size: 16px; margin: 0 0 8px; }
+.rec { color: #ffd24a; }
+.fig { overflow: hidden; }
+.esc { transform: scale(0.5); transform-origin: 0 0; }
+.dev { position: relative; background: #1e1e23; border: 6px solid #4b4855; border-radius: 28px; box-sizing: content-box; }
+.bar { position: absolute; background: #3c3a44; opacity: 0.6; color: #e8e6ef; font-size: 24px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.q { position: absolute; width: calc(var(--k) * 320px); height: calc(var(--k) * 180px); outline: 1px solid #62606a; }
+.q img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.rot { position: absolute; background: rgba(37, 37, 42, 0.9); color: #e8e6ef; font-size: 26px; padding: 2px 8px; }
+table { border-collapse: collapse; margin-top: 14px; }
+td, th { border: 1px solid #4b4855; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Orientacao: paisagem x retrato</h1>
+<p class="leg">O mesmo quadro de 320x180 logicos em celular de ~844x390 px CSS (paisagem) e ~390x844 (retrato). A figura esta reduzida a metade para caber; os fatores do jogo sao inteiros e estao rotulados.</p>
+
+<div class="par">
+  <div class="col">
+    <h2>Paisagem <span class="rec">- recomendada: paisagem</span></h2>
+    <div class="fig" style="width:434px;height:207px">
+      <div class="esc">
+        <div class="dev" style="width:844px;height:390px">
+          <div class="q" style="--k:2;left:102px;top:15px">
+            <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Ringue em paisagem, escala x2">
+            <div class="rot" style="left:8px;bottom:8px">x2 (640x360)</div>
+          </div>
+          <div class="bar" style="left:0;top:0;width:102px;height:390px">barra<br>102</div>
+          <div class="bar" style="right:0;top:0;width:102px;height:390px">barra<br>102</div>
+          <div class="bar" style="left:102px;top:0;width:640px;height:15px;font-size:12px">15</div>
+          <div class="bar" style="left:102px;bottom:0;width:640px;height:15px;font-size:12px">15</div>
+        </div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Paisagem 844x390</th><td>fator x2, quadro 640x360</td></tr>
+      <tr><th>Area do quadro</th><td>230400 de 329160 px CSS = 70%</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>Retrato</h2>
+    <div class="fig" style="width:207px;height:434px">
+      <div class="esc">
+        <div class="dev" style="width:390px;height:844px">
+          <div class="q" style="--k:1;left:35px;top:0">
+            <img src="../../../test/referencia-3.6/320x180/Ringue_meio.png" alt="Ringue em retrato, escala x1">
+            <div class="rot" style="left:8px;bottom:8px">x1 (320x180)</div>
+          </div>
+          <div class="bar" style="left:0;top:180px;width:390px;height:664px;font-size:36px">desperdicio: 664 px CSS de altura sem uso</div>
+          <div class="bar" style="left:0;top:0;width:35px;height:180px;font-size:12px">35</div>
+          <div class="bar" style="right:0;top:0;width:35px;height:180px;font-size:12px">35</div>
+        </div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Retrato 390x844</th><td>fator x1 (x2 nao cabe: 640 &gt; 390)</td></tr>
+      <tr><th>Area do quadro</th><td>57600 de 329160 px CSS = 17,5%</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

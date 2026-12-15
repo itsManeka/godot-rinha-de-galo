@@ -1,0 +1,139 @@
+extends GutTest
+
+# f770 T10: LutaConcluida na composicao da f760 (fundo, placa de ganhos, Inicio em cta). Valores esperados sao literais
+# da economia do jogo (aposta 80: vitoria paga 25% = 20, empate 10% = 8, derrota 0), nao lidos do SUT.
+# O toque entra por um SubViewport proprio + push_input (a GUI do GUT come o evento de um Control filho direto).
+
+const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
+const CENA_MENU := "res://menus/MenuIniciar.tscn"
+const APOSTA: float = 80.0
+const ALVO_MINIMO: float = 24.0
+const AREA_X_MAX: float = 296.0
+const AREA_Y_MAX: float = 168.0
+const CENTRO_INICIO: Vector2 = Vector2(160.0, 142.0)
+
+var _dinheiro: float = 0.0
+var _tipo_luta: Variant = null
+
+
+func before_each() -> void:
+	_dinheiro = Dados.dinheiro
+	_tipo_luta = Global.tipo_luta_iniciado
+	Dados.dinheiro = 0.0
+
+
+func after_each() -> void:
+	Dados.dinheiro = _dinheiro
+	Global.tipo_luta_iniciado = _tipo_luta
+
+
+func _instancia_resultado(resultado: int) -> Control:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.set_dados_luta(resultado, APOSTA)
+	var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
+	add_child_autofree(cena)
+	await get_tree().process_frame
+	return cena
+
+
+func _mouse(vp: SubViewport, pos: Vector2, apertado: bool) -> void:
+	var ev: InputEventMouseButton = InputEventMouseButton.new()
+	ev.button_index = MOUSE_BUTTON_LEFT
+	ev.pressed = apertado
+	ev.position = pos
+	ev.global_position = pos
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if apertado else 0
+	vp.push_input(ev, true)
+
+
+func _toca(vp: SubViewport, pos: Vector2) -> void:
+	_mouse(vp, pos, true)
+	_mouse(vp, pos, false)
+	await get_tree().process_frame
+
+
+func test_C365_vitoria_paga_e_exibe_o_mesmo_valor() -> void:
+	var cena: Control = await _instancia_resultado(Global.resultado.GANHOU)
+	var pago: float = PagamentoLuta.vitoria(APOSTA, Balanceamento.padrao())
+	assert_eq(pago, 20.0, "C365: vitoria com aposta 80 paga 20.0")
+	assert_eq(Dados.get_dinheiro(), 20.0, "C365: o saldo recebe os 20.0 pagos")
+	var exibido: Label = cena.get_node("GanhosValor") as Label
+	assert_eq(exibido.text, "20,00", "C365: GanhosValor mostra 20,00 (formatado com virgula)")
+	assert_eq(exibido.text, Formato.dinheiro(pago), "C365: valor exibido = valor pago")
+	assert_eq((cena.get_node("Titulo") as Label).text, "Vitória!", "C365: titulo da vitoria")
+
+
+func test_C366_derrota_paga_e_exibe_o_mesmo_valor() -> void:
+	var cena: Control = await _instancia_resultado(Global.resultado.PERDEU)
+	var pago: float = PagamentoLuta.derrota(APOSTA, Balanceamento.padrao())
+	assert_eq(pago, 0.0, "C366: derrota com aposta 80 paga 0.0")
+	assert_eq(Dados.get_dinheiro(), 0.0, "C366: o saldo recebe os 0.0 pagos")
+	var exibido: Label = cena.get_node("GanhosValor") as Label
+	assert_eq(exibido.text, "0,00", "C366: GanhosValor mostra 0,00")
+	assert_eq(exibido.text, Formato.dinheiro(pago), "C366: valor exibido = valor pago")
+	assert_eq((cena.get_node("Titulo") as Label).text, "Derrota!", "C366: titulo da derrota")
+
+
+func test_C367_empate_paga_e_exibe_o_mesmo_valor() -> void:
+	var cena: Control = await _instancia_resultado(Global.resultado.EMPATE)
+	var pago: float = PagamentoLuta.empate(APOSTA, Balanceamento.padrao())
+	assert_eq(pago, 8.0, "C367: empate com aposta 80 paga 8.0")
+	assert_eq(Dados.get_dinheiro(), 8.0, "C367: o saldo recebe os 8.0 pagos")
+	var exibido: Label = cena.get_node("GanhosValor") as Label
+	assert_eq(exibido.text, "8,00", "C367: GanhosValor mostra 8,00")
+	assert_eq(exibido.text, Formato.dinheiro(pago), "C367: valor exibido = valor pago")
+	assert_eq((cena.get_node("Titulo") as Label).text, "Empate!", "C367: titulo do empate")
+
+
+func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.set_dados_luta(Global.resultado.GANHOU, APOSTA)
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(320, 180)
+	add_child_autofree(vp)
+	var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
+	vp.add_child(cena)
+	await wait_seconds(0.3)
+	var botoes: Array[Node] = cena.find_children("*", "BaseButton", true, false)
+	assert_eq(botoes.size(), 1, "C368: so existe um botao de saida (Inicio)")
+	var inicio: Button = botoes[0] as Button
+	assert_eq(inicio.name, &"VoltarMenu", "C368: o botao e o Inicio")
+	assert_eq(inicio.theme_type_variation, &"Cta", "C368: Inicio usa a variacao cta do tema")
+	assert_gte(inicio.size.x, ALVO_MINIMO, "C368: Inicio largura >= alvo minimo")
+	assert_gte(inicio.size.y, ALVO_MINIMO, "C368: Inicio altura >= alvo minimo")
+	assert_lte(inicio.position.x + inicio.size.x, AREA_X_MAX, "C368: Inicio termina em x <= 296")
+	assert_lte(inicio.position.y + inicio.size.y, AREA_Y_MAX, "C368: Inicio termina em y <= 168")
+	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (160, 142)")
+	await _toca(vp, inicio.get_global_rect().get_center())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var atual: Node = get_tree().current_scene
+	assert_not_null(atual, "C368: o toque no Inicio trocou a cena")
+	if atual != null:
+		assert_eq(atual.scene_file_path, CENA_MENU, "C368: o toque no Inicio leva ao menu")
+		atual.queue_free()
+		get_tree().current_scene = null
+
+
+func test_luta_concluida_titulo_cabe_na_caixa_em_todas_as_frases() -> void:
+	var frases: Array[Array] = [
+		[Global.tipo_luta.RINHA, Global.resultado.GANHOU],
+		[Global.tipo_luta.RINHA, Global.resultado.PERDEU],
+		[Global.tipo_luta.RINHA, Global.resultado.EMPATE],
+		[Global.tipo_luta.REI_DOS_GALOS, Global.resultado.REI_DOS_GALOS],
+		[Global.tipo_luta.REI_DOS_GALOS, Global.resultado.PERDEU],
+	]
+	for par: Array in frases:
+		Global.set_tipo_luta_iniciado(par[0])
+		Global.set_dados_luta(par[1], APOSTA)
+		var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
+		add_child(cena)
+		await get_tree().process_frame
+		var titulo: Label = cena.get_node("Titulo") as Label
+		var fonte: Font = titulo.get_theme_font("font")
+		var tamanho: int = titulo.get_theme_font_size("font_size")
+		var altura: float = fonte.get_multiline_string_size(titulo.text, HORIZONTAL_ALIGNMENT_CENTER, titulo.size.x, tamanho).y
+		assert_lte(altura, titulo.size.y, "titulo '%s' cabe nas 36 px da caixa (texto %s px)" % [titulo.text, altura])
+		assert_lte(titulo.position.y + altura, 64.0, "titulo '%s' termina acima da placa (y 64)" % titulo.text)
+		remove_child(cena)
+		cena.free()
