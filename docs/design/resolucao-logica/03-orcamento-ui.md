@@ -390,7 +390,7 @@ Denominador = janelas em que a politica da fator >= 1 (P1) ou qualquer fator (P2
 
 ## 7. Descricao completa do galo (pior caso, 245 caracteres)
 
-Teste so por area: pede `245*5*12*s2` px2 menos a rolagem atual ampliada (`92*24*r2`) e compara com a sobra do quadro depois de ampliar o layout inteiro; supoe reflow livre dentro da sobra.
+Teste so por area: pede `245*5*12*s2` px2 menos a rolagem atual ampliada (`92*24*r2`) e compara com a sobra do quadro depois de ampliar o layout inteiro; supoe reflow livre dentro da sobra. **Correcao pela montagem com o layout real:** em 384x216 a descricao do pior caso NAO cabe (painel e selecao mostram 3 de 9 linhas; coluna util de 156x36 px); a linha "384x216 cabe 18/18" abaixo vale so por area e nao vale no layout real (ver `index.md`).
 
 | Opcao | Plataforma | Cabe P1 | Cabe P2 | Area pedida a mais P1 (px2) | Sobra do quadro P1 (px2; negativa = falta) |
 |---|---|---|---|---|---|
@@ -499,7 +499,7 @@ janelas de `k` baixo (480x270 e acima no celular: o alvo de 48 dp em px logicos,
 pede ampliar o layout acima do que o quadro comporta, e `s` passa de 1 para 2 quando `k < dpr`; 1280x720 no computador: nao cabe em
 x1); P2 usa o fator cheio e recupera as telas, ao custo do pixel desigual (nitidez nao medida). As duas opcoes menores (320x180 e
 384x216) deixam de fora as telas de **espaco**: em 320x180 a descricao completa pede 12.492 px2 e a sobra e de 0 px2; em 384x216 a
-sobra de 25.344 px2 comporta a descricao (telas 4, 5 e 7 passam) e o que sobra de fora e so o HUD no anel (criterio do doc).
+sobra de 25.344 px2 comportaria a descricao so por area (reflow livre); no layout real da montagem ela nao cabe (3 de 9 linhas), entao as telas 4, 5 e 7 ficam fora tambem em 384x216 (correcao registrada em `index.md`), alem do HUD no anel (criterio do doc).
 
 ## 11. Nao sei / medir
 
