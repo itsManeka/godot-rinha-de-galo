@@ -129,10 +129,10 @@
   "cauda": {
    "ramp": [
     "#161c2a",
-    "#44516a",
-    "#6a7b96"
+    "#93a5c0",
+    "#bccbe0"
    ],
-   "meio": "#44516a",
+   "meio": "#93a5c0",
    "bands": [
     1,
     2
@@ -151,7 +151,7 @@
    "ramp": [
     "#161c2a",
     "#6a7b96",
-    "#93a5c0"
+    "#bccbe0"
    ],
    "meio": "#6a7b96",
    "bands": [
@@ -167,6 +167,21 @@
    "outline": true,
    "cor_contorno": "#161c2a",
    "linha_tom": "#161c2a"
+  },
+  "vao": {
+   "ramp": [
+    "#161c2a",
+    "#0a0a0e"
+   ],
+   "meio": "#0a0a0e",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 1,
+   "outline": false,
+   "cor_contorno": "#161c2a",
+   "linha_tom": "#0a0a0e"
   },
   "cabeca": {
    "ramp": [
@@ -191,23 +206,6 @@
    "cor_contorno": "#161c2a",
    "linha_tom": "#161c2a"
   },
-  "linha": {
-   "ramp": [
-    "#161c2a",
-    "#44516a",
-    "#6a7b96",
-    "#93a5c0"
-   ],
-   "meio": "#6a7b96",
-   "bands": null,
-   "thresholds": null,
-   "gamma": 1.05,
-   "emissive": true,
-   "band": 0,
-   "outline": false,
-   "cor_contorno": "#161c2a",
-   "linha_tom": "#44516a"
-  },
   "corpo": {
    "ramp": [
     "#161c2a",
@@ -231,6 +229,21 @@
    "cor_contorno": "#161c2a",
    "linha_tom": "#161c2a"
   },
+  "xadrez_p": {
+   "ramp": [
+    "#161c2a",
+    "#0a0a0e"
+   ],
+   "meio": "#0a0a0e",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 1,
+   "outline": false,
+   "cor_contorno": "#161c2a",
+   "linha_tom": "#0a0a0e"
+  },
   "xadrez_m": {
    "ramp": [
     "#161c2a",
@@ -246,20 +259,22 @@
    "cor_contorno": "#161c2a",
    "linha_tom": "#ff00ff"
   },
-  "xadrez_p": {
+  "linha": {
    "ramp": [
     "#161c2a",
-    "#0a0a0e"
+    "#44516a",
+    "#6a7b96",
+    "#93a5c0"
    ],
-   "meio": "#0a0a0e",
+   "meio": "#6a7b96",
    "bands": null,
    "thresholds": null,
    "gamma": 1.05,
    "emissive": true,
-   "band": 1,
+   "band": 0,
    "outline": false,
    "cor_contorno": "#161c2a",
-   "linha_tom": "#0a0a0e"
+   "linha_tom": "#44516a"
   },
   "boca": {
    "ramp": [
@@ -407,8 +422,8 @@
   },
   "cranio_cx": {
    "materiais": [
-    "cabeca",
-    "linha"
+    "vao",
+    "cabeca"
    ],
    "prioridade": 1.0,
    "when": "g_cabeca_on > 0.5 and g_caixa_cab > 0.5",
@@ -426,22 +441,14 @@
   },
   "corpo_cx": {
    "materiais": [
-    "corpo"
+    "corpo",
+    "xadrez_p",
+    "xadrez_m"
    ],
    "prioridade": 1.0,
    "when": "g_caixa > 0.5",
    "repouso": true,
    "linha": true
-  },
-  "placa": {
-   "materiais": [
-    "xadrez_m",
-    "xadrez_p"
-   ],
-   "prioridade": 2.0,
-   "when": null,
-   "repouso": true,
-   "linha": false
   },
   "perna_R": {
    "materiais": [
