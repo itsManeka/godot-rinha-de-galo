@@ -1,6 +1,6 @@
 # 0006 — Paisagem, 320x180 logicos em escala inteira, UI independente do mundo
 
-- **Status:** aceito
+- **Status:** aceito; parcialmente superado por [0011](0011-resolucao-logica-480x270-e-mundo-em-subviewport.md): as decisoes 2 e 4 (320x180 e alvo de 24 px logicos) e os adendos de HiDPI, 3D e pixel art. Ficam valendo as decisoes 1, 3, 5, 6 e 7.
 - **Data:** 2026-12-01
 - **Decisores:** itsManeka + Claude
 

@@ -116,6 +116,13 @@ de visibilidade so-toque do no nao e usado, pois o motor o mostra com mouse emul
 Modo do stick, canhoto e opacidade existem so como mecanismo; a opcao salva e o botao de pausa ainda nao existem (a
 regiao da pausa segue reservada). A luta da Rinha e a do Rei dos Galos usam os mesmos controles.
 
+## Adendo (2026-12-15): quadro de 480x270
+
+O [ADR 0011](0011-resolucao-logica-480x270-e-mundo-em-subviewport.md) muda o quadro para 480x270. O comportamento (decisoes
+1 a 9) nao muda; mudam as medidas: alvo de toque por teto em runtime (`ceil(48 dp * dpr / fator)`), stick partindo de ~80
+dp (ajuste no playtest), margens de 48 dp (lateral) e 24 dp (base) somadas a safe area do sistema, e separacao de 8 dp
+entre botoes vizinhos. Os valores em px logicos deste ADR e da nota abaixo valem para 320x180.
+
 ## Nota (2026-12-15): margem da borda
 
 Decisao do dono no QA do E2 no celular, em duas conferencias. Na 1a, a distancia entre stick e ataque e a borda da area

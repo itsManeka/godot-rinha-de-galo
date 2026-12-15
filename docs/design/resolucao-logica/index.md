@@ -282,4 +282,20 @@ Medida no HEAD, 12 racas (nao 10: `asil` e `galo_3d` sem `tamanho` usam 1,0):
 
 ## Decisoes do dono
 
-(a preencher apos a decisao)
+Registro completo, com alternativas descartadas, no [ADR 0011](../../adr/0011-resolucao-logica-480x270-e-mundo-em-subviewport.md).
+
+| Item | Escolha | Feature dona |
+|---|---|---|
+| Plataformas-alvo | Celular primeiro, navegador do PC junto; sem export nativo | Quadro novo e infraestrutura de layout; controles de toque na resolucao nova |
+| Politica de escala | Mundo 3D em `SubViewport` proprio; UI em fator inteiro | Quadro novo e infraestrutura de layout; luta, ringue, plateia, galos e HUD na resolucao nova |
+| Variante do mundo e plano B | Fracionario x inteiro decidido no prototipo; se reprovar, mundo e UI juntos na resolucao da UI | Quadro novo e infraestrutura de layout |
+| Resolucao | UI 480x270 em fator inteiro; mundo igual a UI por ora | Quadro novo e infraestrutura de layout; cada tela recompoe a sua |
+| Galo x plateia | Refazer a plateia; limite 3,0 em largura de lado, com teste de dado | Luta, ringue, plateia, galos e HUD na resolucao nova |
+| Logo | Novo ("Super Galo Fighter Alpha Zero"), empilhado em x1, ~50 a 60% da largura | Menu inicial, opcoes e sobre na resolucao nova; feature de troca de nome |
+| Engrenagem | No topo, ao lado do `?` | Menu inicial, opcoes e sobre na resolucao nova |
+| Separacao entre botoes | `ceil(8 dp * dpr / fator)` px logicos em runtime | Menu inicial, opcoes e sobre na resolucao nova; controles de toque na resolucao nova |
+| Stick | Partindo de ~80 dp, ajuste no playtest | Controles de toque na resolucao nova |
+| Margens | 48 dp lateral e 24 dp base, mais safe area do sistema | Quadro novo e infraestrutura de layout; controles de toque na resolucao nova |
+| Arredondamento do alvo | Teto em runtime: `ceil(48 dp * dpr / fator)` | Controles de toque na resolucao nova |
+| Refino visual | So no fim do epic, com o dono | Refino visual geral |
+| Descricao do galo | Usar o espaco novo antes de rolagem | Selecao, aviario e painel do galo na resolucao nova |
