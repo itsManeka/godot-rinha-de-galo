@@ -107,6 +107,11 @@ Rodadas de arte que o E2 espera: (1) as 8 racas que faltam, com retrato e icone 
 (3) kit de interface, HUD, icones e as telas atuais. A luta depende de (1) e (2); os menus, de (1) e (3).
 A rodada (3) inclui a racao da loja e o movimento basico de interface (botao pressionado, entrada de tela).
 
+**E2 concluido (2026-12-15):** QA em celular (Samsung S23 Ultra) feito pelo dono: menus e safe area ok, galos da esteira
+aprovados, FPS medio ~60 e minimo 52 no build debug (piso do ADR 0010 atendido; aparelho fraco ainda sem medicao). Ficam
+abertos o ajuste de distancia dos controles de toque da borda e o ritmo da luta, levados ao E3. Detalhes em
+[`qa-e2-celular.md`](qa-e2-celular.md).
+
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
 dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.
 
