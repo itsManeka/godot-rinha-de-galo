@@ -19,7 +19,7 @@ mais lento que o release. Um resultado bom no debug e conclusivo; um ruim seria 
 
 | Item | Tema | Resultado | Parecer do dono |
 |---|---|---|---|
-| M1 | Luta completa, com joystick e ataque | ajustar | Os botoes ficam perto demais da borda. O jogo funciona, mas a luta da sensacao de truncada ou lenta; a jogabilidade se resume a levar o joystick ate o adversario e martelar o ataque. |
+| M1 | Luta completa, com joystick e ataque | ajustar (controles: corrigido e reconferido) | Os botoes ficam perto demais da borda. O jogo funciona, mas a luta da sensacao de truncada ou lenta; a jogabilidade se resume a levar o joystick ate o adversario e martelar o ataque. |
 | M2 | Powerup ao vencer | ok | A animacao de vitoria acontece; os galos normais da rinha. |
 | M3 | Primeiro ataque ao entrar na luta | incerto (dono) | "Acho que aumentou a aposta no galo atacante. Mas nao tenho certeza." Prova de maquina: teste GUT no `Ringue` real, com 1 ataque logo na entrada, conta no contador de ataques. |
 | M4 | Menus e safe area | ok | "A area parece funcionar." |
@@ -32,9 +32,10 @@ mais lento que o release. Um resultado bom no debug e conclusivo; um ruim seria 
 - **FPS (M5):** o piso do ADR 0010 e 30 FPS na luta e 20 FPS no pior caso. A medida ficou em media ~60 e minimo 52,
   acima dos dois pisos, no build debug. **Limite:** foi medido um aparelho de topo. Aparelho fraco nao foi medido; o
   piso para ele segue aberto e so vale depois de medicao nele.
-- **Controles de toque (M1):** a borda dos botoes de joystick e ataque esta perto demais da borda da tela. O ajuste
-  (afastar os controles da borda nas duas orientacoes) esta em andamento no E2 e sera republicado para nova conferencia
-  do dono.
+- **Controles de toque (M1):** os botoes de joystick e ataque estavam perto demais da borda da tela. Foram afastados em
+  duas rodadas no mesmo dia, cada uma republicada no itch e conferida pelo dono no aparelho: na 1a (12 px logicos da area
+  segura), a base ficou boa e a lateral pediu mais folga; na 2a, a lateral passou a 24 px logicos (48 dp) da borda
+  fisica, nunca menos de 4 px dentro da area segura. Parecer do dono: "Ficou bom". Regra na nota da ADR 0007.
 - **Ritmo da luta (M1):** a sensacao de luta lenta e repetitiva (apontar e martelar o ataque) nao e ajuste de
   controle. Foi levada ao epic de combate (E3), que trata velocidade e resposta dos golpes e profundidade da luta.
 - **Primeiro ataque (M3):** o dono nao tem certeza se o toque aumentou a aposta. A confirmacao de maquina fica com o
