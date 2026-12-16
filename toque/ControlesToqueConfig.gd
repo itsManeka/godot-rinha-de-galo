@@ -67,33 +67,41 @@ static func dp_para_px_logicos(dp: float, dpr: float, fator: float) -> int:
 	return ceili(dp * dpr / fator)
 
 
-## Area segura em px logicos a partir dos insets.
+## Area segura em px logicos a partir dos insets, dentro do retangulo seguro (`Quadro.retangulo_seguro()`: o quadro centrado
+## na area visivel; na janela 16:9 e `Rect2(0, 0, quadro)`). Inset da safe area do aparelho e medido a partir da borda da
+## JANELA: a folga entre a borda da area visivel e o retangulo seguro ja o absorve (so o que passa dela desloca a area).
 static func area_segura(insets: Dictionary) -> Rect2:
 	var esq: float = float(insets.get("esq", 0))
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
 	var base: float = float(insets.get("base", 0))
-	var quadro: Vector2 = logico()
-	return Rect2(esq, topo, quadro.x - esq - dir, quadro.y - topo - base)
+	var seguro: Rect2 = Quadro.retangulo_seguro()
+	var visivel: Rect2 = Quadro.area_visivel()
+	esq = maxf(0.0, esq - (seguro.position.x - visivel.position.x))
+	topo = maxf(0.0, topo - (seguro.position.y - visivel.position.y))
+	dir = maxf(0.0, dir - (visivel.end.x - seguro.end.x))
+	base = maxf(0.0, base - (visivel.end.y - seguro.end.y))
+	return Rect2(seguro.position + Vector2(esq, topo), seguro.size - Vector2(esq + dir, topo + base))
 
 
 ## Linha inferior que os controles nao ultrapassam: fim da area segura, limitado ao indicador de Home.
 static func limite_inferior(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
-	return minf(seguro.end.y, logico().y - MARGEM_HOME_Y)
+	return minf(seguro.end.y, Quadro.retangulo_seguro().end.y - MARGEM_HOME_Y)
 
 
-## Borda esquerda de um alvo do lado esquerdo: 24 px da borda fisica; se o inset esquerdo obriga, `SEPARACAO` da area segura.
+## Borda esquerda de um alvo do lado esquerdo: 24 px da borda do retangulo seguro; se o inset esquerdo obriga, `SEPARACAO`
+## da area segura.
 static func x_lado_esquerdo(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
-	return maxf(MARGEM_BORDA_LATERAL, seguro.position.x + SEPARACAO)
+	return maxf(Quadro.retangulo_seguro().position.x + MARGEM_BORDA_LATERAL, seguro.position.x + SEPARACAO)
 
 
-## Borda esquerda de um alvo do lado direito: 24 px da borda fisica (fim em largura do quadro - 24); se o inset direito
-## obriga, `SEPARACAO` da area segura.
+## Borda esquerda de um alvo do lado direito: 24 px da borda do retangulo seguro (fim em largura do quadro - 24); se o
+## inset direito obriga, `SEPARACAO` da area segura.
 static func x_lado_direito(insets: Dictionary) -> float:
 	var seguro: Rect2 = area_segura(insets)
-	return minf(logico().x - MARGEM_BORDA_LATERAL, seguro.end.x - SEPARACAO) - ALVO
+	return minf(Quadro.retangulo_seguro().end.x - MARGEM_BORDA_LATERAL, seguro.end.x - SEPARACAO) - ALVO
 
 
 ## Botao de ataque: canto inferior direito (destro).

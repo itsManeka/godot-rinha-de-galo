@@ -166,3 +166,23 @@ Regra: usar o espaco novo antes de rolagem. Medido: em 480x270, a descricao do p
 - **Margens:** escalar 24/12 por 1,5 (36/18 fixos); manter 24/12 px logicos.
 - **Arredondamento:** constante do pior caso por resolucao; arredondar ao mais proximo.
 - **Refino visual:** refinar em cada tela.
+
+## Adendo de 2026-12-16: variante A sem barras, quadro como area segura
+
+Decisao do dono no portao T7 da f851, depois das medidas de FPS no celular (S23) e no PC (plano B nao acionado: atual ~60 e
+minimo 48 a 52 no celular; PC com GPU acima do piso do ADR 0010). Supera "barras quando o aspecto difere de 16:9" (decisao 5
+do ADR 0006, mantida acima) e a premissa de que o raiz so desenha o quadro.
+
+- **Variante escolhida: A** (mundo em fator fracionario), padrao da chave unica `mundo` (`MundoSubViewport.PADRAO`). B e
+  `off` seguem por flag de debug (`?mundo=B`, `-- --mundo=off`), com teste, ate o refino decidir apagar.
+- **Sem barras pretas:** a tela inteira mostra cenario. Em runtime, so sob a variante A, o raiz passa a `stretch` fracionario e
+  `aspect=expand` (o `project.godot` nao muda: `integer` + `keep`; B e `off` o mantem). O motor estende a area visivel a partir
+  de (0,0), com o eixo limitante exatamente no do quadro e o outro maior (3202x1442 -> 599x270; 1440x1080 -> 480x360).
+- **Area segura:** o quadro 480x270 vira o retangulo seguro, centrado na area visivel (`Quadro.retangulo_seguro()`; em janela
+  16:9 e `Rect2(0, 0, 480, 270)`). Nenhum item-chave (controles de toque, pausa, HUD, ringue, galos, botoes de menu) sai dele;
+  `LayoutLegado.deslocamento()` parte da origem do retangulo seguro, e `ControlesToqueConfig` mede margens a partir dele (o
+  inset da safe area do aparelho e absorvido pela folga entre a area visivel e o retangulo seguro).
+- **Cenario:** os fundos lisos das cenas (`Fundo` dos menus e da luta) cobrem a area visivel inteira; a arte da faixa extra e
+  de outra feature. O `SubViewport` do mundo cobre a area visivel e o container nasce na origem dela.
+- **Plano B:** gatilho objetivo em `MundoSubViewport.plano_b_acionado` (atual < 30, minimo < 20, filtro != Nearest ou falha de
+  entrada); nao acionado. Acionar = trocar `PADRAO` para `OFF`.

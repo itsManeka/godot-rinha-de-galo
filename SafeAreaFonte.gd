@@ -92,6 +92,15 @@ static func tamanho_logico() -> Vector2i:
 	return Quadro.tamanho()
 
 
+## Area visivel (janela inteira na variante A, px logicos do raiz) e retangulo seguro (o quadro centrado nela), pela fonte `Quadro`.
+static func area_visivel() -> Rect2:
+	return Quadro.area_visivel()
+
+
+static func retangulo_seguro() -> Rect2:
+	return Quadro.retangulo_seguro()
+
+
 ## Fator de escala inteiro real agora (janela x quadro logico), o mesmo publicado em `tela.escala`.
 static func fator_atual() -> int:
 	return int(fator_escala(Vector2(tamanho_janela()), Vector2(tamanho_logico())))

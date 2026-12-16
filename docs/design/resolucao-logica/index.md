@@ -300,3 +300,10 @@ Registro completo, com alternativas descartadas, no [ADR 0011](../../adr/0011-re
 | Arredondamento do alvo | Teto em runtime: `ceil(48 dp * dpr / fator)` | Controles de toque na resolucao nova |
 | Refino visual | So no fim do epic, com o dono | Refino visual geral |
 | Descricao do galo | Usar o espaco novo antes de rolagem | Selecao, aviario e painel do galo na resolucao nova |
+
+### Nota de decisao de 2026-12-16 (portao T7 da f851)
+
+Medidas de FPS (celular S23 e PC) acima do piso: plano B nao acionado. Variante do mundo = **A** (fracionario), sem as barras
+do `aspect=keep`: a tela inteira mostra cenario e o quadro 480x270 vira a **area segura**, centrada, onde ficam os itens-chave.
+Nesta feature o cenario da faixa extra e so o fundo liso de cada cena; a arte dela e de outra feature. Detalhe e adendo no
+[ADR 0011](../../adr/0011-resolucao-logica-480x270-e-mundo-em-subviewport.md).

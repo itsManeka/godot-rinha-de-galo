@@ -30,12 +30,14 @@ var is_rei_dos_galos: bool = false
 func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
 	var pai: Node = get_parent()
 	if pai == null or mundo != null or not is_inside_tree():
+		# Sem container o raiz nao fica em `expand`: devolve o uso tomado no `_ready`
+		_devolver_raiz()
 		return
 	var janela: Vector2 = Vector2(SafeAreaFonte.tamanho_janela())
 	var quadro: Vector2 = Vector2(SafeAreaFonte.tamanho_logico())
-	var montagem: MundoSubViewport.Montagem = MundoSubViewport.criar(variante, janela, quadro)
+	var montagem: MundoSubViewport.Montagem = MundoSubViewport.criar(variante, janela, quadro, Quadro.area_visivel())
 	var indice: int = get_index()
-	montagem.stretch_anterior = MundoSubViewport.aplicar_raiz(get_tree().root, variante)
+	_reparentando = true
 	pai.remove_child(self)
 	montagem.mundo.add_child(self)
 	for camada: CanvasLayer in [$CamadaToque as CanvasLayer, camada_pausa]:
@@ -44,16 +46,38 @@ func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
 		montagem.raiz.add_child(camada)
 	pai.add_child(montagem.raiz)
 	pai.move_child(montagem.raiz, indice)
+	_reparentando = false
 	mundo = montagem
 	tree_exited.connect(_liberar_mundo)
 
 func _liberar_mundo() -> void:
-	if mundo != null:
-		var arvore: SceneTree = Engine.get_main_loop() as SceneTree
-		MundoSubViewport.restaurar_raiz(arvore.root, mundo.stretch_anterior)
+	_devolver_raiz()
 	if mundo != null and is_instance_valid(mundo.raiz):
 		mundo.raiz.queue_free()
 	mundo = null
+
+# Devolve o uso do raiz em `expand` (variante A) e desliga o aviso de janela; o ultimo uso restaura o raiz do projeto.
+func _devolver_raiz() -> void:
+	var arvore: SceneTree = Engine.get_main_loop() as SceneTree
+	if arvore == null:
+		return
+	if arvore.root.size_changed.is_connected(_ao_mudar_janela):
+		arvore.root.size_changed.disconnect(_ao_mudar_janela)
+	MundoSubViewport.restaurar_raiz(arvore.root, _usa_raiz)
+	_usa_raiz = false
+
+# A janela mudou de tamanho (rotacao, redimensionar): a area visivel muda, o retangulo seguro acompanha e tudo e refeito.
+func _ao_mudar_janela() -> void:
+	if not is_inside_tree():
+		return
+	if mundo != null:
+		MundoSubViewport.ajustar_tamanho(
+			mundo, mundo.variante, Vector2(SafeAreaFonte.tamanho_logico()), Quadro.area_visivel()
+		)
+	LayoutLegado.ajustar_camera(camera_legado)
+	LayoutLegado.ajustar_fundo(fundo_arena)
+	_layout_pausa()
+	aplicar_safe_area(_insets)
 
 # Debug `semderrota` (f778): a saida do jogador do ringue nao termina a luta (roteiros de smoke deterministas)
 var sem_derrota: bool = false
@@ -98,19 +122,30 @@ var botao_inicio: Button = null
 var aviso_entrada: Label = null
 var trocar_cena: Callable = Callable()
 var camada_pausa: CanvasLayer = null
+var veu_pausa: ColorRect = null
 
 # Mundo em SubViewport (f851 T5): `variante_mundo` < 0 le a chave de debug `mundo`; teste injeta uma variante antes do
 # add_child. `mundo` e a montagem (null sem container). A mudanca de pai roda adiada (o pai ainda esta montando os filhos).
 var variante_mundo: int = -1
+# Padrao da chave unica quando nem a chave nem `variante_mundo` mandam (teste prova o estado "sem container" como padrao)
+var padrao_mundo: int = MundoSubViewport.PADRAO
 var mundo: MundoSubViewport.Montagem = null
+# Uso do raiz em `expand` (variante A) tomado por esta luta; `_reparentando` evita devolve-lo na mudanca de pai do mundo
+var _usa_raiz: bool = false
+var _reparentando: bool = false
 
 func _ready() -> void:
-	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual()
+	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual(padrao_mundo as MundoSubViewport.Variante)
 	if variante_mundo >= 0:
 		variante = variante_mundo as MundoSubViewport.Variante
+	# A: o raiz vai a `expand` ja aqui, para o layout abaixo partir da area visivel real (janela inteira, sem barras)
+	_usa_raiz = MundoSubViewport.aplicar_raiz(get_tree().root, variante)
+	if _usa_raiz:
+		get_tree().root.size_changed.connect(_ao_mudar_janela)
 	if variante != MundoSubViewport.Variante.OFF:
 		_entrar_no_mundo.call_deferred(variante)
-	# Layout provisorio (f851 T3): a raiz fica em (0,0); a camera centraliza o mundo 320x180 no quadro e o Fundo o cobre
+	# Layout provisorio (f851 T3): a raiz fica em (0,0); a camera centraliza o mundo 320x180 no retangulo seguro e o Fundo
+	# cobre a area visivel inteira
 	LayoutLegado.ajustar_camera(camera_legado)
 	LayoutLegado.ajustar_fundo(fundo_arena)
 	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
@@ -201,23 +236,17 @@ func _montar_pausa() -> void:
 
 	overlay_pausa = Control.new()
 	overlay_pausa.name = "OverlayPausa"
-	var quadro: Vector2 = ControlesToqueConfig.logico()
-	overlay_pausa.size = quadro
 	overlay_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_pausa.visible = false
 	camada.add_child(overlay_pausa)
-	var veu: ColorRect = ColorRect.new()
-	veu.color = PAUSA_COR_VEU
-	veu.size = quadro
-	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay_pausa.add_child(veu)
-	# Retomar/Inicio acompanham o conteudo legado centralizado: x no centro do quadro, y do desenho antigo + deslocamento
-	var x: float = (quadro.x - PAUSA_BOTAO_LARGURA) / 2.0
-	botao_retomar = _botao_overlay("Retomar", Vector2(x, PAUSA_BOTAO_Y + LayoutLegado.deslocamento().y))
+	# O veu cobre a area visivel inteira (sem barras); os botoes e o aviso ficam no retangulo seguro (`_layout_pausa`)
+	veu_pausa = ColorRect.new()
+	veu_pausa.color = PAUSA_COR_VEU
+	veu_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_pausa.add_child(veu_pausa)
+	botao_retomar = _botao_overlay("Retomar", Vector2.ZERO)
 	botao_retomar.pressed.connect(retomar)
-	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
-	var y_inicio: float = botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO
-	botao_inicio = _botao_overlay("Início", Vector2(x, y_inicio))
+	botao_inicio = _botao_overlay("Início", Vector2.ZERO)
 	botao_inicio.pressed.connect(ir_para_inicio)
 	# Aviso (decisao do dono): desistir perde a entrada ja debitada; nada e devolvido nem pago
 	aviso_entrada = Label.new()
@@ -225,10 +254,8 @@ func _montar_pausa() -> void:
 	aviso_entrada.text = PAUSA_AVISO
 	aviso_entrada.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso_entrada.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso_entrada.size = Vector2(quadro.x, aviso_entrada.get_minimum_size().y)
-	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
-	aviso_entrada.position = Vector2(0.0, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO)
 	overlay_pausa.add_child(aviso_entrada)
+	_layout_pausa()
 
 	botao_pausa = Panel.new()
 	botao_pausa.name = "BotaoPausa"
@@ -248,6 +275,26 @@ func _montar_pausa() -> void:
 	camada.add_child(botao_pausa)
 	controles.visibility_changed.connect(_sincronizar_botao_pausa)
 	_sincronizar_botao_pausa()
+
+# Posiciona o overlay da pausa sobre a area visivel e os botoes/aviso no retangulo seguro (coordenadas do overlay = raiz menos
+# a origem da area visivel). Retomar/Inicio acompanham o conteudo legado centralizado: x no centro do retangulo seguro, y do
+# desenho antigo + deslocamento.
+func _layout_pausa() -> void:
+	var visivel: Rect2 = Quadro.area_visivel()
+	var seguro: Rect2 = Quadro.retangulo_seguro()
+	var origem: Vector2 = visivel.position
+	overlay_pausa.position = origem
+	overlay_pausa.size = visivel.size
+	veu_pausa.size = visivel.size
+	var x: float = seguro.position.x - origem.x + (seguro.size.x - PAUSA_BOTAO_LARGURA) / 2.0
+	botao_retomar.position = Vector2(x, PAUSA_BOTAO_Y + LayoutLegado.deslocamento().y - origem.y)
+	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
+	botao_inicio.position = Vector2(x, botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO)
+	aviso_entrada.size = Vector2(seguro.size.x, aviso_entrada.get_minimum_size().y)
+	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
+	aviso_entrada.position = Vector2(
+		seguro.position.x - origem.x, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO
+	)
 
 func _botao_overlay(texto: String, posicao: Vector2) -> Button:
 	var botao: Button = Button.new()
@@ -293,15 +340,18 @@ func _trocar_cena(destino: String) -> void:
 
 func _exit_tree() -> void:
 	# Ringue liberado pausado (cena trocada, teste): a arvore nao pode ficar pausada para a proxima cena
+	if _reparentando:
+		# Mudanca de pai para o SubViewport do mundo: a luta segue (inclusive pausada), nada a devolver
+		return
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
+	_devolver_raiz()
 
 # Regiao livre reservada a pausa: a `PAUSA_MARGEM_DIREITA` da borda direita do quadro, deslocada so pelo inset direito;
 # independe da posicao do Tempo. Vai de topo a topo + 24.
 func regiao_pausa() -> Rect2:
-	var topo: float = float(_insets.get("topo", 0))
-	var dir: float = float(_insets.get("dir", 0))
-	return Rect2(ControlesToqueConfig.logico().x - PAUSA_MARGEM_DIREITA - dir, topo, PAUSA_LADO, PAUSA_LADO)
+	var area: Rect2 = ControlesToqueConfig.area_segura(_insets)
+	return Rect2(area.end.x - PAUSA_MARGEM_DIREITA, area.position.y, PAUSA_LADO, PAUSA_LADO)
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()
