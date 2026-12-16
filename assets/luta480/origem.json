@@ -1,0 +1,18 @@
+{
+  "fonte": "esteira-sprites/jogos/rinha-de-galo/export/<nome>/<nome>.{png,json}",
+  "gerado_com": "sha256sum sobre os arquivos do export (f855 T5a)",
+  "arquivos": {
+    "chao_ringue.json": "c892840e9ce4cb743b9ebce984b0d08989ee2b33a1236573b1c1139d446b82ec",
+    "chao_ringue.png": "2d75a1c2bedb5e4f9765d10b715d4f74ccb50bdff6f5dd07d31df5fe1dfcee5f",
+    "faixa_extra_luta.json": "e18f7c35947f955613dbb277cce52a22fcf8e81a838ded5737c4c4360938a79e",
+    "faixa_extra_luta.png": "2b7442812aa5fd3ea79c34752bf34fd7e9a93359dcc15a053cfeeb2d6cf2faf8",
+    "torcedor_bone.json": "230c2d71984b81f948a4dbae276511382bfe02274830dd4cdbd76b550c24282b",
+    "torcedor_bone.png": "629243fbb19fe75194a4b3f75c781d804972be4ef80d3ac5d068ca9eba7af9d4",
+    "torcedor_careca.json": "5016af309eca4a28a5d3b6f0a1749c73bf3f07ec093ef8eb22b3ee5ad21bc0fe",
+    "torcedor_careca.png": "5dd730e272293c595c1fd8ac6256e38e4361dc5b7b27ef13138c8fbce354850f",
+    "torcedor_chapeu.json": "a49fc87c4094c3ef45390a6196484c9e35722f303d9f3ac77a6f1b182bdfac46",
+    "torcedor_chapeu.png": "9bbb002c877a153011ae7f72e130fa404fefb0cba019083b163ed64c5d9e2ea7",
+    "torcedor_palha.json": "47646fc733ecee5087a807a578c366467b9146b8098357c83394ea1c582c31f3",
+    "torcedor_palha.png": "9f2d5a03e916c9991b4cfcd33c7b8a160e57c5d8b9ee8183e4ab870b639e1797"
+  }
+}
