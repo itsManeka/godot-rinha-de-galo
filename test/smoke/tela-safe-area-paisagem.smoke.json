@@ -18,6 +18,7 @@
         "fase": "luta",
         "tipo_luta": "rinha",
         "tela.escala": { "eq": 2 },
+        "tela.dpr": { "eq": 1000 },
         "safe.esq": { "eq": 24 },
         "safe.topo": { "eq": 0 },
         "safe.dir": { "eq": 24 },
