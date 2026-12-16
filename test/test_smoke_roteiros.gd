@@ -26,7 +26,7 @@ const TAP_RACAO: Array[float] = [612.0, 306.0]
 const TAP_VOLTAR: Array[float] = [264.0, 382.0]
 # Pausa da luta: centro de regiao_pausa() na borda direita do quadro; Retomar do overlay: centrado no quadro, no
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)
-const TAP_PAUSA: Array[float] = [848.0, 24.0]
+const TAP_PAUSA: Array[float] = [906.0, 54.0]
 const TAP_RETOMAR: Array[float] = [480.0, 242.0]
 # Stick (centro) e ataque (centro) do `toque-luta`, nas bordas do quadro
 const TOQUE_STICK: Array[float] = [72.0, 468.0]

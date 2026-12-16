@@ -28,7 +28,7 @@ viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
 Aviario (276, 238), Loja (412, 238), Rinha (548, 238), Mestre (684, 238), `Batalhar` (680, 382), `Lutar` (696, 382),
 `Voltar` (264, 382), `Ração Especial` (612, 306; a lista cabe sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
 sem deslocamento (deriva de `ControlesToqueConfig`, conferido pelo GUT): `toque-luta` arrasta o stick de (72, 468) e toca o ataque em
-(888, 468), toca a pausa (848, 24) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque),
+(888, 468), toca a pausa (906, 54) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque),
 confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
 Convencoes: viewport `[960, 540]` nos roteiros de paisagem (quadro 480x270 x 2; o de retrato mantem `[360, 640]`); `?seed=42` no `path`; todo `expect` de

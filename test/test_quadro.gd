@@ -195,7 +195,7 @@ func test_C481_controles_nas_bordas_do_quadro_e_overlay_no_conteudo_centralizado
 	# CanvasLayer nao acompanha a camera da luta: a posicao global e a do layout
 	assert_eq(ringue.controles.stick.get_global_rect().position, stick.position, "C481: a camera nao desloca os controles")
 	var pausa: Rect2 = ringue.regiao_pausa()
-	assert_eq(480.0 - pausa.end.x, 44.0, "C481: botao de pausa na borda direita do quadro (44 px)")
+	assert_eq(480.0 - pausa.end.x, Ringue.HUD_MARGEM, "C481: botao de pausa a 4 px da borda direita do quadro (HUD nos cantos, f855 T7b)")
 	assert_gt(pausa.position.x, conteudo.end.x - 24.0, "C481: pausa no lado direito do quadro")
 	var botao: Rect2 = Rect2(ringue.botao_pausa.position, ringue.botao_pausa.size)
 	assert_eq(botao, pausa, "C481: o botao ocupa regiao_pausa()")

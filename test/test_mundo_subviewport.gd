@@ -556,13 +556,24 @@ func test_C486_itens_chave_ficam_dentro_do_retangulo_seguro_na_janela_larga() ->
 		var itens: Dictionary = {
 			"Stick": r.controles.stick.get_global_rect(),
 			"Ataque": r.controles.fundo_ataque.get_global_rect(),
-			"botao de pausa": r.botao_pausa.get_global_rect(),
 			"Retomar": r.botao_retomar.get_global_rect(),
-			"HUD Apostas": _na_tela(r.aposta, r.mundo),
-			"HUD Tempo": _na_tela(r.label_tempo, r.mundo),
 		}
 		for nome: String in itens:
 			assert_true(seguro.encloses(itens[nome]), "%s: %s %s dentro do seguro %s" % [rotulo, nome, itens[nome], seguro])
+		# Excecao do HUD de luta (f855 T7b, adendo do ADR 0011): Apostas, Tempo e pausa ficam nos cantos da area visivel
+		# (fora do seguro na janela larga), inteiros dentro dela e a 4 px da borda
+		var visivel: Rect2 = Quadro.area_visivel()
+		var hud: Dictionary = {
+			"botao de pausa": r.botao_pausa.get_global_rect(),
+			"HUD Apostas": _na_tela(r.aposta, r.mundo),
+			"HUD Tempo": _na_tela(r.label_tempo, r.mundo),
+		}
+		for nome: String in hud:
+			assert_true(visivel.grow(0.51).encloses(hud[nome]), "%s: %s %s dentro da area visivel %s" % [rotulo, nome, hud[nome], visivel])
+		var apostas: Rect2 = hud["HUD Apostas"]
+		var pausa: Rect2 = hud["botao de pausa"]
+		assert_almost_eq(apostas.position.x, visivel.position.x + Ringue.HUD_MARGEM, 0.51, "%s: Apostas a 4 px da borda esquerda da area visivel" % rotulo)
+		assert_almost_eq(pausa.end.x, visivel.end.x - Ringue.HUD_MARGEM, 0.51, "%s: pausa a 4 px da borda direita da area visivel" % rotulo)
 		var anel: CollisionShape2D = r.get_node("Ringue/AreaRingue") as CollisionShape2D
 		var centro: Vector2 = anel.get_global_transform_with_canvas().origin + r.mundo.container.position
 		var raio: float = (anel.shape as CircleShape2D).radius
@@ -570,6 +581,39 @@ func test_C486_itens_chave_ficam_dentro_do_retangulo_seguro_na_janela_larga() ->
 		assert_true(seguro.encloses(caixa_anel), "%s: anel do ringue %s dentro do seguro %s" % [rotulo, caixa_anel, seguro])
 		r.free()
 		await get_tree().process_frame
+
+
+# C505/C517 (f855 T7b): HUD montado na variante A, em janela larga e fracionaria, com e sem inset: Apostas na origem da area
+# visivel + inset + 4, pausa a 4 px da borda direita (- inset direito), Tempo a 4 px dela, tudo dentro da area visivel, exato
+func test_C517_hud_montado_encosta_nas_bordas_da_area_visivel_sem_folga_na_janela_larga() -> void:
+	var insets_anteriores: Dictionary = GameState.safe_insets
+	var casos: Array[Dictionary] = [SafeArea.zerados(), {"esq": 10, "topo": 6, "dir": 7, "base": 0}]
+	for janela: Vector2i in [JANELA_LARGA, Vector2i(1601, 721)]:
+		for insets: Dictionary in casos:
+			await _janela(JANELA_PADRAO)
+			GameState.safe_insets = insets
+			var r: Ringue = await _ringue(MundoSubViewport.Variante.A)
+			await _janela(janela)
+			await wait_physics_frames(2)
+			# A mudanca de janela reemite os insets do aparelho (0 no desktop): o inset de teste entra pelo sinal da safe area
+			GameState.safe_area_mudou.emit(insets)
+			var rotulo: String = "janela %s inset %s" % [janela, str(insets)]
+			var visivel: Rect2 = Quadro.area_visivel()
+			var apostas: Rect2 = _na_tela(r.aposta, r.mundo)
+			var tempo: Rect2 = _na_tela(r.label_tempo, r.mundo)
+			var pausa: Rect2 = r.botao_pausa.get_global_rect()
+			var topo: float = float(insets["topo"])
+			assert_almost_eq(apostas.position.x, visivel.position.x + float(insets["esq"]) + 4.0, 0.001, "%s: Apostas a 4 px da borda esquerda + inset" % rotulo)
+			assert_almost_eq(apostas.position.y, visivel.position.y + topo + 4.0, 0.001, "%s: Apostas a 4 px do topo + inset" % rotulo)
+			assert_almost_eq(pausa.end.x, visivel.end.x - float(insets["dir"]) - 4.0, 0.001, "%s: pausa a 4 px da borda direita da area visivel (- inset)" % rotulo)
+			assert_almost_eq(pausa.position.y, visivel.position.y + topo + 4.0, 0.001, "%s: pausa a 4 px do topo + inset" % rotulo)
+			assert_almost_eq(pausa.position.x - tempo.end.x, 4.0, 0.001, "%s: vao de 4 px entre Tempo e pausa" % rotulo)
+			assert_almost_eq(tempo.position.y, pausa.position.y, 0.001, "%s: Tempo no topo da pausa" % rotulo)
+			for caixa: Rect2 in [apostas, tempo, pausa]:
+				assert_true(visivel.encloses(caixa), "%s: %s inteira na area visivel %s" % [rotulo, caixa, visivel])
+			r.free()
+			await get_tree().process_frame
+	GameState.safe_insets = insets_anteriores
 
 
 func test_C487_fundos_cobrem_a_area_visivel_inteira_na_janela_larga() -> void:

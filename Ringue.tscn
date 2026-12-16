@@ -241,10 +241,10 @@ layer = 10
 
 [node name="Tempo" type="Label" parent="."]
 z_index = 1000
-offset_left = 276.0
-offset_top = 49.0
-offset_right = 320.0
-offset_bottom = 89.0
+offset_left = 380.0
+offset_top = 4.0
+offset_right = 426.0
+offset_bottom = 50.0
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource( 3 )
 text = "60"
@@ -254,9 +254,9 @@ vertical_alignment = 1
 [node name="Fim" type="Label" parent="."]
 visible = false
 z_index = 1000
-offset_left = 206.0
+offset_left = 190.0
 offset_top = 118.0
-offset_right = 278.0
+offset_right = 290.0
 offset_bottom = 148.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
@@ -271,10 +271,10 @@ autostart = true
 
 [node name="Apostas" parent="." instance=ExtResource( 8 )]
 z_index = 1000
-offset_left = 104.0
-offset_top = 49.0
-offset_right = 196.0
-offset_bottom = 95.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 100.0
+offset_bottom = 62.0
 
 [node name="TimerAposta" type="Timer" parent="."]
 wait_time = 2.0

@@ -97,10 +97,13 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
-# Area da pausa (f681): 24x24 logicos, a 68 px da borda direita do quadro (ADR 0007, decisao 6); fixa, nao acompanha o
-# Tempo (f770). Fica na borda do quadro, nao do conteudo legado centralizado: o polegar alcanca a borda fisica.
-const PAUSA_LADO: float = 24.0
-const PAUSA_MARGEM_DIREITA: float = 68.0
+# HUD de luta nos cantos da AREA VISIVEL (f855 T7b, decisao do dono no G1 e no portao do HUD, 2026-12-16; excecao registrada no
+# adendo do ADR 0011): Apostas no canto sup. esq., pausa no canto sup. dir. e Tempo a esquerda dela. Pausa e Tempo 46x46, a
+# `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area (medidos da borda da janela).
+# Arte e margem de toque da pausa seguem na f856.
+const HUD_LADO: float = 46.0
+const HUD_MARGEM: float = 4.0
+const HUD_VAO: float = 4.0
 
 # Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
@@ -118,9 +121,6 @@ const CLIPE_DERROTA: String = "lose"
 const CLIPE_VITORIA: String = "powerup"
 const CLIPE_EMPATE: String = "idle"
 
-# Posicao do HUD no .tscn (sem safe area); o deslocamento e sempre calculado sobre ela, nunca acumulado
-var _base_tempo: Vector2 = Vector2.ZERO
-var _base_apostas: Vector2 = Vector2.ZERO
 var _insets: Dictionary = SafeArea.zerados()
 
 # Pausa: nos montados por codigo no _ready. `trocar_cena` e injetavel (teste); vazio, vale `_trocar_cena`.
@@ -163,8 +163,6 @@ func _ready() -> void:
 	for pessoa: Node in pessoas.get_children():
 		if pessoa is Node2D:
 			(pessoa as Node2D).z_index = roundi((pessoa as Node2D).position.y)
-	_base_tempo = label_tempo.position
-	_base_apostas = aposta.position
 	if not trocar_cena.is_valid():
 		trocar_cena = _trocar_cena
 	_montar_pausa()
@@ -220,14 +218,26 @@ func _forcar_ko_debug() -> void:
 	_terminar_por_saida(jogador)
 	timer_terminou.stop()
 
-# Desloca o HUD para dentro da area segura (insets logicos). Apostas: +esq, +topo; Tempo: -dir, +topo. A base nao move.
-func aplicar_safe_area(insets: Dictionary) -> void:
-	_insets = insets
+# Posicoes do HUD (coordenadas do raiz) para uma area visivel e os insets logicos: `apostas` (Vector2, canto sup. esq.), `tempo` e
+# `pausa` (Rect2, 46x46, canto sup. dir.; o Tempo a esquerda da pausa). Funcao pura: o inset soma na borda da area visivel,
+# nunca no retangulo seguro, e a borda direita vem do fim da area visivel (sem arredondar a folga do seguro).
+static func layout_hud(visivel: Rect2, insets: Dictionary) -> Dictionary:
 	var esq: float = float(insets.get("esq", 0))
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
-	aposta.position = _base_apostas + Vector2(esq, topo)
-	label_tempo.position = _base_tempo + Vector2(-dir, topo)
+	var y: float = visivel.position.y + topo + HUD_MARGEM
+	var pausa: Rect2 = Rect2(visivel.end.x - dir - HUD_MARGEM - HUD_LADO, y, HUD_LADO, HUD_LADO)
+	var placa_tempo: Rect2 = Rect2(pausa.position.x - HUD_VAO - HUD_LADO, y, HUD_LADO, HUD_LADO)
+	return {"apostas": Vector2(visivel.position.x + esq + HUD_MARGEM, y), "tempo": placa_tempo, "pausa": pausa}
+
+# Leva o HUD aos cantos da area visivel somados aos insets (sempre recalculado, nunca acumulado). O mundo tem a origem no
+# retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
+func aplicar_safe_area(insets: Dictionary) -> void:
+	_insets = insets
+	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets)
+	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
+	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
+	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior
 	controles.aplicar_layout(insets, controles.canhoto)
 	if botao_pausa != null:
@@ -275,10 +285,10 @@ func _montar_pausa() -> void:
 	var fundo: StyleBoxFlat = StyleBoxFlat.new()
 	fundo.bg_color = PAUSA_COR_BOTAO
 	botao_pausa.add_theme_stylebox_override("panel", fundo)
-	for deslocamento: float in [8.0, 14.0]:
+	for deslocamento: float in [18.0, 25.0]:
 		var barra: ColorRect = ColorRect.new()
 		barra.color = PAUSA_COR_GLIFO
-		barra.position = Vector2(deslocamento, 6.0)
+		barra.position = Vector2(deslocamento, 17.0)
 		barra.size = Vector2(3.0, 12.0)
 		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		botao_pausa.add_child(barra)
@@ -361,11 +371,10 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 	_devolver_raiz()
 
-# Regiao livre reservada a pausa: a `PAUSA_MARGEM_DIREITA` da borda direita do quadro, deslocada so pelo inset direito;
-# independe da posicao do Tempo. Vai de topo a topo + 24.
+# Regiao da pausa: 46x46 no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
+# topo. O Tempo fica a esquerda dela (`layout_hud`).
 func regiao_pausa() -> Rect2:
-	var area: Rect2 = ControlesToqueConfig.area_segura(_insets)
-	return Rect2(area.end.x - PAUSA_MARGEM_DIREITA, area.position.y, PAUSA_LADO, PAUSA_LADO)
+	return layout_hud(Quadro.area_visivel(), _insets)["pausa"] as Rect2
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()

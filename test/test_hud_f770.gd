@@ -40,14 +40,14 @@ func _ringue() -> Ringue:
 
 func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
 	var ringue: Ringue = _ringue()
-	var esperada: Rect2 = Rect2(412, 0, 24, 24)
-	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa na base fixa (x 412, 68 da borda direita) com o Tempo em x 196")
+	var esperada: Rect2 = Rect2(430, 4, 46, 46)
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa no canto sup. dir. da area visivel (x 430, 4 px da borda) com o Tempo em x 380")
 	ringue.label_tempo.position.x = 280.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 mover o Tempo para x 280 nao move a regiao da pausa")
 	ringue.label_tempo.position.x = 196.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 o Tempo em x 196 nao move a regiao da pausa")
 	ringue.aplicar_safe_area({"esq": 0, "topo": 6, "dir": 10, "base": 0})
-	assert_eq(ringue.regiao_pausa(), Rect2(402, 6, 24, 24), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
+	assert_eq(ringue.regiao_pausa(), Rect2(420, 10, 46, 46), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
 	var botao: Panel = ringue.botao_pausa
 	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
 	assert_almost_eq(botao.modulate.a, 0.45, 0.001, "C375 opacidade da pausa segue 0,45 (ADR 0010)")
@@ -152,12 +152,39 @@ func test_fundo_da_luta_terra_8a6a48_e_ladrilhos_no_passo_da_arena() -> void:
 	assert_eq(obtidos, centros, "A1 centros dos ladrilhos = lista da arena (passo 96 x 73)")
 
 
+func test_C507_tempo_mostra_tempo_rinha_e_desconta_a_cada_segundo_ate_zerar_e_terminar() -> void:
+	var ringue: Ringue = _ringue()
+	var inicial: int = Balanceamento.padrao().tempo_rinha
+	assert_eq(inicial, 60, "C507 fixture: tempo_rinha padrao = 60")
+	assert_eq(ringue.tempo, inicial, "C507 a luta comeca com tempo_rinha")
+	assert_eq(ringue.label_tempo.text, "60", "C507 o Tempo mostra 60")
+	ringue._on_timeout()
+	assert_eq(ringue.tempo, 59, "C507 a cada segundo o tempo desconta 1")
+	assert_eq(ringue.label_tempo.text, "59", "C507 o Tempo mostra 59 depois de 1 s")
+	ringue._on_timeout()
+	assert_eq(ringue.label_tempo.text, "58", "C507 o Tempo mostra 58 depois de 2 s")
+	ringue.tempo = 1
+	assert_false(ringue.terminou, "C507 com 1 s restante a luta segue")
+	ringue._on_timeout()
+	assert_eq(ringue.label_tempo.text, "00", "C507 no fim o Tempo zera")
+	assert_true(ringue.terminou, "C507 zerado, a luta termina")
+	ringue.timer_terminou.stop()
+
+
+func test_C509_ko_centralizado_no_centro_do_ringue_nao_no_centro_do_quadro() -> void:
+	var ringue: Ringue = _ringue()
+	var centro_ko: Vector2 = (ringue.get_node("Fim") as Label).get_rect().get_center()
+	assert_eq(centro_ko, GeometriaRingue.centro(), "C509 K.O! centrado no centro do ringue (dado)")
+	assert_eq(centro_ko, Vector2(240, 133), "C509 centro do K.O! = (240,133)")
+	assert_ne(centro_ko, Vector2(SafeAreaFonte.tamanho_logico()) / 2.0, "C509 K.O! nao esta no centro do quadro")
+
+
 func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
 	var ringue: Ringue = _ringue()
-	# f855 T5: mesmo lugar da tela de antes (a camera deslocava (80,45)); agora e a posicao da cena
-	assert_eq(ringue.aposta.get_rect(), Rect2(104, 49, 92, 46), "C378 placa de Apostas em 104,49 92x46")
-	assert_eq(ringue.label_tempo.get_rect(), Rect2(276, 49, 44, 40), "C378 placa do Tempo em 276,49 44x40")
-	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(206, 118, 72, 30), "C378 K.O! em 206,118 72x30")
+	# f855 T7b: posicoes de telas/hud.yaml e hud_ko.yaml (cantos da area visivel; K.O! centrado no centro do ringue)
+	assert_eq(ringue.aposta.get_rect(), Rect2(4, 4, 96, 58), "C378 placa de Apostas em 4,4 96x58")
+	assert_eq(ringue.label_tempo.get_rect(), Rect2(380, 4, 46, 46), "C378 placa do Tempo em 380,4 46x46")
+	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(190, 118, 100, 30), "C378 K.O! em 190,118 100x30")
 	var seu_galo: Label = ringue.aposta.get_node("Panel/SeuGalo") as Label
 	var galo_adv: Label = ringue.aposta.get_node("Panel/GaloAdv") as Label
 	assert_true(seu_galo.text.begins_with("Seu galo"), "C378 rotulo Seu galo")

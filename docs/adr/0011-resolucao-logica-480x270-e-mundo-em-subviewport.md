@@ -186,3 +186,16 @@ do ADR 0006, mantida acima) e a premissa de que o raiz so desenha o quadro.
   de outra feature. O `SubViewport` do mundo cobre a area visivel e o container nasce na origem dela.
 - **Plano B:** gatilho objetivo em `MundoSubViewport.plano_b_acionado` (atual < 30, minimo < 20, filtro != Nearest ou falha de
   entrada); nao acionado. Acionar = trocar `PADRAO` para `OFF`.
+
+## Adendo de 2026-12-16: HUD de luta nas bordas da area visivel (excecao)
+
+Decisao do dono no portao do HUD da luta (2026-12-16). Excecao a "nenhum item-chave sai do retangulo seguro" do adendo acima,
+so para o HUD de luta:
+
+- **Posicao:** Apostas no canto superior esquerdo da area visivel; a regiao da pausa no canto superior direito; o `Tempo` a
+  esquerda dela. Pausa e `Tempo` medem 46x46, a 4 px do topo e da borda, com vao de 4 px entre eles (no quadro 480: pausa em
+  x 430..476, `Tempo` em x 380..426, y 4..50). Em janela larga os tres acompanham a borda da area visivel, nao o retangulo seguro.
+- **Insets:** a safe area do aparelho soma sobre a borda da area visivel (insets em px logicos pelo fator efetivo,
+  `SafeAreaFonte.insets_atuais()`), sem a folga do retangulo seguro. A conta e `Ringue.layout_hud`, funcao pura.
+- **Fora da excecao:** controles de toque, `Retomar`/`Inicio`, ringue e galos continuam dentro do retangulo seguro. Arte e
+  margem de toque da pausa seguem em outra feature.

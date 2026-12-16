@@ -37,7 +37,7 @@
       "timeout_ms": 3000
     },
     { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false },
-    { "tap": [848, 24] },
+    { "tap": [906, 54] },
     { "wait": 700 },
     { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
     { "shots": 4, "every": 400, "name": "luta-toque-pausa-aberta", "still": true },
