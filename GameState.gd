@@ -131,6 +131,7 @@ func montar() -> Dictionary:
 	var janela: Vector2i = SafeAreaFonte.tamanho_janela()
 	var logico: Vector2i = SafeAreaFonte.tamanho_logico()
 	var escala: int = int(SafeAreaFonte.fator_escala(Vector2(janela), Vector2(logico)))
+	var fator_efetivo: float = SafeAreaFonte.fator_efetivo_atual()
 	# O dpr so serve a ponte de debug: sem publicar, fica no padrao 1,0 e o `JavaScriptBridge` nao e chamado
 	var dpr_ponte: float = SafeAreaFonte.dpr_para_ponte(
 		OS.has_feature("web"), OS.is_debug_build(), Callable(SafeAreaFonte, "dpr_atual")
@@ -160,7 +161,8 @@ func montar() -> Dictionary:
 		int(safe_insets.get("base", 0)),
 		_fps_medidor.atual if _medindo_fps else 0,
 		_fps_medidor.minimo if _medindo_fps else 0,
-		dpr_ponte
+		dpr_ponte,
+		fator_efetivo
 	)
 
 

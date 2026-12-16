@@ -37,7 +37,9 @@ Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
 
 Contrato `tela.dpr`: devicePixelRatio em milesimos, inteiro (dpr 2,625 publica 2625; 1,0 publica 1000, tambem no nativo).
-`tela.escala` e o fator inteiro do quadro na janela. Os `expect` de `tela.*` leem esses valores.
+`tela.escala` e o fator inteiro (floor) do quadro na janela. `tela.fator` e o fator efetivo, float: fracionario sob a variante
+A (menor razao janela/quadro, ex. 1601x721 -> 2,670), inteiro sob B e off; os insets de `safe.*` saem dele. Os `expect` de `tela.*`
+leem esses valores.
 
 Chave `mundo` (`?mundo=A|B|off` no web debug, `-- --mundo=A|B|off` no nativo debug; padrao A, valor invalido cai no padrao):
 A = mundo em fator fracionario, sem barras (a janela inteira mostra cenario); B = fator inteiro com barras; off = sem

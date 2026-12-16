@@ -355,14 +355,14 @@ func test_C259_destino_fora_da_area_cai_no_retangulo_do_balanceamento() -> void:
 	var e: Inimigo = par[1]
 	e.dentro_da_area = false
 	seed(IA_FORA_SEED)
-	var bal: Balanceamento = Balanceamento.padrao()
+	var retorno: Rect2 = GeometriaRingue.limites_retorno()
 	var sorteados: Array[Vector2] = []
 	for i: int in range(5):
 		e.atualiza_perambular()
 		_parar_timers(e)
 		sorteados.append(e.destino_perambular)
-		assert_between(e.destino_perambular.x, bal.centro_ringue_x_min, bal.centro_ringue_x_max, "x do destino %d dentro do retangulo do balanceamento.tres" % i)
-		assert_between(e.destino_perambular.y, bal.centro_ringue_y_min, bal.centro_ringue_y_max, "y do destino %d dentro do retangulo do balanceamento.tres" % i)
+		assert_between(e.destino_perambular.x, retorno.position.x, retorno.end.x, "x do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
+		assert_between(e.destino_perambular.y, retorno.position.y, retorno.end.y, "y do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
 		if i < IA_FORA_DESTINOS.size():
 			assert_almost_eq(e.destino_perambular.x, IA_FORA_DESTINOS[i].x, TOL, "x do destino %d com seed" % i)
 			assert_almost_eq(e.destino_perambular.y, IA_FORA_DESTINOS[i].y, TOL, "y do destino %d com seed" % i)

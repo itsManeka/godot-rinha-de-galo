@@ -106,6 +106,25 @@ static func fator_atual() -> int:
 	return int(fator_escala(Vector2(tamanho_janela()), Vector2(tamanho_logico())))
 
 
+## Fator de escala efetivo do quadro na janela, o mesmo de `MundoSubViewport.fator`: A (padrao) = menor razao janela/quadro,
+## fracionaria; B e OFF = fator inteiro de `fator_escala`. E o publicado em `tela.fator` e o que converte os insets.
+static func fator_efetivo(variante: MundoSubViewport.Variante, janela: Vector2, logico: Vector2) -> float:
+	return MundoSubViewport.fator(variante, janela, logico)
+
+
+## Fator efetivo agora (variante escolhida pela chave de debug `mundo`, janela e quadro reais).
+static func fator_efetivo_atual() -> float:
+	return fator_efetivo(MundoSubViewport.variante_atual(), Vector2(tamanho_janela()), Vector2(tamanho_logico()))
+
+
+## Insets logicos `{esq, topo, dir, base}` (int) para o retangulo seguro `seguro` (px da janela) pelo fator efetivo da
+## variante: sob A a margem sai em px logicos pelo fator fracionario (nao pelo `floor`); sob B e OFF, como antes.
+static func insets_para(
+	variante: MundoSubViewport.Variante, janela: Vector2, seguro: Rect2, logico: Vector2
+) -> Dictionary:
+	return SafeArea.insets_logicos(janela, seguro, logico, fator_efetivo(variante, janela, logico))
+
+
 ## devicePixelRatio real: web le `window.devicePixelRatio` por `leitor` (Callable sem argumentos; padrao = JS);
 ## nativo/desktop/headless = 1,0. Leitura invalida (nao numerica, <= 0) = 1,0.
 static func dpr_de(is_web: bool, leitor: Callable) -> float:
@@ -170,14 +189,14 @@ static func insets_atuais() -> Dictionary:
 		return sobrescrito
 	var janela_px: Vector2 = Vector2(tamanho_janela())
 	var logico: Vector2 = Vector2(tamanho_logico())
-	var fator: float = fator_escala(janela_px, logico)
+	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual()
 	if is_web:
 		var css: Variant = parse_css(JavaScriptBridge.eval(JS_CSS_INSETS, true))
 		if css == null:
 			return SafeArea.zerados()
 		var px: Dictionary = SafeArea.css_para_px(css["insets"], css["dpr"])
-		return SafeArea.insets_logicos(janela_px, SafeArea.seguro_de_insets_px(janela_px, px), logico, fator)
+		return insets_para(variante, janela_px, SafeArea.seguro_de_insets_px(janela_px, px), logico)
 	if OS.has_feature("android") or OS.has_feature("ios"):
 		var seguro: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-		return SafeArea.insets_logicos(janela_px, seguro, logico, fator)
+		return insets_para(variante, janela_px, seguro, logico)
 	return SafeArea.zerados()

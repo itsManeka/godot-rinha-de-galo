@@ -140,9 +140,9 @@ func test_C451_project_godot_diz_480x270_e_janela_960x540() -> void:
 
 func test_C452_perambular_sorteia_no_limite_do_balanceamento_e_nao_no_quadro() -> void:
 	_quadro(QUADRO_TESTE)
-	var bal: Balanceamento = Balanceamento.padrao()
-	assert_eq(bal.perambular_limite_x, 320.0, "C452: limite x do balanceamento = quadro da calibragem")
-	assert_eq(bal.perambular_limite_y, 180.0, "C452: limite y do balanceamento = quadro da calibragem")
+	var area: Rect2 = GeometriaRingue.limites_perambular()
+	assert_eq(area.end.x, 320.0, "C452: limite x da GeometriaRingue = quadro da calibragem")
+	assert_eq(area.end.y, 180.0, "C452: limite y da GeometriaRingue = quadro da calibragem")
 	var inimigo: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
 	inimigo.timer_perambular.stop()
 	inimigo.dentro_da_area = true
@@ -163,13 +163,14 @@ func test_C452_perambular_mantem_o_numero_de_sorteios() -> void:
 	inimigo.timer_perambular.stop()
 	inimigo.dentro_da_area = true
 	var bal: Balanceamento = Balanceamento.padrao()
+	var area: Rect2 = GeometriaRingue.limites_perambular()
 	seed(11)
 	inimigo.atualiza_perambular()
 	var depois: float = randf()
 	seed(11)
 	randf_range(bal.perambular_min, bal.perambular_max)
-	randf_range(0, bal.perambular_limite_x)
-	randf_range(0, bal.perambular_limite_y)
+	randf_range(area.position.x, area.end.x)
+	randf_range(area.position.y, area.end.y)
 	assert_eq(depois, randf(), "C452: 3 sorteios por chamada (tempo, x, y), como antes")
 	inimigo.timer_perambular.stop()
 

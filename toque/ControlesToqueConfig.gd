@@ -34,9 +34,16 @@ const DISTANCIA_SLOT_ATAQUE: float = 6.0
 ## Deslocamento do slot para a esquerda do ataque (o slot fica acima e a esquerda).
 const DESLOCAMENTO_SLOT_X: float = 12.0
 
-## Anel da luta (`Ringue.tscn`, AreaRingue): centro e raio.
-const ANEL_CENTRO: Vector2 = Vector2(160, 88)
-const ANEL_RAIO: float = 80.0
+## Anel da luta (`Ringue.tscn`, AreaRingue): centro e raio, da fonte unica `GeometriaRingue`.
+static func anel_centro() -> Vector2:
+	return GeometriaRingue.anel_centro()
+
+
+static func anel_raio() -> float:
+	return GeometriaRingue.anel_raio()
+
+
+
 ## Faixa do indicador de Home no pe do quadro: nenhum controle passa de `logico().y - MARGEM_HOME_Y` (ADR 0006 d6).
 const MARGEM_HOME_Y: float = 12.0
 
@@ -161,11 +168,12 @@ static func layout(insets: Dictionary, canhoto: bool = CANHOTO_PADRAO) -> Dictio
 
 ## True se `rect` toca o circulo do anel (distancia do ponto do rect mais proximo do centro < raio).
 static func intersecta_anel(rect: Rect2) -> bool:
+	var centro: Vector2 = anel_centro()
 	var mais_perto: Vector2 = Vector2(
-		clampf(ANEL_CENTRO.x, rect.position.x, rect.end.x),
-		clampf(ANEL_CENTRO.y, rect.position.y, rect.end.y)
+		clampf(centro.x, rect.position.x, rect.end.x),
+		clampf(centro.y, rect.position.y, rect.end.y)
 	)
-	return mais_perto.distance_to(ANEL_CENTRO) < ANEL_RAIO
+	return mais_perto.distance_to(centro) < anel_raio()
 
 
 ## Menor distancia entre dois retangulos (0 se tocam ou se sobrepoem).

@@ -247,12 +247,14 @@ func atualiza_perambular() -> void:
 	var bal: Balanceamento = Balanceamento.padrao()
 	timer_perambular.start(randf_range(bal.perambular_min, bal.perambular_max))
 	if dentro_da_area:
-		destino_perambular = Vector2(randf_range(0, bal.perambular_limite_x),
-									 randf_range(0, bal.perambular_limite_y))
+		var area: Rect2 = GeometriaRingue.limites_perambular()
+		destino_perambular = Vector2(randf_range(area.position.x, area.end.x),
+									 randf_range(area.position.y, area.end.y))
 	else:
 		#centro do ringue
-		destino_perambular = Vector2(randf_range(bal.centro_ringue_x_min, bal.centro_ringue_x_max),
-									 randf_range(bal.centro_ringue_y_min, bal.centro_ringue_y_max))
+		var retorno: Rect2 = GeometriaRingue.limites_retorno()
+		destino_perambular = Vector2(randf_range(retorno.position.x, retorno.end.x),
+									 randf_range(retorno.position.y, retorno.end.y))
 
 func _on_TimerControleRingue_timeout() -> void:
 	if not dentro_da_area:

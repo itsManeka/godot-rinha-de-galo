@@ -51,10 +51,26 @@ func test_C75_luta_movimento_e_ia_exatos_do_tres() -> void:
 	assert_eq(b.perambular_min, 0.5, "perambular min")
 	assert_eq(b.perambular_max, 4.0, "perambular max")
 	assert_eq(b.atacar, 0.1, "atacar")
-	assert_eq(b.centro_ringue_x_min, 92.0, "centro do ringue x min")
-	assert_eq(b.centro_ringue_x_max, 225.0, "centro do ringue x max")
-	assert_eq(b.centro_ringue_y_min, 50.0, "centro do ringue y min")
-	assert_eq(b.centro_ringue_y_max, 125.0, "centro do ringue y max")
+	var retorno: Rect2 = GeometriaRingue.limites_retorno()
+	assert_eq(retorno.position.x, 92.0, "centro do ringue x min")
+	assert_eq(retorno.end.x, 225.0, "centro do ringue x max")
+	assert_eq(retorno.position.y, 50.0, "centro do ringue y min")
+	assert_eq(retorno.end.y, 125.0, "centro do ringue y max")
+
+
+func test_C489_movimento_sem_diff_e_geometria_fora_do_balanceamento() -> void:
+	var b: Balanceamento = _bal()
+	assert_not_null(b, "padrao() carregou o .tres")
+	if b == null:
+		return
+	assert_eq(b.aceleracao, 500.0, "C489: aceleracao inalterada")
+	assert_eq(b.friccao, 500.0, "C489: friccao inalterada")
+	assert_eq(b.freio_ao_ser_atacado, 200.0, "C489: freio ao ser atacado inalterado")
+	var nomes: Array[String] = []
+	for prop: Dictionary in b.get_property_list():
+		nomes.append(str(prop["name"]))
+	for removido: String in ["perambular_limite_x", "perambular_limite_y", "centro_ringue_x_min", "centro_ringue_x_max", "centro_ringue_y_min", "centro_ringue_y_max"]:
+		assert_false(nomes.has(removido), "C489: %s saiu do Balanceamento (mora em GeometriaRingue)" % removido)
 
 
 # Menor lado do ringue = diametro do CircleShape2D de Ringue.tscn (radius 80.0, SubResource 1 do Ringue/Ringue) = 160 px.

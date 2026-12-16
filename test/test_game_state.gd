@@ -42,7 +42,7 @@ func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
 
 
 func test_C201_chaves_publicadas_tem_as_novas_e_build_publica_o_mesmo_conjunto() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps + tela.dpr")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps + tela.dpr + tela.fator")
 	var publicadas: Array[String] = _chaves_planas(_com_tela("luta", 640, 360, 2))
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
 	publicadas.sort()
@@ -85,6 +85,25 @@ func test_C459_chave_tela_dpr_e_publicada_e_listada() -> void:
 	assert_false(PonteEstado.chave_publicada("tela.dprs"), "C459: recusa tela.dprs")
 
 
+func test_C512_escala_segue_int_e_fator_e_float_nas_chaves_e_no_leiame() -> void:
+	var estado: Dictionary = PonteEstado.build(
+		"luta", 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 1601, 721, 480, 270, 2, 0, 0, 0, 0, 0, 0, 1.0, 2.67037
+	)
+	var tela: Dictionary = estado["tela"] as Dictionary
+	assert_eq(typeof(tela["escala"]), TYPE_INT, "C512: tela.escala segue int")
+	assert_eq(tela["escala"], 2, "C512: tela.escala = floor")
+	assert_eq(typeof(tela["fator"]), TYPE_FLOAT, "C512: tela.fator e float")
+	assert_almost_eq(float(tela["fator"]), 2.67037, 0.00001, "C512: tela.fator = fator efetivo fracionario")
+	assert_eq(typeof(PonteEstado.build("menu")["tela"]["fator"]), TYPE_FLOAT, "C512: fator padrao tambem float")
+	assert_true(PonteEstado.CHAVES_PUBLICADAS.has("tela.fator"), "C512: CHAVES_PUBLICADAS tem tela.fator")
+	assert_true(PonteEstado.CHAVES_PUBLICADAS.has("tela.escala"), "C512: CHAVES_PUBLICADAS segue com tela.escala")
+	for hostil: String in ["tela.fator ", "tela.fatores", "tela.fator'); alert(1);//", "Tela.fator", "tela.fator\n", "tela.", "fator"]:
+		assert_false(PonteEstado.chave_publicada(hostil), "C512: ponte recusa a chave hostil '%s'" % hostil.c_escape())
+	var leiame: String = FileAccess.get_file_as_string("res://test/smoke/LEIAME.md")
+	assert_true(leiame.contains("`tela.fator`"), "C512: LEIAME de smoke documenta tela.fator")
+	assert_true(leiame.contains("`tela.escala`"), "C512: LEIAME de smoke segue documentando tela.escala")
+
+
 func test_C203_menu_e_luta_carregam_as_mesmas_chaves_de_tela_e_safe() -> void:
 	var menu: Dictionary = _com_tela("menu", 640, 360, 2)
 	var luta: Dictionary = _com_tela("luta", 640, 360, 2)
@@ -119,7 +138,8 @@ func test_C207_valores_novos_sao_so_inteiros() -> void:
 	var estado: Dictionary = _com_tela("luta", 640, 360, 2)
 	for grupo: String in ["tela", "safe"]:
 		for chave: String in (estado[grupo] as Dictionary).keys():
-			assert_eq(typeof((estado[grupo] as Dictionary)[chave]), TYPE_INT, "C207: %s.%s e int" % [grupo, chave])
+			var tipo: int = TYPE_FLOAT if grupo == "tela" and chave == "fator" else TYPE_INT
+			assert_eq(typeof((estado[grupo] as Dictionary)[chave]), tipo, "C207: %s.%s tem o tipo esperado" % [grupo, chave])
 
 
 func test_C1_build_publica_cada_chave_de_chaves_publicadas_e_nenhuma_orfa() -> void:
@@ -270,7 +290,7 @@ func test_C294_fases_sao_as_7_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
 	assert_eq(PonteEstado.build("prova")["fase"], "", "C294: prova nao e mais fase valida (vira vazio)")
 	for fase_jogo: String in PonteEstado.FASES:
 		assert_eq(PonteEstado.build(fase_jogo)["fase"], fase_jogo, "C294: fase %s publicada" % fase_jogo)
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C294: CHAVES_PUBLICADAS = 23 antigas + tela.dpr")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C294: CHAVES_PUBLICADAS = 23 antigas + tela.dpr + tela.fator")
 
 
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
@@ -328,7 +348,7 @@ func test_C220_medicao_ligada_republica_1x_por_segundo_e_desligar_volta_a_zero()
 
 
 func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 24, "C221: 24 chaves publicadas")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C221: 25 chaves publicadas")
 	assert_true(PonteEstado.chave_publicada("fps.atual"), "C221: aceita fps.atual")
 	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
 	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")

@@ -9,7 +9,8 @@ extends RefCounted
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
-# logico, fator inteiro; `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
+# logico, `escala` = fator inteiro (floor); `fator` = fator efetivo do quadro na janela, float (fracionario sob A);
+# `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
 # quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
@@ -56,6 +57,7 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"tela.logica_largura",
 	"tela.logica_altura",
 	"tela.escala",
+	"tela.fator",
 	"tela.dpr",
 	"safe.esq",
 	"safe.topo",
@@ -94,7 +96,8 @@ static func build(
 	safe_base: int = 0,
 	fps_atual: int = 0,
 	fps_minimo: int = 0,
-	dpr: float = 1.0
+	dpr: float = 1.0,
+	fator: float = 1.0
 ) -> Dictionary:
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
@@ -113,6 +116,7 @@ static func build(
 			"logica_largura": logica_largura,
 			"logica_altura": logica_altura,
 			"escala": escala,
+			"fator": fator,
 			"dpr": roundi(dpr * DPR_MILESIMOS),
 		},
 		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},

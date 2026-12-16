@@ -296,6 +296,7 @@ func test_C203_cenas_de_menu_e_luta_publicam_tela_e_safe() -> void:
 	var janela: Vector2 = Vector2(float(tela["largura"]), float(tela["altura"]))
 	var logico: Vector2 = Vector2(float(tela["logica_largura"]), float(tela["logica_altura"]))
 	assert_eq(tela["escala"], int(SafeAreaFonte.fator_escala(janela, logico)), "C203: escala coerente com a janela publicada")
+	assert_eq(tela["fator"], SafeAreaFonte.fator_efetivo(MundoSubViewport.variante_atual(), janela, logico), "C512: tela.fator = fator efetivo da janela publicada")
 	assert_eq(tela["logica_largura"], 480, "C203: quadro logico 480 publicado na luta")
 	assert_eq(tela["logica_altura"], 270, "C203: quadro logico 270 publicado na luta")
 

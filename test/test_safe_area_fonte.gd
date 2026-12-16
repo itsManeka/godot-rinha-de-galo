@@ -150,6 +150,76 @@ func test_fator_escala_inteiro_minimo_um() -> void:
 	assert_eq(SafeAreaFonte.fator_escala(Vector2(100, 100), Vector2(320, 180)), 1.0, "janela menor = 1")
 
 
+const QUADRO: Vector2 = Vector2(480, 270)
+
+
+func test_C510_insets_com_janela_fracionaria_usam_o_fator_fracionario_e_nao_o_floor() -> void:
+	# 3202x1442: fator 5,3407 (floor 5). Quadro 2563,6 x 1442, origem x 319,2: seguro esq 400 px = 15,1 logicos -> 16;
+	# com o floor (quadro 2400, origem 401) o mesmo seguro daria 0.
+	var larga: Vector2 = Vector2(3202, 1442)
+	var seguro_larga: Rect2 = Rect2(400, 30, 3202 - 800, 1442 - 30 - 20)
+	var r: Dictionary = SafeAreaFonte.insets_para(MundoSubViewport.Variante.A, larga, seguro_larga, QUADRO)
+	assert_eq(r["esq"], 16, "C510: 3202x1442 esq = (400-319,2)/5,3407 = 15,1 -> 16 (floor daria 0)")
+	assert_eq(r["dir"], 16, "C510: 3202x1442 dir simetrico")
+	assert_eq(r["topo"], 6, "C510: 3202x1442 topo = 30/5,3407 = 5,6 -> 6 (floor daria 0)")
+	assert_eq(r["base"], 4, "C510: 3202x1442 base = 20/5,3407 = 3,7 -> 4 (floor daria 0)")
+	# 1601x721: fator 2,6704 (floor 2). Origem x 159,6; seguro esq 200 px = 15,1 logicos -> 16 (floor: quadro 960, origem 320 -> 0)
+	var media: Vector2 = Vector2(1601, 721)
+	var r2: Dictionary = SafeAreaFonte.insets_para(
+		MundoSubViewport.Variante.A, media, Rect2(200, 0, 1601 - 400, 721), QUADRO
+	)
+	assert_eq(r2["esq"], 16, "C510: 1601x721 esq = (200-159,6)/2,6704 = 15,1 -> 16 (floor daria 0)")
+	assert_eq(r2["dir"], 16, "C510: 1601x721 dir simetrico")
+	assert_eq(r2["topo"], 0, "C510: 1601x721 sem inset vertical")
+
+
+func test_C511_sob_b_e_off_o_fator_inteiro_vale_como_antes() -> void:
+	var larga: Vector2 = Vector2(3202, 1442)
+	var seguro: Rect2 = Rect2(400, 30, 3202 - 800, 1442 - 30 - 20)
+	var como_antes: Dictionary = SafeArea.insets_logicos(larga, seguro, QUADRO, SafeAreaFonte.fator_escala(larga, QUADRO))
+	for variante: MundoSubViewport.Variante in [MundoSubViewport.Variante.B, MundoSubViewport.Variante.OFF]:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		assert_eq(SafeAreaFonte.fator_efetivo(variante, larga, QUADRO), 5.0, "C511: %s fator inteiro 5" % rotulo)
+		assert_eq(SafeAreaFonte.insets_para(variante, larga, seguro, QUADRO), como_antes, "C511: %s = insets pelo floor" % rotulo)
+	assert_eq(como_antes["esq"], 0, "C511: pelo floor o seguro esq 400 fica dentro da barra (origem 401)")
+	# janela de fator exato: A e B coincidem
+	var exata: Vector2 = Vector2(960, 540)
+	var seguro_exato: Rect2 = Rect2(48, 0, 960 - 96, 540)
+	assert_eq(
+		SafeAreaFonte.insets_para(MundoSubViewport.Variante.A, exata, seguro_exato, QUADRO),
+		SafeAreaFonte.insets_para(MundoSubViewport.Variante.B, exata, seguro_exato, QUADRO),
+		"C511: janela de fator inteiro: A e B iguais"
+	)
+
+
+func test_C513_inset_zero_ou_safe_ausente_da_margem_zero_em_qualquer_fator() -> void:
+	var janelas: Array[Vector2] = [Vector2(3202, 1442), Vector2(1601, 721), Vector2(1440, 1080), Vector2(960, 540)]
+	for janela: Vector2 in janelas:
+		for variante: MundoSubViewport.Variante in [
+			MundoSubViewport.Variante.A, MundoSubViewport.Variante.B, MundoSubViewport.Variante.OFF
+		]:
+			var rotulo: String = "%s %s" % [str(janela), MundoSubViewport.nome_de(variante)]
+			assert_eq(
+				SafeAreaFonte.insets_para(variante, janela, Rect2(Vector2.ZERO, janela), QUADRO),
+				SafeArea.zerados(),
+				"C513: seguro = janela inteira (%s)" % rotulo
+			)
+			assert_eq(
+				SafeAreaFonte.insets_para(variante, janela, Rect2(), QUADRO), SafeArea.zerados(), "C513: safe ausente (%s)" % rotulo
+			)
+	var retrato: Vector2 = Vector2(360, 640)
+	assert_eq(
+		SafeAreaFonte.insets_para(MundoSubViewport.Variante.A, retrato, Rect2(Vector2.ZERO, retrato), QUADRO),
+		SafeArea.zerados(),
+		"C513: retrato sob A (fator 0,75, quadro cabe na janela) com seguro inteiro"
+	)
+	assert_eq(
+		SafeAreaFonte.insets_para(MundoSubViewport.Variante.A, Vector2(1601, 721), Rect2(10, 10, 100, 100), Vector2.ZERO),
+		SafeArea.zerados(),
+		"C513: quadro logico vazio (fator 1, sem divisao por zero)"
+	)
+
+
 func test_desktop_headless_sem_override_insets_zero() -> void:
 	var estado: Node = _estado_novo()
 	assert_eq(estado.safe_insets, SafeArea.zerados(), "sem override: insets 0 sem erro")
