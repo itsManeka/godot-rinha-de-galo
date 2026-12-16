@@ -37,6 +37,40 @@ func test_C463_dpr_nativo_e_1_e_web_le_o_dpr_do_js() -> void:
 	assert_eq(SafeAreaFonte.dpr_atual(), 1.0, "C463: headless/desktop real = 1,0")
 
 
+func test_dpr_so_e_lido_quando_a_ponte_publica() -> void:
+	var chamadas: Array[int] = [0]
+	var leitor: Callable = func() -> float:
+		chamadas[0] += 1
+		return 2.625
+	assert_eq(SafeAreaFonte.dpr_se_publica(false, leitor), 1.0, "sem publicar o dpr fica no padrao 1,0")
+	assert_eq(chamadas[0], 0, "sem publicar o leitor de dpr nao e chamado")
+	assert_eq(SafeAreaFonte.dpr_se_publica(true, leitor), 2.625, "publicando devolve o dpr lido")
+	assert_eq(chamadas[0], 1, "publicando o leitor de dpr e chamado 1x")
+
+
+func test_dpr_para_ponte_so_le_o_leitor_em_web_debug() -> void:
+	var chamadas: Array[int] = [0]
+	var leitor: Callable = func() -> float:
+		chamadas[0] += 1
+		return 2.625
+	var casos: Array = [[false, false, 1.0, 0], [false, true, 1.0, 0], [true, false, 1.0, 0], [true, true, 2.625, 1]]
+	for caso: Array in casos:
+		chamadas[0] = 0
+		var dpr: float = SafeAreaFonte.dpr_para_ponte(caso[0], caso[1], leitor)
+		var rotulo: String = "web=%s debug=%s" % [caso[0], caso[1]]
+		assert_eq(dpr, caso[2], "dpr da ponte (%s)" % rotulo)
+		assert_eq(chamadas[0], caso[3], "chamadas do leitor de dpr (%s)" % rotulo)
+
+
+func test_debug_args_param_rejeita_nome_adversarial() -> void:
+	var nomes: Array[String] = ["a'); alert(1);//", "a-b", "", "1x"]
+	var args: PackedStringArray = PackedStringArray(["--a'); alert(1);//=1", "--a-b=1", "--=1", "--1x=1"])
+	for nome: String in nomes:
+		assert_null(DebugArgs.param(nome), "param(%s) devolve null" % nome)
+		assert_null(DebugArgs.param_de(false, true, args, null, nome), "param_de(%s) devolve null" % nome)
+		assert_null(DebugArgs.param_de(true, true, SEM_ARGS, "x", nome), "param_de web(%s) devolve null" % nome)
+
+
 func test_valor_com_tres_campos_e_ignorado() -> void:
 	var r: Variant = SafeAreaFonte.decide_override(true, true, SEM_ARGS, "24,0,24")
 	assert_null(r, "3 campos = sem override")

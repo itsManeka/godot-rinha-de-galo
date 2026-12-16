@@ -39,8 +39,8 @@ anchor_mode = 0
 
 [node name="Fundo" type="ColorRect" parent="."]
 z_index = -3
-offset_right = 320.0
-offset_bottom = 180.0
+offset_right = 480.0
+offset_bottom = 270.0
 mouse_filter = 2
 color = Color( 0.54117647, 0.41568627, 0.28235294, 1 )
 

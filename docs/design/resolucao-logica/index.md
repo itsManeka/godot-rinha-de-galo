@@ -301,7 +301,7 @@ Registro completo, com alternativas descartadas, no [ADR 0011](../../adr/0011-re
 | Refino visual | So no fim do epic, com o dono | Refino visual geral |
 | Descricao do galo | Usar o espaco novo antes de rolagem | Selecao, aviario e painel do galo na resolucao nova |
 
-### Nota de decisao de 2026-12-16 (portao T7 da f851)
+### Nota de decisao de 2026-12-16 (variante do mundo)
 
 Medidas de FPS (celular S23 e PC) acima do piso: plano B nao acionado. Variante do mundo = **A** (fracionario), sem as barras
 do `aspect=keep`: a tela inteira mostra cenario e o quadro 480x270 vira a **area segura**, centrada, onde ficam os itens-chave.

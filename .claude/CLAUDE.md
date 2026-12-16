@@ -16,7 +16,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
   (dev-workspace) ou env `GODOT_PATH`.
 - **Viewport:** 480x270 paisagem (ADR 0011; area segura = quadro centrado), janela 960x540; `canvas_items`/`keep`/`integer`
-  no projeto, mundo A (`?mundo=A|B|off`, so debug) vira `fractional`+`expand` em runtime. Nearest; `viewport-fit=cover` no Web.
+  no projeto, mundo A (padrao; a chave `?mundo=A|B|off` e so debug) vira `fractional`+`expand` em runtime. Nearest; `viewport-fit=cover` no Web.
   Pixel art; arte so da esteira de sprites do dev-workspace (ADR 0010).
 - **Safe area:** `SafeArea.gd` (calculo puro) e `SafeAreaFonte.gd` (fonte: nativo, web via `env(safe-area-inset-*)`,
   desktop = 0). Override de debug em px logicos, so build debug: `-- --safe=esq,topo,dir,base` (nativo) ou `?safe=...` (web).

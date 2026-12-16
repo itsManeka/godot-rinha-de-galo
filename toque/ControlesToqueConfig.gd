@@ -14,7 +14,6 @@ static func logico() -> Vector2:
 	return Quadro.logico()
 
 
-
 ## Fator de escala em que o quadro logico vale 1 px logico = 2 px de janela (ADR 0006).
 const FATOR_PADRAO: float = 2.0
 ## Alvo tocavel minimo em dp (ADR 0007 d3): 48 dp; em px logicos vale `48 dp / k` (ADR 0008:58).

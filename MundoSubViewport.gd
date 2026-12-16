@@ -9,10 +9,9 @@ extends RefCounted
 ## - B: o mundo na escala INTEIRA (a mesma do viewport raiz, `scale_mode=integer`), com barras;
 ## - OFF: sem container (o mundo e a propria cena, como antes).
 ## Filtro Nearest explicito no container e no `SubViewport` (o `SubViewport` nasce LINEAR, nao herda o do projeto).
-## LIMITE medido na variante A: o viewport raiz (`canvas_items` + `keep` + `integer`) so desenha o quadro logico
-## (`get_visible_rect()` = quadro com a janela maior; as barras ficam fora dele), entao um container ampliado alem do
-## fator inteiro e cortado pelo proprio raiz: preencher a janela exige mudar `aspect`/`scale_mode` do raiz (decisao do dono).
-## Decisao do dono no portao T7 (f851 T8): a variante A e o PADRAO e roda SEM barras: em runtime o raiz vai a stretch
+## Historico: antes do aspect expand em runtime, o raiz (`canvas_items` + `keep` + `integer`) so desenhava o quadro
+## logico e cortava um container ampliado alem do fator inteiro; hoje o raiz e reconfigurado em runtime (abaixo).
+## Decisao do dono no portao de decisao das variantes: a variante A e o PADRAO e roda SEM barras: em runtime o raiz vai a stretch
 ## fracionario + `aspect=expand` (o `project.godot` nao muda); a area visivel e a janela inteira, o `SubViewport` do mundo a
 ## cobre e o quadro 480x270 vira o retangulo seguro (`Quadro`). B e OFF seguem o raiz do projeto, so por flag de debug.
 ## Plano B (ADR 0010 item 3): `plano_b_acionado` e o gatilho objetivo; nao foi acionado (celular S23 e PC acima do piso).

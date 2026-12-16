@@ -169,7 +169,7 @@ Regra: usar o espaco novo antes de rolagem. Medido: em 480x270, a descricao do p
 
 ## Adendo de 2026-12-16: variante A sem barras, quadro como area segura
 
-Decisao do dono no portao T7 da f851, depois das medidas de FPS no celular (S23) e no PC (plano B nao acionado: atual ~60 e
+Decisao do dono em 2026-12-16, depois das medidas de FPS no celular (S23) e no PC (plano B nao acionado: atual ~60 e
 minimo 48 a 52 no celular; PC com GPU acima do piso do ADR 0010). Supera "barras quando o aspecto difere de 16:9" (decisao 5
 do ADR 0006, mantida acima) e a premissa de que o raiz so desenha o quadro.
 

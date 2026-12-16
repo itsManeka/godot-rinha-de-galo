@@ -123,6 +123,19 @@ static func dpr_atual() -> float:
 	return dpr_de(OS.has_feature("web"), Callable(SafeAreaFonte, "_ler_dpr_js"))
 
 
+## dpr para a ponte de estado: so le (`leitor`, Callable sem argumentos que devolve float) quando a ponte publica; sem
+## publicar (release, nativo) devolve o padrao 1,0 sem chamar o leitor (o dpr so serve ao build debug).
+static func dpr_se_publica(publica: bool, leitor: Callable) -> float:
+	if not publica:
+		return 1.0
+	return float(leitor.call())
+
+
+## dpr da ponte de estado a partir do ambiente (`is_web`, `is_debug`): so web de debug le o `leitor`.
+static func dpr_para_ponte(is_web: bool, is_debug: bool, leitor: Callable) -> float:
+	return dpr_se_publica(PonteEstado.deve_publicar(is_web, is_debug), leitor)
+
+
 static func _ler_dpr_js() -> Variant:
 	return JavaScriptBridge.eval(JS_DPR, true)
 

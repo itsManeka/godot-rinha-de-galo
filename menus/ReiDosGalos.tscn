@@ -17,8 +17,8 @@ script = ExtResource("2")
 
 [node name="Fundo" type="ColorRect" parent="."]
 script = ExtResource("fundo_legado")
-offset_right = 320.0
-offset_bottom = 180.0
+offset_right = 480.0
+offset_bottom = 270.0
 color = Color(0.235294, 0.133333, 0.0784314, 1)
 
 [node name="Campeao" type="TextureRect" parent="."]

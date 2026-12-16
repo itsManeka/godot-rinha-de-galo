@@ -21,6 +21,9 @@ const AREA_X_MIN: float = 24.0
 const AREA_X_MAX: float = 296.0
 const AREA_Y_MIN: float = 0.0
 const AREA_Y_MAX: float = 168.0
+# Tolerancia de ponto flutuante das medidas (com janela o raiz em stretch fracionario sai com ~1e-5 de erro); bem abaixo
+# de qualquer violacao real (3,9 px de separacao continua reprovando).
+const EPS: float = 0.001
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1
@@ -108,8 +111,8 @@ func test_C327_todo_botao_campo_e_item_de_lista_tem_alvo_minimo() -> void:
 		for no: Control in _interativos(raiz):
 			total += 1
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
-			assert_gte(no.size.x, ControlesToqueConfig.ALVO, "C327: %s largura %s >= ALVO" % [rotulo, no.size.x])
-			assert_gte(no.size.y, ControlesToqueConfig.ALVO, "C327: %s altura %s >= ALVO" % [rotulo, no.size.y])
+			assert_gte(no.size.x, ControlesToqueConfig.ALVO - EPS, "C327: %s largura %s >= ALVO" % [rotulo, no.size.x])
+			assert_gte(no.size.y, ControlesToqueConfig.ALVO - EPS, "C327: %s altura %s >= ALVO" % [rotulo, no.size.y])
 	assert_gt(total, 0, "C327: a varredura encontrou controles interativos")
 
 
@@ -134,11 +137,11 @@ func test_C382_hud_de_pausa_da_luta_tem_alvo_minimo() -> void:
 	await get_tree().process_frame
 	ringue.overlay_pausa.visible = true
 	var regiao: Rect2 = ringue.regiao_pausa()
-	assert_gte(regiao.size.x, ControlesToqueConfig.ALVO, "C382: area da pausa largura >= ALVO")
-	assert_gte(regiao.size.y, ControlesToqueConfig.ALVO, "C382: area da pausa altura >= ALVO")
+	assert_gte(regiao.size.x, ControlesToqueConfig.ALVO - EPS, "C382: area da pausa largura >= ALVO")
+	assert_gte(regiao.size.y, ControlesToqueConfig.ALVO - EPS, "C382: area da pausa altura >= ALVO")
 	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
-		assert_gte(botao.size.x, ControlesToqueConfig.ALVO, "C382: %s largura >= ALVO" % botao.text)
-		assert_gte(botao.size.y, ControlesToqueConfig.ALVO, "C382: %s altura >= ALVO" % botao.text)
+		assert_gte(botao.size.x, ControlesToqueConfig.ALVO - EPS, "C382: %s largura >= ALVO" % botao.text)
+		assert_gte(botao.size.y, ControlesToqueConfig.ALVO - EPS, "C382: %s altura >= ALVO" % botao.text)
 	ringue.overlay_pausa.visible = false
 
 
@@ -155,10 +158,10 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 				continue
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
 			var r: Rect2 = _rect_na_cena(no, raiz)
-			assert_gte(r.position.x, AREA_X_MIN, "C328: %s x >= %s" % [rotulo, AREA_X_MIN])
-			assert_lte(r.end.x, AREA_X_MAX, "C328: %s x fim <= %s" % [rotulo, AREA_X_MAX])
-			assert_gte(r.position.y, AREA_Y_MIN, "C328: %s y >= %s" % [rotulo, AREA_Y_MIN])
-			assert_lte(r.end.y, AREA_Y_MAX, "C328: %s y fim <= %s" % [rotulo, AREA_Y_MAX])
+			assert_gte(r.position.x, AREA_X_MIN - EPS, "C328: %s x >= %s" % [rotulo, AREA_X_MIN])
+			assert_lte(r.end.x, AREA_X_MAX + EPS, "C328: %s x fim <= %s" % [rotulo, AREA_X_MAX])
+			assert_gte(r.position.y, AREA_Y_MIN - EPS, "C328: %s y >= %s" % [rotulo, AREA_Y_MIN])
+			assert_lte(r.end.y, AREA_Y_MAX + EPS, "C328: %s y fim <= %s" % [rotulo, AREA_Y_MAX])
 		for i: int in range(controles.size()):
 			for j: int in range(i + 1, controles.size()):
 				var a: Control = controles[i]
@@ -168,7 +171,7 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 				var dist: float = ControlesToqueConfig.distancia_entre(_rect_na_cena(a, raiz), _rect_na_cena(b, raiz))
 				assert_gte(
 					dist,
-					ControlesToqueConfig.SEPARACAO,
+					ControlesToqueConfig.SEPARACAO - EPS,
 					"C328: %s e %s separados %s >= SEPARACAO" % [raiz.get_path_to(a), raiz.get_path_to(b), dist]
 				)
 	assert_gt(total, 0, "C328: a varredura encontrou controles interativos")
