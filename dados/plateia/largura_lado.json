@@ -1,0 +1,293 @@
+{
+  "convencao": "quadros idle_e_0..7, bbox de alfa > 0, largura em px em porte 1,0 (quadro 96, 20 px/unidade), mediana dos 8 quadros",
+  "racas": {
+    "american_game": {
+      "largura": 61.0,
+      "quadros": [
+        60,
+        59,
+        63,
+        62,
+        63,
+        62,
+        60,
+        59
+      ],
+      "tamanho": 0.8,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/american_game/american_game.png",
+      "largura_no_jogo": 48.8,
+      "razao": 1.895
+    },
+    "asil": {
+      "largura": 41.0,
+      "quadros": [
+        40,
+        39,
+        43,
+        42,
+        43,
+        42,
+        40,
+        40
+      ],
+      "tamanho": 1.0,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/asil/asil.png",
+      "largura_no_jogo": 41.0,
+      "razao": 1.592
+    },
+    "brahma": {
+      "largura": 50.0,
+      "quadros": [
+        49,
+        48,
+        51,
+        52,
+        52,
+        51,
+        49,
+        49
+      ],
+      "tamanho": 0.9,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/brahma/brahma.png",
+      "largura_no_jogo": 45.0,
+      "razao": 1.748
+    },
+    "e_galo": {
+      "largura": 55.5,
+      "quadros": [
+        55,
+        54,
+        61,
+        56,
+        61,
+        57,
+        55,
+        54
+      ],
+      "tamanho": 0.8,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/e_galo/e_galo.png",
+      "largura_no_jogo": 44.4,
+      "razao": 1.724
+    },
+    "galo_16_bits": {
+      "largura": 52.5,
+      "quadros": [
+        51,
+        50,
+        55,
+        54,
+        55,
+        53,
+        52,
+        51
+      ],
+      "tamanho": 0.8,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_16_bits/galo_16_bits.png",
+      "largura_no_jogo": 42.0,
+      "razao": 1.631
+    },
+    "galo_3d": {
+      "largura": 48.5,
+      "quadros": [
+        48,
+        47,
+        50,
+        48,
+        49,
+        49,
+        48,
+        49
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_3d/galo_3d.png",
+      "largura_no_jogo": 48.5,
+      "razao": 1.883
+    },
+    "galo_sem_cabeca": {
+      "largura": 61.0,
+      "quadros": [
+        60,
+        59,
+        71,
+        62,
+        70,
+        62,
+        60,
+        60
+      ],
+      "tamanho": 1.3,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_sem_cabeca/galo_sem_cabeca.png",
+      "largura_no_jogo": 79.3,
+      "razao": 3.08
+    },
+    "hell_galo": {
+      "largura": 59.0,
+      "quadros": [
+        57,
+        57,
+        59,
+        59,
+        60,
+        59,
+        59,
+        57
+      ],
+      "tamanho": 1.6,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/hell_galo/hell_galo.png",
+      "largura_no_jogo": 94.4,
+      "razao": 3.666
+    },
+    "indio_gigante": {
+      "largura": 47.5,
+      "quadros": [
+        44,
+        44,
+        50,
+        50,
+        51,
+        49,
+        46,
+        44
+      ],
+      "tamanho": 1.3,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/indio_gigante/indio_gigante.png",
+      "largura_no_jogo": 61.75,
+      "razao": 2.398
+    },
+    "plymouth_rock": {
+      "largura": 54.0,
+      "quadros": [
+        53,
+        52,
+        56,
+        56,
+        56,
+        55,
+        53,
+        53
+      ],
+      "tamanho": 0.7,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/plymouth_rock/plymouth_rock.png",
+      "largura_no_jogo": 37.8,
+      "razao": 1.468
+    },
+    "rhode_island_red": {
+      "largura": 55.5,
+      "quadros": [
+        55,
+        53,
+        57,
+        56,
+        56,
+        56,
+        55,
+        55
+      ],
+      "tamanho": 0.8,
+      "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/rhode_island_red/rhode_island_red.png",
+      "largura_no_jogo": 44.4,
+      "razao": 1.724
+    },
+    "shamo": {
+      "largura": 39.5,
+      "quadros": [
+        39,
+        38,
+        42,
+        41,
+        42,
+        40,
+        39,
+        39
+      ],
+      "tamanho": 1.1,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/shamo/shamo.png",
+      "largura_no_jogo": 43.45,
+      "razao": 1.687
+    }
+  },
+  "torcedores": {
+    "torcedor_bone": {
+      "largura": 27.5,
+      "quadros": [
+        28,
+        28,
+        27,
+        27,
+        27,
+        27,
+        28,
+        28
+      ],
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/torcedor_bone/torcedor_bone.png"
+    },
+    "torcedor_careca": {
+      "largura": 20.0,
+      "quadros": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/torcedor_careca/torcedor_careca.png"
+    },
+    "torcedor_chapeu": {
+      "largura": 24.0,
+      "quadros": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/torcedor_chapeu/torcedor_chapeu.png"
+    },
+    "torcedor_palha": {
+      "largura": 30.0,
+      "quadros": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/torcedor_palha/torcedor_palha.png"
+    }
+  },
+  "torcedores_mediana": 25.75,
+  "maior": "hell_galo",
+  "k_sugerido": 1.264,
+  "k_alvo_razao": 2.9,
+  "razao_maior_com_k": 2.9,
+  "referencia_02_porte": {
+    "torcedor_mediana_11_recortes": 24,
+    "razao_hell_galo": 3.93,
+    "obs": "o 02-porte media o torcedor nos 11 recortes de Ringue.tscn (24 px); aqui a mediana e dos quadros idle_e_* dos 4 torcedores"
+  },
+  "razao_com_torcedor_24": {
+    "american_game": 2.033,
+    "asil": 1.708,
+    "brahma": 1.875,
+    "e_galo": 1.85,
+    "galo_16_bits": 1.75,
+    "galo_3d": 2.021,
+    "galo_sem_cabeca": 3.304,
+    "hell_galo": 3.933,
+    "indio_gigante": 2.573,
+    "plymouth_rock": 1.575,
+    "rhode_island_red": 1.85,
+    "shamo": 1.81
+  },
+  "k_sugerido_com_torcedor_24": 1.356,
+  "alguma_passa_de_3_93": false
+}
