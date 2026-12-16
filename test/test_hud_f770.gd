@@ -135,26 +135,29 @@ func test_fundo_da_luta_terra_8a6a48_e_ladrilhos_no_passo_da_arena() -> void:
 	var chao: Node2D = ringue.get_node("Chao") as Node2D
 	assert_eq(fundo.color, Color("#8a6a48"), "A1 fundo na cor da terra da arena (#8a6a48)")
 	var quadro: Vector2i = SafeAreaFonte.tamanho_logico()
-	var deslocamento: Vector2 = Vector2(float(quadro.x - 320) / 2.0, float(quadro.y - 180) / 2.0)
-	assert_eq(fundo.get_rect(), Rect2(-deslocamento, Vector2(quadro)), "A1 o fundo cobre o quadro logico inteiro (a camera leva o mundo 320x180 ao centro)")
+	# f855 T5: a cena e desenhada no quadro 480x270 e a camera nao tem desvio: o fundo cobre o quadro a partir de (0,0)
+	assert_eq(fundo.get_rect(), Rect2(Vector2.ZERO, Vector2(quadro)), "A1 o fundo cobre o quadro logico inteiro (480x270 sem desvio de camera)")
 	assert_lt(fundo.z_index, chao.z_index, "A1 o fundo fica abaixo do Chao")
 	var centros: Array[Vector2] = []
-	for y: int in [15, 64, 113, 162]:
-		for x: int in [32, 96, 160, 224, 288]:
+	for y: int in [-13, 60, 133, 206, 279]:
+		for x: int in [48, 144, 240, 336, 432]:
 			centros.append(Vector2(x, y))
 	var obtidos: Array[Vector2] = []
 	for filho: Node in chao.get_children():
 		var ladrilho: Sprite2D = filho as Sprite2D
-		assert_eq(ladrilho.region_rect, Rect2(8, 15, 64, 50), "A1 ladrilho recorta so o miolo opaco 64x50")
-		obtidos.append(ladrilho.position + ladrilho.region_rect.size / 2.0)
-	assert_eq(obtidos, centros, "A1 centros dos ladrilhos = lista da arena (passo 64 x 49)")
+		assert_false(ladrilho.region_enabled, "A1 ladrilho usa a imagem inteira (112x112, passo 96 x 73)")
+		assert_eq(ladrilho.texture.get_size(), Vector2(112, 112), "A1 ladrilho de 112 px")
+		assert_true(ladrilho.centered, "A1 ladrilho centrado no ponto da arena")
+		obtidos.append(ladrilho.position)
+	assert_eq(obtidos, centros, "A1 centros dos ladrilhos = lista da arena (passo 96 x 73)")
 
 
 func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
 	var ringue: Ringue = _ringue()
-	assert_eq(ringue.aposta.get_rect(), Rect2(24, 4, 92, 46), "C378 placa de Apostas em 24,4 92x46")
-	assert_eq(ringue.label_tempo.get_rect(), Rect2(196, 4, 44, 40), "C378 placa do Tempo em 196,4 44x40")
-	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(126, 73, 72, 30), "C378 K.O! em 126,73 72x30")
+	# f855 T5: mesmo lugar da tela de antes (a camera deslocava (80,45)); agora e a posicao da cena
+	assert_eq(ringue.aposta.get_rect(), Rect2(104, 49, 92, 46), "C378 placa de Apostas em 104,49 92x46")
+	assert_eq(ringue.label_tempo.get_rect(), Rect2(276, 49, 44, 40), "C378 placa do Tempo em 276,49 44x40")
+	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(206, 118, 72, 30), "C378 K.O! em 206,118 72x30")
 	var seu_galo: Label = ringue.aposta.get_node("Panel/SeuGalo") as Label
 	var galo_adv: Label = ringue.aposta.get_node("Panel/GaloAdv") as Label
 	assert_true(seu_galo.text.begins_with("Seu galo"), "C378 rotulo Seu galo")

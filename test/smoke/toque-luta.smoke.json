@@ -31,7 +31,7 @@
     { "wait": 600 },
     {
       "expect": {
-        "jogador.x": { "gt": 110 },
+        "jogador.x": { "gt": 190 },
         "jogador.ataques": { "gte": 1 }
       },
       "timeout_ms": 3000

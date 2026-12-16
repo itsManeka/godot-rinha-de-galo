@@ -13,19 +13,20 @@ const TOL: float = 0.001
 
 ## IA com seed 42 (mesmos checkpoints da T1/C259): a cada 20 ticks [estado, destino.x, destino.y, pos.x, pos.y].
 const IA_SEED: int = 42
+## f855 T5: os mesmos valores do quadro legado com o deslocamento constante (80, 45).
 const IA_CHECKPOINTS: Array = [
-	[2, 0.0, 0.0, 120.0, 88.0],
-	[4, 51.24462890625, 112.213966369629, 99.4326019287109, 95.2433547973633],
-	[3, 51.24462890625, 112.213966369629, 101.195083618164, 98.3994903564453],
-	[3, 51.24462890625, 112.213966369629, 129.37272644043, 95.4337005615234],
-	[3, 51.24462890625, 112.213966369629, 157.550521850586, 92.4679183959961],
-	[3, 51.24462890625, 112.213966369629, 180.64372253418, 90.0465240478516],
-	[4, 211.691436767578, 54.1778945922852, 192.376022338867, 71.0340957641602],
-	[4, 122.905044555664, 55.278621673584, 186.02326965332, 60.8177070617676],
-	[3, 122.905044555664, 55.278621673584, 183.471969604492, 71.7651672363281],
-	[3, 122.905044555664, 55.278621673584, 197.080673217773, 73.3819351196289],
-	[3, 122.905044555664, 55.278621673584, 197.323303222656, 73.3650970458984],
-	[4, 235.787612915039, 29.2342681884766, 211.463241577148, 66.4328765869141],
+	[2, 0.0, 0.0, 200.0, 133.0],
+	[4, 131.244628906, 157.21396637, 179.432601929, 140.243354797],
+	[3, 131.244628906, 157.21396637, 181.195083618, 143.399490356],
+	[3, 131.244628906, 157.21396637, 209.37272644, 140.433700562],
+	[3, 131.244628906, 157.21396637, 237.550521851, 137.467918396],
+	[3, 131.244628906, 157.21396637, 260.643722534, 135.046524048],
+	[4, 291.691436768, 99.177894592, 272.376022339, 116.034095764],
+	[4, 202.905044556, 100.278621674, 266.023269653, 105.817707062],
+	[3, 202.905044556, 100.278621674, 263.471969604, 116.765167236],
+	[3, 202.905044556, 100.278621674, 277.080673218, 118.38193512],
+	[3, 202.905044556, 100.278621674, 277.323303223, 118.365097046],
+	[4, 315.787612915, 74.234268188, 291.463241577, 111.432876587],
 ]
 
 ## Sorteio da raca (C283): racas sorteadas por `get_galo_aleatorio_normal` com seed 1234, 8 chamadas seguidas (medido no GaloManager, que a T7 nao altera).
@@ -214,7 +215,8 @@ func test_C281_visual_nao_gira_com_o_corpo_e_fica_na_posicao_projetada() -> void
 	assert_eq(e.visual.global_transform.get_rotation(), 0.0, "corpo girado e visual parado")
 	assert_eq(e.visual.sprite.rotation, 0.0, "Sprite2D sem rotacao")
 	assert_eq(e.global_position, Vector2(200.0, 40.0), "corpo continua no plano (nao vai para a tela)")
-	var ponto: Vector2 = ProjecaoChao.plano_para_tela(e.global_position)
+	# f855 T5: a projecao do chao gira em torno do centro vigente do ringue (GeometriaRingue)
+	var ponto: Vector2 = GeometriaRingue.plano_para_tela(e.global_position)
 	var apoio: Vector2 = e.visual.apoio()
 	assert_eq(e.visual.sprite.position, (ponto - apoio).round(), "Sprite2D na posicao projetada, arredondado")
 	assert_eq(e.visual.z_index, roundi(ponto.y), "profundidade = y projetado")
@@ -367,8 +369,8 @@ func test_C280_ia_com_seed_com_visual_ligado_mantem_estados_destinos_e_posicoes(
 	j.inimigo = e
 	e.jogador = j
 	j.terminou = true
-	j.global_position = Vector2(200.0, 88.0)
-	e.global_position = Vector2(120.0, 88.0)
+	j.global_position = Vector2(280.0, 133.0)
+	e.global_position = Vector2(200.0, 133.0)
 	e.dentro_da_area = true
 	seed(IA_SEED)
 	e.troca_estado([Inimigo.BUSCAR, Inimigo.PARADO, Inimigo.PERAMBULAR])
@@ -391,7 +393,7 @@ func test_C280_ia_com_seed_com_visual_ligado_mantem_estados_destinos_e_posicoes(
 		assert_eq(obtido[0], esperado[0], "estado no checkpoint %d" % k)
 		for c: int in range(1, 5):
 			assert_almost_eq(float(obtido[c]), float(esperado[c]), TOL, "campo %d do checkpoint %d" % [c, k])
-	var ponto: Vector2 = ProjecaoChao.plano_para_tela(e.global_position)
+	var ponto: Vector2 = GeometriaRingue.plano_para_tela(e.global_position)
 	assert_eq(e.visual.sprite.position, (ponto - e.visual.apoio()).round(), "visual acompanhou o corpo ate o fim")
 	assert_true(Inimigo.chegou_ao_destino(Vector2.ZERO, Vector2(1.0, 0.0), 2.0), "chegou_ao_destino: abaixo do limiar chega")
 	assert_false(Inimigo.chegou_ao_destino(Vector2.ZERO, Vector2(2.0, 0.0), 2.0), "chegou_ao_destino: no limiar exato nao chega")

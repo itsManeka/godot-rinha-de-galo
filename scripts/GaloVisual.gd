@@ -240,6 +240,6 @@ func apoio() -> Vector2:
 func posicionar(ponto_plano: Vector2) -> void:
 	if sprite == null:
 		return
-	var ponto: Vector2 = ProjecaoChao.plano_para_tela(ponto_plano)
+	var ponto: Vector2 = GeometriaRingue.plano_para_tela(ponto_plano)
 	sprite.position = (ponto - apoio()).round()
 	z_index = roundi(ponto.y)

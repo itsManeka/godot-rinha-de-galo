@@ -130,11 +130,11 @@ func _tecla(apertada: bool) -> InputEventKey:
 func _saiu(r: Ringue, galo: CharacterBody2D, d: int) -> bool:
 	r.terminou = false
 	r.resultado_luta = null
-	galo.global_position = Vector2(160.0, 88.0)
+	galo.global_position = Vector2(240.0, 133.0)
 	await wait_physics_frames(3)
 	r.timer_terminou.stop()
 	r.terminou = false
-	galo.global_position = Vector2(160.0 + d, 88.0)
+	galo.global_position = Vector2(240.0 + d, 133.0)
 	await wait_physics_frames(3)
 	r.timer_terminou.stop()
 	return r.terminou
@@ -409,7 +409,7 @@ func test_C466_ring_out_e_geometria_iguais_ao_baseline_nas_3_configuracoes() -> 
 			assert_true(r.mundo.mundo.is_ancestor_of(r), "%s: o Ringue (areas, galos, camera) esta no SubViewport do mundo" % rotulo)
 		var ringue: Area2D = r.get_node("Ringue") as Area2D
 		var limite: Area2D = r.get_node("LimiteIA") as Area2D
-		assert_eq((ringue.get_node("AreaRingue") as CollisionShape2D).global_position, Vector2(160.0, 88.0), "%s: centro do ringue" % rotulo)
+		assert_eq((ringue.get_node("AreaRingue") as CollisionShape2D).global_position, Vector2(240.0, 133.0), "%s: centro do ringue" % rotulo)
 		assert_eq(((ringue.get_node("AreaRingue") as CollisionShape2D).shape as CircleShape2D).radius, 80.0, "%s: AreaRingue r=80" % rotulo)
 		assert_eq(((limite.get_node("AreaLimiteIA") as CollisionShape2D).shape as CircleShape2D).radius, 64.0, "%s: LimiteIA r=64" % rotulo)
 		var dentro: bool = await _saiu(r, r.jogador, SAIDA_JOGADOR[0])

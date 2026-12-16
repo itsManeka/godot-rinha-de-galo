@@ -24,17 +24,19 @@ func test_C92_perambular_do_inimigo_cai_no_centro_do_ringue_com_a_ordem_de_sorte
 	# Fora da area de controle o destino e sorteado no centro do ringue: x em randf_range(92, 225), depois y em
 	# randf_range(50, 125), na mesma ordem do HEAD. Esperado calculado de um RNG com a mesma semente.
 	# atualiza_perambular sorteia primeiro o tempo do timer (randf_range(0.5, 4)), depois x e y.
+	# f855 T5: os limites legados deslocados pela diferenca entre o centro vigente e o legado (80, 45 no quadro 480x270).
+	var desloc: Vector2 = GeometriaRingue.centro() - GeometriaRingue.CENTRO_LEGADO
 	seed(SEMENTE)
 	randf_range(0.5, 4.0)
-	var ex: float = randf_range(92.0, 225.0)
-	var ey: float = randf_range(50.0, 125.0)
+	var ex: float = randf_range(92.0 + desloc.x, 225.0 + desloc.x)
+	var ey: float = randf_range(50.0 + desloc.y, 125.0 + desloc.y)
 	seed(SEMENTE)
 	inimigo.set_dentro_area_controle(false)
 	# Vector2 e float32: compara com tolerancia de 0.001 (o esperado e float64 do RNG).
-	assert_almost_eq(inimigo.destino_perambular.x, ex, 0.001, "x do destino segue a 1a chamada randf_range(92, 225)")
-	assert_almost_eq(inimigo.destino_perambular.y, ey, 0.001, "y do destino segue a 2a chamada randf_range(50, 125)")
+	assert_almost_eq(inimigo.destino_perambular.x, ex, 0.001, "x do destino segue a 1a chamada randf_range(92, 225) + deslocamento")
+	assert_almost_eq(inimigo.destino_perambular.y, ey, 0.001, "y do destino segue a 2a chamada randf_range(50, 125) + deslocamento")
 	for _i in range(20):
 		inimigo.atualiza_perambular()
 		var d: Vector2 = inimigo.destino_perambular
-		assert_between(d.x, 92.0, 225.0, "x do perambular dentro do centro do ringue")
-		assert_between(d.y, 50.0, 125.0, "y do perambular dentro do centro do ringue")
+		assert_between(d.x, 92.0 + desloc.x, 225.0 + desloc.x, "x do perambular dentro do centro do ringue")
+		assert_between(d.y, 50.0 + desloc.y, 125.0 + desloc.y, "y do perambular dentro do centro do ringue")

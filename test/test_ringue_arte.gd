@@ -1,16 +1,21 @@
 extends GutTest
 
-# Ringue e plateia da esteira (f685 T8): fisica inalterada, arte na camera da T4, ordem de desenho, plateia fora da
-# elipse e limpeza dos assets antigos. Fixtures: assets/ringue/ringue_padrao.{png,json}, assets/plateia/torcedor_*.png.
+# Ringue e plateia da esteira (f685 T8, recomposto no quadro 480x270 na f855 T5): fisica inalterada (so recentrada), ordem de
+# desenho, plateia fora da elipse e limpeza dos assets antigos. Fixtures: assets/ringue/ringue_padrao.{png,json}, assets/luta480/torcedor_*.png.
 
 const CENA_RINGUE := "res://Ringue.tscn"
 const JSON_RINGUE := "res://assets/ringue/ringue_padrao.json"
 const PNG_RINGUE := "res://assets/ringue/ringue_padrao.png"
-const CENTRO := Vector2(160, 88)
+const CENTRO := Vector2(240, 133)
+const ENTRADA_JOGADOR := Vector2(184, 133)
+const ENTRADA_INIMIGO := Vector2(296, 133)
 const RAIO_RINGOUT: float = 80.0
 const RAIO_LIMITE_IA: float = 64.0
 const TOLERANCIA_RAIO_PX: float = 6.0
-const TORCEDORES_ESPERADOS: int = 11
+const TORCEDORES_ESPERADOS: int = 6
+const PASTA_TORCEDORES_NOVA: String = "res://assets/luta480/"
+const PASTA_TORCEDORES_ANTIGA: String = "res://assets/plateia/"
+const TEXTURAS_TORCEDOR: Array[String] = ["torcedor_bone.png", "torcedor_careca.png", "torcedor_chapeu.png", "torcedor_palha.png"]
 const ARTE_ANTIGA: Array[String] = ["ring.png", "chao.png", "character.png"]
 
 var _galo_anterior: Galo = null
@@ -60,9 +65,36 @@ func test_C284_fisica_do_ringue_inalterada_lida_da_cena_instanciada() -> void:
 	var area: CollisionShape2D = ringue.get_node("Ringue/AreaRingue") as CollisionShape2D
 	var limite: CollisionShape2D = ringue.get_node("LimiteIA/AreaLimiteIA") as CollisionShape2D
 	assert_eq((area.shape as CircleShape2D).radius, RAIO_RINGOUT, "C284 AreaRingue r=80")
-	assert_eq(area.global_position, CENTRO, "C284 AreaRingue em (160,88)")
+	assert_eq(area.global_position, CENTRO, "C284 AreaRingue em (240,133)")
 	assert_eq((limite.shape as CircleShape2D).radius, RAIO_LIMITE_IA, "C284 LimiteIA r=64")
-	assert_eq(limite.global_position, CENTRO, "C284 LimiteIA em (160,88)")
+	assert_eq(limite.global_position, CENTRO, "C284 LimiteIA em (240,133)")
+
+
+func test_C490_centro_e_entradas_na_cena_e_no_modulo_derivados_do_quadro() -> void:
+	var ringue: Ringue = _ringue()
+	var do_quadro: Vector2 = Quadro.logico() / 2.0 + Vector2(0.0, -2.0)
+	assert_eq(do_quadro, CENTRO, "C490 o centro do quadro 480x270 menos 2 px em y e (240,133)")
+	assert_eq(GeometriaRingue.centro(), do_quadro, "C490 o modulo deriva o centro de Quadro")
+	assert_eq(GeometriaRingue.entrada_jogador(), ENTRADA_JOGADOR, "C490 entrada do Jogador no modulo")
+	assert_eq(GeometriaRingue.entrada_inimigo(), ENTRADA_INIMIGO, "C490 entrada do Inimigo no modulo")
+	assert_eq(ringue.jogador.position, GeometriaRingue.entrada_jogador(), "C490 Jogador da cena na entrada do modulo")
+	assert_eq(ringue.inimigo.position, GeometriaRingue.entrada_inimigo(), "C490 Inimigo da cena na entrada do modulo")
+	var area: CollisionShape2D = ringue.get_node("Ringue/AreaRingue") as CollisionShape2D
+	var limite: CollisionShape2D = ringue.get_node("LimiteIA/AreaLimiteIA") as CollisionShape2D
+	assert_eq(area.position, GeometriaRingue.centro(), "C490 AreaRingue da cena no centro do modulo")
+	assert_eq(limite.position, GeometriaRingue.centro(), "C490 LimiteIA da cena no centro do modulo")
+	assert_eq(GeometriaRingue.anel_centro(), do_quadro, "C490 anel de toque no mesmo centro")
+	# O modulo DERIVA de Quadro (nao guarda o literal): outro quadro leva o centro e as entradas junto
+	var largura: Variant = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var altura: Variant = ProjectSettings.get_setting("display/window/size/viewport_height")
+	ProjectSettings.set_setting("display/window/size/viewport_width", 640)
+	ProjectSettings.set_setting("display/window/size/viewport_height", 360)
+	var centro_640: Vector2 = GeometriaRingue.centro()
+	var entrada_640: Vector2 = GeometriaRingue.entrada_jogador()
+	ProjectSettings.set_setting("display/window/size/viewport_width", largura)
+	ProjectSettings.set_setting("display/window/size/viewport_height", altura)
+	assert_eq(centro_640, Vector2(320, 178), "C490 quadro 640x360: centro = quadro / 2 + (0, -2)")
+	assert_eq(entrada_640, Vector2(264, 178), "C490 quadro 640x360: Jogador a 56 px do centro derivado")
 
 
 func test_C285_pitch_da_arte_copiada_igual_a_constante_da_camera() -> void:
@@ -122,7 +154,8 @@ func test_C286_hud_acima_de_galos_e_plateia_e_galos_ordenados_por_y() -> void:
 			assert_gt(_z_efetivo(item), z_fundo, "C286 %s acima do galo no fundo do ringue (z %d)" % [item.name, z_fundo])
 		assert_gt(_z_efetivo(torcedor_frente), z_fundo, "C286 torcedor da frente (%s, z %d) acima do galo no fundo (z %d)" % [torcedor_frente.name, _z_efetivo(torcedor_frente), z_fundo])
 		assert_gt(_z_efetivo(torcedor_frente), z_topo, "C286 torcedor da frente (%s) acima do galo no topo (z %d)" % [torcedor_frente.name, z_topo])
-		assert_lt(_z_efetivo(torcedor_tras), z_topo, "C286 torcedor de tras (%s, z %d) abaixo do galo no topo (z %d)" % [torcedor_tras.name, _z_efetivo(torcedor_tras), z_topo])
+		# Sem fileira de cima no quadro novo: o torcedor mais ao fundo (pe y 150) fica entre o topo e o fundo do ringue
+		assert_gt(_z_efetivo(torcedor_tras), z_topo, "C286 torcedor de tras (%s, z %d) acima do galo no topo (z %d): pe mais baixo" % [torcedor_tras.name, _z_efetivo(torcedor_tras), z_topo])
 		assert_lt(_z_efetivo(torcedor_tras), z_fundo, "C286 torcedor de tras (%s) abaixo do galo no fundo (z %d)" % [torcedor_tras.name, z_fundo])
 
 
@@ -171,7 +204,7 @@ func _ordem_de_desenho(ringue: Ringue, y_sort_raiz: bool) -> Array[String]:
 
 
 func _sonda_ordem(ringue: Ringue, tela_y: float) -> Array[String]:
-	var plano: Vector2 = ProjecaoChao.tela_para_plano(Vector2(CENTRO.x, tela_y))
+	var plano: Vector2 = GeometriaRingue.tela_para_plano(Vector2(CENTRO.x, tela_y))
 	ringue.jogador.visual.posicionar(plano)
 	var comum: Array[String] = _ordem_de_desenho(ringue, true)
 	var sem_flag: Array[String] = _ordem_de_desenho(ringue, false)
@@ -185,7 +218,7 @@ func _sonda_ordem(ringue: Ringue, tela_y: float) -> Array[String]:
 
 func test_C415_ordem_de_desenho_igual_com_e_sem_y_sort_da_raiz() -> void:
 	var ringue: Ringue = _ringue()
-	var linhas: Array[float] = [27.0, 149.0]
+	var linhas: Array[float] = [60.0, 190.0]
 	assert_gt(ringue.pessoas.get_child_count(), 0, "C415 o ringue tem torcedores para ordenar")
 	for pessoa: Node in ringue.pessoas.get_children():
 		linhas.append((pessoa as Node2D).position.y)
@@ -212,7 +245,7 @@ func test_C416_z_do_torcedor_e_o_y_e_a_ordem_nao_depende_da_flag() -> void:
 	for pessoa: Node in ringue.pessoas.get_children():
 		var torcedor: Node2D = pessoa as Node2D
 		assert_eq(_z_efetivo(torcedor), roundi(torcedor.position.y), "C416 z do %s = y do pe (%s)" % [torcedor.name, torcedor.position.y])
-	for tela_y: float in [27.0, 149.0]:
+	for tela_y: float in [60.0, 190.0]:
 		var ordem_com: Array[String] = _sonda_ordem(ringue, tela_y)
 		var ordem_sem: Array[String] = _ordem_de_desenho(ringue, false)
 		assert_eq(ordem_com, ordem_sem, "C416 ordem igual com e sem a flag (galo em y %s)" % tela_y)
@@ -223,11 +256,11 @@ func test_C416_z_do_torcedor_e_o_y_e_a_ordem_nao_depende_da_flag() -> void:
 # sem ela vale a ordem da arvore (Jogador antes de Inimigo). Torcedor x galo nunca difere (Pessoas esta em y 0 e antes dos galos).
 func test_C415_empate_galo_galo_decidido_pela_flag_da_raiz() -> void:
 	var ringue: Ringue = _ringue()
-	var plano: Vector2 = ProjecaoChao.tela_para_plano(Vector2(CENTRO.x, 90.0))
+	var plano: Vector2 = GeometriaRingue.tela_para_plano(Vector2(CENTRO.x, 135.0))
 	ringue.jogador.visual.posicionar(plano)
 	ringue.inimigo.visual.posicionar(plano)
-	ringue.jogador.position.y = 90.4
-	ringue.inimigo.position.y = 89.6
+	ringue.jogador.position.y = 135.4
+	ringue.inimigo.position.y = 134.6
 	var jogador: String = str(ringue.get_path_to(ringue.jogador.visual.sprite))
 	var inimigo: String = str(ringue.get_path_to(ringue.inimigo.visual.sprite))
 	var com_flag: Array[String] = _ordem_de_desenho(ringue, true)
@@ -245,6 +278,22 @@ func test_C287_pessoas_oculta_no_rei_dos_galos_e_visivel_na_rinha() -> void:
 	assert_false(rei.pessoas.visible, "C287 Pessoas oculta no Rei dos Galos")
 
 
+func test_C493_pessoas_e_faixa_extra_ocultas_no_rei_e_visiveis_na_rinha() -> void:
+	var rinha: Ringue = _ringue()
+	var faixa_rinha: Sprite2D = rinha.get_node("FaixaExtra") as Sprite2D
+	assert_not_null(faixa_rinha.texture, "C493 a faixa extra tem arte")
+	assert_true(rinha.pessoas.visible, "C493 Pessoas visivel na rinha")
+	assert_true(faixa_rinha.is_visible_in_tree(), "C493 faixa extra visivel na rinha")
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	var rei: Ringue = _ringue()
+	var faixa_rei: Sprite2D = rei.get_node("FaixaExtra") as Sprite2D
+	assert_false(rei.pessoas.visible, "C493 Pessoas oculta no Rei dos Galos")
+	assert_false(faixa_rei.is_visible_in_tree(), "C493 a faixa extra (plateia lateral) some junto com as pessoas no Rei")
+	assert_true((rei.get_node("Fundo") as ColorRect).is_visible_in_tree(), "C493 no Rei sobra o Fundo")
+	assert_false(faixa_rei.is_ancestor_of(rei.pessoas) or rei.pessoas.is_ancestor_of(faixa_rei), "C493 faixa e pessoas sao ramos separados")
+	assert_eq(faixa_rei.position, Vector2(-80, -45), "C493 faixa a (-80,-45) da origem do quadro")
+
+
 func test_C288_plateia_fora_da_elipse_do_ringue_sem_consumir_rng() -> void:
 	var estado_antes: int = Global.rng_plateia.state
 	var ringue: Ringue = _ringue()
@@ -256,13 +305,91 @@ func test_C288_plateia_fora_da_elipse_do_ringue_sem_consumir_rng() -> void:
 		var torcedor: Sprite2D = no as Sprite2D
 		assert_not_null(torcedor, "C288 %s e Sprite2D" % no.name)
 		assert_null(no.get_script(), "C288 %s sem script (sem sorteio)" % no.name)
-		var no_plano: Vector2 = ProjecaoChao.tela_para_plano(torcedor.global_position)
+		var no_plano: Vector2 = GeometriaRingue.tela_para_plano(torcedor.global_position)
 		if no_plano.distance_to(CENTRO) <= RAIO_RINGOUT:
 			dentro.append("%s (%.1f)" % [no.name, no_plano.distance_to(CENTRO)])
 		texturas[torcedor.texture.resource_path] = true
 	assert_eq(dentro.size(), 0, "C288 torcedor dentro da elipse do ringue: %s" % ", ".join(PackedStringArray(dentro)))
 	assert_eq(texturas.size(), 4, "C288 os 4 tipos de torcedor aparecem")
 	assert_eq(Global.rng_plateia.state, estado_antes, "C288 montar a plateia nao consome o rng_plateia")
+
+
+func test_C492_z_index_pelo_y_do_pe_torcedor_mais_baixo_cobre_o_galo_e_o_inverso() -> void:
+	var ringue: Ringue = _ringue()
+	var galo: String = str(ringue.get_path_to(ringue.jogador.visual.sprite))
+	assert_eq(ringue.pessoas.get_child_count(), TORCEDORES_ESPERADOS, "C492 os torcedores novos estao na cena")
+	for pessoa: Node in ringue.pessoas.get_children():
+		var torcedor: Node2D = pessoa as Node2D
+		var caminho_torcedor: String = str(ringue.get_path_to(torcedor))
+		for folga: float in [-10.0, 10.0]:
+			var pe_do_galo: float = torcedor.position.y + folga
+			ringue.jogador.visual.posicionar(GeometriaRingue.tela_para_plano(Vector2(torcedor.position.x, pe_do_galo)))
+			var z_galo: int = _z_efetivo(ringue.jogador.visual.sprite)
+			var z_torcedor: int = _z_efetivo(torcedor)
+			var ordem: Array[String] = _ordem_de_desenho(ringue, true)
+			var rotulo: String = "%s (pe y %s) x galo (pe y %s)" % [torcedor.name, torcedor.position.y, pe_do_galo]
+			if folga > 0.0:
+				assert_gt(z_galo, z_torcedor, "C492 %s: galo com o pe mais baixo, z %d > z %d" % [rotulo, z_galo, z_torcedor])
+				assert_gt(ordem.find(galo), ordem.find(caminho_torcedor), "C492 %s: galo desenha sobre o torcedor" % rotulo)
+			else:
+				assert_lt(z_galo, z_torcedor, "C492 %s: torcedor com o pe mais baixo, z %d > z %d" % [rotulo, z_torcedor, z_galo])
+				assert_lt(ordem.find(galo), ordem.find(caminho_torcedor), "C492 %s: torcedor desenha sobre o galo" % rotulo)
+
+
+func test_C494_luta_sem_layout_legado_e_menu_inicial_ainda_centralizado() -> void:
+	var codigo: String = FileAccess.get_file_as_string("res://Ringue.gd")
+	assert_eq(codigo.find("LayoutLegado"), -1, "C494 Ringue.gd nao chama LayoutLegado (ajustar_camera/deslocamento)")
+	var ringue: Ringue = _ringue()
+	await wait_process_frames(2)
+	assert_eq(ringue.camera_legado.position, Vector2.ZERO, "C494 camera sem desvio")
+	assert_eq(ringue.get_canvas_transform() * Vector2.ZERO, Vector2.ZERO, "C494 o (0,0) do mundo na origem do quadro")
+	assert_eq(ringue.fundo_arena.position, Vector2.ZERO, "C494 Fundo na origem do quadro")
+	ringue.timer_terminou.stop()
+	var menu: Control = (load("res://menus/MenuIniciar.tscn") as PackedScene).instantiate() as Control
+	add_child_autofree(menu)
+	await wait_seconds(0.4)
+	assert_eq(menu.position, Vector2(80, 45), "C494 MenuIniciar segue centralizado pelo LayoutLegado (menus intactos)")
+
+
+func test_C495_sem_pessoa0_a_pessoa10_nem_plateia_antiga_e_torcedores_de_luta480() -> void:
+	var ringue: Ringue = _ringue()
+	for i: int in range(11):
+		assert_null(ringue.get_node_or_null("Pessoas/Pessoa%d" % i), "C495 Pessoa%d removida da cena" % i)
+	assert_eq(FileAccess.get_file_as_string("res://Ringue.tscn").find(PASTA_TORCEDORES_ANTIGA), -1, "C495 a cena nao referencia assets/plateia")
+	for arquivo: String in TEXTURAS_TORCEDOR:
+		assert_false(FileAccess.file_exists(PASTA_TORCEDORES_ANTIGA + arquivo), "C495 %s antigo removido de assets/plateia" % arquivo)
+		assert_true(ResourceLoader.exists(PASTA_TORCEDORES_NOVA + arquivo), "C495 %s existe em assets/luta480" % arquivo)
+	for no: Node in ringue.pessoas.get_children():
+		var torcedor: Sprite2D = no as Sprite2D
+		assert_true(torcedor.texture.resource_path.begins_with(PASTA_TORCEDORES_NOVA), "C495 %s usa %s" % [no.name, torcedor.texture.resource_path])
+		assert_eq(torcedor.region_rect.size, Vector2(128, 128), "C495 %s usa a celula 128x128 da arte nova" % no.name)
+
+
+func test_C495_nenhum_script_cena_ou_teste_referencia_assets_plateia() -> void:
+	var arquivos: Array[String] = []
+	_varrer("res://", arquivos)
+	for arq: String in DirAccess.get_files_at("res://test"):
+		if arq.ends_with(".gd") and arq != "test_ringue_arte.gd":
+			arquivos.append("res://test/" + arq)
+	var referencias: Array[String] = []
+	for arq: String in arquivos:
+		if FileAccess.get_file_as_string(arq).find("assets/plateia") >= 0:
+			referencias.append(arq)
+	assert_gt(arquivos.size(), 50, "C495 varreu os .gd/.tscn/.tres do jogo e os testes")
+	assert_eq(referencias.size(), 0, "C495 referencia viva a assets/plateia: %s" % ", ".join(PackedStringArray(referencias)))
+
+
+func test_projecao_do_chao_so_e_chamada_pelos_consumidores_via_geometria_ringue() -> void:
+	var arquivos: Array[String] = []
+	_varrer("res://", arquivos)
+	var diretos: Array[String] = []
+	for arq: String in arquivos:
+		if arq.ends_with("ProjecaoChao.gd") or arq.ends_with("GeometriaRingue.gd"):
+			continue
+		var texto: String = FileAccess.get_file_as_string(arq)
+		if texto.find("ProjecaoChao.plano_para_tela") >= 0 or texto.find("ProjecaoChao.tela_para_plano") >= 0:
+			diretos.append(arq)
+	assert_eq(diretos.size(), 0, "a projecao do chao gira em torno do centro vigente: consumidor direto de ProjecaoChao: %s" % ", ".join(PackedStringArray(diretos)))
 
 
 func test_C289_raio_visual_da_arte_do_ringue_dentro_de_6_px_de_80() -> void:

@@ -52,10 +52,10 @@ func test_C75_luta_movimento_e_ia_exatos_do_tres() -> void:
 	assert_eq(b.perambular_max, 4.0, "perambular max")
 	assert_eq(b.atacar, 0.1, "atacar")
 	var retorno: Rect2 = GeometriaRingue.limites_retorno()
-	assert_eq(retorno.position.x, 92.0, "centro do ringue x min")
-	assert_eq(retorno.end.x, 225.0, "centro do ringue x max")
-	assert_eq(retorno.position.y, 50.0, "centro do ringue y min")
-	assert_eq(retorno.end.y, 125.0, "centro do ringue y max")
+	assert_eq(retorno.position.x, 172.0, "centro do ringue x min")
+	assert_eq(retorno.end.x, 305.0, "centro do ringue x max")
+	assert_eq(retorno.position.y, 95.0, "centro do ringue y min")
+	assert_eq(retorno.end.y, 170.0, "centro do ringue y max")
 
 
 func test_C489_movimento_sem_diff_e_geometria_fora_do_balanceamento() -> void:

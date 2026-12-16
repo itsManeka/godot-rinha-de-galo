@@ -4,10 +4,13 @@ extends RefCounted
 ## Fonte unica da geometria do ringue da luta (f855 T4): centro, raios, entrada dos galos e limites da IA.
 ## Tudo sai do centro do ringue: mudar o centro no dado desloca o resto junto; o ringue fisico (raios, entrada) nao muda de
 ## tamanho. Consumidores (`Inimigo`, `ControlesToqueConfig`) leem estas funcoes e nao guardam copia do centro.
-## Valores LEGADOS (centro (160, 88) do quadro em que a mecanica foi calibrada); a recomposicao da cena (T5) troca o centro.
+## Centro vigente (f855 T5): o centro do quadro menos 2 px em y (o ringue legado ja ficava 2 px acima do centro), lido de `Quadro`.
+## Os demais valores (raios, entrada, retorno, perambular) seguem o calibrado no quadro legado, relativos ao centro.
 
-## Centro legado do ringue (px do mundo da luta).
+## Centro do quadro em que a mecanica foi calibrada (px do mundo da luta): so referencia dos valores relativos.
 const CENTRO_LEGADO: Vector2 = Vector2(160, 88)
+## Deslocamento do centro do ringue em relacao ao centro do quadro.
+const DESLOCAMENTO_DO_CENTRO_DO_QUADRO: Vector2 = Vector2(0, -2)
 ## Raio do `CircleShape2D` do ringue (ring-out) e do `LimiteIA`, em px.
 const RAIO_COLISAO: float = 80.0
 const RAIO_LIMITE_IA: float = 64.0
@@ -19,20 +22,38 @@ const RETORNO_LEGADO: Rect2 = Rect2(92, 50, 133, 75)
 const PERAMBULAR_REL_MIN: Vector2 = Vector2(-160, -88)
 const PERAMBULAR_REL_MAX: Vector2 = Vector2(160, 92)
 
-## O dado: centro vigente. Teste troca por `definir_centro` e restaura com `restaurar_centro`.
-static var _centro: Vector2 = CENTRO_LEGADO
+## O dado: centro vigente. Teste troca por `definir_centro` e restaura com `restaurar_centro` (volta ao derivado do quadro).
+static var _centro_definido: Variant = null
+
+
+## Centro derivado do quadro logico atual.
+static func centro_padrao() -> Vector2:
+	return Quadro.logico() / 2.0 + DESLOCAMENTO_DO_CENTRO_DO_QUADRO
 
 
 static func centro() -> Vector2:
-	return _centro
+	if _centro_definido != null:
+		return _centro_definido as Vector2
+	return centro_padrao()
 
 
 static func definir_centro(novo: Vector2) -> void:
-	_centro = novo
+	_centro_definido = novo
 
 
 static func restaurar_centro() -> void:
-	_centro = CENTRO_LEGADO
+	_centro_definido = null
+
+
+## Projecao do chao (`ProjecaoChao`, calibrada em torno do centro legado) transladada para o centro vigente.
+static func plano_para_tela(ponto_plano: Vector2) -> Vector2:
+	var deslocamento: Vector2 = centro() - CENTRO_LEGADO
+	return ProjecaoChao.plano_para_tela(ponto_plano - deslocamento) + deslocamento
+
+
+static func tela_para_plano(ponto_tela: Vector2) -> Vector2:
+	var deslocamento: Vector2 = centro() - CENTRO_LEGADO
+	return ProjecaoChao.tela_para_plano(ponto_tela - deslocamento) + deslocamento
 
 
 static func raio_colisao() -> float:

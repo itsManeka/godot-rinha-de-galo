@@ -141,8 +141,11 @@ func test_C451_project_godot_diz_480x270_e_janela_960x540() -> void:
 func test_C452_perambular_sorteia_no_limite_do_balanceamento_e_nao_no_quadro() -> void:
 	_quadro(QUADRO_TESTE)
 	var area: Rect2 = GeometriaRingue.limites_perambular()
-	assert_eq(area.end.x, 320.0, "C452: limite x da GeometriaRingue = quadro da calibragem")
-	assert_eq(area.end.y, 180.0, "C452: limite y da GeometriaRingue = quadro da calibragem")
+	# A area acompanha o CENTRO (derivado de Quadro: 640x360 -> (320, 178)) e mantem o tamanho calibrado, nao o do quadro
+	var centro: Vector2 = Vector2(QUADRO_TESTE) / 2.0 + Vector2(0.0, -2.0)
+	assert_eq(area.size, Vector2(320, 180), "C452: tamanho da area de perambular = o da calibragem, nao o do quadro")
+	assert_eq(area.position, centro + Vector2(-160, -88), "C452: canto min da area relativo ao centro")
+	assert_eq(area.end, centro + Vector2(160, 92), "C452: canto max da area relativo ao centro")
 	var inimigo: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
 	inimigo.timer_perambular.stop()
 	inimigo.dentro_da_area = true
@@ -152,9 +155,8 @@ func test_C452_perambular_sorteia_no_limite_do_balanceamento_e_nao_no_quadro() -
 		inimigo.atualiza_perambular()
 		maior.x = maxf(maior.x, inimigo.destino_perambular.x)
 		maior.y = maxf(maior.y, inimigo.destino_perambular.y)
-		assert_true(inimigo.destino_perambular.x >= 0.0 and inimigo.destino_perambular.x <= 320.0, "C452: x do destino em 0..limite (%s)" % inimigo.destino_perambular)
-		assert_true(inimigo.destino_perambular.y >= 0.0 and inimigo.destino_perambular.y <= 180.0, "C452: y do destino em 0..limite (%s)" % inimigo.destino_perambular)
-	assert_gt(maior.x, 160.0, "C452: o sorteio usa a faixa inteira do limite")
+		assert_true(area.has_point(inimigo.destino_perambular), "C452: destino dentro da area relativa ao centro (%s)" % inimigo.destino_perambular)
+	assert_gt(maior.x, centro.x, "C452: o sorteio usa a faixa inteira do limite")
 	inimigo.timer_perambular.stop()
 
 

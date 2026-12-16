@@ -14,6 +14,7 @@ class_name Ringue
 @onready var controles: ControlesToque = $CamadaToque/ControlesToque
 @onready var camera_legado: Camera2D = $Camera
 @onready var fundo_arena: ColorRect = $Fundo
+@onready var faixa_extra: Sprite2D = $FaixaExtra
 
 var tempo: int = 0  # valor real vem do Balanceamento no _ready
 var terminou : bool = false
@@ -66,6 +67,15 @@ func _devolver_raiz() -> void:
 	MundoSubViewport.restaurar_raiz(arvore.root, _usa_raiz)
 	_usa_raiz = false
 
+# Camera e Fundo no quadro: a origem do mundo e a do retangulo seguro; a camera mostra a area visivel e o Fundo a cobre.
+func _ajustar_camera_e_fundo() -> void:
+	var visivel: Rect2 = Quadro.area_visivel()
+	var origem_do_quadro: Vector2 = Quadro.retangulo_seguro().position
+	camera_legado.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	camera_legado.position = visivel.position - origem_do_quadro
+	fundo_arena.position = visivel.position - origem_do_quadro
+	fundo_arena.size = visivel.size
+
 # A janela mudou de tamanho (rotacao, redimensionar): a area visivel muda, o retangulo seguro acompanha e tudo e refeito.
 func _ao_mudar_janela() -> void:
 	if not is_inside_tree():
@@ -74,8 +84,7 @@ func _ao_mudar_janela() -> void:
 		MundoSubViewport.ajustar_tamanho(
 			mundo, mundo.variante, Vector2(SafeAreaFonte.tamanho_logico()), Quadro.area_visivel()
 		)
-	LayoutLegado.ajustar_camera(camera_legado)
-	LayoutLegado.ajustar_fundo(fundo_arena)
+	_ajustar_camera_e_fundo()
 	_layout_pausa()
 	aplicar_safe_area(_insets)
 
@@ -144,10 +153,10 @@ func _ready() -> void:
 		get_tree().root.size_changed.connect(_ao_mudar_janela)
 	if variante != MundoSubViewport.Variante.OFF:
 		_entrar_no_mundo.call_deferred(variante)
-	# Layout provisorio (f851 T3): a raiz fica em (0,0); a camera centraliza o mundo 320x180 no retangulo seguro e o Fundo
-	# cobre a area visivel inteira
-	LayoutLegado.ajustar_camera(camera_legado)
-	LayoutLegado.ajustar_fundo(fundo_arena)
+	# Cena desenhada no quadro (f855 T5): a raiz fica em (0,0), o (0,0) do mundo cai na origem do retangulo seguro (camera sem
+	# desvio em janela 16:9) e o Fundo cobre a area visivel inteira
+	_ajustar_camera_e_fundo()
+	FundoWeb.aplicar(true)
 	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
 	# quem tem o pe mais abaixo na tela desenha por cima. O Sprite2D do torcedor tem o pe em `position`. O HUD fica em
 	# z 1000 no .tscn, acima de todo y de galo possivel.
@@ -179,6 +188,8 @@ func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		is_rei_dos_galos = true
 		pessoas.visible = false
+		# A faixa extra de arte traz plateia lateral: some junto com as pessoas (sobra o Fundo)
+		faixa_extra.visible = false
 		aposta.visible = false
 		label_tempo.visible = false
 
@@ -287,7 +298,9 @@ func _layout_pausa() -> void:
 	overlay_pausa.size = visivel.size
 	veu_pausa.size = visivel.size
 	var x: float = seguro.position.x - origem.x + (seguro.size.x - PAUSA_BOTAO_LARGURA) / 2.0
-	botao_retomar.position = Vector2(x, PAUSA_BOTAO_Y + LayoutLegado.deslocamento().y - origem.y)
+	# y do Retomar: PAUSA_BOTAO_Y no quadro legado, acompanhando o centro do ringue (mesmo lugar de antes na tela)
+	var y_do_mundo: float = PAUSA_BOTAO_Y + GeometriaRingue.centro().y - GeometriaRingue.CENTRO_LEGADO.y
+	botao_retomar.position = Vector2(x, seguro.position.y + y_do_mundo - origem.y)
 	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
 	botao_inicio.position = Vector2(x, botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO)
 	aviso_entrada.size = Vector2(seguro.size.x, aviso_entrada.get_minimum_size().y)
@@ -343,6 +356,7 @@ func _exit_tree() -> void:
 	if _reparentando:
 		# Mudanca de pai para o SubViewport do mundo: a luta segue (inclusive pausada), nada a devolver
 		return
+	FundoWeb.aplicar(false)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 	_devolver_raiz()

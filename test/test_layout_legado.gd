@@ -184,10 +184,11 @@ func test_C479_ringue_centralizado_pela_camera_sem_mover_a_raiz_nem_os_galos() -
 		var ringue: Ringue = _ringue()
 		# Posicoes iniciais: lidas antes de qualquer quadro (a IA do Inimigo anda a partir do 1o tick de fisica)
 		assert_eq(ringue.position, Vector2.ZERO, "C479 a raiz do Ringue fica em (0,0) %s" % quadro)
-		assert_eq(ringue.jogador.global_position, Vector2(104, 88), "C479 Jogador na posicao de antes %s" % quadro)
-		assert_eq(ringue.inimigo.global_position, Vector2(216, 88), "C479 Inimigo na posicao de antes %s" % quadro)
+		# f855 T5: a luta e desenhada no quadro 480x270 (a cena nao se recentraliza): Jogador/Inimigo = legado + (80, 45)
+		assert_eq(ringue.jogador.global_position, Vector2(184, 133), "C479 Jogador na posicao da cena nova %s" % quadro)
+		assert_eq(ringue.inimigo.global_position, Vector2(296, 133), "C479 Inimigo na posicao da cena nova %s" % quadro)
 		await wait_process_frames(2)
-		assert_eq(ringue.get_canvas_transform() * Vector2.ZERO, _esperado(quadro), "C479 a camera leva o (0,0) do mundo a (quadro - 320x180) / 2 %s" % quadro)
+		assert_eq(ringue.get_canvas_transform() * Vector2.ZERO, Vector2.ZERO, "C479 a camera nao desloca o mundo da luta (sem desvio) %s" % quadro)
 		ringue.timer_terminou.stop()
 		ringue.queue_free()
 		await get_tree().process_frame
@@ -204,7 +205,7 @@ func test_C480_controles_de_toque_ficam_na_camada_fora_da_camera_do_ringue() -> 
 	assert_eq(stick.get_global_transform_with_canvas().origin, stick.position, "C480 a camera nao desloca o Stick")
 	assert_eq(
 		ringue.aposta.get_global_transform_with_canvas().origin,
-		ringue.aposta.position + _esperado(QUADRO_NOVO),
-		"C480 ao contrario do HUD do mundo, que a camera desloca"
+		ringue.aposta.position,
+		"C480 o HUD do mundo tambem nao e deslocado: a camera da luta nao tem desvio e a posicao da cena ja inclui (80,45)"
 	)
 	ringue.timer_terminou.stop()

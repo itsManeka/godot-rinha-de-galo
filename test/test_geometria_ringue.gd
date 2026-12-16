@@ -1,7 +1,7 @@
 extends GutTest
 
 # f855 T4: `GeometriaRingue` e a fonte unica da geometria do ringue (centro, raios, entrada, limites da IA, anel de toque).
-# Os testes trocam o centro do dado para (300, 200), distinto do legado (160, 88): literal de centro no consumidor reprova.
+# Os testes trocam o centro do dado para (300, 200), distinto do centro do quadro (240, 133): literal de centro no consumidor reprova.
 
 const CENTRO_TESTE: Vector2 = Vector2(300, 200)
 const CENA_INIMIGO: String = "res://inimigo/Inimigo.tscn"
@@ -22,8 +22,8 @@ func after_each() -> void:
 
 
 func test_C485_entrada_dos_galos_a_56_px_do_centro() -> void:
-	assert_eq(GeometriaRingue.entrada_jogador(), Vector2(104, 88), "C485: legado: Jogador em (104, 88)")
-	assert_eq(GeometriaRingue.entrada_inimigo(), Vector2(216, 88), "C485: legado: Inimigo em (216, 88)")
+	assert_eq(GeometriaRingue.entrada_jogador(), Vector2(184, 133), "C485: quadro 480x270: Jogador em (184, 133)")
+	assert_eq(GeometriaRingue.entrada_inimigo(), Vector2(296, 133), "C485: quadro 480x270: Inimigo em (296, 133)")
 	GeometriaRingue.definir_centro(CENTRO_TESTE)
 	assert_eq(GeometriaRingue.entrada_jogador(), CENTRO_TESTE - Vector2(56, 0), "C485: Jogador = centro - (56, 0)")
 	assert_eq(GeometriaRingue.entrada_inimigo(), CENTRO_TESTE + Vector2(56, 0), "C485: Inimigo = centro + (56, 0)")
@@ -43,8 +43,8 @@ func test_C486_raios_de_colisao_e_limite_ia_relativos_ao_centro_nao_ao_quadro() 
 
 func test_C487_limites_de_perambulacao_sao_o_retangulo_legado_deslocado_pelo_centro() -> void:
 	var retorno: Rect2 = GeometriaRingue.limites_retorno()
-	assert_eq(retorno.position, Vector2(92, 50), "C487: legado: canto min do retorno (92, 50)")
-	assert_eq(retorno.end, Vector2(225, 125), "C487: legado: canto max do retorno (225, 125)")
+	assert_eq(retorno.position, Vector2(172, 95), "C487: quadro 480x270: canto min do retorno (92, 50) + (80, 45)")
+	assert_eq(retorno.end, Vector2(305, 170), "C487: quadro 480x270: canto max do retorno (225, 125) + (80, 45)")
 	GeometriaRingue.definir_centro(CENTRO_TESTE)
 	var deslocamento: Vector2 = CENTRO_TESTE - GeometriaRingue.CENTRO_LEGADO
 	retorno = GeometriaRingue.limites_retorno()

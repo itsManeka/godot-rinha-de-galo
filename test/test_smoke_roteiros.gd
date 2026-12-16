@@ -748,6 +748,46 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 	assert_gte(_indice_tap("toque-luta", TAP_RETOMAR), 0, "C482: o roteiro toque-luta toca o centro do Retomar")
 
 
+# C496 (f855 T5): os roteiros de luta casam com o centro novo (240,133): todo tap de `rinha` e `tela-hud-ko` e um alvo medido
+# (menu, pausa ou Retomar) e a posicao do jogador esperada depois da seta parte da entrada do jogador (184,133), nao da antiga
+func test_C496_taps_e_posicao_dos_roteiros_de_luta_casam_com_o_centro_novo() -> void:
+	var conhecidos: Array[Vector2] = []
+	for tap: Array[float] in [TAP_AVIARIO, TAP_LOJA, TAP_RINHA, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
+		conhecidos.append(Vector2(tap[0], tap[1]))
+	for nome: String in ["rinha", "tela-hud-ko"]:
+		assert_gt(_carregar(nome).size(), 0, "C496: %s existe" % nome)
+		for passo: Dictionary in _passos(nome):
+			if passo.has("tap"):
+				var ponto: Vector2 = Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1]))
+				assert_true(conhecidos.has(ponto), "C496: %s: tap %s nao e um alvo medido do quadro novo" % [nome, str(ponto)])
+	# Todo roteiro de paisagem/retrato: so `rinha` e `toque-luta` afirmam posicao de galo (x/y absolutos do quadro)
+	var com_posicao: Array[String] = []
+	var dir: DirAccess = DirAccess.open(PASTA)
+	for arquivo: String in dir.get_files():
+		if not arquivo.ends_with(".smoke.json"):
+			continue
+		var nome_roteiro: String = arquivo.trim_suffix(".smoke.json")
+		for passo: Dictionary in _passos(nome_roteiro):
+			if not passo.has("expect"):
+				continue
+			for chave: Variant in (passo["expect"] as Dictionary).keys():
+				if str(chave) in ["jogador.x", "jogador.y", "inimigo.x", "inimigo.y"] and not com_posicao.has(nome_roteiro):
+					com_posicao.append(nome_roteiro)
+	com_posicao.sort()
+	assert_eq(com_posicao, ["rinha", "toque-luta"] as Array[String], "C496: roteiros com posicao absoluta de galo: %s" % str(com_posicao))
+	var entrada: Vector2 = GeometriaRingue.entrada_jogador()
+	assert_eq(entrada, Vector2(184, 133), "C496: entrada do jogador no centro novo")
+	for nome: String in ["rinha", "toque-luta"]:
+		var achou: bool = false
+		for passo: Dictionary in _passos(nome):
+			if passo.has("expect") and (passo["expect"] as Dictionary).has("jogador.x"):
+				achou = true
+				var limite: float = float(_operador((passo["expect"] as Dictionary)["jogador.x"], "gt"))
+				assert_gte(limite, entrada.x, "C496: %s: jogador.x gt %s parte da entrada %s" % [nome, limite, entrada.x])
+				assert_lt(limite, entrada.x + 20.0, "C496: %s: jogador.x gt %s fica perto da entrada (andou a direita)" % [nome, limite])
+		assert_true(achou, "C496: %s afirma jogador.x" % nome)
+
+
 # C383 (f770 T13): hud_ko, as 4 variantes do Rei e a lista com mais de 1 galo rodam por `?tela=` com `expect` de fase
 func test_C383_roteiros_de_tela_direta_usam_tela_e_expect_de_fase() -> void:
 	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
