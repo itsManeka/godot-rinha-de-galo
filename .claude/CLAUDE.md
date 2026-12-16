@@ -15,9 +15,9 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 - **Engine:** Godot 4.7.2 (ADR 0001), GDScript 4 tipado. `project.godot` trata declaracao sem tipo como erro
   (`untyped_declaration=2`). Executavel fora do PATH: `workspace-config.json` → `ecosystems.rinha-de-galo.tools`
   (dev-workspace) ou env `GODOT_PATH`.
-- **Viewport:** 320x180 paisagem (ADR 0006); janela 640x360. `stretch/mode=canvas_items`, `aspect=keep`,
-  `scale_mode=integer`, filtro Nearest; `viewport-fit=cover` no preset Web. Jogo inteiro em pixel art; arte so da
-  esteira de sprites do dev-workspace (ADR 0010).
+- **Viewport:** 480x270 paisagem (ADR 0011; area segura = quadro centrado), janela 960x540; `canvas_items`/`keep`/`integer`
+  no projeto, mundo A (`?mundo=A|B|off`, so debug) vira `fractional`+`expand` em runtime. Nearest; `viewport-fit=cover` no Web.
+  Pixel art; arte so da esteira de sprites do dev-workspace (ADR 0010).
 - **Safe area:** `SafeArea.gd` (calculo puro) e `SafeAreaFonte.gd` (fonte: nativo, web via `env(safe-area-inset-*)`,
   desktop = 0). Override de debug em px logicos, so build debug: `-- --safe=esq,topo,dir,base` (nativo) ou `?safe=...` (web).
 - **Ponte:** `tela.*` (janela, quadro logico, escala) e `safe.*` (insets) em toda fase; chaves em `PonteEstado.CHAVES_PUBLICADAS`.
