@@ -1,0 +1,352 @@
+{
+  "convencao": "igual a largura_lado.json: quadros idle_e_0..7, bbox de alfa > 0, largura em px, mediana dos 8 quadros",
+  "mecanismo": "spec do torcedor: size: 128 e camera {pitch: 50, scale: 0.05/k, center: [0, 1.25/k + dy, 0]}; dy desce o modelo para o cheer e o walk caberem (o pivo desce junto); retrato (vistas.yaml) nao muda",
+  "k_aplicado": 1.9,
+  "obs_k": "k=1,9 com celula 128 escolhido pelo dono (variantes 1,29/1,45/1,6/1,9/2,2 em variantes_portao, historico; as pastas _t2_* foram apagadas)",
+  "torcedores": {
+    "torcedor_bone": {
+      "largura": 50.0,
+      "quadros": [
+        51,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        51
+      ],
+      "largura_antes": 27.5,
+      "k": 1.9,
+      "camera": "{pitch: 50, scale: 0.02632, center: [0, 1.358, 0]}",
+      "razao_hell_galo": 1.888,
+      "fonte": "esteira-sprites/jogos/rinha-de-galo/export/torcedor_bone/torcedor_bone.png (exportado apos o portao)",
+      "altura": 76.5,
+      "size": 128,
+      "margem_min_px": {
+        "topo": 10,
+        "base": 10,
+        "esq": 24,
+        "dir": 24
+      },
+      "pivo": {
+        "x": 64.0,
+        "y": 97.17
+      },
+      "altura_idle_s": 76.5,
+      "pivot": {
+        "x": 64.0,
+        "y": 97.17
+      }
+    },
+    "torcedor_careca": {
+      "largura": 36.0,
+      "quadros": [
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36,
+        36
+      ],
+      "altura_idle_s": 66.5,
+      "pivot": {
+        "x": 64.0,
+        "y": 97.17
+      },
+      "k": 1.9,
+      "size": 128,
+      "largura_antes": 20.0,
+      "fonte": "esteira-sprites/jogos/rinha-de-galo/export/torcedor_careca/torcedor_careca.png (exportado apos o portao)"
+    },
+    "torcedor_chapeu": {
+      "largura": 44.0,
+      "quadros": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "altura_idle_s": 82.5,
+      "pivot": {
+        "x": 64.0,
+        "y": 97.17
+      },
+      "k": 1.9,
+      "size": 128,
+      "largura_antes": 24.0,
+      "fonte": "esteira-sprites/jogos/rinha-de-galo/export/torcedor_chapeu/torcedor_chapeu.png (exportado apos o portao)"
+    },
+    "torcedor_palha": {
+      "largura": 54.0,
+      "quadros": [
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54
+      ],
+      "altura_idle_s": 74.5,
+      "pivot": {
+        "x": 64.0,
+        "y": 97.17
+      },
+      "k": 1.9,
+      "size": 128,
+      "largura_antes": 30.0,
+      "fonte": "esteira-sprites/jogos/rinha-de-galo/export/torcedor_palha/torcedor_palha.png (exportado apos o portao)"
+    }
+  },
+  "hell_galo_largura_no_jogo": 94.4,
+  "variantes_portao": {
+    "_t2_k145": {
+      "k": 1.45,
+      "largura": 39.0,
+      "quadros": [
+        40,
+        39,
+        39,
+        39,
+        39,
+        39,
+        39,
+        40
+      ],
+      "camera": "{pitch: 50, scale: 0.03448, center: [0, 1.162, 0]}",
+      "razao_hell_galo": 2.421,
+      "margem_min_px": {
+        "topo": 3,
+        "base": 10,
+        "esq": 18,
+        "dir": 16
+      },
+      "pasta_out": "esteira-sprites/jogos/rinha-de-galo/specs/characters/_t2_k145/out/_t2_k145",
+      "obs": "center y = 1.25/k + deslocamento para o cheer caber; o pivo desce no quadro"
+    },
+    "_t2_k160": {
+      "k": 1.6,
+      "largura": 43.0,
+      "quadros": [
+        44,
+        44,
+        42,
+        42,
+        42,
+        42,
+        44,
+        44
+      ],
+      "camera": "{pitch: 50, scale: 0.03125, center: [0, 1.341, 0]}",
+      "razao_hell_galo": 2.195,
+      "margem_min_px": {
+        "topo": 2,
+        "base": 3,
+        "esq": 15,
+        "dir": 13
+      },
+      "pasta_out": "esteira-sprites/jogos/rinha-de-galo/specs/characters/_t2_k160/out/_t2_k160",
+      "obs": "center y = 1.25/k + deslocamento para o cheer caber; o pivo desce no quadro"
+    },
+    "_t2_k190": {
+      "k": 1.9,
+      "largura": 50.0,
+      "quadros": [
+        51,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        51
+      ],
+      "camera": "{pitch: 50, scale: 0.02632, center: [0, 1.358, 0]}, size: 128",
+      "celula": 128,
+      "razao_hell_galo": 1.888,
+      "margem_min_px": {
+        "topo": 10,
+        "base": 10,
+        "esq": 24,
+        "dir": 24
+      },
+      "pasta_out": "esteira-sprites/jogos/rinha-de-galo/specs/characters/_t2_k190/out/_t2_k190",
+      "obs": "celula 128; center y = 1.25/k + deslocamento (0.70 em 1,9; 0.78 em 2,2) para cheer e walk caberem; o pivo desce no quadro"
+    },
+    "_t2_k220": {
+      "k": 2.2,
+      "largura": 58.0,
+      "quadros": [
+        59,
+        58,
+        58,
+        58,
+        58,
+        58,
+        58,
+        59
+      ],
+      "camera": "{pitch: 50, scale: 0.02273, center: [0, 1.348, 0]}, size: 128",
+      "celula": 128,
+      "razao_hell_galo": 1.628,
+      "margem_min_px": {
+        "topo": 1,
+        "base": 2,
+        "esq": 18,
+        "dir": 17
+      },
+      "pasta_out": "esteira-sprites/jogos/rinha-de-galo/specs/characters/_t2_k220/out/_t2_k220",
+      "obs": "celula 128; center y = 1.25/k + deslocamento (0.70 em 1,9; 0.78 em 2,2) para cheer e walk caberem; o pivo desce no quadro"
+    },
+    "alturas": {
+      "convencao": "bbox de alfa, quadros idle_s_0..7, mediana; multiplicada pelo tamanho (torcedor tamanho 1,0)",
+      "itens": {
+        "torcedor_bone_k1.29": {
+          "altura_px": 53.0,
+          "tamanho": 1.0,
+          "altura_no_jogo": 53.0,
+          "quadros": [
+            54,
+            54,
+            54,
+            52,
+            52,
+            51,
+            53,
+            53
+          ]
+        },
+        "_t2_k145": {
+          "altura_px": 58.5,
+          "tamanho": 1.0,
+          "altura_no_jogo": 58.5,
+          "quadros": [
+            60,
+            61,
+            59,
+            58,
+            58,
+            58,
+            58,
+            60
+          ]
+        },
+        "_t2_k160": {
+          "altura_px": 65.5,
+          "tamanho": 1.0,
+          "altura_no_jogo": 65.5,
+          "quadros": [
+            67,
+            67,
+            66,
+            65,
+            64,
+            64,
+            65,
+            66
+          ]
+        },
+        "_t2_k190": {
+          "altura_px": 76.5,
+          "tamanho": 1.0,
+          "altura_no_jogo": 76.5,
+          "quadros": [
+            79,
+            79,
+            77,
+            76,
+            76,
+            75,
+            76,
+            78
+          ]
+        },
+        "_t2_k220": {
+          "altura_px": 89.0,
+          "tamanho": 1.0,
+          "altura_no_jogo": 89.0,
+          "quadros": [
+            91,
+            91,
+            90,
+            88,
+            86,
+            87,
+            88,
+            90
+          ]
+        },
+        "hell_galo": {
+          "altura_px": 49.5,
+          "tamanho": 1.6,
+          "altura_no_jogo": 79.2,
+          "quadros": [
+            47,
+            48,
+            49,
+            51,
+            52,
+            52,
+            50,
+            48
+          ]
+        },
+        "galo_3d": {
+          "altura_px": 43.0,
+          "tamanho": 1.0,
+          "altura_no_jogo": 43.0,
+          "quadros": [
+            43,
+            43,
+            43,
+            42,
+            43,
+            43,
+            43,
+            43
+          ]
+        },
+        "galo_16_bits": {
+          "altura_px": 49.0,
+          "tamanho": 0.8,
+          "altura_no_jogo": 39.2,
+          "quadros": [
+            51,
+            50,
+            48,
+            46,
+            46,
+            47,
+            50,
+            51
+          ]
+        }
+      }
+    }
+  },
+  "size": 128,
+  "torcedores_mediana": 47.0,
+  "razao_por_raca": {
+    "american_game": 1.038,
+    "asil": 0.872,
+    "brahma": 0.957,
+    "e_galo": 0.945,
+    "galo_16_bits": 0.894,
+    "galo_3d": 1.032,
+    "galo_sem_cabeca": 1.687,
+    "hell_galo": 2.009,
+    "indio_gigante": 1.314,
+    "plymouth_rock": 0.804,
+    "rhode_island_red": 0.945,
+    "shamo": 0.924
+  },
+  "razao_maxima": 2.009
+}
