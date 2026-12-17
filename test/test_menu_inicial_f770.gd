@@ -339,3 +339,45 @@ func test_C2222_cena_sem_logo_compacto_com_quadro_novo_ligado_e_caminhos_de_no_p
 		"GridContainer/Rinha", "GridContainer/Mestre", "Infos/Link1J", "Infos/LinkJT", "Infos/LinkLJ", "Infos/LinkiM",
 	]:
 		assert_not_null(menu.get_node_or_null(caminho), "C2222: o no %s continua no mesmo caminho" % caminho)
+
+
+## f862 T7 / C2254: o saldo (`Dinheiro`) fica dentro da area segura que a ponte publica (`safe.*`), no caso da base do aparelho.
+## O menu nao consome `safe_insets` (so a luta consome): o quadro e fixo. Por isso a checagem e a geometria contra a base
+## publicada, injetada pelo caminho real (`GameState.fonte_safe_insets`, como C206). Controle negativo sintetico encostado na base.
+const EPS: float = 0.001
+const SAFE_BASE_CASO_COMUM: int = 6
+const SAFE_BASE_FIXTURE_FORA: int = 8
+
+
+func _insets_com_base(base: int) -> Dictionary:
+	return {"esq": 0, "topo": 0, "dir": 0, "base": base}
+
+
+func _area_segura_publicada(insets: Dictionary) -> Rect2:
+	var quadro: Vector2 = Quadro.logico()
+	var esq: float = float(insets["esq"])
+	var topo: float = float(insets["topo"])
+	var dir: float = float(insets["dir"])
+	var base: float = float(insets["base"])
+	return Rect2(esq, topo, quadro.x - esq - dir, quadro.y - topo - base)
+
+
+func test_C2254_dinheiro_do_menu_fica_dentro_da_area_segura_com_a_base_do_aparelho() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_CASO_COMUM)
+	GameState.recalcular_safe_area()
+	assert_eq(int(GameState.safe_insets["base"]), SAFE_BASE_CASO_COMUM, "C2254: a ponte publica safe.base %s" % SAFE_BASE_CASO_COMUM)
+	var global: Rect2 = (menu.get_node("Dinheiro") as Control).get_global_rect()
+	var rect: Rect2 = Rect2(global.position - _origem(), global.size)
+	var area: Rect2 = _area_segura_publicada(GameState.safe_insets)
+	assert_true(area.grow(EPS).encloses(rect), "C2254: Dinheiro %s dentro da area segura %s com safe.base %s" % [rect, area, SAFE_BASE_CASO_COMUM])
+	# controle negativo sintetico: um retangulo encostado na base do quadro (y 270) nao cabe com a base publicada de 8 px
+	var encostado: Rect2 = Rect2(104, Quadro.logico().y - 12.0, 40, 12)
+	var area_fixture: Rect2 = _area_segura_publicada(_insets_com_base(SAFE_BASE_FIXTURE_FORA))
+	assert_false(area_fixture.grow(EPS).encloses(encostado), "C2254: retangulo na base do quadro reprova com safe.base %s (o teste detecta a base cortada)" % SAFE_BASE_FIXTURE_FORA)
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
