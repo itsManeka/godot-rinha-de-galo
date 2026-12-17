@@ -166,6 +166,76 @@ func test_C353_os_4_links_fixos_existem_e_nao_ha_link_inline() -> void:
 		assert_true(_urls.has(URLS[nome_link]), "C353: a URL fixa de %s foi aberta" % nome_link)
 
 
+func test_C2221_corr1_fechar_e_links_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	for nome: String in ["Fechar", "Link1J", "LinkJT", "LinkLJ", "LinkiM"]:
+		var botao: Button = infos.get_node(nome) as Button
+		for estado: String in ["normal", "hover", "pressed", "focus"]:
+			var caixa: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
+			assert_not_null(caixa, "C2221: %s/%s e StyleBoxTexture" % [nome, estado])
+			if caixa == null:
+				continue
+			assert_eq(
+				[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
+				[3.0, 3.0, 3.0, 3.0],
+				"C2221: %s/%s expand_margin = folga 3 do PNG" % [nome, estado]
+			)
+			assert_eq(
+				[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
+				[17.0, 17.0, 17.0, 19.0],
+				"C2221: %s/%s texture_margin = 17/17/17/19 intacto" % [nome, estado]
+			)
+
+
+## f852 corr2: a esteira (`tela.py`) centra a altura das maiusculas (ArkPixel10: 'H' = 7 px nativos) na caixa do texto; o
+## Label/Button do Godot poe a linha inteira (ascent) a partir do topo. O `spacing_top` da FontVariation de cada texto
+## sobe o glifo sem mexer na caixa da yaml. Medido em tela-2x.png (topo das maiusculas abaixo do topo da caixa):
+## titulo (h20) 3, linhas de texto (h12) 2, rotulo dos links 11 abaixo do topo do botao (y188 -> tinta em y199).
+func test_C2221_corr2_topo_das_maiusculas_do_titulo_textos_e_links_na_faixa_da_tela_aprovada() -> void:
+	var menu: Control = await _menu_na_camada()
+	var infos: Control = menu.get_node("Infos") as Control
+	var titulo: Label = infos.get_node("Obrigado") as Label
+	var fonte_titulo: Font = titulo.get_theme_font("font")
+	assert_eq(fonte_titulo.get_ascent(titulo.get_theme_font_size("font_size")) - 14.0, 3.0, "C2221 corr2: titulo com topo das maiusculas a 3 px da caixa")
+	for nome: String in ["Texto1", "Texto2", "Texto3", "Texto4", "Legenda1", "Legenda2"]:
+		var texto: Label = infos.get_node(nome) as Label
+		var fonte: Font = texto.get_theme_font("font")
+		assert_eq(fonte.get_ascent(texto.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr2: %s com topo das maiusculas a 2 px da caixa" % nome)
+	for nome_link: String in LINKS_YAML:
+		var link: Button = infos.get_node(nome_link) as Button
+		var fonte_link: Font = link.get_theme_font("font")
+		var tamanho: int = link.get_theme_font_size("font_size")
+		var caixa: StyleBox = link.get_theme_stylebox("normal")
+		var conteudo_h: float = link.size.y - caixa.get_margin(SIDE_TOP) - caixa.get_margin(SIDE_BOTTOM)
+		var topo: float = caixa.get_margin(SIDE_TOP) + (conteudo_h - fonte_link.get_height(tamanho)) / 2.0 + fonte_link.get_ascent(tamanho) - 7.0
+		assert_eq(topo, 11.0, "C2221 corr2: rotulo de %s com topo das maiusculas a 11 px do topo do botao" % nome_link)
+	assert_eq(titulo.get_global_rect().position - _origem(), TITULO_YAML.position, "C2221 corr2: a caixa do titulo segue na posicao da yaml")
+
+
+## f852 corr3: mesmo criterio da corr2 no menu inicial (menu_inicial.yaml; tela-2x.png): rotulos dos modos (caixa h12 em y191)
+## e "Dinheiro (R$):"/valor (caixa h12 em y252) com o topo das maiusculas a 2 px da caixa; texto da placa de descricao
+## (caixa h28, linha centrada) com o topo das maiusculas a 10 px da caixa.
+func test_C2221_corr3_topo_das_maiusculas_dos_rotulos_dos_modos_descricao_e_dinheiro_na_faixa_da_tela_aprovada() -> void:
+	var menu: Control = await _menu_na_camada()
+	var origem: Vector2 = _origem()
+	for nome_rotulo: String in ["Aviario_", "Comprar_", "Rinha_", "Mestre_"]:
+		var rotulo: Label = menu.get_node("GridContainer/%s" % nome_rotulo) as Label
+		var fonte: Font = rotulo.get_theme_font("font")
+		assert_eq(fonte.get_ascent(rotulo.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: %s com topo das maiusculas a 2 px da caixa" % nome_rotulo)
+		assert_eq(rotulo.get_global_rect().position.y - origem.y, 191.0, "C2221 corr3: caixa de %s em y191 (menu_inicial.yaml)" % nome_rotulo)
+	for nome_no: String in ["LabelDinheiro", "Dinheiro"]:
+		var dinheiro: Label = menu.get_node(nome_no) as Label
+		var fonte_dinheiro: Font = dinheiro.get_theme_font("font")
+		assert_eq(fonte_dinheiro.get_ascent(dinheiro.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: %s com topo das maiusculas a 2 px da caixa" % nome_no)
+		assert_eq(dinheiro.get_global_rect().position.y - origem.y, 252.0, "C2221 corr3: caixa de %s em y252 (menu_inicial.yaml)" % nome_no)
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
+	var fonte_descricao: Font = descricao.get_theme_font("font")
+	var tamanho: int = descricao.get_theme_font_size("font_size")
+	var topo: float = (28.0 - fonte_descricao.get_height(tamanho)) / 2.0 + fonte_descricao.get_ascent(tamanho) - 7.0
+	assert_eq(topo, 10.0, "C2221 corr3: texto da descricao com topo das maiusculas a 10 px da placa de 28")
+
+
 func test_C2221_fechar_e_links_com_34_de_lado_gap_8_e_tudo_dentro_do_quadro() -> void:
 	var menu: Control = await _menu_na_camada()
 	var infos: Control = menu.get_node("Infos") as Control

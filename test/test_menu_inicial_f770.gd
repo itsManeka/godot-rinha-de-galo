@@ -261,6 +261,28 @@ func test_C2218_sobre_e_opcoes_na_faixa_do_logo_sem_tocar_a_tinta_e_a_8_px_entre
 	assert_eq(sobre.position, SOBRE_POS + _origem(), "C2218: Sobre em 380,12 (menu_inicial.yaml:13)")
 
 
+func test_C2218_corr1_icones_sobre_e_opcoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	for nome: String in ["Sobre", "Opcoes"]:
+		var botao: Button = menu.get_node(nome) as Button
+		for estado: String in ["normal", "hover", "pressed", "focus"]:
+			var caixa: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
+			assert_not_null(caixa, "C2218: %s/%s e StyleBoxTexture" % [nome, estado])
+			if caixa == null:
+				continue
+			assert_eq(
+				[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
+				[3.0, 3.0, 3.0, 3.0],
+				"C2218: %s/%s expand_margin = folga 3 do PNG" % [nome, estado]
+			)
+			assert_eq(
+				[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
+				[17.0, 17.0, 17.0, 19.0],
+				"C2218: %s/%s texture_margin = 17/17/17/19 intacto" % [nome, estado]
+			)
+
+
 func test_C2219_modos_placas_e_dinheiro_nas_posicoes_literais_da_yaml_aprovada() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control

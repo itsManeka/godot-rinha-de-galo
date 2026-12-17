@@ -26,7 +26,7 @@ const AREA_Y_MAX: float = 168.0
 const EPS: float = 0.001
 # f852 D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): o MenuIniciar esta no quadro 480x270 inteiro (area
 # 0-480 x 0-270, sem a area segura legada) com alvo fixo de 34 px (48 dp no pior caso) e 8 px entre vizinhos. Nunca
-# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes e as demais ficam na regra antiga ate a T6/F853+.
+# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); as demais ficam na regra antiga ate a F853+.
 const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
 const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
 const ALVO_TELA_FIXA: float = 34.0
@@ -113,8 +113,13 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 	return Rect2(global.position - raiz.global_position, global.size)
 
 
+## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar e Opcoes. Unica fonte para alvo e separacao.
+func _quadro_novo(caminho: String) -> bool:
+	return caminho == MENU_NOVO or caminho == OPCOES_NOVA
+
+
 func _alvo_minimo(caminho: String) -> float:
-	return ALVO_TELA_FIXA if caminho == MENU_NOVO else ControlesToqueConfig.ALVO
+	return ALVO_TELA_FIXA if _quadro_novo(caminho) else ControlesToqueConfig.ALVO
 
 
 func _atende_alvo_tela_fixa(tamanho: Vector2) -> bool:
@@ -190,9 +195,9 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
 			var r: Rect2 = _rect_na_cena(no, raiz)
 			# MenuIniciar (f852): quadro 480x270 inteiro; as demais seguem a area segura legada.
-			var x_min: float = 0.0 if (caminho == MENU_NOVO or caminho == OPCOES_NOVA) else AREA_X_MIN
-			var x_max: float = QUADRO_X_MAX if (caminho == MENU_NOVO or caminho == OPCOES_NOVA) else AREA_X_MAX
-			var y_max: float = QUADRO_Y_MAX if (caminho == MENU_NOVO or caminho == OPCOES_NOVA) else AREA_Y_MAX
+			var x_min: float = 0.0 if _quadro_novo(caminho) else AREA_X_MIN
+			var x_max: float = QUADRO_X_MAX if _quadro_novo(caminho) else AREA_X_MAX
+			var y_max: float = QUADRO_Y_MAX if _quadro_novo(caminho) else AREA_Y_MAX
 			assert_gte(r.position.x, x_min - EPS, "C328: %s x >= %s" % [rotulo, x_min])
 			assert_lte(r.end.x, x_max + EPS, "C328: %s x fim <= %s" % [rotulo, x_max])
 			assert_gte(r.position.y, AREA_Y_MIN - EPS, "C328: %s y >= %s" % [rotulo, AREA_Y_MIN])
@@ -204,7 +209,7 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 				if a.get_parent() != b.get_parent():
 					continue
 				var dist: float = ControlesToqueConfig.distancia_entre(_rect_na_cena(a, raiz), _rect_na_cena(b, raiz))
-				var separacao: float = SEPARACAO_TELA_FIXA if caminho == MENU_NOVO else ControlesToqueConfig.SEPARACAO
+				var separacao: float = SEPARACAO_TELA_FIXA if _quadro_novo(caminho) else ControlesToqueConfig.SEPARACAO
 				assert_gte(
 					dist,
 					separacao - EPS,

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource path="res://menus/MenuIniciar.gd" type="Script" id=1]
 [ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
@@ -16,12 +16,19 @@
 [ext_resource path="res://assets/ui/botao_hud-normal.png" type="Texture2D" id=12]
 [ext_resource path="res://assets/ui/botao_hud-apertado.png" type="Texture2D" id=13]
 [ext_resource path="res://assets/ui/botao_hud-foco.png" type="Texture2D" id=14]
+[ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
+[ext_resource path="res://menus/fontes/FonteTextoPlaca.tres" type="FontVariation" id="fonte_texto"]
+[ext_resource path="res://menus/fontes/FonteRotuloBotao.tres" type="FontVariation" id="fonte_rotulo"]
 
 [sub_resource type="StyleBoxTexture" id=1]
 content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 9 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -33,6 +40,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 10 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -44,6 +55,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 11 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -55,6 +70,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 12 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -66,6 +85,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 13 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -77,6 +100,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource( 14 )
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -168,21 +195,25 @@ texture_focused = ExtResource( 4 )
 
 [node name="Aviario_" type="Label" parent="GridContainer"]
 clip_text = true
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Aviário"
 horizontal_alignment = 1
 
 [node name="Comprar_" type="Label" parent="GridContainer"]
 clip_text = true
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Loja"
 horizontal_alignment = 1
 
 [node name="Rinha_" type="Label" parent="GridContainer"]
 clip_text = true
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Rinha"
 horizontal_alignment = 1
 
 [node name="Mestre_" type="Label" parent="GridContainer"]
 clip_text = true
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Rei dos galos"
 horizontal_alignment = 1
 
@@ -205,6 +236,7 @@ custom_minimum_size = Vector2( 384, 0 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -214,6 +246,7 @@ offset_left = 25.0
 offset_top = 252.0
 offset_right = 99.0
 offset_bottom = 264.0
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Dinheiro (R$):"
 
 [node name="Dinheiro" type="Label" parent="."]
@@ -222,6 +255,7 @@ offset_top = 252.0
 offset_right = 144.0
 offset_bottom = 264.0
 theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "0,00"
 
 [node name="Sobre" type="Button" parent="."]
@@ -271,6 +305,7 @@ offset_top = 16.0
 offset_right = 364.0
 offset_bottom = 36.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_titulo" )
 theme_override_font_sizes/font_size = 20
 text = "Obrigado por jogar!"
 
@@ -292,6 +327,7 @@ offset_top = 54.0
 offset_right = 384.0
 offset_bottom = 66.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Esse jogo foi desenvolvido para a #1JAM Secreto"
 
 [node name="Texto2" type="Label" parent="Infos"]
@@ -300,6 +336,7 @@ offset_top = 68.0
 offset_right = 384.0
 offset_bottom = 80.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "da Jamtastic: um amigo secreto de jogos."
 
 [node name="Texto3" type="Label" parent="Infos"]
@@ -308,6 +345,7 @@ offset_top = 82.0
 offset_right = 384.0
 offset_bottom = 94.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Ideia sorteada, de Laerte Junior:"
 
 [node name="Texto4" type="Label" parent="Infos"]
@@ -316,6 +354,7 @@ offset_top = 96.0
 offset_right = 384.0
 offset_bottom = 108.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "algo bem humorado para aliviar o estresse."
 
 [node name="Legenda1" type="Label" parent="Infos"]
@@ -324,6 +363,7 @@ offset_top = 120.0
 offset_right = 384.0
 offset_bottom = 132.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "1J: #1JAM Secreto   JT: Jamtastic"
 
 [node name="Legenda2" type="Label" parent="Infos"]
@@ -332,6 +372,7 @@ offset_top = 134.0
 offset_right = 384.0
 offset_bottom = 146.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "LJ: Laerte Junior   iM: itsManeka"
 
 [node name="Link1J" type="Button" parent="Infos"]
@@ -343,6 +384,7 @@ theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "1J"
 
 [node name="LinkJT" type="Button" parent="Infos"]
@@ -354,6 +396,7 @@ theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "JT"
 
 [node name="LinkLJ" type="Button" parent="Infos"]
@@ -365,6 +408,7 @@ theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "LJ"
 
 [node name="LinkiM" type="Button" parent="Infos"]
@@ -376,6 +420,7 @@ theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "iM"
 
 [connection signal="button_down" from="GridContainer/Aviario" to="." method="_on_Aviario_button_down"]

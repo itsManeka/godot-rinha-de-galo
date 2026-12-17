@@ -13,6 +13,8 @@ const AREA_Y_MAX: float = 270.0
 const MENU_QUADRO: Vector2 = Vector2(480, 270)
 const MENU_ALVO_TELA_FIXA: float = 34.0
 const MENU_SEPARACAO_TELA_FIXA: float = 8.0
+## Altura das maiusculas da ArkPixel10 (7 px nativos) no tamanho 20 (escala 2).
+const CAIXA_MAIUSCULA_ARK_PIXEL_20: float = 14.0
 
 var _destinos: Array[String] = []
 
@@ -72,6 +74,63 @@ func test_C2227_modo_canhoto_e_voltar_com_34_de_altura_gap_8_e_posicoes_da_yaml_
 	assert_eq(canhoto.size, Vector2(240, 34), "C2227: Canhoto 240x34 da yaml aprovada")
 	assert_eq(voltar.position, Vector2(104, 196), "C2227: Voltar na posicao da yaml aprovada")
 	assert_eq(voltar.size, Vector2(72, 34), "C2227: Voltar 72x34 da yaml aprovada")
+
+
+func test_C2227_corr1_titulo_com_font_size_20_do_estilo_titulo_placa() -> void:
+	var opcoes: Control = await _opcoes()
+	var titulo: Label = opcoes.get_node("Titulo") as Label
+	assert_eq(titulo.get_theme_font_size("font_size"), 20, "C2227: Titulo com font_size 20 (titulo_placa, escala 2)")
+
+
+## f852 corr2: a esteira (`tela.py`) centra a altura das maiusculas (ArkPixel10: 'H' = 7 px nativos) na caixa do texto; o
+## Label do Godot poe a linha inteira (ascent) a partir do topo. Com a fonte do tema o titulo caia 5 px logicos abaixo da
+## tela aprovada; o `spacing_top` da FontVariation do Titulo sobe o glifo sem mexer na caixa da yaml (56, 20 de altura).
+## Topo das maiusculas esperado = (20 - 14) / 2 = 3 px abaixo do topo da caixa (medido em tela-2x.png: tinta em y 118 = 56 + 3).
+func test_C2227_corr2_titulo_com_topo_das_maiusculas_a_3_px_da_caixa_da_yaml() -> void:
+	var opcoes: Control = await _opcoes()
+	var titulo: Label = opcoes.get_node("Titulo") as Label
+	var fonte: Font = titulo.get_theme_font("font")
+	var tamanho: int = titulo.get_theme_font_size("font_size")
+	var topo_maiusculas: float = fonte.get_ascent(tamanho) - CAIXA_MAIUSCULA_ARK_PIXEL_20
+	assert_eq(topo_maiusculas, 3.0, "C2227 corr2: topo das maiusculas do titulo a 3 px do topo da caixa (como a tela aprovada)")
+	assert_eq(titulo.position, Vector2(120, 56), "C2227 corr2: a caixa do Titulo segue na posicao da yaml")
+
+
+## f852 corr3: o rotulo dos botoes (Button centra a linha inteira no miolo do estilo) fica 3 px logicos abaixo da tela
+## aprovada com a fonte do tema; a FontVariation do rotulo sobe o glifo. Topo das maiusculas esperado = 11 px abaixo do topo
+## do botao 34x34 (tela-2x.png: Modo y88 -> tinta em 99; o `Voltar` da tela esta no estado apertado, com o rotulo 3 px
+## mais baixo, e o do jogo em repouso cai no mesmo 11 dos outros botoes de kit).
+func test_C2227_corr3_rotulo_dos_botoes_com_topo_das_maiusculas_a_11_px_do_topo_do_botao() -> void:
+	var opcoes: Control = await _opcoes()
+	for nome: String in ["Modo", "Canhoto", "Voltar"]:
+		var botao: Button = opcoes.get_node(nome) as Button
+		var fonte: Font = botao.get_theme_font("font")
+		var tamanho: int = botao.get_theme_font_size("font_size")
+		var caixa: StyleBox = botao.get_theme_stylebox("normal")
+		var conteudo_h: float = botao.size.y - caixa.get_margin(SIDE_TOP) - caixa.get_margin(SIDE_BOTTOM)
+		var topo: float = caixa.get_margin(SIDE_TOP) + (conteudo_h - fonte.get_height(tamanho)) / 2.0 + fonte.get_ascent(tamanho) - 7.0
+		assert_eq(topo, 11.0, "C2227 corr3: rotulo de %s com topo das maiusculas a 11 px do topo do botao" % nome)
+
+
+func test_C2227_corr1_botoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:
+	var opcoes: Control = await _opcoes()
+	for nome: String in ["Modo", "Canhoto", "Voltar"]:
+		var botao: Button = opcoes.get_node(nome) as Button
+		for estado: String in ["normal", "hover", "pressed", "focus"]:
+			var caixa: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
+			assert_not_null(caixa, "C2227: %s/%s e StyleBoxTexture" % [nome, estado])
+			if caixa == null:
+				continue
+			assert_eq(
+				[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
+				[3.0, 3.0, 3.0, 3.0],
+				"C2227: %s/%s expand_margin = folga 3 do PNG" % [nome, estado]
+			)
+			assert_eq(
+				[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
+				[17.0, 17.0, 17.0, 19.0],
+				"C2227: %s/%s texture_margin = 17/17/17/19 intacto" % [nome, estado]
+			)
 
 
 func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() -> void:

@@ -1,6 +1,8 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://menus/Opcoes.gd" id="1"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTituloPlaca.tres" id="fonte_titulo"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteRotuloBotao.tres" id="fonte_rotulo"]
 [ext_resource type="Script" path="res://FundoLegado.gd" id="fundo_legado"]
 [ext_resource type="Texture2D" path="res://assets/ui/botao-normal.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/ui/botao-apertado.png" id="3"]
@@ -11,6 +13,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource("2")
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -22,6 +28,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource("3")
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -33,6 +43,10 @@ content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
 content_margin_bottom = 2.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 texture = ExtResource("4")
 texture_margin_left = 17.0
 texture_margin_top = 17.0
@@ -63,6 +77,8 @@ offset_top = 56.0
 offset_right = 360.0
 offset_bottom = 76.0
 theme_override_colors/font_color = Color(0.14902, 0.0627451, 0.0470588, 1)
+theme_override_fonts/font = ExtResource("fonte_titulo")
+theme_override_font_sizes/font_size = 20
 text = "Opções de toque"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -76,6 +92,7 @@ theme_override_styles/normal = SubResource("1")
 theme_override_styles/hover = SubResource("1")
 theme_override_styles/pressed = SubResource("2")
 theme_override_styles/focus = SubResource("3")
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Stick"
 
 [node name="Canhoto" type="Button" parent="."]
@@ -87,6 +104,7 @@ theme_override_styles/normal = SubResource("1")
 theme_override_styles/hover = SubResource("1")
 theme_override_styles/pressed = SubResource("2")
 theme_override_styles/focus = SubResource("3")
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Canhoto"
 
 [node name="Voltar" type="Button" parent="."]
@@ -98,4 +116,5 @@ theme_override_styles/normal = SubResource("1")
 theme_override_styles/hover = SubResource("1")
 theme_override_styles/pressed = SubResource("2")
 theme_override_styles/focus = SubResource("3")
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
