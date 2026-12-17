@@ -156,7 +156,8 @@ static var _original_raiz: Vector2i = Vector2i(-1, -1)
 ## inteira vira area visivel, sem barras, e o quadro e o retangulo seguro dentro dela. Devolve `true` se tomou um uso do
 ## raiz (quem recebe `true` chama `restaurar_raiz(raiz, true)` ao sair). B e OFF nao mexem no raiz (`false`), salvo com a janela
 ## menor que o quadro em algum eixo (razao < 1, f862 T2, Q1 = ii): ai o raiz vai a `fractional` + `keep` (encolhe pela razao, com
-## barras) em vez de recortar no `integer` piso 1; o estado e lido na hora da chamada.
+## barras) em vez de recortar no `integer` piso 1; o estado e lido na hora da chamada (o `_ready` de `FundoLegado`/`Ringue`).
+## Limite aceito (so B/OFF de debug): se a janela cruzar razao 1 depois disso, o raiz nao e reaplicado ate a proxima cena.
 static func aplicar_raiz(raiz: Window, variante: Variante) -> bool:
 	var aspecto: Window.ContentScaleAspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	if variante != Variante.A:
