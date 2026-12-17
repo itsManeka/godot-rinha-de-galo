@@ -192,6 +192,61 @@ func test_C511_sob_b_e_off_o_fator_inteiro_vale_como_antes() -> void:
 	)
 
 
+const SOB_B_E_OFF: Array[MundoSubViewport.Variante] = [MundoSubViewport.Variante.B, MundoSubViewport.Variante.OFF]
+
+
+func test_C2241_fator_sob_b_e_off_com_janela_menor_que_o_quadro_e_a_razao_e_fator_escala_segue_1() -> void:
+	var janela: Vector2 = Vector2(400, 225)
+	for variante: MundoSubViewport.Variante in SOB_B_E_OFF:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		assert_almost_eq(MundoSubViewport.fator(variante, janela, QUADRO), 0.8333, 0.0001, "C2241: %s 400x225 fator = 0,8333 (nao o piso 1)" % rotulo)
+		assert_almost_eq(SafeAreaFonte.fator_efetivo(variante, janela, QUADRO), 0.8333, 0.0001, "C2241: %s fator_efetivo = 0,8333" % rotulo)
+	assert_eq(SafeAreaFonte.fator_escala(janela, QUADRO), 1.0, "C2241: fator_escala inteiro segue 1 (tela.escala inalterada)")
+
+
+func test_C2242_inset_fisica_de_50px_sob_b_e_off_escala_pelo_fator_fracionario() -> void:
+	var janela: Vector2 = Vector2(400, 225)
+	var seguro: Rect2 = Rect2(0, 50, 400, 150)
+	for variante: MundoSubViewport.Variante in SOB_B_E_OFF:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		var r: Dictionary = SafeAreaFonte.insets_para(variante, janela, seguro, QUADRO)
+		assert_eq(r["topo"], 60, "C2242: %s topo = 50/0,8333 = 60 (sem escala seria 50)" % rotulo)
+		assert_eq(r["base"], 30, "C2242: %s base = 25/0,8333 = 30 (sem escala seria 25)" % rotulo)
+		assert_eq(r["esq"], 0, "C2242: %s esq 0" % rotulo)
+		assert_eq(r["dir"], 0, "C2242: %s dir 0" % rotulo)
+		var hud: Dictionary = SafeAreaFonte.insets_hud_para(variante, janela, seguro, QUADRO)
+		assert_eq(hud["topo"], 60, "C2242: %s HUD topo = 60" % rotulo)
+		assert_eq(hud["base"], 30, "C2242: %s HUD base = 30" % rotulo)
+
+
+func test_C2257_borda_da_razao_um_eixo_abaixo_do_quadro_e_fracionario_e_480x270_e_1() -> void:
+	var casos: Array = [
+		[Vector2(480, 270), 1.0],
+		[Vector2(479, 270), 479.0 / 480.0],
+		[Vector2(300, 400), 0.625],
+		[Vector2(1000, 200), 200.0 / 270.0],
+	]
+	for caso: Array in casos:
+		var janela: Vector2 = caso[0]
+		for variante: MundoSubViewport.Variante in SOB_B_E_OFF:
+			var rotulo: String = "%s %s" % [str(janela), MundoSubViewport.nome_de(variante)]
+			assert_almost_eq(MundoSubViewport.fator(variante, janela, QUADRO), float(caso[1]), 0.0001, "C2257: fator em %s" % rotulo)
+	assert_almost_eq(MundoSubViewport.fator(MundoSubViewport.Variante.B, Vector2(479, 270), QUADRO), 0.9979, 0.0001, "C2257: 479x270 = 0,9979 (fracionario, nao 1)")
+	assert_lt(MundoSubViewport.fator(MundoSubViewport.Variante.OFF, Vector2(479, 270), QUADRO), 1.0, "C2257: 479x270 fica abaixo de 1")
+
+
+func test_C2258_razao_a_partir_de_1_e_a_variante_a_ficam_como_antes_e_o_container_nao_escala_de_novo() -> void:
+	for variante: MundoSubViewport.Variante in SOB_B_E_OFF:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		assert_eq(MundoSubViewport.fator(variante, Vector2(3202, 1442), QUADRO), 5.0, "C2258: %s 3202x1442 = 5 (inteiro)" % rotulo)
+		assert_eq(MundoSubViewport.fator(variante, Vector2(960, 540), QUADRO), 2.0, "C2258: %s 960x540 = 2 (inteiro)" % rotulo)
+		assert_eq(MundoSubViewport.escala_no_raiz(variante, Vector2(400, 225), QUADRO), 1.0, "C2258: %s container na escala 1 (o raiz fracionario ja encolhe)" % rotulo)
+		assert_eq(MundoSubViewport.escala_no_raiz(variante, Vector2(3202, 1442), QUADRO), 1.0, "C2258: %s razao >= 1 container na escala 1" % rotulo)
+	assert_almost_eq(MundoSubViewport.fator(MundoSubViewport.Variante.A, Vector2(400, 225), QUADRO), 0.8333, 0.0001, "C2258: A 400x225 = 0,8333")
+	assert_almost_eq(MundoSubViewport.fator(MundoSubViewport.Variante.A, Vector2(3202, 1442), QUADRO), 5.3407, 0.0001, "C2258: A 3202x1442 = 5,3407")
+	assert_eq(MundoSubViewport.escala_no_raiz(MundoSubViewport.Variante.A, Vector2(400, 225), QUADRO), 1.0, "C2258: A container na escala 1")
+
+
 func test_C513_inset_zero_ou_safe_ausente_da_margem_zero_em_qualquer_fator() -> void:
 	var janelas: Array[Vector2] = [Vector2(3202, 1442), Vector2(1601, 721), Vector2(1440, 1080), Vector2(960, 540)]
 	for janela: Vector2 in janelas:

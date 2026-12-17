@@ -75,7 +75,8 @@ static func parse_css(raw: Variant) -> Variant:
 	}
 
 
-## Fator de escala inteiro (>= 1) do quadro logico dentro da janela.
+## Fator de escala inteiro (>= 1) do quadro logico dentro da janela (publicado em `tela.escala`). Nao e o fator efetivo: sob B/off
+## com janela menor que o quadro o efetivo (`MundoSubViewport.fator`, `tela.fator`) e a razao fracionaria, e este segue 1 (f862 T2).
 static func fator_escala(janela: Vector2, logico: Vector2) -> float:
 	if logico.x <= 0.0 or logico.y <= 0.0:
 		return 1.0
@@ -107,7 +108,8 @@ static func fator_atual() -> int:
 
 
 ## Fator de escala efetivo do quadro na janela, o mesmo de `MundoSubViewport.fator`: A (padrao) = menor razao janela/quadro,
-## fracionaria; B e OFF = fator inteiro de `fator_escala`. E o publicado em `tela.fator` e o que converte os insets.
+## fracionaria; B e OFF = fator inteiro de `fator_escala` quando a razao e >= 1, a propria razao fracionaria quando e < 1.
+## E o publicado em `tela.fator` e o que converte os insets.
 static func fator_efetivo(variante: MundoSubViewport.Variante, janela: Vector2, logico: Vector2) -> float:
 	return MundoSubViewport.fator(variante, janela, logico)
 

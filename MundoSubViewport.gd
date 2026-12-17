@@ -109,12 +109,23 @@ static func fisica(janela_css: Vector2, dpr: float) -> Vector2:
 	return janela_css * dpr
 
 
-## Fator de escala do mundo na tela: A = menor razao janela/quadro (fracionario); B e OFF = fator inteiro (>= 1) do raiz.
+## Menor razao janela/quadro (eixo limitante); 1,0 com quadro vazio.
+static func razao(janela: Vector2, quadro: Vector2) -> float:
+	if quadro.x <= 0.0 or quadro.y <= 0.0:
+		return 1.0
+	return minf(janela.x / quadro.x, janela.y / quadro.y)
+
+
+## Fator de escala do mundo na tela: A = menor razao janela/quadro (fracionario); B e OFF = fator inteiro (`floor`, >= 1) do
+## raiz quando a razao e >= 1 (C511) e a PROPRIA razao fracionaria quando a janela e menor que o quadro em algum eixo (f862 T2,
+## C2257): sem o piso 1 o fator e o da tela real e a inset de safe area escala com ele. `SafeAreaFonte.fator_escala` (inteiro,
+## piso 1, `tela.escala`) nao muda.
 static func fator(variante: Variante, janela: Vector2, quadro: Vector2) -> float:
 	if quadro.x <= 0.0 or quadro.y <= 0.0:
 		return 1.0
-	if variante == Variante.A:
-		return minf(janela.x / quadro.x, janela.y / quadro.y)
+	var r: float = razao(janela, quadro)
+	if variante == Variante.A or r < 1.0:
+		return r
 	return SafeAreaFonte.fator_escala(janela, quadro)
 
 
@@ -129,6 +140,9 @@ static func escala_no_raiz(variante: Variante, janela: Vector2, quadro: Vector2)
 	if variante == Variante.A:
 		# Na A o raiz passa a ser fracionario (`aplicar_raiz`): ele ja amplia pelo fator da variante
 		return 1.0
+	if razao(janela, quadro) < 1.0:
+		# B/OFF com janela menor que o quadro (f862 T2, Q1 = ii): `aplicar_raiz` poe o raiz em fracionario+keep, que ja encolhe
+		return 1.0
 	return fator(variante, janela, quadro) / SafeAreaFonte.fator_escala(janela, quadro)
 
 
@@ -140,15 +154,20 @@ static var _original_raiz: Vector2i = Vector2i(-1, -1)
 
 ## Variante A: troca em runtime o raiz para `stretch` fracionario + `aspect=expand` (o `project.godot` nao muda): a janela
 ## inteira vira area visivel, sem barras, e o quadro e o retangulo seguro dentro dela. Devolve `true` se tomou um uso do
-## raiz (quem recebe `true` chama `restaurar_raiz(raiz, true)` ao sair); B e OFF nao mexem no raiz e devolvem `false`.
+## raiz (quem recebe `true` chama `restaurar_raiz(raiz, true)` ao sair). B e OFF nao mexem no raiz (`false`), salvo com a janela
+## menor que o quadro em algum eixo (razao < 1, f862 T2, Q1 = ii): ai o raiz vai a `fractional` + `keep` (encolhe pela razao, com
+## barras) em vez de recortar no `integer` piso 1; o estado e lido na hora da chamada.
 static func aplicar_raiz(raiz: Window, variante: Variante) -> bool:
+	var aspecto: Window.ContentScaleAspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	if variante != Variante.A:
-		return false
+		if razao(Vector2(raiz.size), Vector2(Quadro.tamanho())) >= 1.0:
+			return false
+		aspecto = Window.CONTENT_SCALE_ASPECT_KEEP
 	if _usos_raiz == 0:
 		_original_raiz = Vector2i(raiz.content_scale_stretch, raiz.content_scale_aspect)
 	_usos_raiz += 1
 	raiz.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-	raiz.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+	raiz.content_scale_aspect = aspecto
 	return true
 
 

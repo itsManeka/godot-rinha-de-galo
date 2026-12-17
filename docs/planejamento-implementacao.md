@@ -135,3 +135,12 @@ dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de ev
 5. Sem `print` de debug esquecido; cheats e atalhos so em build debug.
 6. Arte so pela esteira (secao "Arte"): nada desenhado ou editado neste repo; sprite antigo de `assets/` nao e
    medida nem estilo.
+
+## Fator de escala sob as variantes B e off (nota do C511)
+
+- Razao = menor `janela / quadro` entre os eixos. Razao >= 1: B e off usam o fator inteiro (`floor`), como no C511.
+- Razao < 1 (janela menor que o quadro em algum eixo): o fator efetivo (`MundoSubViewport.fator`, `tela.fator`, base dos
+  insets e de `tamanho_na_tela`) e a propria razao fracionaria, sem o piso 1 (C2257); a inset fisica da safe area escala com
+  ele (50 px a 0,8333 = 60 px logicos). O raiz vai a `fractional` + `keep` em runtime (barras, sem recorte) e o container fica
+  na escala 1.
+- `SafeAreaFonte.fator_escala` (inteiro, piso 1, publicado em `tela.escala`) nao muda. A variante A (padrao) nao muda.

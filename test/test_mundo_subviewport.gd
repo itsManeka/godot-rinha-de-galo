@@ -233,6 +233,25 @@ func test_C472_estado_real_do_raiz_A_fracionario_preenche_B_inteiro_e_restaura()
 	await get_tree().process_frame
 
 
+func test_f862_T2_raiz_vai_a_fracionario_keep_sob_b_e_off_so_com_janela_menor_que_o_quadro() -> void:
+	var raiz: Window = get_tree().root
+	for variante: MundoSubViewport.Variante in [MundoSubViewport.Variante.B, MundoSubViewport.Variante.OFF]:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		raiz.size = Vector2i(960, 540)
+		await get_tree().process_frame
+		assert_false(MundoSubViewport.aplicar_raiz(raiz, variante), "%s: razao >= 1 nao mexe no raiz" % rotulo)
+		assert_eq(raiz.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_INTEGER, "%s: raiz segue integer" % rotulo)
+		raiz.size = Vector2i(400, 225)
+		await get_tree().process_frame
+		var tomou: bool = MundoSubViewport.aplicar_raiz(raiz, variante)
+		assert_true(tomou, "%s: razao < 1 toma um uso do raiz" % rotulo)
+		assert_eq(raiz.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_FRACTIONAL, "%s: raiz fracionario" % rotulo)
+		assert_eq(raiz.content_scale_aspect, Window.CONTENT_SCALE_ASPECT_KEEP, "%s: raiz keep (barras, sem expand)" % rotulo)
+		MundoSubViewport.restaurar_raiz(raiz, tomou)
+		assert_eq(raiz.content_scale_stretch, Window.CONTENT_SCALE_STRETCH_INTEGER, "%s: restaura o stretch do projeto" % rotulo)
+		assert_eq(raiz.content_scale_aspect, Window.CONTENT_SCALE_ASPECT_KEEP, "%s: restaura o aspecto do projeto" % rotulo)
+
+
 # --- C467: entrada atravessa o container ---------------------------------------------------------------------------
 
 
