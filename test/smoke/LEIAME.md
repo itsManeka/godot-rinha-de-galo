@@ -13,7 +13,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
-| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico da cena legada no quadro 480x270 + barra (x+20, y+230); `tela.escala` 1 |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico do botao de modo no quadro 480x270 + barra (y logico + 291; x * 0,75); `tela.escala` 1 |
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
@@ -23,9 +23,10 @@ nao tocam: o save do `?tela=` e um temporario (`TelaDebug`). Validacao estatica:
 
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
 `click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
-Alvo do `tap` = centro do no no quadro 480x270 (fator 2; as cenas legadas ficam centralizadas, deslocadas de (160, 90) no
-viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
-Aviario (276, 238), Loja (412, 238), Rinha (548, 238), Mestre (684, 238), `Batalhar` (680, 382), `Lutar` (696, 382),
+Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
+64x64 ficam em x 100/172/244/316, y 116 da yaml aprovada; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
+no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
+Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296), `Batalhar` (680, 382), `Lutar` (696, 382),
 `Voltar` (264, 382), `Ração Especial` (612, 306; a lista cabe sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
 sem deslocamento (deriva de `ControlesToqueConfig`, conferido pelo GUT): `toque-luta` arrasta o stick de (72, 468) e toca o ataque em
 (888, 468), toca a pausa (906, 54) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque),

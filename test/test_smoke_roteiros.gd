@@ -13,13 +13,15 @@ const ACOES_RUNNER: Array[String] = [
 
 # Quadro 480x270 (ADR 0011), viewport do roteiro 960x540 (fator 2). As cenas legadas (320x180) ficam centralizadas no
 # quadro, deslocadas de (80,45) logicos = (160,90) no viewport: cada TAP_* e o centro do no alvo (coordenada de antes
-# do quadro novo + (160,90)); o C482 mede cada um em `get_global_rect()` da cena. MenuIniciar: botoes de modo 64x64;
+# do quadro novo + (160,90)); o C482 mede cada um em `get_global_rect()` da cena. MenuIniciar (f852 T5): ocupa o quadro
+# sem deslocamento; botoes de modo 64x64 em x 100/172/244/316, y 116 (yaml aprovada `menu_inicial.yaml:16-22`), centro
+# logico x 132/204/276/348, y 148, x2 = TAP_AVIARIO/LOJA/RINHA/MESTRE;
 # SelecionarGalo/Aviario/ReiDosGalos `Voltar` e `Batalhar`/`Lutar`; `Racao` da Loja: 3a linha da lista, visivel sem
 # rolar, depois da animacao de entrada. Stick, ataque e pausa NAO deslocam: ficam nas bordas do quadro (C456).
-const TAP_AVIARIO: Array[float] = [276.0, 238.0]
-const TAP_LOJA: Array[float] = [412.0, 238.0]
-const TAP_RINHA: Array[float] = [548.0, 238.0]
-const TAP_MESTRE: Array[float] = [684.0, 238.0]
+const TAP_AVIARIO: Array[float] = [264.0, 296.0]
+const TAP_LOJA: Array[float] = [408.0, 296.0]
+const TAP_RINHA: Array[float] = [552.0, 296.0]
+const TAP_MESTRE: Array[float] = [696.0, 296.0]
 const TAP_BATALHAR: Array[float] = [680.0, 382.0]
 const TAP_LUTAR: Array[float] = [696.0, 382.0]
 const TAP_RACAO: Array[float] = [612.0, 306.0]
@@ -36,6 +38,31 @@ const VIEWPORT_PAISAGEM: Array[float] = [960.0, 540.0]
 const VIEWPORT_RETRATO: Array[float] = [360.0, 640.0]
 # Deslocamento do conteudo legado (320x180) no quadro 480x270, em px do viewport (fator 2)
 const DESLOCAMENTO_LEGADO: Vector2 = Vector2(160.0, 90.0)
+
+# Botoes de modo do menu inicial na yaml aprovada (esteira-sprites/jogos/rinha-de-galo/telas/menu_inicial.yaml:16-22),
+# em px logicos do quadro 480x270: x de cada modo, y 116, 64x64. Literais da yaml, nunca lidos da cena (C2229/C2230)
+const YAML_MODOS_X: Dictionary = {"aviario": 100.0, "loja": 172.0, "rinha": 244.0, "mestre": 316.0}
+const YAML_MODOS_Y: float = 116.0
+const YAML_MODOS_LADO: float = 64.0
+# Roteiro -> modos que ele toca no menu, na ordem (o `rei-dos-galos` volta ao menu e toca o Mestre de novo)
+const MODOS_POR_ROTEIRO: Dictionary = {
+	"aviario": ["aviario"],
+	"loja": ["loja"],
+	"rinha": ["rinha"],
+	"rei-dos-galos": ["mestre", "mestre"],
+	"toque-luta": ["rinha"],
+	"tela-safe-area-paisagem": ["rinha"],
+	"tela-safe-area-retrato": ["rinha"],
+}
+# Retrato 360x640 (variante A): escala x 0,75, escala y 640/853, quadro seguro com origem y logico 291 (LEIAME.md,
+# `test_smoke_roteiros_tela.gd`): tela = (x * 0,75, (y + 291) * 640 / 853)
+const ESCALA_RETRATO_X: float = 0.75
+const ESCALA_RETRATO_Y: float = 640.0 / 853.0
+const SEGURO_RETRATO_Y: float = 291.0
+# Alvos de toque que nao sao modo do menu (px logicos do quadro), para separar os `tap` de modo dos demais
+const LOGICOS_NAO_MODO: Array[Vector2] = [
+	Vector2(340.0, 191.0), Vector2(348.0, 191.0), Vector2(132.0, 191.0), Vector2(306.0, 153.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0)
+]
 
 const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
@@ -746,6 +773,61 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 	assert_almost_eq(centro_retomar.x, TAP_RETOMAR[0], TOLERANCIA_TAP, "C482: TAP_RETOMAR x e o centro medido do botao Retomar")
 	assert_almost_eq(centro_retomar.y, TAP_RETOMAR[1], TOLERANCIA_TAP, "C482: TAP_RETOMAR y e o centro medido do botao Retomar")
 	assert_gte(_indice_tap("toque-luta", TAP_RETOMAR), 0, "C482: o roteiro toque-luta toca o centro do Retomar")
+
+
+# Retangulo logico do botao de modo na yaml aprovada (`menu_inicial.yaml:16-22`)
+func _rect_modo_yaml(modo: String) -> Rect2:
+	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), Vector2(YAML_MODOS_LADO, YAML_MODOS_LADO))
+
+
+# Ponto do `tap` em px logicos do quadro 480x270: paisagem = viewport / 2; retrato = inverso da formula do LEIAME.md
+func _tap_logico(nome: String, ponto: Vector2) -> Vector2:
+	if nome == "tela-safe-area-retrato":
+		return Vector2(ponto.x / ESCALA_RETRATO_X, ponto.y / ESCALA_RETRATO_Y - SEGURO_RETRATO_Y)
+	return ponto / ESCALA_ROTEIRO
+
+
+# Pontos logicos dos `tap` de modo do menu de um roteiro (os demais alvos de toque ficam de fora)
+func _taps_de_modo_logicos(nome: String) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for passo: Dictionary in _passos(nome):
+		if not passo.has("tap"):
+			continue
+		var tap: Array = passo["tap"]
+		var logico: Vector2 = _tap_logico(nome, Vector2(float(tap[0]), float(tap[1])))
+		var outro: bool = false
+		for alvo: Vector2 in LOGICOS_NAO_MODO:
+			outro = outro or alvo.distance_to(logico) <= 2.0
+		if not outro:
+			out.append(logico)
+	return out
+
+
+# C2229 (f852 T5b) [mutacao]: TAP_AVIARIO/LOJA/RINHA/MESTRE = 2 x centro do botao de modo da yaml aprovada (sem
+# deslocamento), e o LEIAME.md cita cada um; o C482 mede o mesmo contra o no real da cena
+func test_C2229_taps_de_modo_sao_2x_o_centro_do_botao_da_yaml_sem_deslocamento() -> void:
+	var taps: Dictionary = {"aviario": TAP_AVIARIO, "loja": TAP_LOJA, "rinha": TAP_RINHA, "mestre": TAP_MESTRE}
+	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
+	for modo: String in taps.keys():
+		var centro: Vector2 = _rect_modo_yaml(modo).get_center() * ESCALA_ROTEIRO
+		var tap: Array[float] = taps[modo]
+		assert_eq(Vector2(tap[0], tap[1]), centro, "C2229: TAP do modo %s deve ser 2 x centro do botao da yaml (%s), sem deslocamento" % [modo, str(centro)])
+		var citado: String = "(%d, %d)" % [int(centro.x), int(centro.y)]
+		assert_true(citado in leiame, "C2229: LEIAME.md cita o centro %s do modo %s" % [citado, modo])
+
+
+# C2230 (f852 T5b) [mutacao]: todo `tap` de modo dos roteiros de menu cai dentro do botao esperado e no centro dele
+# (retrato: quadro + barra pela formula do LEIAME.md); a mensagem nomeia o roteiro
+func test_C2230_todo_tap_de_modo_dos_roteiros_cai_dentro_do_botao() -> void:
+	for nome: String in MODOS_POR_ROTEIRO.keys():
+		var modos: Array = MODOS_POR_ROTEIRO[nome]
+		var logicos: Array[Vector2] = _taps_de_modo_logicos(nome)
+		assert_eq(logicos.size(), modos.size(), "C2230: %s: numero de taps de modo (%s)" % [nome, str(logicos)])
+		var tolerancia: float = 1.5 if nome == "tela-safe-area-retrato" else 0.5
+		for k in mini(logicos.size(), modos.size()):
+			var rect: Rect2 = _rect_modo_yaml(str(modos[k]))
+			assert_true(rect.has_point(logicos[k]), "C2230: %s: tap de modo %d (logico %s) fora do botao %s %s" % [nome, k, str(logicos[k]), str(modos[k]), str(rect)])
+			assert_lte(logicos[k].distance_to(rect.get_center()), tolerancia, "C2230: %s: tap de modo %d (logico %s) longe do centro %s do botao %s" % [nome, k, str(logicos[k]), str(rect.get_center()), str(modos[k])])
 
 
 # C496 (f855 T5): os roteiros de luta casam com o centro novo (240,133): todo tap de `rinha` e `tela-hud-ko` e um alvo medido

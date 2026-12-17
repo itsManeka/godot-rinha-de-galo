@@ -336,7 +336,7 @@ func test_C492_z_index_pelo_y_do_pe_torcedor_mais_baixo_cobre_o_galo_e_o_inverso
 				assert_lt(ordem.find(galo), ordem.find(caminho_torcedor), "C492 %s: torcedor desenha sobre o galo" % rotulo)
 
 
-func test_C494_luta_sem_layout_legado_e_menu_inicial_ainda_centralizado() -> void:
+func test_C494_luta_sem_layout_legado_e_menu_inicial_no_quadro_novo_sem_deslocamento() -> void:
 	var codigo: String = FileAccess.get_file_as_string("res://Ringue.gd")
 	assert_eq(codigo.find("LayoutLegado"), -1, "C494 Ringue.gd nao chama LayoutLegado (ajustar_camera/deslocamento)")
 	var ringue: Ringue = _ringue()
@@ -348,7 +348,7 @@ func test_C494_luta_sem_layout_legado_e_menu_inicial_ainda_centralizado() -> voi
 	var menu: Control = (load("res://menus/MenuIniciar.tscn") as PackedScene).instantiate() as Control
 	add_child_autofree(menu)
 	await wait_seconds(0.4)
-	assert_eq(menu.position, Vector2(80, 45), "C494 MenuIniciar segue centralizado pelo LayoutLegado (menus intactos)")
+	assert_eq(menu.position, Quadro.retangulo_seguro().position, "C494 MenuIniciar no quadro novo (f852 T5a): raiz na origem do quadro, sem o (80,45) do LayoutLegado")
 
 
 func test_C495_sem_pessoa0_a_pessoa10_nem_plateia_antiga_e_torcedores_de_luta480() -> void:

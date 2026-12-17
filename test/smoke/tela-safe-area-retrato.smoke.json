@@ -7,7 +7,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "retrato-menu", "moving": false },
-    { "tap": [206, 308] },
+    { "tap": [207, 329] },
     { "wait": 1500 },
     { "expect": { "fase": "selecao", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "retrato-selecao", "moving": false },

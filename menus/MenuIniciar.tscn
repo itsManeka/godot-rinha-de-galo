@@ -6,7 +6,7 @@
 [ext_resource path="res://assets/composicao/ilustracoes/modo_rinha.png" type="Texture2D" id=3]
 [ext_resource path="res://assets/composicao/ilustracoes/modo_rei.png" type="Texture2D" id=4]
 [ext_resource path="res://assets/composicao/ilustracoes/modo_loja.png" type="Texture2D" id=5]
-[ext_resource path="res://assets/composicao/ilustracoes/logo_compacto.png" type="Texture2D" id=6]
+[ext_resource path="res://assets/composicao/ilustracoes/logo_empilhado.png" type="Texture2D" id=6]
 [ext_resource path="res://assets/ui/icone-opcoes.png" type="Texture2D" id=15]
 [ext_resource path="res://assets/ui/icone-sobre.png" type="Texture2D" id=7]
 [ext_resource path="res://assets/ui/icone-fechar.png" type="Texture2D" id=8]
@@ -88,6 +88,7 @@ script = ExtResource( 1 )
 
 [node name="Fundo" type="ColorRect" parent="."]
 script = ExtResource( "fundo_legado" )
+quadro_novo = true
 offset_right = 480.0
 offset_bottom = 270.0
 mouse_filter = 2
@@ -95,55 +96,54 @@ color = Color( 0.235294, 0.133333, 0.0784314, 1 )
 
 [node name="Logo" type="TextureRect" parent="."]
 offset_left = 24.0
-offset_right = 258.0
-offset_bottom = 38.0
+offset_top = 4.0
+offset_right = 288.0
+offset_bottom = 104.0
 mouse_filter = 2
 texture = ExtResource( 6 )
-expand_mode = 1
-stretch_mode = 4
 
 [node name="FundoAviario" type="Panel" parent="."]
-offset_left = 26.0
-offset_top = 42.0
-offset_right = 90.0
-offset_bottom = 106.0
+offset_left = 100.0
+offset_top = 116.0
+offset_right = 164.0
+offset_bottom = 180.0
 mouse_filter = 2
 
 [node name="FundoComprar" type="Panel" parent="."]
-offset_left = 94.0
-offset_top = 42.0
-offset_right = 158.0
-offset_bottom = 106.0
+offset_left = 172.0
+offset_top = 116.0
+offset_right = 236.0
+offset_bottom = 180.0
 mouse_filter = 2
 
 [node name="FundoRinha" type="Panel" parent="."]
-offset_left = 162.0
-offset_top = 42.0
-offset_right = 226.0
-offset_bottom = 106.0
+offset_left = 244.0
+offset_top = 116.0
+offset_right = 308.0
+offset_bottom = 180.0
 mouse_filter = 2
 
 [node name="FundoMestre" type="Panel" parent="."]
-offset_left = 230.0
-offset_top = 42.0
-offset_right = 294.0
-offset_bottom = 106.0
+offset_left = 316.0
+offset_top = 116.0
+offset_right = 380.0
+offset_bottom = 180.0
 mouse_filter = 2
 
 [node name="PlacaRotulo" type="Panel" parent="."]
-offset_left = 26.0
-offset_top = 110.0
-offset_right = 90.0
-offset_bottom = 124.0
+offset_left = 100.0
+offset_top = 184.0
+offset_right = 164.0
+offset_bottom = 208.0
 mouse_filter = 2
 
 [node name="GridContainer" type="GridContainer" parent="."]
-offset_left = 26.0
-offset_top = 42.0
-offset_right = 294.0
-offset_bottom = 123.0
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 5
+offset_left = 100.0
+offset_top = 116.0
+offset_right = 380.0
+offset_bottom = 203.0
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 11
 columns = 4
 
 [node name="Aviario" type="TextureButton" parent="GridContainer"]
@@ -188,20 +188,20 @@ horizontal_alignment = 1
 
 [node name="PlacaDescricao" type="Panel" parent="."]
 offset_left = 24.0
-offset_top = 125.0
-offset_right = 260.0
-offset_bottom = 153.0
+offset_top = 216.0
+offset_right = 456.0
+offset_bottom = 244.0
 mouse_filter = 2
 
 [node name="RolagemDescricao" type="ScrollContainer" parent="."]
-offset_left = 36.0
-offset_top = 125.0
-offset_right = 248.0
-offset_bottom = 153.0
+offset_left = 40.0
+offset_top = 216.0
+offset_right = 440.0
+offset_bottom = 244.0
 horizontal_scroll_mode = 0
 
 [node name="Descricao" type="Label" parent="RolagemDescricao"]
-custom_minimum_size = Vector2( 196, 0 )
+custom_minimum_size = Vector2( 384, 0 )
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
@@ -211,24 +211,24 @@ autowrap_mode = 3
 
 [node name="LabelDinheiro" type="Label" parent="."]
 offset_left = 25.0
-offset_top = 154.0
+offset_top = 252.0
 offset_right = 99.0
-offset_bottom = 166.0
+offset_bottom = 264.0
 text = "Dinheiro (R$):"
 
 [node name="Dinheiro" type="Label" parent="."]
 offset_left = 104.0
-offset_top = 154.0
+offset_top = 252.0
 offset_right = 144.0
-offset_bottom = 166.0
+offset_bottom = 264.0
 theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
 text = "0,00"
 
 [node name="Sobre" type="Button" parent="."]
-offset_left = 264.0
-offset_top = 4.0
-offset_right = 296.0
-offset_bottom = 36.0
+offset_left = 380.0
+offset_top = 12.0
+offset_right = 414.0
+offset_bottom = 46.0
 theme_override_styles/normal = SubResource( 4 )
 theme_override_styles/hover = SubResource( 4 )
 theme_override_styles/pressed = SubResource( 5 )
@@ -237,10 +237,10 @@ icon = ExtResource( 7 )
 icon_alignment = 1
 
 [node name="Opcoes" type="Button" parent="."]
-offset_left = 264.0
-offset_top = 134.0
-offset_right = 296.0
-offset_bottom = 166.0
+offset_left = 422.0
+offset_top = 12.0
+offset_right = 456.0
+offset_bottom = 46.0
 tooltip_text = "Opções"
 theme_override_styles/normal = SubResource( 4 )
 theme_override_styles/hover = SubResource( 4 )
@@ -252,33 +252,33 @@ icon_alignment = 1
 [node name="Infos" type="Panel" parent="."]
 visible = false
 offset_left = 24.0
-offset_top = 8.0
-offset_right = 296.0
-offset_bottom = 164.0
+offset_top = 28.0
+offset_right = 456.0
+offset_bottom = 242.0
 
 [node name="FundoSobre" type="ColorRect" parent="Infos"]
 show_behind_parent = true
 offset_left = -24.0
-offset_top = -8.0
-offset_right = 296.0
-offset_bottom = 172.0
+offset_top = -28.0
+offset_right = 456.0
+offset_bottom = 242.0
 mouse_filter = 0
 color = Color( 0.235294, 0.133333, 0.0784314, 1 )
 
 [node name="Obrigado" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 10.0
-offset_right = 226.0
-offset_bottom = 30.0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 364.0
+offset_bottom = 36.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_font_sizes/font_size = 20
 text = "Obrigado por jogar!"
 
 [node name="Fechar" type="Button" parent="Infos"]
-offset_left = 238.0
-offset_top = 4.0
-offset_right = 268.0
-offset_bottom = 34.0
+offset_left = 390.0
+offset_top = 12.0
+offset_right = 424.0
+offset_bottom = 46.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
@@ -287,58 +287,58 @@ icon = ExtResource( 8 )
 icon_alignment = 1
 
 [node name="Texto1" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 34.0
-offset_right = 264.0
-offset_bottom = 46.0
+offset_left = 24.0
+offset_top = 54.0
+offset_right = 384.0
+offset_bottom = 66.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "Esse jogo foi desenvolvido para a #1JAM Secreto"
 
 [node name="Texto2" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 46.0
-offset_right = 264.0
-offset_bottom = 58.0
+offset_left = 24.0
+offset_top = 68.0
+offset_right = 384.0
+offset_bottom = 80.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "da Jamtastic: um amigo secreto de jogos."
 
 [node name="Texto3" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 58.0
-offset_right = 264.0
-offset_bottom = 70.0
+offset_left = 24.0
+offset_top = 82.0
+offset_right = 384.0
+offset_bottom = 94.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "Ideia sorteada, de Laerte Junior:"
 
 [node name="Texto4" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 70.0
-offset_right = 264.0
-offset_bottom = 82.0
+offset_left = 24.0
+offset_top = 96.0
+offset_right = 384.0
+offset_bottom = 108.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "algo bem humorado para aliviar o estresse."
 
 [node name="Legenda1" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 88.0
-offset_right = 264.0
-offset_bottom = 100.0
+offset_left = 24.0
+offset_top = 120.0
+offset_right = 384.0
+offset_bottom = 132.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "1J: #1JAM Secreto   JT: Jamtastic"
 
 [node name="Legenda2" type="Label" parent="Infos"]
-offset_left = 16.0
-offset_top = 100.0
-offset_right = 264.0
-offset_bottom = 112.0
+offset_left = 24.0
+offset_top = 134.0
+offset_right = 384.0
+offset_bottom = 146.0
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 text = "LJ: Laerte Junior   iM: itsManeka"
 
 [node name="Link1J" type="Button" parent="Infos"]
-offset_left = 16.0
-offset_top = 116.0
-offset_right = 46.0
-offset_bottom = 146.0
+offset_left = 24.0
+offset_top = 160.0
+offset_right = 58.0
+offset_bottom = 194.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
@@ -346,10 +346,10 @@ theme_override_styles/focus = SubResource( 3 )
 text = "1J"
 
 [node name="LinkJT" type="Button" parent="Infos"]
-offset_left = 52.0
-offset_top = 116.0
-offset_right = 82.0
-offset_bottom = 146.0
+offset_left = 66.0
+offset_top = 160.0
+offset_right = 100.0
+offset_bottom = 194.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
@@ -357,10 +357,10 @@ theme_override_styles/focus = SubResource( 3 )
 text = "JT"
 
 [node name="LinkLJ" type="Button" parent="Infos"]
-offset_left = 88.0
-offset_top = 116.0
-offset_right = 118.0
-offset_bottom = 146.0
+offset_left = 108.0
+offset_top = 160.0
+offset_right = 142.0
+offset_bottom = 194.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
@@ -368,10 +368,10 @@ theme_override_styles/focus = SubResource( 3 )
 text = "LJ"
 
 [node name="LinkiM" type="Button" parent="Infos"]
-offset_left = 124.0
-offset_top = 116.0
-offset_right = 154.0
-offset_bottom = 146.0
+offset_left = 150.0
+offset_top = 160.0
+offset_right = 184.0
+offset_bottom = 194.0
 theme_override_styles/normal = SubResource( 1 )
 theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )

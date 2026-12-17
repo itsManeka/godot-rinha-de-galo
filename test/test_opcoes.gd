@@ -8,10 +8,10 @@ const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const SAVE_REAL: String = "user://save.json"
 const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
-const AREA_X_MAX: float = 296.0
-## Cenas legadas ficam centralizadas no quadro 480x270 (f851): o retangulo GLOBAL de um no soma o deslocamento (80, 45).
-const DESLOC_X: float = 80.0
-const DESLOC_Y: float = 45.0
+## MenuIniciar (f852): quadro 480x270 inteiro, raiz na origem do retangulo seguro; alvo fixo 34 px e 8 px entre vizinhos (D4).
+const MENU_QUADRO: Vector2 = Vector2(480, 270)
+const MENU_ALVO_TELA_FIXA: float = 34.0
+const MENU_SEPARACAO_TELA_FIXA: float = 8.0
 
 var _destinos: Array[String] = []
 
@@ -66,10 +66,10 @@ func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() 
 	if botao == null:
 		return
 	var sobre: Button = menu.get_node("Sobre") as Button
-	assert_gte(botao.size.x, ControlesToqueConfig.ALVO, "C322: Opcoes largura >= ALVO")
-	assert_gte(botao.size.y, ControlesToqueConfig.ALVO, "C322: Opcoes altura >= ALVO")
-	assert_gte(botao.position.y, sobre.position.y + sobre.size.y, "C322: Opcoes fica abaixo do Sobre, sem sobrepor (canto inferior direito)")
-	assert_eq(botao.position.x, sobre.position.x, "C322: Opcoes na mesma coluna do Sobre")
+	assert_gte(botao.size.x, MENU_ALVO_TELA_FIXA, "C322: Opcoes largura >= 34 (D4)")
+	assert_gte(botao.size.y, MENU_ALVO_TELA_FIXA, "C322: Opcoes altura >= 34 (D4)")
+	assert_eq(botao.position.y, sobre.position.y, "C322: Opcoes na mesma linha do Sobre (faixa do logo, f852)")
+	assert_gte(botao.position.x, sobre.position.x + sobre.size.x + MENU_SEPARACAO_TELA_FIXA, "C322: Opcoes ao lado do Sobre, a 8 px (ADR 0011 item 8)")
 	botao.button_down.emit()
 	assert_eq(_destinos.pop_front(), CENA_OPCOES, "C322: tocar Opcoes abre a cena de Opcoes")
 
@@ -80,14 +80,17 @@ func test_C322_opcoes_nao_cobre_titulo_sobre_modos_placa_nem_dinheiro() -> void:
 	await wait_seconds(0.6)
 	var botao: Button = menu.get_node("Opcoes") as Button
 	var rect: Rect2 = botao.get_global_rect()
-	assert_gte(rect.position.x, AREA_X_MIN + DESLOC_X, "C322: Opcoes dentro da area segura (x >= 24)")
-	assert_gte(rect.position.y, 0.0, "C322: Opcoes nao sai pelo topo")
-	assert_lte(rect.end.y, AREA_Y_MAX + DESLOC_Y, "C322: Opcoes termina em y <= 168")
-	assert_lte(rect.end.x, AREA_X_MAX + DESLOC_X, "C322: Opcoes termina em x <= 296")
-	assert_gte(rect.size.x, ControlesToqueConfig.ALVO, "C322: Opcoes largura >= ALVO")
-	assert_gte(rect.size.y, ControlesToqueConfig.ALVO, "C322: Opcoes altura >= ALVO")
+	var origem: Vector2 = Quadro.retangulo_seguro().position
+	assert_gte(rect.position.x, origem.x, "C322: Opcoes dentro do quadro (x >= 0)")
+	assert_gte(rect.position.y, origem.y, "C322: Opcoes nao sai pelo topo")
+	assert_lte(rect.end.y, MENU_QUADRO.y + origem.y, "C322: Opcoes termina em y <= 270")
+	assert_lte(rect.end.x, MENU_QUADRO.x + origem.x, "C322: Opcoes termina em x <= 480")
+	assert_gte(rect.size.x, MENU_ALVO_TELA_FIXA, "C322: Opcoes largura >= 34 (D4)")
+	assert_gte(rect.size.y, MENU_ALVO_TELA_FIXA, "C322: Opcoes altura >= 34 (D4)")
 	var titulo: Rect2 = (menu.get_node("Logo") as Control).get_global_rect()
 	assert_false(rect.intersects(titulo), "C322: Opcoes %s nao cobre o titulo %s" % [str(rect), str(titulo)])
+	assert_gte(rect.position.y, titulo.position.y, "C322: Opcoes na faixa vertical do logo (topo)")
+	assert_lte(rect.position.y, titulo.end.y, "C322: Opcoes na faixa vertical do logo (base)")
 	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
 	assert_false(rect.intersects(sobre), "C322: Opcoes nao cobre o Sobre")
 	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:

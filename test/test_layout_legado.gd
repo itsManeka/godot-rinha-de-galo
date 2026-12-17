@@ -100,9 +100,22 @@ func test_deslocamento_e_zero_na_base_e_80_45_no_quadro_novo() -> void:
 	assert_eq(LayoutLegado.BASE, QUADRO_BASE, "a base legada e 320x180")
 
 
+# f852 T7 (C2226): o MenuIniciar saiu dos legados deslocados (opcao `quadro_novo` da T5a ligada na cena): a raiz fica na
+# origem do retangulo seguro, sem o (quadro - 320x180) / 2, e o `Fundo` cobre a area visivel e o retangulo seguro.
+func _confere_fundo_do_menu_novo(quadro: Vector2i, rotulo: String) -> void:
+	_quadro(quadro)
+	var cena: Control = await _menu(CENA_MENU)
+	var fundo: Control = cena.get_node("Fundo") as Control
+	assert_eq(cena.position, Quadro.retangulo_seguro().position, "%s: raiz na origem do retangulo seguro (sem deslocamento legado)" % rotulo)
+	assert_eq(fundo.get_global_rect(), Quadro.area_visivel(), "%s: Fundo cobre a area visivel inteira" % rotulo)
+	assert_true(fundo.get_global_rect().encloses(Quadro.retangulo_seguro()), "%s: Fundo cobre o retangulo seguro" % rotulo)
+	if quadro != QUADRO_BASE:
+		assert_ne(cena.position, _esperado(quadro), "C2226 %s: nao e mais legado deslocado (80,45)" % rotulo)
+
+
 func test_C438_menu_iniciar_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
-	await _confere_fundo_do_menu(CENA_MENU, QUADRO_NOVO, "C438 MenuIniciar 480x270")
-	await _confere_fundo_do_menu(CENA_MENU, QUADRO_BASE, "C438 MenuIniciar 320x180")
+	await _confere_fundo_do_menu_novo(QUADRO_NOVO, "C438 MenuIniciar 480x270")
+	await _confere_fundo_do_menu_novo(QUADRO_BASE, "C438 MenuIniciar 320x180")
 
 
 func test_C439_aviario_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
@@ -155,7 +168,7 @@ func test_C443_ringue_fundo_cobre_o_quadro_na_tela() -> void:
 func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void:
 	# cena, caminho do filho, posicao local de antes (320x180)
 	var casos: Array = [
-		[CENA_MENU, "Opcoes", Vector2(264, 134)],
+		# f852 T7 (C2226): o MenuIniciar saiu desta lista (recomposto no quadro 480x270; ver C438 e C2215)
 		[CENA_AVIARIO, "Voltar", Vector2(24, 124)],
 		[CENA_LOJA, "Voltar", Vector2(24, 132)],
 		[CENA_RESULTADO, "VoltarMenu", Vector2(108, 120)],
@@ -240,7 +253,10 @@ func test_C2215_opcao_ligada_raiz_sem_deslocamento_e_fundo_cobre_area_visivel() 
 
 func test_C2216_opcao_desligada_mantem_raiz_em_80_45_no_quadro_novo() -> void:
 	_quadro(QUADRO_NOVO)
-	# sem tocar no @export: a cena sai com o padrao do script
-	var cena: Control = await _menu(CENA_MENU)
-	assert_false((cena.get_node("Fundo") as FundoLegado).quadro_novo, "C2216 o padrao de quadro_novo e desligado")
-	assert_eq(cena.position, Vector2(80, 45), "C2216 opcao desligada (default): raiz em (80,45) no quadro 480x270, como hoje")
+	# o padrao do script e desligado (as outras cenas legadas dependem dele); o MenuIniciar liga a opcao na cena, entao aqui
+	# ela e desligada de volta para provar o caminho legado
+	var padrao: FundoLegado = FundoLegado.new()
+	autofree(padrao)
+	assert_false(padrao.quadro_novo, "C2216 o padrao de quadro_novo no script e desligado")
+	var cena: Control = await _menu_com_opcao(CENA_MENU, false)
+	assert_eq(cena.position, Vector2(80, 45), "C2216 opcao desligada: raiz em (80,45) no quadro 480x270, como hoje")

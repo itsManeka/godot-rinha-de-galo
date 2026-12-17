@@ -15,7 +15,9 @@ const MODO_PADRAO: String = "Aviario"
 
 # Ordem dos modos (coluna do GridContainer) e fundo de cada um (f770 T5: botao do kit 64x64 por baixo da imagem)
 const MODOS: Array[String] = ["Aviario", "Comprar", "Rinha", "Mestre"]
-const PASSO_MODO: float = 68.0
+const PASSO_MODO: float = 72.0
+# x do 1o modo no quadro 480x270 (f852 T5: modos 64x64 a cada 72 px, 8 px entre eles)
+const X_PRIMEIRO_MODO: float = 100.0
 const TEX_BOTAO_NORMAL: Texture2D = preload("res://assets/ui/botao-normal.png")
 const TEX_BOTAO_APERTADO: Texture2D = preload("res://assets/ui/botao-apertado.png")
 
@@ -116,7 +118,7 @@ func _atualiza_fundos() -> void:
 	var placa: Panel = $PlacaRotulo as Panel
 	placa.visible = indice >= 0
 	if indice >= 0:
-		placa.position.x = 26.0 + PASSO_MODO * indice
+		placa.position.x = X_PRIMEIRO_MODO + PASSO_MODO * indice
 		placa.add_theme_stylebox_override("panel", _estilo(TEX_CHEIO, 6.0, 3.0))
 
 func _fundo_apertado(nome_modo: String) -> void:

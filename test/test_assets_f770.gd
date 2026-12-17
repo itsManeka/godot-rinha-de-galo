@@ -9,7 +9,6 @@ const PNGS: Array[String] = [
 	"icones/brahma_icone_galo.png",
 	"icones/rhode_island_red_icone_galo.png",
 	"icones/shamo_icone_galo.png",
-	"ilustracoes/logo_compacto.png",
 	"ilustracoes/logo_empilhado.png",
 	"ilustracoes/modo_aviario.png",
 	"ilustracoes/modo_loja.png",
@@ -88,17 +87,44 @@ func test_c346_composicao_tem_so_os_arquivos_da_lista() -> void:
 		assert_true(dados.has(esperado), "arquivo da lista ausente em assets/composicao: %s" % esperado)
 
 
-# Mede o quadro do PNG (264x100), nao a tinta: a tinta tem 220 px (46% de 480), aprovada pelo dono no portao da f859.
+# D1 (f852): a largura do logo e medida pela TINTA (220 px = 45,8% de 480, aprovada pelo dono no portao da f859), nao pelo
+# quadro do PNG (264x100): o quadro passaria com qualquer tinta ate 264.
+const TINTA_LARGURA: float = 220.0
+const TINTA_TOLERANCIA: float = 4.0
+const LOGO_ALTURA_MAX: float = 100.0
+
+
+func _tinta_do_png(imagem: Image) -> Rect2i:
+	if imagem.is_compressed():
+		imagem.decompress()
+	return imagem.get_used_rect()
+
+
+func _tinta_na_faixa(largura: float) -> bool:
+	return absf(largura - TINTA_LARGURA) <= TINTA_TOLERANCIA
+
+
 func test_c519_logo_empilhado_cabe_na_medida_do_criterio() -> void:
 	var imagem := load(RAIZ + "ilustracoes/logo_empilhado.png") as Texture2D
-	var tamanho := imagem.get_size() if imagem != null else Vector2.ZERO
-	assert_between(tamanho.x, 240.0, 288.0, "largura do logo_empilhado fora de 240..288 px: %s" % str(tamanho))
-	assert_true(tamanho.y <= 100.0, "altura do logo_empilhado acima de 100 px: %s" % str(tamanho))
+	assert_not_null(imagem, "logo_empilhado.png nao carrega")
+	var tinta := _tinta_do_png(imagem.get_image())
+	assert_true(_tinta_na_faixa(float(tinta.size.x)), "C2223: tinta do logo_empilhado fora de 220 +-4 px (D1, 45,8%% de 480): %s" % str(tinta.size))
+	assert_true(float(imagem.get_height()) <= LOGO_ALTURA_MAX, "altura do logo_empilhado acima de 100 px: %s" % str(imagem.get_size()))
+	# Controle negativo: quadro 264x100 (o do logo) com a tinta fora da faixa (100 px) reprova; com 220 px passa.
+	var fora := Image.create(264, 100, false, Image.FORMAT_RGBA8)
+	fora.fill_rect(Rect2i(20, 0, 100, 100), Color(1, 1, 1, 1))
+	var tinta_fora := _tinta_do_png(fora)
+	assert_eq(tinta_fora.size.x, 100, "C2223: o controle mede a tinta (100), nao o quadro (264)")
+	assert_false(_tinta_na_faixa(float(tinta_fora.size.x)), "C2223: quadro 264 com tinta de 100 px reprova")
+	var dentro := Image.create(264, 100, false, Image.FORMAT_RGBA8)
+	dentro.fill_rect(Rect2i(20, 0, 220, 100), Color(1, 1, 1, 1))
+	assert_true(_tinta_na_faixa(float(_tinta_do_png(dentro).size.x)), "C2223: quadro 264 com tinta de 220 px passa")
 
 
-func test_c521_menu_iniciar_segue_com_logo_compacto() -> void:
+func test_c521_menu_iniciar_aponta_logo_empilhado() -> void:
 	var cena := load("res://menus/MenuIniciar.tscn")
 	assert_not_null(cena, "MenuIniciar.tscn nao carrega")
 	var fonte := FileAccess.get_file_as_string("res://menus/MenuIniciar.tscn")
-	assert_true(fonte.find("assets/composicao/ilustracoes/logo_compacto.png") >= 0, "MenuIniciar.tscn deixou de apontar para logo_compacto.png (troca e da f852)")
-	assert_true(load(RAIZ + "ilustracoes/logo_compacto.png") is Texture2D, "logo_compacto.png nao carrega como Texture2D")
+	assert_true(fonte.find("assets/composicao/ilustracoes/logo_empilhado.png") >= 0, "C2225: MenuIniciar.tscn nao aponta para logo_empilhado.png")
+	assert_eq(fonte.find("logo_compacto"), -1, "C2225: MenuIniciar.tscn voltou a citar logo_compacto (trocado na f852)")
+	assert_true(load(RAIZ + "ilustracoes/logo_empilhado.png") is Texture2D, "logo_empilhado.png nao carrega como Texture2D")

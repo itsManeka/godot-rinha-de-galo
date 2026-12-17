@@ -1,7 +1,7 @@
 extends GutTest
 
-# f770 T5: MenuIniciar na composicao da f760 (4 modos 64x64, Aviario em foco com `cta`, engrenagem de Opcoes no canto
-# inferior direito, placa de descricao e saldo). O toque entra por um SubViewport proprio + push_input (a GUI do GUT
+# f770 T5 / f852 T5: MenuIniciar no quadro 480x270 (4 modos 64x64, Aviario em foco com `cta`, engrenagem de Opcoes no topo
+# ao lado do Sobre, placa de descricao de largura inteira e saldo). O toque entra por um SubViewport proprio + push_input (a GUI do GUT
 # come o evento de um Control filho direto). Posicoes e literais esperados sao os da YAML aprovada, nao lidos do SUT.
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
@@ -12,18 +12,28 @@ const DESTINO_OPCOES := "res://menus/Opcoes.tscn"
 const TEXTURA_CTA_FOCO := "res://assets/ui/cta-foco.png"
 const TEXTURA_BOTAO_NORMAL := "res://assets/ui/botao-normal.png"
 const SALDO_INICIAL: float = 160.0
-const AREA_X_MIN: float = 24.0
-const AREA_X_MAX: float = 296.0
-const AREA_Y_MAX: float = 168.0
-## A YAML esta em 320x180; no quadro 480x270 a cena legada fica centralizada e o retangulo GLOBAL soma (80, 45) (f851).
-const DESLOC: Vector2 = Vector2(80, 45)
+const AREA_X_MIN: float = 0.0
+const AREA_X_MAX: float = 480.0
+const AREA_Y_MIN: float = 0.0
+const AREA_Y_MAX: float = 270.0
+## D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): alvo da tela fixa 34 px (48 dp no pior caso) e 8 px entre vizinhos.
+## Nunca `ControlesToqueConfig.ALVO` (24): passaria com botao de 30 px.
+const ALVO_TELA_FIXA: float = 34.0
+const SEPARACAO_TELA_FIXA: float = 8.0
+## YAML aprovada (menu_inicial.yaml:11): logo x24,y4, escala 1; o PNG tem quadro 264x100.
+const LOGO_POS: Vector2 = Vector2(24, 4)
+const LOGO_QUADRO: Vector2 = Vector2(264, 100)
+## menu_inicial.yaml:13-14: Sobre e Opcoes (botao_hud 34x34, 8 px entre si).
+const SOBRE_POS: Vector2 = Vector2(380, 12)
+const OPCOES_POS: Vector2 = Vector2(422, 12)
+## Com `quadro_novo` ligado no Fundo a raiz fica na origem do retangulo seguro (f852 T5a), sem o (80,45) legado.
 
-# nome do no -> posicao (x, y) da YAML; tamanho 64x64
+# nome do no -> posicao (x, y) da YAML (menu_inicial.yaml:16-23); tamanho 64x64
 const MODOS: Dictionary = {
-	"Aviario": Vector2(26, 42),
-	"Comprar": Vector2(94, 42),
-	"Rinha": Vector2(162, 42),
-	"Mestre": Vector2(230, 42),
+	"Aviario": Vector2(100, 116),
+	"Comprar": Vector2(172, 116),
+	"Rinha": Vector2(244, 116),
+	"Mestre": Vector2(316, 116),
 }
 
 var _destinos: Array[String] = []
@@ -55,6 +65,17 @@ func _menu_em_viewport() -> Dictionary:
 	vp.add_child(menu)
 	await wait_seconds(0.6)
 	return {"vp": vp, "menu": menu}
+
+
+func _origem() -> Vector2:
+	return Quadro.retangulo_seguro().position
+
+
+func _tinta_do_logo(logo: TextureRect) -> Rect2:
+	var imagem: Image = logo.texture.get_image()
+	if imagem.is_compressed():
+		imagem.decompress()
+	return Rect2(imagem.get_used_rect())
 
 
 func _mouse(vp: SubViewport, pos: Vector2, apertado: bool) -> void:
@@ -120,17 +141,17 @@ func test_C350_placa_do_rotulo_e_a_descricao_acompanham_cada_um_dos_4_modos() ->
 	var placa: Control = menu.get_node("PlacaRotulo") as Control
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	var esperado: Dictionary = {
-		"Aviario": {"x": 26.0, "texto": "Visualize e gerencie seus galos."},
-		"Comprar": {"x": 94.0, "texto": "Compre galos novos ou ração para aumentar o poder de seus galos."},
-		"Rinha": {"x": 162.0, "texto": "Aposte R$"},
-		"Mestre": {"x": 230.0, "texto": "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."},
+		"Aviario": {"x": 100.0, "texto": "Visualize e gerencie seus galos."},
+		"Comprar": {"x": 172.0, "texto": "Compre galos novos ou ração para aumentar o poder de seus galos."},
+		"Rinha": {"x": 244.0, "texto": "Aposte R$"},
+		"Mestre": {"x": 316.0, "texto": "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."},
 	}
 	for nome_modo: String in ["Comprar", "Rinha", "Mestre", "Aviario"]:
 		(menu.get_node("GridContainer/%s" % nome_modo) as TextureButton).grab_focus()
 		await get_tree().process_frame
 		assert_eq(menu.get("modo_selecionado"), nome_modo, "C350: %s fica selecionado ao receber o foco" % nome_modo)
 		assert_true(placa.visible, "C350: a placa aparece com %s selecionado" % nome_modo)
-		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 110.0) + DESLOC, "C350: a placa fica sob o card %s" % nome_modo)
+		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 184.0) + _origem(), "C350: a placa fica sob o card %s" % nome_modo)
 		var texto: String = esperado[nome_modo]["texto"]
 		if nome_modo == "Rinha":
 			assert_true(descricao.text.begins_with(texto), "C350: a descricao da Rinha comeca com 'Aposte R$'")
@@ -143,12 +164,14 @@ func test_C348_opcoes_tem_alvo_minimo_dentro_da_area_e_nao_cobre_nada() -> void:
 	var menu: Control = cena["menu"] as Control
 	var botao: Button = menu.get_node("Opcoes") as Button
 	var rect: Rect2 = botao.get_global_rect()
-	assert_gte(rect.size.x, ControlesToqueConfig.ALVO, "C348: Opcoes largura >= ALVO")
-	assert_gte(rect.size.y, ControlesToqueConfig.ALVO, "C348: Opcoes altura >= ALVO")
-	assert_gte(rect.position.x, AREA_X_MIN + DESLOC.x, "C348: Opcoes x >= 24")
-	assert_lte(rect.end.x, AREA_X_MAX + DESLOC.x, "C348: Opcoes x fim <= 296")
-	assert_lte(rect.end.y, AREA_Y_MAX + DESLOC.y, "C348: Opcoes y fim <= 168")
-	assert_eq(rect.position, Vector2(264, 134) + DESLOC, "C348: engrenagem no canto inferior direito (264,134)")
+	var origem: Vector2 = _origem()
+	assert_gte(rect.size.x, ALVO_TELA_FIXA, "C348: Opcoes largura >= 34 (D4, ADR 0011 item 8)")
+	assert_gte(rect.size.y, ALVO_TELA_FIXA, "C348: Opcoes altura >= 34 (D4, ADR 0011 item 8)")
+	assert_gte(rect.position.x, AREA_X_MIN + origem.x, "C348: Opcoes x >= 0")
+	assert_lte(rect.end.x, AREA_X_MAX + origem.x, "C348: Opcoes x fim <= 480")
+	assert_gte(rect.position.y, AREA_Y_MIN + origem.y, "C348: Opcoes y >= 0")
+	assert_lte(rect.end.y, AREA_Y_MAX + origem.y, "C348: Opcoes y fim <= 270")
+	assert_eq(rect.position, OPCOES_POS + origem, "C348: engrenagem no topo, ao lado do Sobre (422,12; ADR 0011 item 7)")
 	assert_not_null(botao.icon, "C348: o botao Opcoes mostra o icone da engrenagem")
 	assert_eq(botao.text, "", "C348: o icone substitui o texto")
 	assert_false(rect.intersects((menu.get_node("Logo") as Control).get_global_rect()), "C348: Opcoes nao cobre o Logo")
@@ -170,7 +193,7 @@ func test_C349_modos_nas_posicoes_da_yaml_e_cada_toque_leva_a_fase_esperada() ->
 	}
 	for nome_modo: String in MODOS:
 		var rect: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
-		assert_eq(rect.position, MODOS[nome_modo] + DESLOC, "C349: %s na posicao da YAML" % nome_modo)
+		assert_eq(rect.position, MODOS[nome_modo] + _origem(), "C349: %s na posicao da YAML" % nome_modo)
 		assert_eq(rect.size, Vector2(64, 64), "C349: %s 64x64" % nome_modo)
 		_destinos.clear()
 		await _toca(vp, rect.get_center())
@@ -188,14 +211,14 @@ func test_C350_placa_e_saldo_com_virgula_e_o_texto_da_rinha_cabe_na_placa() -> v
 	var rolagem: ScrollContainer = menu.get_node("RolagemDescricao") as ScrollContainer
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq((menu.get_node("Dinheiro") as Label).text, "160,00", "C350: o saldo aparece como 160,00")
-	assert_eq(placa, Rect2(Vector2(24, 125) + DESLOC, Vector2(236, 28)), "C350: a placa e a da YAML (x 24-260)")
+	assert_eq(placa, Rect2(Vector2(24, 216) + _origem(), Vector2(432, 28)), "C350: a placa e a da YAML, largura inteira (x 24-456)")
 	assert_true(placa.encloses(rolagem.get_global_rect()), "C350: a area da descricao fica dentro da placa")
-	# O texto da Rinha tem 3 linhas e a placa 28 px: nao cabe parado, entao rola dentro da placa (nunca vaza dela).
+	# Com a placa de largura inteira (432) o texto da Rinha cabe em 2 linhas dentro dos 28 px; se passar disso, rola dentro da placa.
 	menu.call("selecionar", "Rinha")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var texto: float = descricao.get_line_count() * descricao.get_line_height()
-	assert_gt(texto, placa.size.y, "C350: o texto da Rinha (%s) e mais alto que a placa (%s)" % [texto, placa.size.y])
+	assert_lte(texto, placa.size.y, "C350: o texto da Rinha (%s) cabe na placa de largura inteira (%s)" % [texto, placa.size.y])
 	assert_gte(rolagem.get_v_scroll_bar().max_value, texto, "C350: a rolagem alcanca o texto inteiro da Rinha")
 	assert_eq(rolagem.scroll_vertical, 0, "C350: a descricao abre no topo")
 	for nome_modo: String in MODOS:
@@ -203,3 +226,94 @@ func test_C350_placa_e_saldo_com_virgula_e_o_texto_da_rinha_cabe_na_placa() -> v
 		await get_tree().process_frame
 		assert_true(placa.encloses(rolagem.get_global_rect()), "C350: a descricao de %s fica dentro da placa" % nome_modo)
 	assert_false(placa.intersects((menu.get_node("Opcoes") as Control).get_global_rect()), "C350: a placa nao cobre a engrenagem")
+
+
+func test_C2217_logo_empilhado_em_escala_1_sem_expand_nem_stretch() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var logo: TextureRect = menu.get_node("Logo") as TextureRect
+	assert_eq(logo.texture.resource_path, "res://assets/composicao/ilustracoes/logo_empilhado.png", "C2217: o Logo usa logo_empilhado.png (ADR 0011 item 6)")
+	assert_eq(logo.size, logo.texture.get_size(), "C2217: Logo com size == texture.get_size() (escala 1, sem fracionar; ADR 0011 item 6)")
+	assert_eq(logo.size, LOGO_QUADRO, "C2217: o quadro do logo e 264x100 (logo_empilhado.yaml)")
+	assert_eq(logo.get_global_rect().position, LOGO_POS + _origem(), "C2217: o Logo em x24,y4 (menu_inicial.yaml:11)")
+	assert_eq(logo.expand_mode, TextureRect.EXPAND_KEEP_SIZE, "C2217: sem expand_mode=1 (escala 1)")
+	assert_eq(logo.stretch_mode, TextureRect.STRETCH_SCALE, "C2217: sem stretch_mode=4 (escala 1)")
+
+
+func test_C2218_sobre_e_opcoes_na_faixa_do_logo_sem_tocar_a_tinta_e_a_8_px_entre_si() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var logo: TextureRect = menu.get_node("Logo") as TextureRect
+	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
+	var opcoes: Rect2 = (menu.get_node("Opcoes") as Control).get_global_rect()
+	var logo_rect: Rect2 = logo.get_global_rect()
+	var tinta_local: Rect2 = _tinta_do_logo(logo)
+	assert_gt(tinta_local.size.x, 0.0, "C2218: o logo tem tinta")
+	var tinta: Rect2 = Rect2(logo_rect.position + tinta_local.position, tinta_local.size)
+	for par: Array in [["Sobre", sobre], ["Opcoes", opcoes]]:
+		var nome: String = par[0]
+		var rect: Rect2 = par[1]
+		assert_gte(rect.position.y, logo_rect.position.y, "C2218: %s com topo dentro da faixa vertical do Logo (ADR 0011 item 7)" % nome)
+		assert_lte(rect.position.y, logo_rect.end.y, "C2218: %s com topo dentro da faixa vertical do Logo (ADR 0011 item 7)" % nome)
+		assert_false(rect.intersects(tinta), "C2218: %s nao toca a tinta do logo (medida pela tinta, nao pelo quadro 264x100)" % nome)
+	assert_eq(opcoes.position.x - sobre.end.x, SEPARACAO_TELA_FIXA, "C2218: 8 px entre Sobre e Opcoes (ADR 0011 item 8)")
+	assert_eq(opcoes.position.y, sobre.position.y, "C2218: Sobre e Opcoes na mesma linha")
+	assert_eq(sobre.position, SOBRE_POS + _origem(), "C2218: Sobre em 380,12 (menu_inicial.yaml:13)")
+
+
+func test_C2219_modos_placas_e_dinheiro_nas_posicoes_literais_da_yaml_aprovada() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var origem: Vector2 = _origem()
+	for nome_modo: String in MODOS:
+		var modo: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
+		assert_eq(modo, Rect2(MODOS[nome_modo] + origem, Vector2(64, 64)), "C2219: %s em x/y e 64x64 da YAML (menu_inicial.yaml:16-23)" % nome_modo)
+		var fundo: Rect2 = (menu.get_node("Fundo%s" % nome_modo) as Control).get_global_rect()
+		assert_eq(fundo, modo, "C2219: o fundo de %s cobre exatamente o modo" % nome_modo)
+	var rotulos: Dictionary = {"Aviario_": 100.0, "Comprar_": 172.0, "Rinha_": 244.0, "Mestre_": 316.0}
+	for nome_rotulo: String in rotulos:
+		var rotulo: Rect2 = (menu.get_node("GridContainer/%s" % nome_rotulo) as Control).get_global_rect()
+		assert_eq(rotulo.position, Vector2(rotulos[nome_rotulo], 191.0) + origem, "C2219: rotulo %s em y191 da YAML (menu_inicial.yaml:26-29)" % nome_rotulo)
+	var placa_rotulo: Rect2 = (menu.get_node("PlacaRotulo") as Control).get_global_rect()
+	assert_eq(placa_rotulo, Rect2(Vector2(100, 184) + origem, Vector2(64, 24)), "C2219: placa do rotulo do Aviario em 100,184 64x24 (menu_inicial.yaml:25)")
+	var placa: Rect2 = (menu.get_node("PlacaDescricao") as Control).get_global_rect()
+	assert_eq(placa, Rect2(Vector2(24, 216) + origem, Vector2(432, 28)), "C2219: placa da descricao com largura inteira 432 (nao os 236 de antes; menu_inicial.yaml:31)")
+	var rolagem: Rect2 = (menu.get_node("RolagemDescricao") as Control).get_global_rect()
+	assert_eq(rolagem, Rect2(Vector2(40, 216) + origem, Vector2(400, 28)), "C2219: area do texto da descricao em 40,216 400x28 (menu_inicial.yaml:32)")
+	var rotulo_saldo: Rect2 = (menu.get_node("LabelDinheiro") as Control).get_global_rect()
+	assert_eq(rotulo_saldo.position, Vector2(25, 252) + origem, "C2219: 'Dinheiro (R$):' em 25,252 (menu_inicial.yaml:34)")
+	var saldo: Rect2 = (menu.get_node("Dinheiro") as Control).get_global_rect()
+	assert_eq(saldo.position, Vector2(104, 252) + origem, "C2219: valor do dinheiro em 104,252 (menu_inicial.yaml:35)")
+	assert_eq(menu.get_node("Sobre").size, Vector2(34, 34), "C2219: Sobre 34x34")
+	assert_eq(menu.get_node("Opcoes").size, Vector2(34, 34), "C2219: Opcoes 34x34")
+
+
+func test_C2220_separacao_do_grid_e_distancia_real_entre_modos_vizinhos_ao_menos_8() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var grade: GridContainer = menu.get_node("GridContainer") as GridContainer
+	assert_gte(grade.get_theme_constant("h_separation"), int(SEPARACAO_TELA_FIXA), "C2220: h_separation >= 8 (ADR 0011 item 8; era 4)")
+	assert_gte(grade.get_theme_constant("v_separation"), int(SEPARACAO_TELA_FIXA), "C2220: v_separation >= 8 (ADR 0011 item 8; era 5)")
+	var anterior: Rect2 = Rect2()
+	var primeiro: bool = true
+	for nome_modo: String in MODOS:
+		var modo: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
+		if not primeiro:
+			assert_gte(modo.position.x - anterior.end.x, SEPARACAO_TELA_FIXA, "C2220: distancia real entre %s e o modo vizinho >= 8 (ADR 0011 item 8)" % nome_modo)
+		anterior = modo
+		primeiro = false
+
+
+func test_C2222_cena_sem_logo_compacto_com_quadro_novo_ligado_e_caminhos_de_no_preservados() -> void:
+	var texto: String = FileAccess.get_file_as_string(CENA_MENU)
+	assert_false(texto.contains("logo_compacto"), "C2222: MenuIniciar.tscn nao cita logo_compacto")
+	assert_true(texto.contains("logo_empilhado.png"), "C2222: MenuIniciar.tscn cita logo_empilhado.png")
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	assert_true((menu.get_node("Fundo") as FundoLegado).quadro_novo, "C2222: o Fundo liga a opcao quadro_novo (T5a)")
+	for caminho: String in [
+		"Logo", "Sobre", "Opcoes", "Infos", "Infos/Fechar", "Infos/FundoSobre", "PlacaRotulo", "PlacaDescricao",
+		"RolagemDescricao/Descricao", "Dinheiro", "LabelDinheiro", "GridContainer/Aviario", "GridContainer/Comprar",
+		"GridContainer/Rinha", "GridContainer/Mestre", "Infos/Link1J", "Infos/LinkJT", "Infos/LinkLJ", "Infos/LinkiM",
+	]:
+		assert_not_null(menu.get_node_or_null(caminho), "C2222: o no %s continua no mesmo caminho" % caminho)

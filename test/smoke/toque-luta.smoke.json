@@ -6,7 +6,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "toque-menu", "moving": false },
-    { "tap": [548, 238] },
+    { "tap": [552, 296] },
     { "wait": 1500 },
     {
       "expect": {

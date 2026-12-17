@@ -7,7 +7,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "rei-menu", "moving": false },
-    { "tap": [684, 238] },
+    { "tap": [696, 296] },
     { "wait": 1500 },
     {
       "expect": {
@@ -32,7 +32,7 @@
     { "tap": [264, 382] },
     { "wait": 1500 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "tap": [684, 238] },
+    { "tap": [696, 296] },
     { "wait": 1500 },
     {
       "expect": { "fase": "selecao", "tipo_luta": "rei", "campeao": { "eq": -1 } },

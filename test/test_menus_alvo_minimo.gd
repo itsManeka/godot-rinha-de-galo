@@ -24,6 +24,14 @@ const AREA_Y_MAX: float = 168.0
 # Tolerancia de ponto flutuante das medidas (com janela o raiz em stretch fracionario sai com ~1e-5 de erro); bem abaixo
 # de qualquer violacao real (3,9 px de separacao continua reprovando).
 const EPS: float = 0.001
+# f852 D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): o MenuIniciar esta no quadro 480x270 inteiro (area
+# 0-480 x 0-270, sem a area segura legada) com alvo fixo de 34 px (48 dp no pior caso) e 8 px entre vizinhos. Nunca
+# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes e as demais ficam na regra antiga ate a T6/F853+.
+const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
+const ALVO_TELA_FIXA: float = 34.0
+const SEPARACAO_TELA_FIXA: float = 8.0
+const QUADRO_X_MAX: float = 480.0
+const QUADRO_Y_MAX: float = 270.0
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1
@@ -104,16 +112,38 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 	return Rect2(global.position - raiz.global_position, global.size)
 
 
+func _alvo_minimo(caminho: String) -> float:
+	return ALVO_TELA_FIXA if caminho == MENU_NOVO else ControlesToqueConfig.ALVO
+
+
+func _atende_alvo_tela_fixa(tamanho: Vector2) -> bool:
+	return tamanho.x >= ALVO_TELA_FIXA - EPS and tamanho.y >= ALVO_TELA_FIXA - EPS
+
+
 func test_C327_todo_botao_campo_e_item_de_lista_tem_alvo_minimo() -> void:
 	var total: int = 0
 	for caminho: String in CENAS:
 		var raiz: Control = await _cena(caminho)
+		var alvo: float = _alvo_minimo(caminho)
 		for no: Control in _interativos(raiz):
 			total += 1
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
-			assert_gte(no.size.x, ControlesToqueConfig.ALVO - EPS, "C327: %s largura %s >= ALVO" % [rotulo, no.size.x])
-			assert_gte(no.size.y, ControlesToqueConfig.ALVO - EPS, "C327: %s altura %s >= ALVO" % [rotulo, no.size.y])
+			assert_gte(no.size.x, alvo - EPS, "C327: %s largura %s >= alvo %s" % [rotulo, no.size.x, alvo])
+			assert_gte(no.size.y, alvo - EPS, "C327: %s altura %s >= alvo %s" % [rotulo, no.size.y, alvo])
 	assert_gt(total, 0, "C327: a varredura encontrou controles interativos")
+
+
+# C2224 (f852 D4): controle negativo do alvo fixo de 34 px. Um botao de 30 px (o Voltar de antes) reprova; 34 passa. So a
+# constante de 34 prova o criterio de 48 dp no pior caso (o ALVO de 24 aprovaria os dois).
+func test_C2224_alvo_de_34_reprova_botao_de_30_e_aprova_botao_de_34() -> void:
+	assert_eq(ALVO_TELA_FIXA, 34.0, "C2224: alvo fixo da tela e 34 px (48 dp no pior caso 480x270)")
+	assert_false(_atende_alvo_tela_fixa(Vector2(30, 30)), "C2224: botao de 30x30 reprova com ALVO_TELA_FIXA = 34")
+	assert_true(_atende_alvo_tela_fixa(Vector2(34, 34)), "C2224: botao de 34x34 passa")
+	assert_gte(30.0, ControlesToqueConfig.ALVO, "C2224: o ALVO legado (24) aprovaria o botao de 30: nao serve de criterio da tela fixa")
+	var raiz: Control = await _cena(MENU_NOVO)
+	for nome: String in ["Sobre", "Opcoes"]:
+		var no: Control = raiz.get_node(nome) as Control
+		assert_true(_atende_alvo_tela_fixa(no.size), "C2224: %s do MenuIniciar atende o alvo de 34 (%s)" % [nome, no.size])
 
 
 # C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre
@@ -158,10 +188,14 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 				continue
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
 			var r: Rect2 = _rect_na_cena(no, raiz)
-			assert_gte(r.position.x, AREA_X_MIN - EPS, "C328: %s x >= %s" % [rotulo, AREA_X_MIN])
-			assert_lte(r.end.x, AREA_X_MAX + EPS, "C328: %s x fim <= %s" % [rotulo, AREA_X_MAX])
+			# MenuIniciar (f852): quadro 480x270 inteiro; as demais seguem a area segura legada.
+			var x_min: float = 0.0 if caminho == MENU_NOVO else AREA_X_MIN
+			var x_max: float = QUADRO_X_MAX if caminho == MENU_NOVO else AREA_X_MAX
+			var y_max: float = QUADRO_Y_MAX if caminho == MENU_NOVO else AREA_Y_MAX
+			assert_gte(r.position.x, x_min - EPS, "C328: %s x >= %s" % [rotulo, x_min])
+			assert_lte(r.end.x, x_max + EPS, "C328: %s x fim <= %s" % [rotulo, x_max])
 			assert_gte(r.position.y, AREA_Y_MIN - EPS, "C328: %s y >= %s" % [rotulo, AREA_Y_MIN])
-			assert_lte(r.end.y, AREA_Y_MAX + EPS, "C328: %s y fim <= %s" % [rotulo, AREA_Y_MAX])
+			assert_lte(r.end.y, y_max + EPS, "C328: %s y fim <= %s" % [rotulo, y_max])
 		for i: int in range(controles.size()):
 			for j: int in range(i + 1, controles.size()):
 				var a: Control = controles[i]
@@ -169,9 +203,10 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 				if a.get_parent() != b.get_parent():
 					continue
 				var dist: float = ControlesToqueConfig.distancia_entre(_rect_na_cena(a, raiz), _rect_na_cena(b, raiz))
+				var separacao: float = SEPARACAO_TELA_FIXA if caminho == MENU_NOVO else ControlesToqueConfig.SEPARACAO
 				assert_gte(
 					dist,
-					ControlesToqueConfig.SEPARACAO - EPS,
-					"C328: %s e %s separados %s >= SEPARACAO" % [raiz.get_path_to(a), raiz.get_path_to(b), dist]
+					separacao - EPS,
+					"C328: %s e %s separados %s >= separacao %s" % [raiz.get_path_to(a), raiz.get_path_to(b), dist, separacao]
 				)
 	assert_gt(total, 0, "C328: a varredura encontrou controles interativos")
