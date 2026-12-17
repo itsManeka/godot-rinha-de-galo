@@ -4,7 +4,8 @@ extends GutTest
 # (`GameState.ultimo_estado`), sem web. O montador puro (PonteEstado) e testado em test_game_state.gd.
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
-const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
+const CENA_OPCOES := "res://menus/Opcoes.tscn"
+const CENA_SELECAO :="res://menus/SelecionarGalo.tscn"
 const CENA_REI := "res://menus/ReiDosGalos.tscn"
 const CENA_LUTA := "res://Ringue.tscn"
 const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
@@ -36,6 +37,7 @@ func before_each() -> void:
 	Global.reseta_campeao()
 	GameState.fase = ""
 	GameState.raca_selecionada = ""
+	GameState.sub_menu = ""
 	GameState.ultimo_estado = {}
 	GameState.ringue = null
 
@@ -334,3 +336,36 @@ func test_C24_game_state_registrado_depois_de_dados_global_e_galo_manager() -> v
 	for anterior: String in ["Dados", "Global", "GaloManager"]:
 		assert_gt(posicao, nomes.find(anterior), "C24: GameState depois de %s" % anterior)
 		assert_gt(nomes.find(anterior), -1, "C24: %s esta em [autoload]" % anterior)
+
+
+func _sub_publicado() -> String:
+	return str((_estado().get("menu", {}) as Dictionary).get("sub", "<ausente>"))
+
+
+# C2236 [mutacao]: Sobre aberto publica "sobre"; Opcoes (cena `Opcoes.tscn`) publica "opcoes", valor distinto; fechar volta ""
+func test_C2236_sobre_publica_sobre_opcoes_publica_opcoes_e_fechar_volta_vazio() -> void:
+	var menu: Control = _cena(CENA_MENU) as Control
+	assert_eq(_sub_publicado(), "", "C2236: menu recem aberto sem subtela")
+	(menu.get_node("Sobre") as Button).button_down.emit()
+	await get_tree().process_frame
+	assert_eq(_estado()["fase"], "menu", "C2236: Sobre aberto segue na fase menu")
+	var sub_sobre: String = _sub_publicado()
+	assert_eq(sub_sobre, "sobre", "C2236: Sobre aberto publica sobre")
+	(menu.get_node("Infos/Fechar") as Button).button_down.emit()
+	assert_eq(_sub_publicado(), "", "C2236: fechar o Sobre volta vazio")
+	_cena(CENA_OPCOES)
+	assert_eq(_estado()["fase"], "menu", "C2236: Opcoes segue na fase menu")
+	var sub_opcoes: String = _sub_publicado()
+	assert_eq(sub_opcoes, "opcoes", "C2236: Opcoes aberto publica opcoes")
+	assert_ne(sub_sobre, sub_opcoes, "C2236: sobre e opcoes sao valores distintos")
+	_cena(CENA_MENU)
+	assert_eq(_sub_publicado(), "", "C2236: voltar ao menu zera a subtela")
+
+
+func test_C2234_luta_com_subtela_pendente_nao_publica_menu_sub() -> void:
+	GameState.publicar("menu", "sobre")
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	_ringue()
+	assert_eq(_estado()["fase"], "luta", "C2234: Ringue publica a fase luta")
+	assert_eq(_sub_publicado(), "", "C2234: menu.sub vazio na luta mesmo com sub_menu pendente no autoload")
+	GameState.sub_menu = ""

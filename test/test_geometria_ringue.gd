@@ -55,6 +55,20 @@ func test_C487_limites_de_perambulacao_sao_o_retangulo_legado_deslocado_pelo_cen
 	assert_eq(area.size, Vector2(320, 180), "C487: tamanho da area de perambular intacto")
 
 
+# C2232: o valor do HEAD (Rect2(92,50,133,75)) fixado como literal, nao recalculado da constante: mutar RETORNO_REL reprova.
+func test_C2232_retorno_no_centro_legado_e_o_rect_exato_do_head() -> void:
+	GeometriaRingue.definir_centro(GeometriaRingue.CENTRO_LEGADO)
+	assert_eq(GeometriaRingue.limites_retorno(), Rect2(92, 50, 133, 75), "C2232: centro legado devolve Rect2(92,50,133,75) (valor do HEAD)")
+
+
+# C2233: o retangulo com o centro de teste = (92,50) deslocado pela diferenca de centros, tamanho 133x75. Esperado montado com
+# literais e a constante CENTRO_LEGADO (nao com RETORNO_REL): um literal absoluto em limites_retorno() reprova aqui.
+func test_C2233_retorno_com_centro_de_teste_desloca_pela_diferenca_de_centros() -> void:
+	GeometriaRingue.definir_centro(CENTRO_TESTE)
+	var esperado: Rect2 = Rect2(Vector2(92, 50) + (CENTRO_TESTE - GeometriaRingue.CENTRO_LEGADO), Vector2(133, 75))
+	assert_eq(GeometriaRingue.limites_retorno(), esperado, "C2233: retorno = (92,50) + (centro de teste - centro legado), tamanho 133x75")
+
+
 func test_C488_fonte_unica_anel_ringue_e_limites_do_inimigo_seguem_o_mesmo_centro() -> void:
 	GeometriaRingue.definir_centro(CENTRO_TESTE)
 	assert_eq(ControlesToqueConfig.anel_centro(), CENTRO_TESTE, "C488: anel_centro() = centro do dado")

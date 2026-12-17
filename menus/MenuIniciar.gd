@@ -214,6 +214,7 @@ func abre_sobre() -> void:
 	informacao.visible = true
 	_menu_ativo(false)
 	(informacao.get_node("Link1J") as Button).grab_focus()
+	GameState.publicar_sub_menu(PonteEstado.SUB_SOBRE)
 
 func fecha_sobre() -> void:
 	if not informacao.visible or _quadro_abertura == Engine.get_process_frames():
@@ -222,6 +223,7 @@ func fecha_sobre() -> void:
 	informacao.visible = false
 	_menu_ativo(true)
 	($Sobre as Button).grab_focus()
+	GameState.publicar_sub_menu("")
 
 func _menu_ativo(ativo: bool) -> void:
 	$Sobre.visible = ativo

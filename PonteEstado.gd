@@ -11,7 +11,8 @@ extends RefCounted
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
 # logico, `escala` = fator inteiro (floor); `fator` = fator efetivo do quadro na janela, float (fracionario sob A);
 # `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
-# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
+# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao)
+# e `menu.sub` ("" | sobre | opcoes; "" fora da fase menu e no menu sem subtela aberta).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
@@ -29,6 +30,11 @@ const RESULTADO_REI := "rei"
 
 const TIPO_LUTA_RINHA := "rinha"
 const TIPO_LUTA_REI := "rei"
+
+# Subtela do menu inicial (`menu.sub`): "" = menu sem subtela; so existe com fase menu
+const SUB_SOBRE := "sobre"
+const SUB_OPCOES := "opcoes"
+const SUBS_MENU: Array[String] = [SUB_SOBRE, SUB_OPCOES]
 
 const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO]
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
@@ -65,6 +71,7 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"safe.base",
 	"fps.atual",
 	"fps.minimo",
+	"menu.sub",
 ]
 
 # Quantas vezes `publish` chegou ao `JavaScriptBridge.eval` (so os testes leem: prova que headless nao chama a ponte)
@@ -97,8 +104,13 @@ static func build(
 	fps_atual: int = 0,
 	fps_minimo: int = 0,
 	dpr: float = 1.0,
-	fator: float = 1.0
+	fator: float = 1.0,
+	menu_sub_atual: Variant = ""
 ) -> Dictionary:
+	# `menu.sub`: so com fase menu e valor da lista (SUBS_MENU); qualquer outro (inclusive tipo errado) vira ""
+	var sub_publicado: String = ""
+	if fase_atual == FASE_MENU and typeof(menu_sub_atual) == TYPE_STRING and SUBS_MENU.has(str(menu_sub_atual)):
+		sub_publicado = str(menu_sub_atual)
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
 		"dinheiro": dinheiro_atual,
@@ -121,6 +133,7 @@ static func build(
 		},
 		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},
 		"fps": {"atual": fps_atual, "minimo": fps_minimo},
+		"menu": {"sub": sub_publicado},
 	}
 
 

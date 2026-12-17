@@ -42,7 +42,7 @@ func test_C200_build_publica_tela_e_safe_com_os_valores_recebidos() -> void:
 
 
 func test_C201_chaves_publicadas_tem_as_novas_e_build_publica_o_mesmo_conjunto() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps + tela.dpr + tela.fator")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 26, "C201: 12 chaves antigas + 9 de tela/safe + 2 de fps + tela.dpr + tela.fator + menu.sub")
 	var publicadas: Array[String] = _chaves_planas(_com_tela("luta", 640, 360, 2))
 	var esperadas: Array[String] = PonteEstado.CHAVES_PUBLICADAS.duplicate()
 	publicadas.sort()
@@ -290,7 +290,7 @@ func test_C294_fases_sao_as_7_do_jogo_sem_prova_e_chaves_inalteradas() -> void:
 	assert_eq(PonteEstado.build("prova")["fase"], "", "C294: prova nao e mais fase valida (vira vazio)")
 	for fase_jogo: String in PonteEstado.FASES:
 		assert_eq(PonteEstado.build(fase_jogo)["fase"], fase_jogo, "C294: fase %s publicada" % fase_jogo)
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C294: CHAVES_PUBLICADAS = 23 antigas + tela.dpr + tela.fator")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 26, "C294: CHAVES_PUBLICADAS = 23 antigas + tela.dpr + tela.fator + menu.sub")
 
 
 func test_C8_resultado_e_fase_fora_das_constantes_nao_sao_emitidos() -> void:
@@ -348,7 +348,7 @@ func test_C220_medicao_ligada_republica_1x_por_segundo_e_desligar_volta_a_zero()
 
 
 func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
-	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 25, "C221: 25 chaves publicadas")
+	assert_eq(PonteEstado.CHAVES_PUBLICADAS.size(), 26, "C221: 26 chaves publicadas (25 + menu.sub)")
 	assert_true(PonteEstado.chave_publicada("fps.atual"), "C221: aceita fps.atual")
 	assert_true(PonteEstado.chave_publicada("fps.minimo"), "C221: aceita fps.minimo")
 	assert_false(PonteEstado.chave_publicada("fps"), "C221: recusa o grupo sem folha")
@@ -365,3 +365,25 @@ func test_C221_fps_na_ponte_chaves_paridade_e_build_antigo() -> void:
 	var antigo: Dictionary = PonteEstado.build("menu")
 	assert_eq((antigo["fps"] as Dictionary)["atual"], 0, "C221: build sem os parametros novos publica fps.atual 0")
 	assert_eq((antigo["fps"] as Dictionary)["minimo"], 0, "C221: build sem os parametros novos publica fps.minimo 0")
+
+
+func _com_sub(fase: String, sub: Variant) -> Dictionary:
+	return PonteEstado.build(fase, 0.0, -1, "", "", 0.0, 0.0, 0, 0.0, 0.0, "", "", 480, 270, 480, 270, 1, 0, 0, 0, 0, 0, 0, 1.0, 1.0, sub)
+
+
+# C2234 [mutacao]: `menu.sub` so existe com fase menu; fora dele (luta, loja) e no menu sem subtela e ""
+func test_C2234_menu_sub_publicado_e_vazio_fora_do_menu_e_no_menu_sem_subtela() -> void:
+	assert_eq((_com_sub("menu", "sobre")["menu"] as Dictionary)["sub"], "sobre", "C2234: menu com Sobre aberto publica sobre")
+	assert_eq((_com_sub("menu", "opcoes")["menu"] as Dictionary)["sub"], "opcoes", "C2234: menu com Opcoes publica opcoes")
+	assert_eq((_com_sub("menu", "")["menu"] as Dictionary)["sub"], "", "C2234: menu sem subtela publica vazio")
+	assert_eq((PonteEstado.build("menu")["menu"] as Dictionary)["sub"], "", "C2234: build sem o parametro publica vazio")
+	for fase_fora: String in ["luta", "loja", "selecao", "resultado", "rei", "aviario", ""]:
+		assert_eq((_com_sub(fase_fora, "sobre")["menu"] as Dictionary)["sub"], "", "C2234: fase %s nao publica menu.sub" % fase_fora)
+
+
+# C2235 [mutacao]: valor fora da lista (ou de tipo errado) vira "", como a fase
+func test_C2235_menu_sub_desconhecido_ou_de_tipo_errado_sai_vazio() -> void:
+	for valor: Variant in ["x", "Sobre", "sobre ", "opcoes\n", 7, null, ["sobre"], {"sub": "sobre"}]:
+		assert_eq((_com_sub("menu", valor)["menu"] as Dictionary)["sub"], "", "C2235: menu.sub %s vira vazio" % str(valor))
+	assert_true(PonteEstado.chave_publicada("menu.sub"), "C2235: menu.sub e chave publicada")
+	assert_false(PonteEstado.chave_publicada("menu.sub2"), "C2235: chave parecida segue recusada")

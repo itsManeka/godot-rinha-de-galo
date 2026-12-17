@@ -952,3 +952,31 @@ func test_C383_roteiros_de_tela_direta_usam_tela_e_expect_de_fase() -> void:
 				assert_true(print_nome.begins_with("luta-") and print_nome in leiame, "C383: %s print de luta com prefixo e no LEIAME: %s" % [nome, print_nome])
 	campeoes.sort()
 	assert_eq(campeoes, [1, 2, 3, 4] as Array[int], "C383: as 4 variantes do Rei (viniboy, wilk, maneka, laerte) tem roteiro")
+
+
+# C2237: `tela-menu-inicial` so le chave publicada e seu expect pos-Sobre difere do pos-Opcoes (sobre x opcoes)
+func test_C2237_menu_inicial_distingue_sobre_de_opcoes_por_chave_publicada() -> void:
+	var nome: String = "tela-menu-inicial"
+	var passos: Array = _passos(nome)
+	var tap_sobre: Array[float] = [794.0, 58.0]
+	var tap_opcoes: Array[float] = [878.0, 58.0]
+	var i_sobre: int = _indice_tap(nome, tap_sobre)
+	var i_opcoes: int = _indice_tap(nome, tap_opcoes)
+	assert_gte(i_sobre, 0, "C2237: o roteiro toca Sobre")
+	assert_gt(i_opcoes, i_sobre, "C2237: o roteiro toca Opcoes depois do Sobre")
+	for i in _indices_expect(nome):
+		for chave: Variant in _exigencia(nome, i).keys():
+			assert_true(PonteEstado.CHAVES_PUBLICADAS.has(str(chave)), "C2237: steps[%d] usa chave fora de CHAVES_PUBLICADAS: %s" % [i, str(chave)])
+	var pos_sobre: Dictionary = {}
+	var pos_opcoes: Dictionary = {}
+	for i in range(i_sobre + 1, passos.size()):
+		if (passos[i] as Dictionary).has("expect"):
+			pos_sobre = _exigencia(nome, i)
+			break
+	for i in range(i_opcoes + 1, passos.size()):
+		if (passos[i] as Dictionary).has("expect"):
+			pos_opcoes = _exigencia(nome, i)
+			break
+	assert_eq(_literal(pos_sobre.get("menu.sub", null)), PonteEstado.SUB_SOBRE, "C2237: expect pos-Sobre le menu.sub sobre")
+	assert_eq(_literal(pos_opcoes.get("menu.sub", null)), PonteEstado.SUB_OPCOES, "C2237: expect pos-Opcoes le menu.sub opcoes")
+	assert_ne(str(pos_sobre), str(pos_opcoes), "C2237: os expect pos-Sobre e pos-Opcoes diferem")

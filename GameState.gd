@@ -9,6 +9,8 @@ signal safe_area_mudou(insets: Dictionary)
 
 var fase: String = ""
 var raca_selecionada: String = ""
+# Subtela aberta do menu inicial (`PonteEstado.SUBS_MENU`); "" = nenhuma. Publicada so com a fase menu.
+var sub_menu: String = ""
 var ultimo_estado: Dictionary = {}
 var ringue: Ringue = null
 # Insets logicos `{esq, topo, dir, base}` (int) da safe area (ADR 0006); 0 em desktop/headless sem override.
@@ -71,11 +73,19 @@ func recalcular_safe_area() -> void:
 
 
 # Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).
-func publicar(fase_nova: String) -> void:
+func publicar(fase_nova: String, sub_menu_novo: String = "") -> void:
 	fase = fase_nova
+	sub_menu = sub_menu_novo
 	if fase == PonteEstado.FASE_MENU:
 		raca_selecionada = ""
 	_publicar_atual()
+
+
+# Subtela do menu inicial mudou (Sobre aberto/fechado); "" = sem subtela. Republica so na fase menu.
+func publicar_sub_menu(sub_menu_novo: String) -> void:
+	sub_menu = sub_menu_novo
+	if fase == PonteEstado.FASE_MENU:
+		_publicar_atual()
 
 
 # A selecao de galo mudou (inclusive o galo pre-selecionado no `_ready` de `SelecionarGalo`)
@@ -173,7 +183,8 @@ func montar() -> Dictionary:
 		_fps_medidor.atual if _medindo_fps else 0,
 		_fps_medidor.minimo if _medindo_fps else 0,
 		dpr_ponte,
-		fator_efetivo
+		fator_efetivo,
+		sub_menu
 	)
 
 

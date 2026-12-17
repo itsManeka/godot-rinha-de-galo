@@ -3,7 +3,7 @@ extends GutTest
 # HUD da luta reproduz a proposta aprovada (f855 T7b correcao 2, item 14). Valores do kit da esteira:
 # `esteira-sprites/jogos/rinha-de-galo/ui.yaml` (estilos `titulo`: escala 3, #fffdf5, contorno 2 #26100c;
 # `sobre_jogo`: escala 1, #fffdf5, contorno 1 #26100c; `dinheiro`: escala 1, #77f339, contorno 1 #26100c) e
-# `export/ui/ui.json` (peca `botao_hud`: PNG 46x50, arte 40x44 com folga 3; margens 17/17/17/19 na arte = 20/20/20/22 no PNG).
+# `export/ui/ui.json` (peca `botao_hud`: PNG 46x50, arte 40x44 com folga 3; margens 17/17/17/19 = `texture_margin` do kit, expand 3 cobre a folga do PNG).
 # Fonte ArkPixel10 nativa 10 px: escala 3 = font_size 30. `contorno N` = `outline_size` N.
 
 const CENA_RINGUE := "res://Ringue.tscn"
@@ -64,7 +64,7 @@ func _expand(caixa: StyleBoxTexture) -> Array:
 
 func test_T7b_corr2_tempo_margens_do_botao_hud_na_arte() -> void:
 	var caixa: StyleBoxTexture = _ringue().label_tempo.get_theme_stylebox("normal") as StyleBoxTexture
-	assert_eq(_margens(caixa), [20.0, 20.0, 20.0, 22.0], "Tempo: texture_margin = 17/17/17/19 da arte + folga 3 do PNG (ui.json botao_hud)")
+	assert_eq(_margens(caixa), [17.0, 17.0, 17.0, 19.0], "Tempo: texture_margin = 17/17/17/19 (ui.json botao_hud) + expand 3 da folga do PNG")
 
 
 func test_T7b_corr2_tempo_expand_cobre_a_folga_do_png() -> void:
@@ -75,7 +75,7 @@ func test_T7b_corr2_tempo_expand_cobre_a_folga_do_png() -> void:
 func test_T7b_corr2_placa_de_apostas_margens_do_botao_hud_na_arte() -> void:
 	var placa: Panel = _ringue().get_node("Apostas/Placa") as Panel
 	var caixa: StyleBoxTexture = placa.get_theme_stylebox("panel") as StyleBoxTexture
-	assert_eq(_margens(caixa), [20.0, 20.0, 20.0, 22.0], "Apostas: texture_margin = 20/20/20/22 (ui.json botao_hud)")
+	assert_eq(_margens(caixa), [17.0, 17.0, 17.0, 19.0], "Apostas: texture_margin = 17/17/17/19 (ui.json botao_hud)")
 
 
 func test_T7b_corr2_placa_de_apostas_expand_cobre_a_folga_do_png() -> void:

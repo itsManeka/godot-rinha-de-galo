@@ -17,8 +17,9 @@ const RAIO_COLISAO: float = 80.0
 const RAIO_LIMITE_IA: float = 64.0
 ## Distancia dos galos ao centro na entrada, no eixo x (Jogador a esquerda, Inimigo a direita).
 const DISTANCIA_ENTRADA: float = 56.0
-## Retangulo (legado) onde o adversario fora da area de controle sorteia o destino para voltar ao centro do ringue.
-const RETORNO_LEGADO: Rect2 = Rect2(92, 50, 133, 75)
+## Retangulo onde o adversario fora da area de controle sorteia o destino para voltar ao centro do ringue, RELATIVO ao centro:
+## posicao = (92, 50) do quadro de calibragem menos o centro legado; tamanho 133x75. Somado ao centro do dado em `limites_retorno()`.
+const RETORNO_REL: Rect2 = Rect2(Vector2(92, 50) - CENTRO_LEGADO, Vector2(133, 75))
 ## Area de perambular dentro do controle, RELATIVA ao centro: min e max em px (legado: de 0 ate o limite do quadro de calibragem).
 const PERAMBULAR_REL_MIN: Vector2 = Vector2(-160, -88)
 const PERAMBULAR_REL_MAX: Vector2 = Vector2(160, 92)
@@ -73,9 +74,9 @@ static func entrada_inimigo() -> Vector2:
 	return centro() + Vector2(DISTANCIA_ENTRADA, 0.0)
 
 
-## Retangulo de retorno ao centro: o legado menos o centro legado, somado ao centro do dado.
+## Retangulo de retorno ao centro: relativo ao centro (`RETORNO_REL`), somado ao centro do dado.
 static func limites_retorno() -> Rect2:
-	return Rect2(RETORNO_LEGADO.position - CENTRO_LEGADO + centro(), RETORNO_LEGADO.size)
+	return Rect2(RETORNO_REL.position + centro(), RETORNO_REL.size)
 
 
 ## Area onde o adversario perambula dentro do controle: relativa ao centro, somada ao centro do dado.
