@@ -6,6 +6,11 @@ extends ColorRect
 ## Sob a variante A (padrao) o menu tambem poe o raiz em `expand`/fracionario e o devolve ao sair; a janela que muda de
 ## tamanho refaz o layout.
 
+## f852 T5a: ligado, a cena usa o quadro novo (480x270): a raiz vai para a origem do retangulo seguro
+## (`Quadro.retangulo_seguro().position`, sem o deslocamento legado de (80,45)) e o `Fundo` cobre a area visivel inteira.
+## Desligado (padrao) = comportamento legado, as outras cenas nao mudam.
+@export var quadro_novo: bool = false
+
 var _usa_raiz: bool = false
 
 
@@ -26,6 +31,19 @@ func _exit_tree() -> void:
 
 func _ajustar() -> void:
 	var raiz: Control = get_parent() as Control
+	if quadro_novo:
+		_ajustar_quadro_novo(raiz)
+		return
 	if raiz != null:
 		LayoutLegado.centralizar_menu(raiz)
 	LayoutLegado.ajustar_fundo(self)
+
+
+## Quadro novo: raiz na origem do retangulo seguro; `Fundo` com a mesma origem invertida, cobrindo a area visivel.
+func _ajustar_quadro_novo(raiz: Control) -> void:
+	var origem: Vector2 = Quadro.retangulo_seguro().position
+	if raiz != null:
+		raiz.position = origem
+	var visivel: Rect2 = Quadro.area_visivel()
+	position = visivel.position - origem
+	size = visivel.size

@@ -209,3 +209,38 @@ func test_C480_controles_de_toque_ficam_na_camada_fora_da_camera_do_ringue() -> 
 		"C480 o HUD do mundo tambem nao e deslocado: a camera da luta nao tem desvio e a posicao da cena ja inclui (80,45)"
 	)
 	ringue.timer_terminou.stop()
+
+
+# f852 T5a: `FundoLegado.quadro_novo` ligado = raiz na origem do retangulo seguro e `Fundo` cobrindo a area visivel;
+# desligado (padrao) = deslocamento legado (80,45) no quadro 480x270.
+func _menu_com_opcao(caminho: String, ligada: bool) -> Control:
+	var no: Control = (load(caminho) as PackedScene).instantiate() as Control
+	var fundo: FundoLegado = no.get_node("Fundo") as FundoLegado
+	fundo.quadro_novo = ligada
+	add_child_autofree(no)
+	await wait_seconds(0.4)
+	return no
+
+
+func test_C2215_opcao_ligada_raiz_sem_deslocamento_e_fundo_cobre_area_visivel() -> void:
+	_quadro(QUADRO_NOVO)
+	var cena: Control = await _menu_com_opcao(CENA_MENU, true)
+	var fundo: FundoLegado = cena.get_node("Fundo") as FundoLegado
+	assert_eq(
+		cena.position,
+		Quadro.retangulo_seguro().position,
+		"C2215 opcao ligada: raiz em Quadro.retangulo_seguro().position (sem o deslocamento legado)"
+	)
+	assert_eq(
+		fundo.get_global_rect(),
+		Quadro.area_visivel(),
+		"C2215 opcao ligada: Fundo cobre a area visivel inteira"
+	)
+
+
+func test_C2216_opcao_desligada_mantem_raiz_em_80_45_no_quadro_novo() -> void:
+	_quadro(QUADRO_NOVO)
+	# sem tocar no @export: a cena sai com o padrao do script
+	var cena: Control = await _menu(CENA_MENU)
+	assert_false((cena.get_node("Fundo") as FundoLegado).quadro_novo, "C2216 o padrao de quadro_novo e desligado")
+	assert_eq(cena.position, Vector2(80, 45), "C2216 opcao desligada (default): raiz em (80,45) no quadro 480x270, como hoje")
