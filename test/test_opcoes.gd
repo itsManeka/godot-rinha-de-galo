@@ -6,8 +6,9 @@ extends GutTest
 const CENA_OPCOES := "res://menus/Opcoes.tscn"
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const SAVE_REAL: String = "user://save.json"
-const AREA_X_MIN: float = 24.0
-const AREA_Y_MAX: float = 168.0
+## Opcoes (f852 T6): quadro 480x270 inteiro; Voltar da yaml aprovada fica em x >= 104 e termina em y 230
+const AREA_X_MIN: float = 104.0
+const AREA_Y_MAX: float = 270.0
 ## MenuIniciar (f852): quadro 480x270 inteiro, raiz na origem do retangulo seguro; alvo fixo 34 px e 8 px entre vizinhos (D4).
 const MENU_QUADRO: Vector2 = Vector2(480, 270)
 const MENU_ALVO_TELA_FIXA: float = 34.0
@@ -46,14 +47,31 @@ func test_C322_voltar_fica_no_canto_inferior_esquerdo_e_leva_ao_menu() -> void:
 	if voltar == null:
 		return
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
-	assert_gte(voltar.position.x, AREA_X_MIN, "C322: Voltar.position.x >= 24 (area segura)")
-	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "C322: Voltar termina em y <= 168")
+	assert_gte(voltar.position.x, AREA_X_MIN, "C322: Voltar.position.x >= 104 (alinhado a placa)")
+	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "C322: Voltar termina em y <= 270")
 	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "C322: centro do Voltar na metade esquerda")
 	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "C322: centro do Voltar na metade inferior")
 	assert_gte(voltar.size.x, ControlesToqueConfig.ALVO, "C322: Voltar largura >= ALVO")
 	assert_gte(voltar.size.y, ControlesToqueConfig.ALVO, "C322: Voltar altura >= ALVO")
 	voltar.button_down.emit()
 	assert_eq(_destinos.pop_front(), CENA_MENU, "C322: tocar Voltar troca para o MenuIniciar")
+
+
+func test_C2227_modo_canhoto_e_voltar_com_34_de_altura_gap_8_e_posicoes_da_yaml_aprovada() -> void:
+	var opcoes: Control = await _opcoes()
+	var modo: Button = opcoes.get_node("Modo") as Button
+	var canhoto: Button = opcoes.get_node("Canhoto") as Button
+	var voltar: Button = opcoes.get_node("Voltar") as Button
+	for botao: Button in [modo, canhoto, voltar]:
+		assert_gte(botao.size.y, MENU_ALVO_TELA_FIXA, "C2227: %s altura >= 34" % botao.name)
+		assert_true(Rect2(Vector2.ZERO, MENU_QUADRO).encloses(Rect2(botao.position, botao.size)), "C2227: %s dentro de 480x270" % botao.name)
+	assert_gte(canhoto.position.y - (modo.position.y + modo.size.y), MENU_SEPARACAO_TELA_FIXA, "C2227: gap >= 8 entre Modo e Canhoto")
+	assert_eq(modo.position, Vector2(120, 88), "C2227: Modo na posicao da yaml aprovada")
+	assert_eq(modo.size, Vector2(240, 34), "C2227: Modo 240x34 da yaml aprovada")
+	assert_eq(canhoto.position, Vector2(120, 130), "C2227: Canhoto na posicao da yaml aprovada")
+	assert_eq(canhoto.size, Vector2(240, 34), "C2227: Canhoto 240x34 da yaml aprovada")
+	assert_eq(voltar.position, Vector2(104, 196), "C2227: Voltar na posicao da yaml aprovada")
+	assert_eq(voltar.size, Vector2(72, 34), "C2227: Voltar 72x34 da yaml aprovada")
 
 
 func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() -> void:

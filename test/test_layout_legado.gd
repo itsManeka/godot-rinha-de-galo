@@ -146,9 +146,27 @@ func test_C442_selecao_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
 	await _confere_fundo_do_menu(CENA_SELECAO, QUADRO_BASE, "C442 Selecao 320x180")
 
 
-func test_opcoes_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
-	await _confere_fundo_do_menu(CENA_OPCOES, QUADRO_NOVO, "Opcoes 480x270")
-	await _confere_fundo_do_menu(CENA_OPCOES, QUADRO_BASE, "Opcoes 320x180")
+func test_opcoes_fundo_cobre_o_quadro_com_a_raiz_na_origem_do_quadro_novo() -> void:
+	for quadro: Vector2i in [QUADRO_NOVO, QUADRO_BASE]:
+		_quadro(quadro)
+		var cena: Control = await _menu(CENA_OPCOES)
+		var fundo: Control = cena.get_node("Fundo") as Control
+		var rotulo: String = "Opcoes %s" % quadro
+		assert_eq(cena.position, Quadro.retangulo_seguro().position, "%s: raiz na origem do retangulo seguro" % rotulo)
+		assert_eq(fundo.get_global_rect(), Quadro.area_visivel(), "%s: Fundo cobre a area visivel inteira" % rotulo)
+
+
+func test_C2228_opcoes_e_quadro_novo_sem_deslocamento_nem_placa_legada_e_caminhos_preservados() -> void:
+	_quadro(QUADRO_NOVO)
+	var cena: Control = await _menu(CENA_OPCOES)
+	assert_true((cena.get_node("Fundo") as FundoLegado).quadro_novo, "C2228: opcao quadro_novo ligada na cena")
+	assert_ne(cena.position, Vector2(80, 45), "C2228: sem o deslocamento legado 80,45")
+	for caminho: String in ["Placa", "Titulo", "Modo", "Canhoto", "Voltar"]:
+		assert_not_null(cena.get_node_or_null(caminho), "C2228: no %s preservado" % caminho)
+	assert_ne((cena.get_node("Placa") as Control).position, Vector2(24, 8), "C2228: Placa nao esta mais em 24,8")
+	assert_eq((cena.get_node("Placa") as Control).position, Vector2(104, 40), "C2228: Placa na posicao da yaml aprovada")
+	assert_eq((cena.get_node("Titulo") as Label).text, "Opções de toque", "C2228: literal do titulo")
+	assert_true((cena.get_node("Modo") as Button).text.begins_with("Stick: "), "C2228: literal do Modo comeca em Stick")
 
 
 func test_C443_ringue_fundo_cobre_o_quadro_na_tela() -> void:
@@ -174,7 +192,7 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 		[CENA_RESULTADO, "VoltarMenu", Vector2(108, 120)],
 		[CENA_REI, "Voltar", Vector2(24, 124)],
 		[CENA_SELECAO, "Voltar", Vector2(24, 124)],
-		[CENA_OPCOES, "Placa", Vector2(24, 8)],
+		# f852 T6 (C2228): Opcoes saiu desta lista (quadro novo; ver test_C2228)
 	]
 	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
