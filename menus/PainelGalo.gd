@@ -17,6 +17,26 @@ const FONTE_NOME_MINIMA: int = 8
 @onready var descricao: RichTextLabel = $Rolagem/Descricao
 
 
+func _ready() -> void:
+	_ajusta_altura_da_rolagem()
+
+
+# A janela da descricao mostra so linhas inteiras: a folga que a cena reserva (offset_bottom - offset_top, ja com os
+# overrides da cena consumidora) vira N x altura de linha da fonte efetiva da `Descricao` (N = floor, minimo 1). A borda
+# de baixo fica onde a cena a pos; o topo sobe/desce. A altura de linha e lida da fonte em runtime, nunca numero magico.
+func _ajusta_altura_da_rolagem() -> void:
+	var linha: int = _altura_de_linha()
+	var folga: float = rolagem.offset_bottom - rolagem.offset_top
+	var linhas: int = maxi(1, floori(folga / float(linha)))
+	rolagem.offset_top = rolagem.offset_bottom - float(linhas * linha)
+
+
+func _altura_de_linha() -> int:
+	var fonte: Font = descricao.get_theme_font("normal_font")
+	var corpo: int = descricao.get_theme_font_size("normal_font_size")
+	return maxi(1, ceili(fonte.get_height(corpo)) + descricao.get_theme_constant("line_separation"))
+
+
 func preenche(galo: Galo) -> void:
 	raca.text = galo.get_raca()
 	_ajusta_fonte_do_nome()
