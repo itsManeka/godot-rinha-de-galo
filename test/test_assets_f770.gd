@@ -10,6 +10,7 @@ const PNGS: Array[String] = [
 	"icones/rhode_island_red_icone_galo.png",
 	"icones/shamo_icone_galo.png",
 	"ilustracoes/logo_compacto.png",
+	"ilustracoes/logo_empilhado.png",
 	"ilustracoes/modo_aviario.png",
 	"ilustracoes/modo_loja.png",
 	"ilustracoes/modo_rei.png",
@@ -85,3 +86,18 @@ func test_c346_composicao_tem_so_os_arquivos_da_lista() -> void:
 		assert_true(esperados.has(achado), "arquivo fora da lista em assets/composicao: %s" % achado)
 	for esperado in esperados:
 		assert_true(dados.has(esperado), "arquivo da lista ausente em assets/composicao: %s" % esperado)
+
+
+func test_c519_logo_empilhado_cabe_na_medida_do_criterio() -> void:
+	var imagem := load(RAIZ + "ilustracoes/logo_empilhado.png") as Texture2D
+	var tamanho := imagem.get_size() if imagem != null else Vector2.ZERO
+	assert_between(tamanho.x, 240.0, 288.0, "largura do logo_empilhado fora de 240..288 px: %s" % str(tamanho))
+	assert_true(tamanho.y <= 100.0, "altura do logo_empilhado acima de 100 px: %s" % str(tamanho))
+
+
+func test_c521_menu_iniciar_segue_com_logo_compacto() -> void:
+	var cena := load("res://menus/MenuIniciar.tscn")
+	assert_not_null(cena, "MenuIniciar.tscn nao carrega")
+	var fonte := FileAccess.get_file_as_string("res://menus/MenuIniciar.tscn")
+	assert_true(fonte.find("assets/composicao/ilustracoes/logo_compacto.png") >= 0, "MenuIniciar.tscn deixou de apontar para logo_compacto.png (troca e da f852)")
+	assert_true(load(RAIZ + "ilustracoes/logo_compacto.png") is Texture2D, "logo_compacto.png nao carrega como Texture2D")
