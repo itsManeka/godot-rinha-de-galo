@@ -5,10 +5,14 @@
 
 [sub_resource type="StyleBoxTexture" id="PlacaHud"]
 texture = ExtResource("TexPlaca")
-texture_margin_left = 14.0
-texture_margin_top = 14.0
-texture_margin_right = 14.0
-texture_margin_bottom = 16.0
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 22.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 
 [node name="Apostas" type="Control"]
 offset_left = 4.0
@@ -36,6 +40,9 @@ offset_left = 8.0
 offset_top = 7.0
 offset_right = 88.0
 offset_bottom = 19.0
+theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
 text = "Apostas (R$)"
 
 [node name="SeuGalo" type="Label" parent="Panel"]
@@ -43,6 +50,9 @@ offset_left = 8.0
 offset_top = 22.0
 offset_right = 56.0
 offset_bottom = 34.0
+theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
 text = "Seu galo:"
 
 [node name="ApostaSeuGalo" type="Label" parent="Panel"]
@@ -50,7 +60,9 @@ offset_left = 56.0
 offset_top = 22.0
 offset_right = 88.0
 offset_bottom = 34.0
-theme_override_colors/font_color = Color( 0.219608, 0.827451, 0.184314, 1 )
+theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
 text = "999,99"
 horizontal_alignment = 2
 
@@ -59,6 +71,9 @@ offset_left = 8.0
 offset_top = 37.0
 offset_right = 56.0
 offset_bottom = 49.0
+theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
 text = "Galo adv:"
 
 [node name="ApostaGaloAdv" type="Label" parent="Panel"]
@@ -66,6 +81,8 @@ offset_left = 56.0
 offset_top = 37.0
 offset_right = 88.0
 offset_bottom = 49.0
-theme_override_colors/font_color = Color( 0.219608, 0.827451, 0.184314, 1 )
+theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
 text = "999,99"
 horizontal_alignment = 2

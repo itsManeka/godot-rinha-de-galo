@@ -99,7 +99,7 @@ var rng: RandomNumberGenerator = null
 
 # HUD de luta nos cantos da AREA VISIVEL (f855 T7b, decisao do dono no G1 e no portao do HUD, 2026-12-16; excecao registrada no
 # adendo do ADR 0011): Apostas no canto sup. esq., pausa no canto sup. dir. e Tempo a esquerda dela. Pausa e Tempo 46x46, a
-# `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area (medidos da borda da janela).
+# `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area do HUD (medidos da borda da area visivel, `SafeAreaFonte.insets_hud_para`).
 # Arte e margem de toque da pausa seguem na f856.
 const HUD_LADO: float = 46.0
 const HUD_MARGEM: float = 4.0
@@ -234,7 +234,7 @@ static func layout_hud(visivel: Rect2, insets: Dictionary) -> Dictionary:
 # retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
 func aplicar_safe_area(insets: Dictionary) -> void:
 	_insets = insets
-	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets)
+	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_do_hud(insets))
 	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
 	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
 	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
@@ -374,7 +374,13 @@ func _exit_tree() -> void:
 # Regiao da pausa: 46x46 no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
 # topo. O Tempo fica a esquerda dela (`layout_hud`).
 func regiao_pausa() -> Rect2:
-	return layout_hud(Quadro.area_visivel(), _insets)["pausa"] as Rect2
+	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets))["pausa"] as Rect2
+
+# Insets do HUD dentro do dicionario da safe area: o GameState poe os medidos da area visivel na chave `hud` quando diferem dos
+# do quadro (janela mais larga que 16:9 sob A); sem a chave, valem os proprios insets. Os controles de toque usam sempre os do quadro.
+static func insets_do_hud(insets: Dictionary) -> Dictionary:
+	var hud: Variant = insets.get("hud", null)
+	return hud as Dictionary if hud is Dictionary else insets
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()

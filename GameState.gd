@@ -15,6 +15,9 @@ var ringue: Ringue = null
 var safe_insets: Dictionary = SafeArea.zerados()
 # Fonte dos insets; vazia = `SafeAreaFonte.insets_atuais` (os testes injetam um `Callable` sem argumentos)
 var fonte_safe_insets: Callable = Callable()
+# Fonte dos insets do HUD da luta (medidos da area visivel); vazia = `SafeAreaFonte.insets_hud_atuais`, ou os de
+# `fonte_safe_insets` quando so esta foi injetada
+var fonte_safe_insets_hud: Callable = Callable()
 
 var _chave_luta: Array[int] = []
 # Medicao de FPS: desligada por padrao (a ponte publica `fps = 0` e nao republica por tempo)
@@ -48,10 +51,18 @@ func medir_fps(ligar: bool) -> void:
 # Relê a fonte, guarda os insets novos e avisa os consumidores com o valor novo
 func recalcular_safe_area() -> void:
 	var novos: Dictionary = SafeArea.zerados()
+	var hud: Dictionary = SafeArea.zerados()
 	if fonte_safe_insets.is_valid():
 		novos = fonte_safe_insets.call()
+		# Fonte de controles injetada sem a do HUD: o HUD usa os mesmos insets
+		hud = fonte_safe_insets_hud.call() if fonte_safe_insets_hud.is_valid() else novos
 	else:
 		novos = SafeAreaFonte.insets_atuais()
+		hud = fonte_safe_insets_hud.call() if fonte_safe_insets_hud.is_valid() else SafeAreaFonte.insets_hud_atuais()
+	# Os controles usam os insets do quadro; o HUD ancora na area visivel (f855 T7b) e leva os seus na chave `hud`, so quando
+	# diferem (sem ela, quem desenha o HUD usa o proprio dicionario)
+	if hud != novos:
+		novos = novos.merged({"hud": hud})
 	safe_insets = novos
 	safe_area_mudou.emit(safe_insets)
 	# Republica (janela redimensionada ou safe area nova); antes da 1a fase nao ha o que publicar

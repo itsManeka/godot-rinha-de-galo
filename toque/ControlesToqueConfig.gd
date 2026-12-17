@@ -43,7 +43,6 @@ static func anel_raio() -> float:
 	return GeometriaRingue.anel_raio()
 
 
-
 ## Faixa do indicador de Home no pe do quadro: nenhum controle passa de `logico().y - MARGEM_HOME_Y` (ADR 0006 d6).
 const MARGEM_HOME_Y: float = 12.0
 

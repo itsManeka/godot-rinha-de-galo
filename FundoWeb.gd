@@ -14,17 +14,36 @@ static func cor_para(em_luta: bool) -> String:
 	return COR_LUTA if em_luta else COR_MENUS
 
 
-## Script JS que aplica a cor ao `body` e ao `html`.
-static func script_para(em_luta: bool) -> String:
-	var cor: String = cor_para(em_luta)
-	return "document.documentElement.style.backgroundColor='%s';document.body.style.backgroundColor='%s';" % [cor, cor]
+## Cor valida: exatamente `#rrggbb` (hex). So uma cor assim pode virar parte do script entregue ao `eval` do navegador.
+static func cor_valida(cor: Variant) -> bool:
+	if not (cor is String):
+		return false
+	var texto: String = cor as String
+	if texto.length() != 7:
+		return false
+	var padrao: RegEx = RegEx.new()
+	padrao.compile("^#[0-9a-fA-F]{6}$")
+	return padrao.search(texto) != null
+
+
+## Script JS que aplica a cor ao `body` e ao `html`; cor invalida = "" (nada a avaliar). `cor` so o teste passa: vazio usa a da fase.
+static func script_para(em_luta: bool, cor: Variant = null) -> String:
+	var escolhida: Variant = cor if cor != null else cor_para(em_luta)
+	if not cor_valida(escolhida):
+		return ""
+	return "document.documentElement.style.backgroundColor='%s';document.body.style.backgroundColor='%s';" % [escolhida, escolhida]
 
 
 ## Aplica a cor so quando `web` (padrao: `OS.has_feature("web")`); devolve se chamou o JS. O `avaliar` injetavel e do teste.
-static func aplicar(em_luta: bool, web: bool = OS.has_feature("web"), avaliar: Callable = Callable()) -> bool:
+## A validacao da cor fica aqui, no ponto onde a string chega ao `eval`: cor invalida = nao chama nada (devolve false).
+static func aplicar(
+	em_luta: bool, web: bool = OS.has_feature("web"), avaliar: Callable = Callable(), cor: Variant = null
+) -> bool:
 	if not web:
 		return false
-	var codigo: String = script_para(em_luta)
+	var codigo: String = script_para(em_luta, cor)
+	if codigo.is_empty():
+		return false
 	if avaliar.is_valid():
 		avaliar.call(codigo)
 	else:

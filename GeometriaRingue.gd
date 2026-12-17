@@ -6,9 +6,10 @@ extends RefCounted
 ## tamanho. Consumidores (`Inimigo`, `ControlesToqueConfig`) leem estas funcoes e nao guardam copia do centro.
 ## Centro vigente (f855 T5): o centro do quadro menos 2 px em y (o ringue legado ja ficava 2 px acima do centro), lido de `Quadro`.
 ## Os demais valores (raios, entrada, retorno, perambular) seguem o calibrado no quadro legado, relativos ao centro.
+## Na cena, `RingueSprite` fica em (240, 134) e `AreaRingue` em (240, 133): o 1 px de diferenca vem da arena da esteira (T3), nao e erro.
 
 ## Centro do quadro em que a mecanica foi calibrada (px do mundo da luta): so referencia dos valores relativos.
-const CENTRO_LEGADO: Vector2 = Vector2(160, 88)
+const CENTRO_LEGADO: Vector2 = ProjecaoChao.CENTRO
 ## Deslocamento do centro do ringue em relacao ao centro do quadro.
 const DESLOCAMENTO_DO_CENTRO_DO_QUADRO: Vector2 = Vector2(0, -2)
 ## Raio do `CircleShape2D` do ringue (ring-out) e do `LimiteIA`, em px.

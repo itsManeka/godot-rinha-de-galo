@@ -163,6 +163,80 @@ func test_C517_area_visivel_fracionaria_encosta_nas_bordas_sem_folga_de_arredond
 			assert_true(visivel.encloses(caixa), "C517 %s: %s inteira dentro da area visivel" % [rotulo, caixa])
 
 
+# T7b.corr1 (06-review Critico #1): o HUD mede o inset da borda da area visivel; os controles seguem com o do quadro.
+const JANELA_LARGA: Vector2 = Vector2(3202, 1442)
+
+
+# GameState real com as duas fontes calculadas pela conversao REAL (seguro fisico -> insets), como em producao
+func _estado_com_seguro(variante: MundoSubViewport.Variante, seguro: Rect2) -> Node:
+	var estado: Node = load("res://GameState.gd").new()
+	add_child_autofree(estado)
+	var quadro: Vector2 = Quadro.logico()
+	estado.fonte_safe_insets = func() -> Dictionary: return SafeAreaFonte.insets_para(variante, JANELA_LARGA, seguro, quadro)
+	estado.fonte_safe_insets_hud = func() -> Dictionary: return SafeAreaFonte.insets_hud_para(variante, JANELA_LARGA, seguro, quadro)
+	estado.recalcular_safe_area()
+	return estado
+
+
+# x fisico (px da janela) de uma coordenada logica da area visivel sob A: a area (599 de largura) fica centrada na janela
+func _x_fisico_sob_a(x_logico: float) -> float:
+	var quadro: Vector2 = Quadro.logico()
+	var fator: float = SafeAreaFonte.fator_efetivo(MundoSubViewport.Variante.A, JANELA_LARGA, quadro)
+	var visivel: Rect2 = Quadro.area_visivel_de(JANELA_LARGA, quadro)
+	return (JANELA_LARGA.x - visivel.size.x * fator) / 2.0 + x_logico * fator
+
+
+func _visivel_larga() -> Rect2:
+	return Quadro.area_visivel_de(JANELA_LARGA, Quadro.logico())
+
+
+func test_T7b_corr1_apostas_fica_fora_da_zona_insegura_esquerda_em_3202x1442() -> void:
+	var estado: Node = _estado_com_seguro(MundoSubViewport.Variante.A, Rect2(400, 0, 3202 - 400, 1442))
+	var hud: Dictionary = Ringue.layout_hud(_visivel_larga(), Ringue.insets_do_hud(estado.safe_insets))
+	var fator: float = SafeAreaFonte.fator_efetivo(MundoSubViewport.Variante.A, JANELA_LARGA, Quadro.logico())
+	assert_gte((hud["apostas"] as Vector2).x * fator, 400.0, "T7b.corr1 Apostas (x logico x fator) nao entra nos 400 px inseguros")
+	assert_gte(_x_fisico_sob_a((hud["apostas"] as Vector2).x), 400.0, "T7b.corr1 Apostas x fisico >= borda do seguro (400)")
+
+
+func test_T7b_corr1_pausa_fica_fora_da_zona_insegura_direita_em_3202x1442() -> void:
+	var estado: Node = _estado_com_seguro(MundoSubViewport.Variante.A, Rect2(0, 0, 3202 - 400, 1442))
+	var hud: Dictionary = Ringue.layout_hud(_visivel_larga(), Ringue.insets_do_hud(estado.safe_insets))
+	assert_lte(_x_fisico_sob_a((hud["pausa"] as Rect2).end.x), 3202.0 - 400.0, "T7b.corr1 borda direita da pausa x fisico <= 3202 - 400")
+
+
+func test_T7b_corr1_sob_b_e_off_o_hud_usa_o_inset_quadro_relativo_de_sempre() -> void:
+	var seguro: Rect2 = Rect2(400, 30, 3202 - 800, 1442 - 50)
+	for variante: MundoSubViewport.Variante in [MundoSubViewport.Variante.B, MundoSubViewport.Variante.OFF]:
+		var rotulo: String = MundoSubViewport.nome_de(variante)
+		var estado: Node = _estado_com_seguro(variante, seguro)
+		assert_false(estado.safe_insets.has("hud"), "T7b.corr1 %s: sem chave hud, o HUD usa o inset de sempre" % rotulo)
+		assert_eq(Ringue.insets_do_hud(estado.safe_insets), estado.safe_insets, "T7b.corr1 %s: HUD = inset quadro-relativo" % rotulo)
+		assert_eq(estado.safe_insets, SafeAreaFonte.insets_para(variante, JANELA_LARGA, seguro, Quadro.logico()), "T7b.corr1 %s: igual ao de hoje" % rotulo)
+
+
+func test_T7b_corr1_override_entrega_o_mesmo_dicionario_ao_hud_e_aos_controles() -> void:
+	var override: Dictionary = {"esq": 24, "topo": 6, "dir": 24, "base": 12}
+	var estado: Node = load("res://GameState.gd").new()
+	add_child_autofree(estado)
+	estado.fonte_safe_insets = func() -> Dictionary: return override.duplicate()
+	estado.recalcular_safe_area()
+	assert_eq(estado.safe_insets, override, "T7b.corr1 override: um dicionario so (sem chave hud)")
+	assert_eq(Ringue.insets_do_hud(estado.safe_insets), override, "T7b.corr1 override: o HUD recebe o mesmo dicionario dos controles")
+	var base: Dictionary = Ringue.layout_hud(_visivel_larga(), SafeArea.zerados())
+	var movido: Dictionary = Ringue.layout_hud(_visivel_larga(), Ringue.insets_do_hud(estado.safe_insets))
+	assert_eq((movido["apostas"] as Vector2) - (base["apostas"] as Vector2), Vector2(24, 6), "T7b.corr1 override: mover o inset move Apostas pelo mesmo valor")
+
+
+func test_T7b_corr1_controles_seguem_com_o_inset_quadro_relativo_em_3202x1442() -> void:
+	var seguro: Rect2 = Rect2(400, 30, 3202 - 800, 1442 - 50)
+	var estado: Node = _estado_com_seguro(MundoSubViewport.Variante.A, seguro)
+	assert_eq(estado.safe_insets["esq"], 16, "T7b.corr1 controles: esq quadro-relativo (C510) segue 16")
+	assert_eq(estado.safe_insets["topo"], 6, "T7b.corr1 controles: topo quadro-relativo segue 6")
+	assert_gt(int((estado.safe_insets["hud"] as Dictionary)["esq"]), 16, "T7b.corr1 o HUD tem um inset proprio, maior (area visivel)")
+	var ringue: Ringue = _ringue(estado.safe_insets)
+	assert_eq(ringue.controles._insets["esq"], 16, "T7b.corr1 ControlesToque recebe o inset quadro-relativo")
+
+
 func test_C508_ringue_sem_base_do_tscn_e_sem_literal_de_px_legado() -> void:
 	var fonte: String = FileAccess.get_file_as_string(FONTE_RINGUE)
 	assert_ne(fonte, "", "C508 fixture: Ringue.gd lido")

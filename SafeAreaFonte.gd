@@ -179,6 +179,28 @@ static func _ler_query_js() -> Variant:
 
 ## Insets logicos da safe area agora (leitura fina do ambiente; headless/desktop sem override = zerados).
 static func insets_atuais() -> Dictionary:
+	return _insets_do_ambiente(false)
+
+
+## Insets do HUD da luta agora: medidos da borda da AREA VISIVEL (f855 T7b, o HUD ancora nela), nao da borda do quadro. Sob A em
+## janela mais larga que 16:9 o quadro fica centrado e a faixa extra engole o inset quadro-relativo; aqui ela conta. Sob B/OFF e
+## com override de debug (ja em px logicos) sai igual a `insets_atuais`.
+static func insets_hud_atuais() -> Dictionary:
+	return _insets_do_ambiente(true)
+
+
+## Insets do HUD para o retangulo seguro `seguro` (px da janela): a area visivel (so a variante A a alarga alem do quadro) e o
+## retangulo medido; sob B e OFF a area visivel e o proprio quadro, entao o resultado e o de `insets_para`.
+static func insets_hud_para(
+	variante: MundoSubViewport.Variante, janela: Vector2, seguro: Rect2, logico: Vector2
+) -> Dictionary:
+	var visivel: Vector2 = logico
+	if variante == MundoSubViewport.Variante.A:
+		visivel = Quadro.area_visivel_de(janela, logico).size
+	return SafeArea.insets_logicos(janela, seguro, visivel, fator_efetivo(variante, janela, logico))
+
+
+static func _insets_do_ambiente(para_hud: bool) -> Dictionary:
 	var is_web: bool = OS.has_feature("web")
 	var is_debug: bool = OS.is_debug_build()
 	var query: Variant = null
@@ -195,8 +217,13 @@ static func insets_atuais() -> Dictionary:
 		if css == null:
 			return SafeArea.zerados()
 		var px: Dictionary = SafeArea.css_para_px(css["insets"], css["dpr"])
-		return insets_para(variante, janela_px, SafeArea.seguro_de_insets_px(janela_px, px), logico)
+		var seguro_web: Rect2 = SafeArea.seguro_de_insets_px(janela_px, px)
+		if para_hud:
+			return insets_hud_para(variante, janela_px, seguro_web, logico)
+		return insets_para(variante, janela_px, seguro_web, logico)
 	if OS.has_feature("android") or OS.has_feature("ios"):
 		var seguro: Rect2 = Rect2(DisplayServer.get_display_safe_area())
+		if para_hud:
+			return insets_hud_para(variante, janela_px, seguro, logico)
 		return insets_para(variante, janela_px, seguro, logico)
 	return SafeArea.zerados()
