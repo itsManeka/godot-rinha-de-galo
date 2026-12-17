@@ -1,6 +1,6 @@
-# Rinha de Galo
+# Super Galo Fighter Alpha Zero
 
-Luta sumo de galos vista de cima (nome provisorio): empurre o adversario para fora do ringue. Tem rinha com apostas,
+Luta sumo de galos vista de cima (antes Rinha de Galo): empurre o adversario para fora do ringue. Tem rinha com apostas,
 Rei dos Galos (5 campeoes), aviario e loja. Prototipo da #JamSecreto (2022) rumo a versao final (itch.io + Android),
 com eventos por atualizacao.
 
@@ -54,7 +54,7 @@ Roteiros em `test/smoke/`: `rinha`, `toque-luta`, `rei-dos-galos`, `loja` e os d
 `tela-safe-area-retrato`; `LEIAME.md` da pasta). `--pular-passos-web` no bot pula
 os `expect` e `reload`, que so existem no export web.
 
-Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Rinha de Galo` no Windows); o save real
+Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Super Galo Fighter Alpha Zero` no Windows); o save real
 (`user://save.json`) nao e gravado pela suite: o pre-run do GUT usa um temporario. Formato: `docs/save-usuario.md`.
 
 ## Convencoes

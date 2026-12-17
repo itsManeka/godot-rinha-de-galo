@@ -1,6 +1,6 @@
 # Publicar o build web privado no itch.io
 
-Passos manuais para gerar o build web de release do Rinha de Galo, conferir o zip e enviá-lo à página privada
+Passos manuais para gerar o build web de release do Super Galo Fighter Alpha Zero, conferir o zip e enviá-lo à página privada
 `itsmaneka/super-galo-fighter-alpha-zero` no itch.io (https://itsmaneka.itch.io/super-galo-fighter-alpha-zero).
 
 ## Pre-requisitos

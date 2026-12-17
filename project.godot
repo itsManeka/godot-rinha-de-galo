@@ -11,7 +11,7 @@ config_version=5
 
 [application]
 
-config/name="Rinha de Galo"
+config/name="Super Galo Fighter Alpha Zero"
 config/features=PackedStringArray("4.7")
 run/main_scene="res://menus/MenuIniciar.tscn"
 config/icon="res://icon.png"

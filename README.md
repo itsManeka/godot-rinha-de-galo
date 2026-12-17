@@ -1,4 +1,4 @@
-# Rinha de Galo
+# Super Galo Fighter Alpha Zero
 
 Luta sumo de galos vista de cima: empurre o adversário para fora do ringue. Ganhe dinheiro nas rinhas de galo com
 apostas e derrote os 5 campeões para se tornar o Rei dos Galos.

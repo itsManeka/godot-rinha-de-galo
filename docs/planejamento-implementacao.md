@@ -1,4 +1,4 @@
-# Plano de Implementacao — Rinha de Galo
+# Plano de Implementacao — Super Galo Fighter Alpha Zero
 
 > **Fonte de verdade** do projeto. Chats limpos (`/feature`, `/epic` em contexto zerado) leem este arquivo antes de
 > tocar codigo. Analise de origem: [`analise-inicial.md`](analise-inicial.md). Decisoes com justificativa:
@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Rinha de Galo (nome provisorio, [ADR 0002](adr/0002-nome-provisorio-e-risco-de-loja.md)) e uma luta sumo de galos
+Super Galo Fighter Alpha Zero (antes Rinha de Galo; nome final, [ADR 0002](adr/0002-nome-provisorio-e-risco-de-loja.md)) e uma luta sumo de galos
 vista de cima: quem sai do ringue perde. Nasceu na #JamSecreto (2022) em Godot 3 (~970 linhas de GDScript, 1 commit).
 Objetivo: **jogo completo de longa retencao para web (itch.io) e Android**, com eventos frequentes por atualizacao e
 online assincrono.

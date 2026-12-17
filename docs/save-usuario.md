@@ -8,7 +8,7 @@ No boot, `Dados._ready` le o arquivo; sem save valido o jogo comeca no estado in
 
 ## Onde fica
 
-- Desktop (Windows): `%APPDATA%/Godot/app_userdata/Rinha de Galo/save.json`.
+- Desktop (Windows): `%APPDATA%/Godot/app_userdata/Super Galo Fighter Alpha Zero/save.json` (a pasta antiga `Rinha de Galo` nao e migrada: o save dela nao e lido).
 - Web: ver a secao propria abaixo.
 
 ## Formato

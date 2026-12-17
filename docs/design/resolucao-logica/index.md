@@ -1,4 +1,4 @@
-# Resolucao logica do Rinha de Galo: documento de design
+# Resolucao logica do Super Galo Fighter Alpha Zero: documento de design
 
 Documento de medida e de comparacao para o dono decidir a resolucao logica, a politica de escala e a politica galo x
 plateia. As escolhas estao na secao "Decisoes do dono" e no
