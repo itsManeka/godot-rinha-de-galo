@@ -1,0 +1,26 @@
+{
+  "path": "index.html?seed=42",
+  "notes": "Menu inicial no quadro 480x270: abre e fecha o Sobre, abre Opcoes e volta; nao luta: nao ha derrota possivel neste roteiro. Opcoes publica a fase menu (igual ao menu): o roteiro so prova que o toque nao quebra a navegacao.",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-inicial", "moving": false },
+    { "tap": [794, 58] },
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-sobre", "moving": false },
+    { "tap": [862, 114] },
+    { "wait": 1000 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "tap": [878, 58] },
+    { "wait": 1500 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-opcoes", "moving": false },
+    { "tap": [280, 426] },
+    { "wait": 1500 },
+    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-inicial-volta", "moving": false }
+  ]
+}

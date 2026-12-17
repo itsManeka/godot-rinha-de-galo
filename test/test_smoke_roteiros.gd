@@ -65,6 +65,7 @@ const LOGICOS_NAO_MODO: Array[Vector2] = [
 ]
 
 const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+const CENA_OPCOES: String = "res://menus/Opcoes.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
 const CENA_LOJA: String = "res://menus/Loja.tscn"
@@ -553,9 +554,9 @@ func test_C435_toque_luta_e_rinha_carregam_seed_42_semderrota_1_e_iaparada_1() -
 
 
 func test_C431_demais_roteiros_nao_carregam_semderrota() -> void:
-	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario"]
+	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario", "tela-menu-inicial"]
 	nomes.append_array(ROTEIROS_TELA_DIRETA.keys())
-	assert_eq(nomes.size(), 10, "C431: 3 roteiros de menu + 7 de tela direta")
+	assert_eq(nomes.size(), 11, "C431: 3 roteiros de menu + 1 de tela do menu inicial + 7 de tela direta")
 	for nome: String in nomes:
 		var spec: Dictionary = _carregar(nome)
 		assert_gt(spec.size(), 0, "C431: %s existe" % nome)
@@ -649,7 +650,7 @@ func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
 	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")
 
 
-# C455: os 13 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
+# C455: os 14 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
 func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	var dir: DirAccess = DirAccess.open(PASTA)
 	assert_not_null(dir, "C455: a pasta de roteiros abre")
@@ -657,7 +658,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 14, "C455: 14 roteiros (13 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 15, "C455: 15 roteiros (14 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -666,7 +667,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 13, "C455: 13 roteiros de paisagem")
+	assert_eq(paisagem, 14, "C455: 14 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:
@@ -828,6 +829,50 @@ func test_C2230_todo_tap_de_modo_dos_roteiros_cai_dentro_do_botao() -> void:
 			var rect: Rect2 = _rect_modo_yaml(str(modos[k]))
 			assert_true(rect.has_point(logicos[k]), "C2230: %s: tap de modo %d (logico %s) fora do botao %s %s" % [nome, k, str(logicos[k]), str(modos[k]), str(rect)])
 			assert_lte(logicos[k].distance_to(rect.get_center()), tolerancia, "C2230: %s: tap de modo %d (logico %s) longe do centro %s do botao %s" % [nome, k, str(logicos[k]), str(rect.get_center()), str(modos[k])])
+
+
+# C2231 (f852 T8): `tela-menu-inicial` segue o formato do runner (so operadores do game-smoke, fase da ponte, wait antes
+# de cada expect, tap e nunca click) e cada tap cai no centro de um botao real (Sobre, Fechar, Opcoes na MenuIniciar;
+# Voltar na Opcoes), medido na cena
+func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_real() -> void:
+	var nome: String = "tela-menu-inicial"
+	var spec: Dictionary = _carregar(nome)
+	assert_gt(spec.size(), 0, "C2231: %s existe e parseia como objeto JSON" % nome)
+	assert_true("seed=" in str(spec.get("path", "")), "C2231: %s com seed= no path" % nome)
+	assert_eq(spec.get("viewport", null), VIEWPORT_PAISAGEM, "C2231: %s viewport 960x540" % nome)
+	var passos: Array = _passos(nome)
+	assert_gt(passos.size(), 0, "C2231: %s tem passos" % nome)
+	for passo: Dictionary in passos:
+		var acoes: int = 0
+		for acao in ACOES_RUNNER:
+			if passo.has(acao):
+				acoes += 1
+		assert_eq(acoes, 1, "C2231: %s: cada passo declara exatamente uma acao do runner" % nome)
+	var problemas: Array[String] = _problemas_passos(passos)
+	for i in _indices_expect(nome):
+		problemas.append_array(_problemas_expect(_exigencia(nome, i)))
+		problemas.append_array(_problemas_fase(_exigencia(nome, i)))
+	assert_eq(problemas.size(), 0, "C2231: %s: %s" % [nome, str(problemas)])
+	assert_gte(_indice_expect_fase(nome, "menu"), 0, "C2231: %s afirma fase menu" % nome)
+	var alvos: Array = [
+		[CENA_MENU, "Sobre"],
+		[CENA_MENU, "Infos/Fechar"],
+		[CENA_MENU, "Opcoes"],
+		[CENA_OPCOES, "Voltar"],
+	]
+	var toques: Array[Vector2] = []
+	for passo: Dictionary in passos:
+		if passo.has("tap"):
+			toques.append(Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1])))
+	assert_eq(toques.size(), alvos.size(), "C2231: %s: um tap por botao (Sobre, Fechar, Opcoes, Voltar)" % nome)
+	for k in mini(toques.size(), alvos.size()):
+		var alvo: Array = alvos[k]
+		var rotulo: String = "%s/%s" % [(alvo[0] as String).get_file(), alvo[1]]
+		var rect: Rect2 = await _rect_do_no(alvo[0], alvo[1])
+		assert_gt(rect.size.x, 0.0, "C2231: %s existe e tem largura" % rotulo)
+		assert_true(rect.has_point(toques[k]), "C2231: tap %s fora do botao %s %s" % [str(toques[k]), rotulo, str(rect)])
+		assert_lte(rect.get_center().distance_to(toques[k]), TOLERANCIA_TAP, "C2231: tap %s longe do centro %s de %s" % [str(toques[k]), str(rect.get_center()), rotulo])
+	assert_true((nome + ".smoke.json") in FileAccess.get_file_as_string(PASTA + "LEIAME.md"), "C2231: %s listado no LEIAME.md" % nome)
 
 
 # C496 (f855 T5): os roteiros de luta casam com o centro novo (240,133): todo tap de `rinha` e `tela-hud-ko` e um alvo medido
