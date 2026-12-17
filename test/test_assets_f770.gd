@@ -88,6 +88,7 @@ func test_c346_composicao_tem_so_os_arquivos_da_lista() -> void:
 		assert_true(dados.has(esperado), "arquivo da lista ausente em assets/composicao: %s" % esperado)
 
 
+# Mede o quadro do PNG (264x100), nao a tinta: a tinta tem 220 px (46% de 480), aprovada pelo dono no portao da f859.
 func test_c519_logo_empilhado_cabe_na_medida_do_criterio() -> void:
 	var imagem := load(RAIZ + "ilustracoes/logo_empilhado.png") as Texture2D
 	var tamanho := imagem.get_size() if imagem != null else Vector2.ZERO
