@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://FundoLegado.gd" id="fundo_legado"]
 [ext_resource type="PackedScene" path="res://menus/PainelGalo.tscn" id="4"]
 [ext_resource type="Texture2D" path="res://assets/composicao/racao_especial/racao_especial.png" id="5"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTextoPlaca.tres" id="fonte_texto"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteRotuloBotao.tres" id="fonte_rotulo"]
 
 [sub_resource type="AtlasTexture" id="IconeRacao"]
 atlas = ExtResource("5")
@@ -36,6 +38,7 @@ offset_left = 24.0
 offset_top = 124.0
 offset_right = 80.0
 offset_bottom = 168.0
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
 
 [node name="Quantidade" type="Label" parent="."]
@@ -43,6 +46,7 @@ offset_left = 92.0
 offset_top = 140.0
 offset_right = 172.0
 offset_bottom = 152.0
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Quantidade: 0"
 
 [node name="Melhorar" type="Button" parent="."]
@@ -51,6 +55,7 @@ offset_top = 124.0
 offset_right = 296.0
 offset_bottom = 168.0
 theme_type_variation = &"Cta"
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Usar ração"
 icon = SubResource("IconeRacao")
 icon_alignment = 0

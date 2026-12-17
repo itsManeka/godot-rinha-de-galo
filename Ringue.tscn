@@ -13,6 +13,8 @@
 [ext_resource path="res://assets/luta480/torcedor_chapeu.png" type="Texture2D" id=11]
 [ext_resource path="res://assets/luta480/torcedor_palha.png" type="Texture2D" id=12]
 [ext_resource path="res://assets/luta480/faixa_extra_luta.png" type="Texture2D" id=13]
+[ext_resource path="res://menus/fontes/FonteNumeroHud.tres" type="FontVariation" id="fonte_numero_hud"]
+[ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
 
 [sub_resource type="CircleShape2D" id=1]
 radius = 80.0
@@ -252,6 +254,7 @@ offset_bottom = 50.0
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource( "fonte_numero_hud" )
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource( 3 )
 text = "60"
@@ -267,6 +270,7 @@ offset_right = 290.0
 offset_bottom = 148.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource( "fonte_titulo" )
 theme_override_font_sizes/font_size = 20
 text = "K.O!"
 horizontal_alignment = 1

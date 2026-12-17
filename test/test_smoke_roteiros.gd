@@ -24,7 +24,7 @@ const TAP_RINHA: Array[float] = [552.0, 296.0]
 const TAP_MESTRE: Array[float] = [696.0, 296.0]
 const TAP_BATALHAR: Array[float] = [680.0, 382.0]
 const TAP_LUTAR: Array[float] = [696.0, 382.0]
-const TAP_RACAO: Array[float] = [612.0, 306.0]
+const TAP_RACAO: Array[float] = [612.0, 304.0]
 const TAP_VOLTAR: Array[float] = [264.0, 382.0]
 # Pausa da luta: centro de regiao_pausa() na borda direita do quadro; Retomar do overlay: centrado no quadro, no
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)

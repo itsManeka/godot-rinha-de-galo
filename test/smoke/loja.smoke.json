@@ -10,7 +10,7 @@
     { "wait": 1500 },
     { "expect": { "fase": "loja", "dinheiro": { "eq": 160 } }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "loja-aberta", "moving": false },
-    { "tap": [612, 306] },
+    { "tap": [612, 304] },
     { "wait": 800 },
     { "expect": { "fase": "loja", "dinheiro": { "eq": 60 } }, "timeout_ms": 3000 }
   ]

@@ -144,3 +144,24 @@ dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de ev
   ele (50 px a 0,8333 = 60 px logicos). O raiz vai a `fractional` + `keep` em runtime (barras, sem recorte) e o container fica
   na escala 1.
 - `SafeAreaFonte.fator_escala` (inteiro, piso 1, publicado em `tela.escala`) nao muda. A variante A (padrao) nao muda.
+
+## Regra de texto por papel (alinhamento vertical)
+
+O alinhamento vertical do texto sobre a tela da esteira vem de uma `FontVariation` (`spacing_top`) por **papel**, nunca por
+tela nem por conta. Todas usam a mesma fonte base (`assets/ui/ArkPixel10-Latin.ttf`) e ficam em `menus/fontes/`. O no de
+texto aplica a variation em `theme_override_fonts/font`; o `font_size` continua no no (o `spacing_top` e em px e nao muda
+com o tamanho, nem quando o codigo troca o `font_size`).
+
+| Papel | Variation | `spacing_top` | Onde |
+|---|---|---|---|
+| Titulo de placa / numero grande de placa (`font_size` 20) | `FonteTituloPlaca.tres` | -5 | nome da raca, ganhos, titulo do resultado, `K.O!` |
+| Texto de placa e texto sobre o fundo (10 px) | `FonteTextoPlaca.tres` | -2 | rotulos e valores, linhas de compra, apostas, dinheiro, mensagem |
+| Rotulo de botao (normal e `Cta`) | `FonteRotuloBotao.tres` | -6 | todo `Button` com texto |
+| Numero do tempo do HUD (`font_size` 30, rotulo em caixa de 46 px) | `FonteNumeroHud.tres` | -18 | `Tempo` do Ringue |
+
+- O valor e **medido**: render do Godot com janela (sem `--headless`) contra o PNG da tela da esteira, comparando a linha
+  do topo da tinta do texto (cor do texto, no retangulo do no); a meta e delta de no maximo 1 px logico. Nao derive o valor
+  por conta (metrica da fonte serve so de conferencia).
+- Papel novo (outro tamanho ou caixa): crie a `FonteXxx.tres` com o valor medido e acrescente a linha na tabela; nao
+  ajuste o `spacing_top` de uma variation existente para uma tela so (as telas dos menus iniciais usam as tres primeiras).
+- O teste `test_texto_papel_f862.gd` trava o papel de cada no citado e o valor literal de cada variation.

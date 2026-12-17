@@ -15,6 +15,8 @@
 [ext_resource path="res://assets/ui/botao-desligado.png" type="Texture2D" id=14]
 [ext_resource path="res://assets/ui/campo-normal.png" type="Texture2D" id=15]
 [ext_resource path="res://assets/ui/campo-foco.png" type="Texture2D" id=16]
+[ext_resource path="res://menus/fontes/FonteTextoPlaca.tres" type="FontVariation" id="fonte_texto"]
+[ext_resource path="res://menus/fontes/FonteRotuloBotao.tres" type="FontVariation" id="fonte_rotulo"]
 
 [sub_resource type="StyleBoxTexture" id=1]
 texture = ExtResource( 7 )
@@ -152,6 +154,7 @@ mouse_filter = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 1
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Seu Dinheiro (R$):"
 [node name="SeuDinheiro" type="Label" parent="."]
 offset_left = 119.0
@@ -162,6 +165,7 @@ mouse_filter = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 1
 theme_override_colors/font_color = Color( 0.266667, 0.807843, 0.0431373, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "100,00"
 [node name="Balao" type="Panel" parent="."]
 offset_left = 25.0
@@ -176,6 +180,7 @@ offset_right = 133.0
 offset_bottom = 46.0
 mouse_filter = 2
 theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Comprou %s"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -218,6 +223,7 @@ theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
 theme_override_styles/disabled = SubResource( 4 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Galo Aleatório"
 alignment = 0
 [node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer"]
@@ -227,6 +233,7 @@ offset_right = 116.0
 offset_bottom = 28.0
 mouse_filter = 2
 theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "R$ 200,00"
 [node name="HBoxContainer2" type="Control" parent="ItemList/Rolagem/VBoxContainer"]
 custom_minimum_size = Vector2( 0, 30 )
@@ -249,6 +256,7 @@ theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
 theme_override_styles/disabled = SubResource( 4 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Galo Especial Aleatório"
 alignment = 0
 [node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer2"]
@@ -258,6 +266,7 @@ offset_right = 116.0
 offset_bottom = 28.0
 mouse_filter = 2
 theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "R$ 500,00"
 [node name="HBoxContainer3" type="Control" parent="ItemList/Rolagem/VBoxContainer"]
 custom_minimum_size = Vector2( 0, 30 )
@@ -280,6 +289,7 @@ theme_override_styles/hover = SubResource( 1 )
 theme_override_styles/pressed = SubResource( 2 )
 theme_override_styles/focus = SubResource( 3 )
 theme_override_styles/disabled = SubResource( 4 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Ração Especial"
 alignment = 0
 [node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
@@ -289,6 +299,7 @@ offset_right = 84.0
 offset_bottom = 28.0
 mouse_filter = 2
 theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "R$ 100,00"
 [node name="IconeRacao" type="Sprite2D" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
 position = Vector2( 88, -1 )
@@ -323,6 +334,7 @@ theme_override_styles/hover = SubResource( 5 )
 theme_override_styles/pressed = SubResource( 6 )
 theme_override_styles/focus = SubResource( 7 )
 theme_override_styles/disabled = SubResource( 8 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "Ok"
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
@@ -334,6 +346,7 @@ theme_override_styles/hover = SubResource( 5 )
 theme_override_styles/pressed = SubResource( 6 )
 theme_override_styles/focus = SubResource( 7 )
 theme_override_styles/disabled = SubResource( 8 )
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "Voltar"
 [connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]
 [connection signal="pressed" from="ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo" to="." method="_on_Galo_pressed"]

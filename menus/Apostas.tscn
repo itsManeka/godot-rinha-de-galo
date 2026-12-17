@@ -2,6 +2,7 @@
 
 [ext_resource path="res://menus/Apostas.gd" type="Script" id=2]
 [ext_resource type="Texture2D" path="res://assets/ui/botao_hud-normal.png" id="TexPlaca"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTextoPlaca.tres" id="fonte_texto"]
 
 [sub_resource type="StyleBoxTexture" id="PlacaHud"]
 texture = ExtResource("TexPlaca")
@@ -43,6 +44,7 @@ offset_bottom = 19.0
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Apostas (R$)"
 
 [node name="SeuGalo" type="Label" parent="Panel"]
@@ -53,6 +55,7 @@ offset_bottom = 34.0
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Seu galo:"
 
 [node name="ApostaSeuGalo" type="Label" parent="Panel"]
@@ -63,6 +66,7 @@ offset_bottom = 34.0
 theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "999,99"
 horizontal_alignment = 2
 
@@ -74,6 +78,7 @@ offset_bottom = 49.0
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Galo adv:"
 
 [node name="ApostaGaloAdv" type="Label" parent="Panel"]
@@ -84,5 +89,6 @@ offset_bottom = 49.0
 theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "999,99"
 horizontal_alignment = 2

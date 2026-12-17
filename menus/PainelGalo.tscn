@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://menus/PainelGalo.gd" id="1"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTituloPlaca.tres" id="fonte_titulo"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTextoPlaca.tres" id="fonte_texto"]
 
 [node name="PainelGalo" type="Panel"]
 offset_left = 90.0
@@ -11,10 +13,11 @@ script = ExtResource("1")
 
 [node name="Raca" type="Label" parent="."]
 offset_left = 12.0
-offset_top = 8.0
+offset_top = 10.0
 offset_right = 196.0
-offset_bottom = 30.0
+offset_bottom = 32.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_titulo")
 theme_override_font_sizes/font_size = 20
 text = "Galo X"
 clip_text = true
@@ -34,6 +37,7 @@ offset_top = 32.0
 offset_right = 168.0
 offset_bottom = 44.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Tamanho:"
 
 [node name="Tamanho" type="Label" parent="."]
@@ -42,6 +46,7 @@ offset_top = 32.0
 offset_right = 196.0
 offset_bottom = 44.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "1.0"
 
 [node name="ForcaTexto" type="Label" parent="."]
@@ -50,6 +55,7 @@ offset_top = 46.0
 offset_right = 168.0
 offset_bottom = 58.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Força:"
 
 [node name="Forca" type="Label" parent="."]
@@ -58,6 +64,7 @@ offset_top = 46.0
 offset_right = 196.0
 offset_bottom = 58.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "1.0"
 
 [node name="VelocidadeTexto" type="Label" parent="."]
@@ -66,6 +73,7 @@ offset_top = 60.0
 offset_right = 168.0
 offset_bottom = 72.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Velocidade:"
 
 [node name="Velocidade" type="Label" parent="."]
@@ -74,6 +82,7 @@ offset_top = 60.0
 offset_right = 196.0
 offset_bottom = 72.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "1.0"
 
 [node name="ResistenciaTexto" type="Label" parent="."]
@@ -82,6 +91,7 @@ offset_top = 74.0
 offset_right = 168.0
 offset_bottom = 86.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Resistência:"
 
 [node name="Resistencia" type="Label" parent="."]
@@ -90,6 +100,7 @@ offset_top = 74.0
 offset_right = 196.0
 offset_bottom = 86.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "1.0"
 
 [node name="Rolagem" type="ScrollContainer" parent="."]

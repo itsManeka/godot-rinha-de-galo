@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://menus/SelecionarGalo.gd" id="2"]
 [ext_resource type="Script" path="res://FundoLegado.gd" id="fundo_legado"]
 [ext_resource type="PackedScene" path="res://menus/PainelGalo.tscn" id="4"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteTextoPlaca.tres" id="fonte_texto"]
+[ext_resource type="FontVariation" path="res://menus/fontes/FonteRotuloBotao.tres" id="fonte_rotulo"]
 
 [node name="Aviario" type="Control"]
 script = ExtResource("2")
@@ -31,6 +33,7 @@ offset_left = 24.0
 offset_top = 124.0
 offset_right = 80.0
 offset_bottom = 168.0
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
 
 [node name="DinheiroLabel" type="Label" parent="."]
@@ -38,6 +41,7 @@ offset_left = 92.0
 offset_top = 140.0
 offset_right = 166.0
 offset_bottom = 152.0
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Dinheiro (R$):"
 
 [node name="Dinheiro" type="Label" parent="."]
@@ -46,6 +50,7 @@ offset_top = 140.0
 offset_right = 216.0
 offset_bottom = 152.0
 theme_override_colors/font_color = Color(0.301961, 0.835294, 0.14902, 1)
+theme_override_fonts/font = ExtResource("fonte_texto")
 text = "100,00"
 
 [node name="Batalhar" type="Button" parent="."]
@@ -54,6 +59,7 @@ offset_top = 124.0
 offset_right = 296.0
 offset_bottom = 168.0
 theme_type_variation = &"Cta"
+theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Batalhar"
 
 [connection signal="selecionou" from="GridGalos" to="." method="_on_GridGalos_selecionou"]

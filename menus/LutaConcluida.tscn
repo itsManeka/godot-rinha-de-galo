@@ -2,6 +2,9 @@
 
 [ext_resource path="res://menus/LutaConcluida.gd" type="Script" id=1]
 [ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
+[ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
+[ext_resource path="res://menus/fontes/FonteTextoPlaca.tres" type="FontVariation" id="fonte_texto"]
+[ext_resource path="res://menus/fontes/FonteRotuloBotao.tres" type="FontVariation" id="fonte_rotulo"]
 
 [node name="MenuIniciar" type="Control"]
 script = ExtResource( 1 )
@@ -21,6 +24,7 @@ offset_top = 80.0
 offset_right = 172.0
 offset_bottom = 92.0
 theme_type_variation = &"LabelPlaca"
+theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "Ganhos (R$):"
 vertical_alignment = 1
 [node name="GanhosValor" type="Label" parent="."]
@@ -30,6 +34,7 @@ offset_right = 236.0
 offset_bottom = 96.0
 theme_type_variation = &"LabelPlaca"
 theme_override_colors/font_color = Color( 0.2, 0.101961, 0.0627451, 1 )
+theme_override_fonts/font = ExtResource( "fonte_titulo" )
 theme_override_font_sizes/font_size = 20
 text = "20,00"
 vertical_alignment = 1
@@ -40,6 +45,7 @@ offset_right = 296.0
 offset_bottom = 52.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource( "fonte_titulo" )
 theme_override_font_sizes/font_size = 20
 text = "Você venceu os campeões e agora é o Rei dos Galos!"
 horizontal_alignment = 1
@@ -51,4 +57,5 @@ offset_top = 120.0
 offset_right = 212.0
 offset_bottom = 164.0
 theme_type_variation = &"Cta"
+theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "Início"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]
