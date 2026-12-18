@@ -54,6 +54,7 @@ release os ignora:
 | Parâmetro | Nativo | Web | Efeito |
 |---|---|---|---|
 | Tela direta | `-- --tela=<alvo>` | `?tela=<alvo>` | `hud_ko` (luta já terminada por K.O.), `rei_laerte`, `rei_maneka`, `rei_viniboy`, `rei_wilk`, `selecao_<N>` ou `aviario_<N>` (N de 1 a 12 galos, num save temporário que não toca o save real) |
+| Raças da seleção | `-- --racas=<a>,<b>` | `?racas=<a>,<b>` | com `selecao_<N>`/`aviario_<N>`, semeia essas raças (nome do arquivo em `dados/galos/`, ex.: `e_galo,asil`); nome desconhecido é ignorado |
 | FPS | `-- --fps` | `?fps` | mostra o contador de FPS na luta |
 
 Para gerar a versão web de release:
