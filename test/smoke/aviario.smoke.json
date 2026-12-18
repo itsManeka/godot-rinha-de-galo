@@ -10,7 +10,7 @@
     { "wait": 1500 },
     { "expect": { "fase": "aviario" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "aviario-aberto", "moving": false },
-    { "tap": [264, 382] },
+    { "tap": [120, 472] },
     { "wait": 1500 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 }
   ]

@@ -74,10 +74,12 @@ func test_c2261_nome_longo_encolhe_a_fonte_mas_nunca_abaixo_do_piso() -> void:
 func test_c2262_rolar_leva_ao_fim_e_preenche_de_outro_galo_volta_ao_topo() -> void:
 	var painel: Panel = await _painel()
 	var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
-	painel.preenche(_galo("Shamo", DESCRICAO_PIOR_CASO))
+	# f853 T3: na placa nova (4 linhas de 336 px) o pior caso real (245 caracteres) cabe sem rolar; a rolagem e provada com
+	# um texto de ~380 caracteres, maior que a janela.
+	painel.preenche(_galo("Shamo", DESCRICAO_LONGA.repeat(6)))
 	await wait_process_frames(3)
 	rolagem.scroll_vertical = int(rolagem.get_v_scroll_bar().max_value)
 	await wait_process_frames(2)
-	assert_gt(rolagem.scroll_vertical, 0, "o pior caso e maior que a janela e rola ate o fim")
+	assert_gt(rolagem.scroll_vertical, 0, "o texto longo e maior que a janela e rola ate o fim")
 	painel.preenche(_galo("HellGalo", DESCRICAO_CURTA))
 	assert_eq(rolagem.scroll_vertical, 0, "preenche de outro galo volta a rolagem ao topo")

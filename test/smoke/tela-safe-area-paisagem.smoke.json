@@ -11,7 +11,7 @@
     { "wait": 1500 },
     { "expect": { "fase": "selecao", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "paisagem-selecao", "moving": false },
-    { "tap": [680, 382] },
+    { "tap": [816, 472] },
     { "wait": 1500 },
     {
       "expect": {

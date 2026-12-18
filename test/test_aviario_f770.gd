@@ -6,9 +6,11 @@ extends GutTest
 
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
 const RACA: String = "Rhode Island Red"
-const AREA_X_MIN: float = 24.0
-const AREA_X_MAX: float = 296.0
-const AREA_Y_MAX: float = 168.0
+# f853 T3: o aviario vive no quadro 480x270 inteiro, alvo fixo de 34 px
+const AREA_X_MIN: float = 0.0
+const AREA_X_MAX: float = 480.0
+const AREA_Y_MAX: float = 270.0
+const ALVO_QUADRO: float = 34.0
 
 var _caminho_anterior: String = ""
 var _dinheiro: float = 0.0
@@ -88,8 +90,8 @@ func test_C360_voltar_visivel_tocavel_e_sem_cobertura() -> void:
 	assert_true(voltar.is_visible_in_tree(), "C360: Voltar visivel")
 	assert_false(voltar.disabled, "C360: Voltar tocavel")
 	assert_ne(voltar.mouse_filter, Control.MOUSE_FILTER_IGNORE, "C360: Voltar recebe toque")
-	assert_gte(r.size.x, ControlesToqueConfig.ALVO, "C360: Voltar largura >= ALVO")
-	assert_gte(r.size.y, ControlesToqueConfig.ALVO, "C360: Voltar altura >= ALVO")
+	assert_gte(r.size.x, ALVO_QUADRO, "C360: Voltar largura >= ALVO")
+	assert_gte(r.size.y, ALVO_QUADRO, "C360: Voltar altura >= ALVO")
 	assert_gte(r.position.x, AREA_X_MIN, "C360: Voltar dentro da area segura (x)")
 	assert_lte(r.end.x, AREA_X_MAX, "C360: Voltar dentro da area segura (x fim)")
 	assert_lte(r.end.y, AREA_Y_MAX, "C360: Voltar dentro da area segura (y fim)")

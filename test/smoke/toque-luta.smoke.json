@@ -16,7 +16,7 @@
       },
       "timeout_ms": 5000
     },
-    { "tap": [680, 382] },
+    { "tap": [816, 472] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-toque-inicio", "moving": false },

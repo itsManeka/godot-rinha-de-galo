@@ -44,7 +44,12 @@ func preenche(galo: Galo) -> void:
 	forca.text = str(galo.get_forca())
 	velocidade.text = str(galo.get_velocidade_maxima())
 	resistencia.text = str(galo.get_resistencia())
+	# Topo antes de trocar o texto: com o scroll preso no fim do galo longo anterior, o ScrollContainer mantinha a barra do
+	# texto antigo ao entrar um galo curto. `reset_size` + `queue_sort` fazem a janela reavaliar a barra com o texto novo.
+	rolagem.scroll_vertical = 0
 	descricao.text = str(galo.get_descricao())
+	descricao.reset_size()
+	rolagem.queue_sort()
 	rolagem.scroll_vertical = 0
 	retrato.texture = _retrato_de(galo)
 

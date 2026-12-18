@@ -17,43 +17,44 @@ script = ExtResource("2")
 
 [node name="Fundo" type="ColorRect" parent="."]
 script = ExtResource("fundo_legado")
+quadro_novo = true
 offset_right = 480.0
 offset_bottom = 270.0
 color = Color(0.235294, 0.133333, 0.0784314, 1)
 
 [node name="GridGalos" parent="." instance=ExtResource("1")]
 offset_left = 24.0
-offset_top = 4.0
-offset_right = 88.0
-offset_bottom = 120.0
+offset_top = 12.0
+offset_right = 80.0
+offset_bottom = 206.0
 
 [node name="PainelGalo" parent="." instance=ExtResource("4")]
 offset_left = 90.0
-offset_top = 4.0
-offset_right = 296.0
-offset_bottom = 122.0
+offset_top = 12.0
+offset_right = 456.0
+offset_bottom = 206.0
 
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
-offset_top = 124.0
-offset_right = 80.0
-offset_bottom = 168.0
+offset_top = 214.0
+offset_right = 96.0
+offset_bottom = 258.0
 theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
 
 [node name="Quantidade" type="Label" parent="."]
-offset_left = 92.0
-offset_top = 140.0
-offset_right = 172.0
-offset_bottom = 152.0
+offset_left = 168.0
+offset_top = 230.0
+offset_right = 258.0
+offset_bottom = 242.0
 theme_override_fonts/font = ExtResource("fonte_texto")
 text = "Quantidade: 0"
 
 [node name="Melhorar" type="Button" parent="."]
-offset_left = 184.0
-offset_top = 124.0
-offset_right = 296.0
-offset_bottom = 168.0
+offset_left = 352.0
+offset_top = 214.0
+offset_right = 456.0
+offset_bottom = 258.0
 theme_type_variation = &"Cta"
 theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Usar ração"

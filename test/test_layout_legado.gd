@@ -118,9 +118,37 @@ func test_C438_menu_iniciar_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
 	await _confere_fundo_do_menu_novo(QUADRO_BASE, "C438 MenuIniciar 320x180")
 
 
+# f853 T3 (C2266): Selecao e Aviario saem dos legados deslocados (par do C438 do MenuIniciar): a raiz fica na origem do
+# retangulo seguro, sem o (80,45), e o `Fundo` cobre a area visivel inteira.
+func _confere_fundo_do_menu_f853(caminho: String, quadro: Vector2i, rotulo: String) -> void:
+	_quadro(quadro)
+	var cena: Control = await _menu(caminho)
+	var fundo: Control = cena.get_node("Fundo") as Control
+	assert_true((fundo as FundoLegado).quadro_novo, "%s: FundoLegado.quadro_novo ligado" % rotulo)
+	assert_eq(cena.position, Quadro.retangulo_seguro().position, "%s: raiz na origem do retangulo seguro (sem deslocamento legado)" % rotulo)
+	assert_eq(fundo.get_global_rect(), Quadro.area_visivel(), "%s: Fundo cobre a area visivel inteira" % rotulo)
+	assert_true(fundo.get_global_rect().encloses(Quadro.retangulo_seguro()), "%s: Fundo cobre o retangulo seguro" % rotulo)
+	if quadro != QUADRO_BASE:
+		assert_ne(cena.position, _esperado(quadro), "%s: nao e mais legado deslocado (80,45)" % rotulo)
+
+
+# Titulos C439/C442 mantidos (citados no relatorio da f851 T3): o contrato "Fundo cobre o quadro" segue, agora com a raiz
+# na origem do quadro novo (f853 T3) em vez do deslocamento legado.
 func test_C439_aviario_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
-	await _confere_fundo_do_menu(CENA_AVIARIO, QUADRO_NOVO, "C439 Aviario 480x270")
-	await _confere_fundo_do_menu(CENA_AVIARIO, QUADRO_BASE, "C439 Aviario 320x180")
+	await _confere_fundo_do_menu_f853(CENA_AVIARIO, QUADRO_NOVO, "C439 Aviario 480x270")
+	await _confere_fundo_do_menu_f853(CENA_AVIARIO, QUADRO_BASE, "C439 Aviario 320x180")
+
+
+func test_C442_selecao_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
+	await _confere_fundo_do_menu_f853(CENA_SELECAO, QUADRO_NOVO, "C442 Selecao 480x270")
+	await _confere_fundo_do_menu_f853(CENA_SELECAO, QUADRO_BASE, "C442 Selecao 320x180")
+
+
+func test_c2266_selecao_e_aviario_com_a_raiz_na_origem_do_quadro_sem_deslocamento_legado() -> void:
+	await _confere_fundo_do_menu_f853(CENA_AVIARIO, QUADRO_NOVO, "C2266 Aviario 480x270")
+	await _confere_fundo_do_menu_f853(CENA_AVIARIO, QUADRO_BASE, "C2266 Aviario 320x180")
+	await _confere_fundo_do_menu_f853(CENA_SELECAO, QUADRO_NOVO, "C2266 Selecao 480x270")
+	await _confere_fundo_do_menu_f853(CENA_SELECAO, QUADRO_BASE, "C2266 Selecao 320x180")
 
 
 func test_C440_loja_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
@@ -139,11 +167,6 @@ func test_C441_rei_dos_galos_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void
 	Global.proximo_campeao()
 	await _confere_fundo_do_menu(CENA_REI, QUADRO_NOVO, "C441 ReiDosGalos 480x270")
 	await _confere_fundo_do_menu(CENA_REI, QUADRO_BASE, "C441 ReiDosGalos 320x180")
-
-
-func test_C442_selecao_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
-	await _confere_fundo_do_menu(CENA_SELECAO, QUADRO_NOVO, "C442 Selecao 480x270")
-	await _confere_fundo_do_menu(CENA_SELECAO, QUADRO_BASE, "C442 Selecao 320x180")
 
 
 func test_opcoes_fundo_cobre_o_quadro_com_a_raiz_na_origem_do_quadro_novo() -> void:
@@ -187,11 +210,10 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 	# cena, caminho do filho, posicao local de antes (320x180)
 	var casos: Array = [
 		# f852 T7 (C2226): o MenuIniciar saiu desta lista (recomposto no quadro 480x270; ver C438 e C2215)
-		[CENA_AVIARIO, "Voltar", Vector2(24, 124)],
+		# f853 T3: Aviario e Selecao saíram desta lista (quadro novo; ver test_c2266)
 		[CENA_LOJA, "Voltar", Vector2(24, 132)],
 		[CENA_RESULTADO, "VoltarMenu", Vector2(108, 120)],
 		[CENA_REI, "Voltar", Vector2(24, 124)],
-		[CENA_SELECAO, "Voltar", Vector2(24, 124)],
 		# f852 T6 (C2228): Opcoes saiu desta lista (quadro novo; ver test_C2228)
 	]
 	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)

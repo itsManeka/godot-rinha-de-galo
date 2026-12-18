@@ -20,20 +20,20 @@ texture_margin_right = 17.0
 texture_margin_bottom = 19.0
 
 [node name="GaloPanel" type="Panel"]
-custom_minimum_size = Vector2(56, 52)
+custom_minimum_size = Vector2(56, 58)
 offset_right = 56.0
-offset_bottom = 52.0
+offset_bottom = 58.0
 theme_override_styles/panel = SubResource("Normal")
 script = ExtResource("3")
 
 [node name="Seleciona" type="Panel" parent="."]
 mouse_filter = 2
 offset_right = 56.0
-offset_bottom = 52.0
+offset_bottom = 58.0
 theme_override_styles/panel = SubResource("Foco")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(28, 26)
+position = Vector2(28, 29)
 texture = ExtResource("1")
 hframes = 3
 vframes = 3

@@ -12,6 +12,9 @@ const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
 
 const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
+# f853 T3: Selecao e Aviario estao no quadro 480x270 inteiro (sem a area segura legada de y 168).
+const QUADRO_Y_MAX: float = 270.0
+const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1
@@ -61,7 +64,8 @@ func _confere_voltar_inferior_esquerdo(caminho: String) -> void:
 		return
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
 	assert_gte(voltar.position.x, AREA_X_MIN, "%s: Voltar.position.x >= 24 (area segura)" % caminho)
-	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "%s: Voltar termina em y <= 168" % caminho)
+	var y_max: float = QUADRO_Y_MAX if CENAS_QUADRO_NOVO.has(caminho) else AREA_Y_MAX
+	assert_lte(voltar.position.y + voltar.size.y, y_max, "%s: Voltar termina em y <= %s" % [caminho, y_max])
 	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "%s: centro do Voltar na metade esquerda" % caminho)
 	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "%s: centro do Voltar na metade inferior" % caminho)
 

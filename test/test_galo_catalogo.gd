@@ -35,7 +35,7 @@ const RACAS: Dictionary = {
 	"Plymouth Rock": {
 		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 60, "resistencia": 10,
 		"especial": false,
-		"descricao": "A Plymouth Rock é uma raça da galinha que originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
+		"descricao": "A Plymouth Rock é uma raça de galinha originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
 	},
 	"American Game": {
 		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 90, "forca": 100, "resistencia": 25,

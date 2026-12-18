@@ -26,9 +26,11 @@ const AREA_Y_MAX: float = 168.0
 const EPS: float = 0.001
 # f852 D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): o MenuIniciar esta no quadro 480x270 inteiro (area
 # 0-480 x 0-270, sem a area segura legada) com alvo fixo de 34 px (48 dp no pior caso) e 8 px entre vizinhos. Nunca
-# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); as demais ficam na regra antiga ate a F853+.
+# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); SelecionarGalo e Aviario entram na f853 T3 (`CENAS_F853`); as demais ficam na regra antiga ate a f854+.
 const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
 const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
+# f853 T3: SelecionarGalo e Aviario tambem no quadro novo (a lista de galos e o rodape seguem alvo 34 / separacao 8).
+const CENAS_F853: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
 const ALVO_TELA_FIXA: float = 34.0
 const SEPARACAO_TELA_FIXA: float = 8.0
 const QUADRO_X_MAX: float = 480.0
@@ -115,7 +117,7 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 
 ## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar e Opcoes. Unica fonte para alvo e separacao.
 func _quadro_novo(caminho: String) -> bool:
-	return caminho == MENU_NOVO or caminho == OPCOES_NOVA
+	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho)
 
 
 func _alvo_minimo(caminho: String) -> float:
@@ -150,6 +152,30 @@ func test_C2224_alvo_de_34_reprova_botao_de_30_e_aprova_botao_de_34() -> void:
 	for nome: String in ["Sobre", "Opcoes"]:
 		var no: Control = raiz.get_node(nome) as Control
 		assert_true(_atende_alvo_tela_fixa(no.size), "C2224: %s do MenuIniciar atende o alvo de 34 (%s)" % [nome, no.size])
+
+
+# C2267 (f853 T3): nenhum no interativo de Selecao/Aviario sai do quadro 0-480 x 0-270; botao >= 34 de lado e >= 8 px entre irmaos.
+func test_c2267_selecao_e_aviario_no_quadro_com_alvo_34_e_separacao_8() -> void:
+	for caminho: String in CENAS_F853:
+		var raiz: Control = await _cena(caminho)
+		var controles: Array[Control] = _interativos(raiz)
+		assert_gt(controles.size(), 0, "C2267: %s tem controles interativos" % caminho.get_file())
+		for no: Control in controles:
+			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
+			var r: Rect2 = _rect_na_cena(no, raiz)
+			assert_true(_atende_alvo_tela_fixa(no.size), "C2267: %s alvo %s >= 34" % [rotulo, no.size])
+			assert_gte(r.position.x, -EPS, "C2267: %s x >= 0" % rotulo)
+			assert_gte(r.position.y, -EPS, "C2267: %s y >= 0" % rotulo)
+			assert_lte(r.end.x, QUADRO_X_MAX + EPS, "C2267: %s x fim <= 480" % rotulo)
+			assert_lte(r.end.y, QUADRO_Y_MAX + EPS, "C2267: %s y fim <= 270" % rotulo)
+		for i: int in range(controles.size()):
+			for j: int in range(i + 1, controles.size()):
+				if controles[i].get_parent() != controles[j].get_parent():
+					continue
+				var dist: float = ControlesToqueConfig.distancia_entre(_rect_na_cena(controles[i], raiz), _rect_na_cena(controles[j], raiz))
+				assert_gte(dist, SEPARACAO_TELA_FIXA - EPS, "C2267: %s e %s separados %s >= 8" % [controles[i].name, controles[j].name, dist])
+		raiz.queue_free()
+		await get_tree().process_frame
 
 
 # C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre
