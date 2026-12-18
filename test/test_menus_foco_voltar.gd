@@ -14,7 +14,8 @@ const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
 # f853 T3: Selecao e Aviario estao no quadro 480x270 inteiro (sem a area segura legada de y 168).
 const QUADRO_Y_MAX: float = 270.0
-const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
+# f854 T5: a Loja tambem (Voltar e cheats ate y 258 no quadro de 270)
+const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn", "res://menus/Loja.tscn"]
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1
@@ -178,7 +179,7 @@ func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
 		assert_gte(no.size.y, ControlesToqueConfig.ALVO, "C303: %s altura >= ALVO" % nome_no)
 		assert_gte(no.position.x, AREA_X_MIN, "C303: %s dentro da area segura (x)" % nome_no)
 		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.logico().x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
-		assert_lte(no.position.y + no.size.y, AREA_Y_MAX, "C303: %s dentro da area segura (y)" % nome_no)
+		assert_lte(no.position.y + no.size.y, QUADRO_Y_MAX, "C303: %s dentro do quadro (y)" % nome_no)
 
 
 # --- f770 T13: cadeia de foco por teclado (cima/baixo/esquerda/direita) ---

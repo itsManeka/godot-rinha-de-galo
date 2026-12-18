@@ -152,14 +152,16 @@ func test_c2266_selecao_e_aviario_com_a_raiz_na_origem_do_quadro_sem_deslocament
 
 
 func test_C440_loja_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
-	await _confere_fundo_do_menu(CENA_LOJA, QUADRO_NOVO, "C440 Loja 480x270")
-	await _confere_fundo_do_menu(CENA_LOJA, QUADRO_BASE, "C440 Loja 320x180")
+	# f854 T5: a Loja saiu dos legados deslocados (quadro_novo ligado): o contrato "Fundo cobre o quadro" segue, com a raiz na origem
+	await _confere_fundo_do_menu_f853(CENA_LOJA, QUADRO_NOVO, "C440 Loja 480x270")
+	await _confere_fundo_do_menu_f853(CENA_LOJA, QUADRO_BASE, "C440 Loja 320x180")
 
 
 func test_C441_luta_concluida_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
 	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)
-	await _confere_fundo_do_menu(CENA_RESULTADO, QUADRO_NOVO, "C441 LutaConcluida 480x270")
-	await _confere_fundo_do_menu(CENA_RESULTADO, QUADRO_BASE, "C441 LutaConcluida 320x180")
+	# f854 T6: a LutaConcluida saiu dos legados deslocados (quadro_novo ligado): o contrato "Fundo cobre o quadro" segue, com a raiz na origem
+	await _confere_fundo_do_menu_f853(CENA_RESULTADO, QUADRO_NOVO, "C441 LutaConcluida 480x270")
+	await _confere_fundo_do_menu_f853(CENA_RESULTADO, QUADRO_BASE, "C441 LutaConcluida 320x180")
 
 
 func test_C441_rei_dos_galos_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
@@ -211,8 +213,8 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 	var casos: Array = [
 		# f852 T7 (C2226): o MenuIniciar saiu desta lista (recomposto no quadro 480x270; ver C438 e C2215)
 		# f853 T3: Aviario e Selecao saíram desta lista (quadro novo; ver test_c2266)
-		[CENA_LOJA, "Voltar", Vector2(24, 132)],
-		[CENA_RESULTADO, "VoltarMenu", Vector2(108, 120)],
+		# f854 T5: a Loja saiu desta lista (quadro novo; ver C440 e C2283)
+		# f854 T6: a LutaConcluida saiu desta lista (quadro novo; ver C441 e test_luta_concluida_f770)
 		[CENA_REI, "Voltar", Vector2(24, 124)],
 		# f852 T6 (C2228): Opcoes saiu desta lista (quadro novo; ver test_C2228)
 	]

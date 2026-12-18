@@ -8,9 +8,12 @@ const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const APOSTA: float = 80.0
 const ALVO_MINIMO: float = 24.0
-const AREA_X_MAX: float = 296.0
-const AREA_Y_MAX: float = 168.0
-const CENTRO_INICIO: Vector2 = Vector2(160.0, 142.0)
+# f854 T6: quadro 480x270 inteiro (luta_concluida.yaml): Inicio 144x48 centrado em x 240, placa de ganhos em y 112.
+const ALVO_TELA_FIXA: float = 34.0
+const QUADRO_X_MAX: float = 480.0
+const QUADRO_Y_MAX: float = 270.0
+const PLACA_Y: float = 112.0
+const CENTRO_INICIO: Vector2 = Vector2(240.0, 208.0)
 
 var _dinheiro: float = 0.0
 var _tipo_luta: Variant = null
@@ -101,9 +104,9 @@ func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
 	assert_eq(inicio.theme_type_variation, &"Cta", "C368: Inicio usa a variacao cta do tema")
 	assert_gte(inicio.size.x, ALVO_MINIMO, "C368: Inicio largura >= alvo minimo")
 	assert_gte(inicio.size.y, ALVO_MINIMO, "C368: Inicio altura >= alvo minimo")
-	assert_lte(inicio.position.x + inicio.size.x, AREA_X_MAX, "C368: Inicio termina em x <= 296")
-	assert_lte(inicio.position.y + inicio.size.y, AREA_Y_MAX, "C368: Inicio termina em y <= 168")
-	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (160, 142)")
+	assert_lte(inicio.position.x + inicio.size.x, QUADRO_X_MAX, "C368: Inicio termina em x <= 480")
+	assert_lte(inicio.position.y + inicio.size.y, QUADRO_Y_MAX, "C368: Inicio termina em y <= 270")
+	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (240, 208)")
 	await _toca(vp, inicio.get_global_rect().get_center())
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -133,7 +136,28 @@ func test_luta_concluida_titulo_cabe_na_caixa_em_todas_as_frases() -> void:
 		var fonte: Font = titulo.get_theme_font("font")
 		var tamanho: int = titulo.get_theme_font_size("font_size")
 		var altura: float = fonte.get_multiline_string_size(titulo.text, HORIZONTAL_ALIGNMENT_CENTER, titulo.size.x, tamanho).y
-		assert_lte(altura, titulo.size.y, "titulo '%s' cabe nas 36 px da caixa (texto %s px)" % [titulo.text, altura])
-		assert_lte(titulo.position.y + altura, 64.0, "titulo '%s' termina acima da placa (y 64)" % titulo.text)
+		assert_lte(altura, titulo.size.y, "C2285: titulo '%s' cabe nas 72 px da caixa (texto %s px)" % [titulo.text, altura])
+		assert_gte(titulo.position.x, 0.0, "C2285: titulo '%s' dentro do quadro (x >= 0)" % titulo.text)
+		assert_lte(titulo.position.x + titulo.size.x, QUADRO_X_MAX, "C2285: titulo '%s' dentro do quadro (x fim <= 480)" % titulo.text)
+		assert_lte(titulo.position.y + titulo.size.y, PLACA_Y, "C2285: caixa do titulo '%s' termina acima da placa (y 112)" % titulo.text)
+		assert_eq(titulo.size.y, 72.0, "C2285: caixa do titulo '%s' tem 72 px (o quadro novo)" % titulo.text)
+		var e_rei: bool = par[1] == Global.resultado.REI_DOS_GALOS
+		assert_true(not e_rei or titulo.text.count("\n") == 1, "C2285: a frase do Rei quebra em 2 linhas inteiras")
+		assert_true(not e_rei or altura > tamanho * 1.5, "C2285: a frase do Rei ocupa 2 linhas (%s px)" % altura)
 		remove_child(cena)
 		cena.free()
+
+
+func test_C2286_inicio_com_34_de_lado_raiz_menuiniciar_sinal_ligado_e_ganhos_presentes() -> void:
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.set_dados_luta(Global.resultado.GANHOU, APOSTA)
+	var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
+	add_child_autofree(cena)
+	await get_tree().process_frame
+	assert_eq(cena.name, &"MenuIniciar", "C2286: a raiz continua MenuIniciar")
+	assert_not_null(cena.get_node_or_null("Ganhos"), "C2286: Ganhos presente")
+	assert_not_null(cena.get_node_or_null("GanhosValor"), "C2286: GanhosValor presente")
+	var inicio: Button = cena.get_node("VoltarMenu") as Button
+	assert_gte(inicio.size.x, ALVO_TELA_FIXA, "C2286: Inicio largura >= 34 (%s)" % inicio.size.x)
+	assert_gte(inicio.size.y, ALVO_TELA_FIXA, "C2286: Inicio altura >= 34 (%s)" % inicio.size.y)
+	assert_true(inicio.button_down.is_connected(Callable(cena, "_on_VoltarMenu_button_down")), "C2286: button_down do Inicio segue conectado")

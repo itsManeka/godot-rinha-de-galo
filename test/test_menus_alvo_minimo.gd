@@ -26,11 +26,13 @@ const AREA_Y_MAX: float = 168.0
 const EPS: float = 0.001
 # f852 D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): o MenuIniciar esta no quadro 480x270 inteiro (area
 # 0-480 x 0-270, sem a area segura legada) com alvo fixo de 34 px (48 dp no pior caso) e 8 px entre vizinhos. Nunca
-# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); SelecionarGalo e Aviario entram na f853 T3 (`CENAS_F853`); as demais ficam na regra antiga ate a f854+.
+# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); SelecionarGalo e Aviario entram na f853 T3 (`CENAS_F853`); a Loja (T5) e a LutaConcluida (T6) entram na f854 (`CENAS_F854`); as demais ficam na regra antiga ate a f854 T7.
 const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
 const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
 # f853 T3: SelecionarGalo e Aviario tambem no quadro novo (a lista de galos e o rodape seguem alvo 34 / separacao 8).
 const CENAS_F853: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
+# f854 T5/T6: a Loja (linhas 240x40, Voltar 72x44, campo e Ok 38 de altura) e a LutaConcluida (Inicio 144x48) tambem no quadro novo.
+const CENAS_F854: Array[String] = ["res://menus/Loja.tscn", "res://menus/LutaConcluida.tscn"]
 const ALVO_TELA_FIXA: float = 34.0
 const SEPARACAO_TELA_FIXA: float = 8.0
 const QUADRO_X_MAX: float = 480.0
@@ -115,9 +117,9 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 	return Rect2(global.position - raiz.global_position, global.size)
 
 
-## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar e Opcoes. Unica fonte para alvo e separacao.
+## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar, Opcoes, Selecao, Aviario, Loja e LutaConcluida. Unica fonte para alvo e separacao.
 func _quadro_novo(caminho: String) -> bool:
-	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho)
+	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho) or CENAS_F854.has(caminho)
 
 
 func _alvo_minimo(caminho: String) -> float:

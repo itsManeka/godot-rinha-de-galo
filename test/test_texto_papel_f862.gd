@@ -95,10 +95,10 @@ func test_C2248_luta_concluida_usa_a_fontvariation_do_papel_e_o_12_do_codigo_nao
 		"VoltarMenu": ROTULO,
 	})
 	var codigo: String = FileAccess.get_file_as_string("res://menus/LutaConcluida.gd")
-	assert_true(codigo.contains("add_theme_font_size_override(\"font_size\", 12)"), "C2248: o codigo so troca o tamanho do Titulo (12)")
+	assert_false(codigo.contains("add_theme_font_size_override"), "C2248: f854 T6: o codigo nao troca mais o tamanho do Titulo (a caixa 432x72 comporta o 20)")
 	assert_false(codigo.contains("spacing_top"), "C2248: o codigo nao soma nada ao spacing_top da variation")
 	assert_false(codigo.contains("FontVariation"), "C2248: o codigo nao cria outra variation (a da cena vale)")
-	assert_eq(_spacing_top(TITULO), -5, "C2248: o Titulo (20 ou 12) fica com o spacing_top do papel, sem +12")
+	assert_eq(_spacing_top(TITULO), -5, "C2248: o Titulo (20) fica com o spacing_top do papel, sem +12")
 	assert_eq(_propriedade("res://menus/LutaConcluida.tscn", "Titulo", PROP_TAMANHO), 20, "C2248: font_size do Titulo na cena segue 20")
 
 

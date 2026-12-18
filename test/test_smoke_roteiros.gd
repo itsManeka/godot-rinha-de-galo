@@ -24,7 +24,8 @@ const TAP_RINHA: Array[float] = [552.0, 296.0]
 const TAP_MESTRE: Array[float] = [696.0, 296.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [696.0, 382.0]
-const TAP_RACAO: Array[float] = [612.0, 304.0]
+# Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
+const TAP_RACAO: Array[float] = [656.0, 276.0]
 # Selecao/Aviario no quadro novo (f853 T3): Voltar (24,214,72x44) e Batalhar cta (360,214,96x44), sem deslocamento: x2 do centro
 const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 # Rei dos Galos segue legado (deslocado de (80,45) logicos): Voltar (24,124,56x44) + (80,45) = centro (132,191), x2
@@ -64,7 +65,7 @@ const ESCALA_RETRATO_Y: float = 640.0 / 853.0
 const SEGURO_RETRATO_Y: float = 291.0
 # Alvos de toque que nao sao modo do menu (px logicos do quadro), para separar os `tap` de modo dos demais
 const LOGICOS_NAO_MODO: Array[Vector2] = [
-	Vector2(408.0, 236.0), Vector2(348.0, 191.0), Vector2(132.0, 191.0), Vector2(60.0, 236.0), Vector2(306.0, 153.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0)
+	Vector2(408.0, 236.0), Vector2(348.0, 191.0), Vector2(132.0, 191.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0)
 ]
 
 const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
@@ -723,8 +724,24 @@ func test_C456_toques_de_pausa_stick_e_ataque_batem_com_o_quadro_novo() -> void:
 	assert_eq(_indice_tap("rinha", TAP_PAUSA), -1, "C456: o roteiro rinha nao toca a pausa (so teclado na luta)")
 
 
+# C2284 (f854 T5) [mutacao]: TAP_RACAO = 2 x centro do no Racao medido na Loja do quadro novo (sem deslocamento legado) e o
+# roteiro `loja` toca exatamente esse ponto; tap deslocado do centro reprova.
+func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_loja_toca_nele() -> void:
+	var rect: Rect2 = await _rect_do_no(CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao")
+	assert_gt(rect.size.x, 0.0, "C2284: Racao existe e tem largura")
+	var centro: Vector2 = rect.get_center()
+	assert_almost_eq(TAP_RACAO[0], centro.x, TOLERANCIA_TAP, "C2284: TAP_RACAO x = 2 x centro medido do Racao (%s)" % centro.x)
+	assert_almost_eq(TAP_RACAO[1], centro.y, TOLERANCIA_TAP, "C2284: TAP_RACAO y = 2 x centro medido do Racao (%s)" % centro.y)
+	var i_tap: int = _indice_tap("loja", TAP_RACAO)
+	assert_gte(i_tap, 0, "C2284: o roteiro loja toca em TAP_RACAO")
+	for passo: Dictionary in _passos("loja"):
+		if passo.has("tap") and (passo["tap"] as Array)[0] != TAP_LOJA[0]:
+			var ponto: Vector2 = Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1]))
+			assert_lte(ponto.distance_to(centro), TOLERANCIA_TAP, "C2284: o tap %s do roteiro loja cai no centro do Racao %s" % [ponto, centro])
+
+
 # C482 (f851 T1b) [mutacao]: cada TAP_* de cena legada e o centro do no alvo medido no quadro 480x270 x fator 2 e o toque
-# cai dentro dele (cena centralizada: coordenada de antes + (160,90))
+# cai dentro dele (cena centralizada: coordenada de antes + (160,90)); a Loja (f854 T5) ja esta no quadro novo, sem deslocamento
 func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> void:
 	assert_eq(ControlesToqueConfig.logico() * ESCALA_ROTEIRO, Vector2(VIEWPORT_PAISAGEM[0], VIEWPORT_PAISAGEM[1]), "C482: o quadro x fator e o viewport do roteiro")
 	var alvos: Array = [
