@@ -7,6 +7,7 @@ extends RefCounted
 ## Alvos (exatos, minusculos): `hud_ko` (luta ja terminada por K.O.), `rei_laerte|maneka|viniboy|wilk`,
 ## `selecao_<N>` e `aviario_<N>` (N galos semeados, 1..MAX_GALOS). Qualquer outro valor, vazio, null ou release
 ## devolve `{}` (sem alvo: nao abre cena nem toca o save).
+## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
 
 const TIPO_HUD_KO: String = "hud_ko"
@@ -27,6 +28,12 @@ const PREFIXO_REI: String = "rei_"
 const PREFIXO_SELECAO: String = "selecao_"
 const PREFIXO_AVIARIO: String = "aviario_"
 const RACA_INIMIGO: String = "Galo 16 Bits"
+# Racas semeaveis por nome de arquivo de `dados/galos/` (lista fechada: o nome entra num caminho `res://`)
+const PASTA_RACAS: String = "res://dados/galos/"
+const NOMES_RACAS: Array[String] = [
+	"american_game", "asil", "brahma", "e_galo", "galo_16_bits", "galo_3d", "galo_sem_cabeca", "hell_galo",
+	"indio_gigante", "plymouth_rock", "rhode_island_red", "shamo"
+]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
 const CAMINHO_SAVE_TEMPORARIO: String = "user://tela_debug_tmp.json"
@@ -89,9 +96,28 @@ static func alvo_do_ambiente() -> Dictionary:
 	return decide(DebugArgs.param("tela"), OS.is_debug_build())
 
 
+## Racas pedidas por nome de arquivo (`racas=e_galo,asil`, so build debug): lista separada por virgula; nome fora de
+## `NOMES_RACAS` e descartado, repetido vale, limite `MAX_GALOS`. Nao String, vazio ou release devolvem `[]`.
+static func racas_de(raw: Variant, is_debug: bool) -> Array[String]:
+	var nomes: Array[String] = []
+	if not is_debug or not (raw is String):
+		return nomes
+	var texto: String = raw
+	for parte: String in texto.split(","):
+		var nome: String = parte.strip_edges()
+		if NOMES_RACAS.has(nome) and nomes.size() < MAX_GALOS:
+			nomes.append(nome)
+	return nomes
+
+
+static func racas_do_ambiente() -> Array[String]:
+	return racas_de(DebugArgs.param("racas"), OS.is_debug_build())
+
+
 ## Monta o estado do alvo e chama `trocar` com a cena. O save vai para o temporario ANTES de qualquer mutacao
-## de `Dados`; alvo vazio nao faz nada.
-static func aplicar(alvo: Dictionary, trocar: Callable) -> void:
+## de `Dados`; alvo vazio nao faz nada. `racas` (Array[String]; null = le `racas` do ambiente) so vale em selecao e
+## aviario: com nomes validos os galos semeados sao exatamente essas racas, na ordem (o N do alvo e ignorado).
+static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -> void:
 	var cena: String = cena_do_alvo(alvo)
 	if cena.is_empty():
 		return
@@ -99,8 +125,19 @@ static func aplicar(alvo: Dictionary, trocar: Callable) -> void:
 	var quantidade: int = int(alvo.get("galos", 0))
 	var tipo: String = alvo["tipo"]
 	if tipo == TIPO_SELECAO or tipo == TIPO_AVIARIO:
-		for i: int in quantidade - 1:
-			Dados.adiciona_galo(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
+		var pedidas: Array[String] = []
+		if racas == null:
+			pedidas = racas_do_ambiente()
+		else:
+			pedidas.assign(racas)
+		var semeados: Array[Galo] = _galos_por_nome(pedidas)
+		if semeados.is_empty():
+			for i: int in quantidade - 1:
+				Dados.adiciona_galo(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
+		else:
+			Dados.galos.clear()
+			for galo: Galo in semeados:
+				Dados.adiciona_galo(galo)
 	forcar_ko = false
 	if tipo == TIPO_HUD_KO:
 		forcar_ko = true
@@ -109,6 +146,17 @@ static func aplicar(alvo: Dictionary, trocar: Callable) -> void:
 		Global.campeao = int(alvo["campeao"])
 		_prepara_luta(Global.tipo_luta.REI_DOS_GALOS)
 	trocar.call(cena)
+
+
+static func _galos_por_nome(nomes: Array[String]) -> Array[Galo]:
+	var galos: Array[Galo] = []
+	for nome: String in nomes:
+		if not NOMES_RACAS.has(nome):
+			continue
+		var galo: Galo = (load(PASTA_RACAS + nome + ".tres") as Galo)
+		if galo != null:
+			galos.append(galo.duplicate() as Galo)
+	return galos
 
 
 static func _isolar_save() -> void:

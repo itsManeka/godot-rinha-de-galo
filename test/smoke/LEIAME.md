@@ -18,9 +18,12 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
+| `tela-selecao-descricao-longa.smoke.json` | `?tela=selecao_3&racas=e_galo,hell_galo,galo_sem_cabeca`: semeia as 3 racas de descricao mais longa e toca cada item da lista (centros 2x do quadro: x 104, y 82/218/354), com um print do painel por galo |
+
+Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo de `dados/galos/`, ate 12): com `tela=selecao_N`/`aviario_N` os galos semeados sao exatamente essas racas, na ordem; nome desconhecido e descartado; sem `racas` o comportamento nao muda (`TelaDebug.racas_de`).
 
 Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
-nao tocam: o save do `?tela=` e um temporario (`TelaDebug`). Validacao estatica: `test_smoke_roteiros.gd` (C383).
+nao alteram o save: o do `?tela=` e um temporario (`TelaDebug`); so `tela-selecao-descricao-longa` toca (troca de galo na lista). Validacao estatica: `test_smoke_roteiros.gd` (C383).
 
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
 `click`). `tela-menu-inicial` toca `Sobre`/`Fechar` (794, 58)/(862, 114) e `Opções`/`Voltar` (878, 58)/(280, 426): a ponte publica a fase `menu` em

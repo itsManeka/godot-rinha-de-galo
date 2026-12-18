@@ -86,6 +86,7 @@ const ROTEIROS_TELA_DIRETA: Dictionary = {
 	"tela-rei-wilk": ["rei_wilk", "rei"],
 	"tela-selecao-galos": ["selecao_3", "selecao"],
 	"tela-aviario-galos": ["aviario_3", "aviario"],
+	"tela-selecao-descricao-longa": ["selecao_3", "selecao"],
 }
 
 var _tipo_luta: Variant = null
@@ -559,7 +560,7 @@ func test_C435_toque_luta_e_rinha_carregam_seed_42_semderrota_1_e_iaparada_1() -
 func test_C431_demais_roteiros_nao_carregam_semderrota() -> void:
 	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario", "tela-menu-inicial"]
 	nomes.append_array(ROTEIROS_TELA_DIRETA.keys())
-	assert_eq(nomes.size(), 11, "C431: 3 roteiros de menu + 1 de tela do menu inicial + 7 de tela direta")
+	assert_eq(nomes.size(), 12, "C431: 3 roteiros de menu + 1 de tela do menu inicial + 8 de tela direta")
 	for nome: String in nomes:
 		var spec: Dictionary = _carregar(nome)
 		assert_gt(spec.size(), 0, "C431: %s existe" % nome)
@@ -661,7 +662,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 15, "C455: 15 roteiros (14 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 16, "C455: 16 roteiros (15 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -670,7 +671,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 14, "C455: 14 roteiros de paisagem")
+	assert_eq(paisagem, 15, "C455: 15 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:
@@ -1038,6 +1039,29 @@ func test_C383_roteiros_de_tela_direta_usam_tela_e_expect_de_fase() -> void:
 				assert_true(print_nome.begins_with("luta-") and print_nome in leiame, "C383: %s print de luta com prefixo e no LEIAME: %s" % [nome, print_nome])
 	campeoes.sort()
 	assert_eq(campeoes, [1, 2, 3, 4] as Array[int], "C383: as 4 variantes do Rei (viniboy, wilk, maneka, laerte) tem roteiro")
+
+
+# f853 T8: o roteiro de descricao longa semeia racas validas (`racas=` do TelaDebug), toca os 3 itens da lista (centros 2x
+# do quadro: x 104, y 82/218/354) e tira um print por galo
+func test_roteiro_descricao_longa_semeia_racas_validas_e_toca_cada_item() -> void:
+	var nome: String = "tela-selecao-descricao-longa"
+	var caminho: String = str(_carregar(nome).get("path", ""))
+	assert_true("&racas=" in caminho, "path com racas=")
+	var racas: Array[String] = TelaDebug.racas_de(caminho.split("&racas=")[1], true)
+	assert_eq(racas.size(), 3, "3 racas validas no path: %s" % str(racas))
+	var toques: Array = []
+	var qtd_shots: int = 0
+	for passo: Dictionary in _passos(nome):
+		if passo.has("tap"):
+			toques.append(passo["tap"])
+		if passo.has("shots"):
+			qtd_shots += 1
+	var ys: Array[float] = [82.0, 218.0, 354.0]
+	assert_eq(toques.size(), ys.size(), "um toque por item da lista")
+	for k in mini(toques.size(), ys.size()):
+		assert_eq(float((toques[k] as Array)[0]), 104.0, "toque %d no x do item" % k)
+		assert_eq(float((toques[k] as Array)[1]), ys[k], "toque %d no y do item" % k)
+	assert_eq(qtd_shots, 3, "um print por galo")
 
 
 # C2237: `tela-menu-inicial` so le chave publicada e seu expect pos-Sobre difere do pos-Opcoes (sobre x opcoes)
