@@ -15,7 +15,7 @@ const AREA_Y_MAX: float = 168.0
 # f853 T3: Selecao e Aviario estao no quadro 480x270 inteiro (sem a area segura legada de y 168).
 const QUADRO_Y_MAX: float = 270.0
 # f854 T5: a Loja tambem (Voltar e cheats ate y 258 no quadro de 270)
-const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn", "res://menus/Loja.tscn"]
+const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn", "res://menus/Loja.tscn", "res://menus/ReiDosGalos.tscn"]
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1

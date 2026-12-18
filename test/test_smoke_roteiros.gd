@@ -23,13 +23,13 @@ const TAP_LOJA: Array[float] = [408.0, 296.0]
 const TAP_RINHA: Array[float] = [552.0, 296.0]
 const TAP_MESTRE: Array[float] = [696.0, 296.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
-const TAP_LUTAR: Array[float] = [696.0, 382.0]
+const TAP_LUTAR: Array[float] = [816.0, 472.0]
 # Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
 const TAP_RACAO: Array[float] = [656.0, 276.0]
 # Selecao/Aviario no quadro novo (f853 T3): Voltar (24,214,72x44) e Batalhar cta (360,214,96x44), sem deslocamento: x2 do centro
 const TAP_VOLTAR: Array[float] = [120.0, 472.0]
-# Rei dos Galos segue legado (deslocado de (80,45) logicos): Voltar (24,124,56x44) + (80,45) = centro (132,191), x2
-const TAP_VOLTAR_REI: Array[float] = [264.0, 382.0]
+# Rei dos Galos no quadro novo (f854 T7): Voltar (24,214,72x44) = a caixa do Voltar da Selecao (TAP_VOLTAR) e Lutar cta
+# (360,214,96x44) = a caixa do Batalhar da Selecao (mesmo ponto de TAP_BATALHAR), sem deslocamento
 # Pausa da luta: centro de regiao_pausa() na borda direita do quadro; Retomar do overlay: centrado no quadro, no
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)
 const TAP_PAUSA: Array[float] = [906.0, 54.0]
@@ -65,7 +65,7 @@ const ESCALA_RETRATO_Y: float = 640.0 / 853.0
 const SEGURO_RETRATO_Y: float = 291.0
 # Alvos de toque que nao sao modo do menu (px logicos do quadro), para separar os `tap` de modo dos demais
 const LOGICOS_NAO_MODO: Array[Vector2] = [
-	Vector2(408.0, 236.0), Vector2(348.0, 191.0), Vector2(132.0, 191.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0)
+	Vector2(408.0, 236.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0)
 ]
 
 const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
@@ -300,7 +300,7 @@ func test_C25_validador_reprova_chave_fora_da_ponte_e_operador_invalido() -> voi
 func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 	var esperados: Dictionary = {
 		"rinha": [TAP_RINHA, TAP_BATALHAR],
-		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR_REI, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
+		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
 		"toque-luta": [TAP_RINHA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
 		"loja": [TAP_LOJA, TAP_RACAO],
 		"aviario": [TAP_AVIARIO, TAP_VOLTAR],
@@ -741,7 +741,7 @@ func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_l
 
 
 # C482 (f851 T1b) [mutacao]: cada TAP_* de cena legada e o centro do no alvo medido no quadro 480x270 x fator 2 e o toque
-# cai dentro dele (cena centralizada: coordenada de antes + (160,90)); a Loja (f854 T5) ja esta no quadro novo, sem deslocamento
+# cai dentro dele (cena centralizada: coordenada de antes + (160,90)); a Loja (f854 T5) e o Rei (f854 T7) ja estao no quadro novo, sem deslocamento
 func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> void:
 	assert_eq(ControlesToqueConfig.logico() * ESCALA_ROTEIRO, Vector2(VIEWPORT_PAISAGEM[0], VIEWPORT_PAISAGEM[1]), "C482: o quadro x fator e o viewport do roteiro")
 	var alvos: Array = [
@@ -754,7 +754,7 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 		[CENA_AVIARIO, "Voltar", TAP_VOLTAR, false],
 		[CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao", TAP_RACAO, false],
 		[CENA_REI, "Lutar", TAP_LUTAR, true],
-		[CENA_REI, "Voltar", TAP_VOLTAR_REI, true],
+		[CENA_REI, "Voltar", TAP_VOLTAR, true],
 	]
 	var centros: Array[Vector2] = []
 	for alvo: Array in alvos:
@@ -797,7 +797,7 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 	assert_gte(_indice_tap("toque-luta", TAP_RETOMAR), 0, "C482: o roteiro toque-luta toca o centro do Retomar")
 
 
-# Centros medidos (viewport do roteiro) de todo no alvo de `tap` das cenas de menu (Selecao/Aviario no quadro novo, Rei legado)
+# Centros medidos (viewport do roteiro) de todo no alvo de `tap` das cenas de menu (Selecao/Aviario/Loja/Rei no quadro novo)
 func _centros_medidos() -> Array[Vector2]:
 	var alvos: Array = [
 		[CENA_MENU, "GridContainer/Aviario", false],
@@ -841,15 +841,17 @@ func test_C2278_tap_batalhar_e_voltar_sao_o_centro_do_no_medido_no_quadro_novo()
 		assert_almost_eq(rect.get_center().y, tap[1], TOLERANCIA_TAP, "C2278: %s tap y %s != centro y %s" % [rotulo, tap[1], rect.get_center().y])
 
 
-# C2279 (f853 T6): TAP_VOLTAR_REI = centro do Voltar do Rei legado (offset 80,45) e cada `tap` do rei-dos-galos aponta a
-# cena certa (Selecao x Rei): Batalhar so na Selecao, Voltar so no Rei
-func test_C2279_tap_voltar_rei_e_centro_do_voltar_legado_e_cada_tap_do_rei_aponta_a_cena_certa() -> void:
+# C2279 (f853 T6, reescrito na f854 T7: decisao 5 unificou TAP_VOLTAR_REI em TAP_VOLTAR): o Voltar do Rei fica na mesma
+# caixa do Voltar da Selecao (o mesmo TAP_VOLTAR) e cada `tap` do rei-dos-galos aponta a cena certa (Selecao x Rei):
+# Batalhar so na Selecao, Voltar so no Rei
+func test_C2279_voltar_do_rei_na_caixa_do_voltar_da_selecao_e_cada_tap_do_rei_aponta_a_cena_certa() -> void:
 	var rect: Rect2 = await _rect_do_no(CENA_REI, "Voltar", true)
 	assert_gt(rect.size.x, 0.0, "C2279: Voltar do Rei existe e tem largura")
-	assert_almost_eq(rect.get_center().x, TAP_VOLTAR_REI[0], TOLERANCIA_TAP, "C2279: TAP_VOLTAR_REI x e o centro do Voltar do Rei")
-	assert_almost_eq(rect.get_center().y, TAP_VOLTAR_REI[1], TOLERANCIA_TAP, "C2279: TAP_VOLTAR_REI y e o centro do Voltar do Rei")
-	assert_ne(Vector2(TAP_VOLTAR_REI[0], TAP_VOLTAR_REI[1]), Vector2(TAP_VOLTAR[0], TAP_VOLTAR[1]), "C2279: Voltar do Rei (legado) difere do Voltar da Selecao")
-	var esperado: Array = [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR_REI, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR]
+	var selecao: Rect2 = await _rect_do_no(CENA_SELECAO, "Voltar")
+	assert_eq(rect, selecao, "C2279: Voltar do Rei na mesma caixa do Voltar da Selecao")
+	assert_almost_eq(rect.get_center().x, TAP_VOLTAR[0], TOLERANCIA_TAP, "C2279: TAP_VOLTAR x e o centro do Voltar do Rei")
+	assert_almost_eq(rect.get_center().y, TAP_VOLTAR[1], TOLERANCIA_TAP, "C2279: TAP_VOLTAR y e o centro do Voltar do Rei")
+	var esperado: Array = [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR]
 	var toques: Array = []
 	for passo: Dictionary in _passos("rei-dos-galos"):
 		if passo.has("tap"):
@@ -859,6 +861,21 @@ func test_C2279_tap_voltar_rei_e_centro_do_voltar_legado_e_cada_tap_do_rei_apont
 		var ponto: Array = toques[k]
 		var alvo: Array = esperado[k]
 		assert_eq(Vector2(float(ponto[0]), float(ponto[1])), Vector2(alvo[0], alvo[1]), "C2279: rei-dos-galos tap %d aponta a cena errada" % k)
+
+
+# C2290 (f854 T7) [mutacao]: o Rei dos Galos no quadro novo: TAP_LUTAR = 2 x centro do `Lutar`, TAP_VOLTAR = 2 x centro do
+# `Voltar` do Rei, e o roteiro rei-dos-galos toca nos dois (mais nenhuma coordenada do Rei deslocado)
+func test_C2290_tap_lutar_e_tap_voltar_sao_2x_o_centro_dos_botoes_do_rei_no_quadro_novo() -> void:
+	var lutar: Rect2 = await _rect_do_no(CENA_REI, "Lutar", true)
+	assert_gt(lutar.size.x, 0.0, "C2290: Lutar do Rei existe e tem largura")
+	assert_almost_eq(lutar.get_center().x, TAP_LUTAR[0], TOLERANCIA_TAP, "C2290: TAP_LUTAR x = 2 x centro do Lutar (%s)" % lutar.get_center().x)
+	assert_almost_eq(lutar.get_center().y, TAP_LUTAR[1], TOLERANCIA_TAP, "C2290: TAP_LUTAR y = 2 x centro do Lutar (%s)" % lutar.get_center().y)
+	var voltar: Rect2 = await _rect_do_no(CENA_REI, "Voltar", true)
+	assert_gt(voltar.size.x, 0.0, "C2290: Voltar do Rei existe e tem largura")
+	assert_almost_eq(voltar.get_center().x, TAP_VOLTAR[0], TOLERANCIA_TAP, "C2290: TAP_VOLTAR x = 2 x centro do Voltar do Rei (%s)" % voltar.get_center().x)
+	assert_almost_eq(voltar.get_center().y, TAP_VOLTAR[1], TOLERANCIA_TAP, "C2290: TAP_VOLTAR y = 2 x centro do Voltar do Rei (%s)" % voltar.get_center().y)
+	assert_gte(_indice_tap("rei-dos-galos", TAP_LUTAR), 0, "C2290: o roteiro rei-dos-galos toca o centro do Lutar")
+	assert_gte(_indice_tap("rei-dos-galos", TAP_VOLTAR), 0, "C2290: o roteiro rei-dos-galos toca o centro do Voltar do Rei")
 
 
 # C2280 (f853 T6): todo `tap` dos roteiros de menu/luta e o centro de um no medido (ou pausa/Retomar); tap deslocado reprova
@@ -983,7 +1000,7 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 # (menu, pausa ou Retomar) e a posicao do jogador esperada depois da seta parte da entrada do jogador (184,133), nao da antiga
 func test_C496_taps_e_posicao_dos_roteiros_de_luta_casam_com_o_centro_novo() -> void:
 	var conhecidos: Array[Vector2] = []
-	for tap: Array[float] in [TAP_AVIARIO, TAP_LOJA, TAP_RINHA, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_VOLTAR_REI, TAP_PAUSA, TAP_RETOMAR]:
+	for tap: Array[float] in [TAP_AVIARIO, TAP_LOJA, TAP_RINHA, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
 		conhecidos.append(Vector2(tap[0], tap[1]))
 	for nome: String in ["rinha", "tela-hud-ko"]:
 		assert_gt(_carregar(nome).size(), 0, "C496: %s existe" % nome)

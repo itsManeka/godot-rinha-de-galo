@@ -32,9 +32,9 @@ o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem d
 Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
 64x64 ficam em x 100/172/244/316, y 116 da yaml aprovada; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
 no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
-Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296), `Lutar` (696, 382); a Selecao e o Aviario
-ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos segue legado,
-`Voltar` (264, 382); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista cabe sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
+Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296); a Selecao e o Aviario
+ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos tambem
+(f854 T7), com `Voltar` na caixa da Selecao (120, 472) e `Lutar` na do `Batalhar` (816, 472); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista cabe sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
 sem deslocamento (deriva de `ControlesToqueConfig`, conferido pelo GUT): `toque-luta` arrasta o stick de (72, 468) e toca o ataque em
 (888, 468), toca a pausa (906, 54) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque),
 confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).

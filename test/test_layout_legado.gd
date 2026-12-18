@@ -167,8 +167,9 @@ func test_C441_luta_concluida_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> voi
 func test_C441_rei_dos_galos_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	Global.proximo_campeao()
-	await _confere_fundo_do_menu(CENA_REI, QUADRO_NOVO, "C441 ReiDosGalos 480x270")
-	await _confere_fundo_do_menu(CENA_REI, QUADRO_BASE, "C441 ReiDosGalos 320x180")
+	# f854 T7: o ReiDosGalos saiu dos legados deslocados (quadro_novo ligado): o contrato "Fundo cobre o quadro" segue, com a raiz na origem
+	await _confere_fundo_do_menu_f853(CENA_REI, QUADRO_NOVO, "C441 ReiDosGalos 480x270")
+	await _confere_fundo_do_menu_f853(CENA_REI, QUADRO_BASE, "C441 ReiDosGalos 320x180")
 
 
 func test_opcoes_fundo_cobre_o_quadro_com_a_raiz_na_origem_do_quadro_novo() -> void:
@@ -215,7 +216,9 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 		# f853 T3: Aviario e Selecao saíram desta lista (quadro novo; ver test_c2266)
 		# f854 T5: a Loja saiu desta lista (quadro novo; ver C440 e C2283)
 		# f854 T6: a LutaConcluida saiu desta lista (quadro novo; ver C441 e test_luta_concluida_f770)
-		[CENA_REI, "Voltar", Vector2(24, 124)],
+		# f854 T7: o ReiDosGalos saiu do deslocamento legado (quadro novo, raiz na origem do retangulo seguro): o Voltar fica na
+		# caixa da yaml aprovada (24,214) e o global e o local + a origem do retangulo seguro, nunca mais + (80,45)
+		[CENA_REI, "Voltar", Vector2(24, 214)],
 		# f852 T6 (C2228): Opcoes saiu desta lista (quadro novo; ver test_C2228)
 	]
 	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)
@@ -228,7 +231,9 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 			var filho: Control = cena.get_node(caso[1] as String) as Control
 			var rotulo: String = "C444 %s/%s %s" % [caso[0], caso[1], quadro]
 			assert_eq(filho.position, caso[2] as Vector2, "%s: posicao local intacta" % rotulo)
-			assert_eq(filho.get_global_rect().position, (caso[2] as Vector2) + _esperado(quadro), "%s: global = antiga + deslocamento" % rotulo)
+			assert_eq(filho.get_global_rect().position, (caso[2] as Vector2) + Quadro.retangulo_seguro().position, "%s: global = local + origem do retangulo seguro (sem o deslocamento legado)" % rotulo)
+			if quadro != QUADRO_BASE:
+				assert_ne(filho.get_global_rect().position, (caso[2] as Vector2) + _esperado(quadro), "%s: nao e mais o deslocamento legado (80,45)" % rotulo)
 			cena.queue_free()
 			await get_tree().process_frame
 

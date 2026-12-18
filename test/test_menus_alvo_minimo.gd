@@ -31,8 +31,8 @@ const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
 const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
 # f853 T3: SelecionarGalo e Aviario tambem no quadro novo (a lista de galos e o rodape seguem alvo 34 / separacao 8).
 const CENAS_F853: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
-# f854 T5/T6: a Loja (linhas 240x40, Voltar 72x44, campo e Ok 38 de altura) e a LutaConcluida (Inicio 144x48) tambem no quadro novo.
-const CENAS_F854: Array[String] = ["res://menus/Loja.tscn", "res://menus/LutaConcluida.tscn"]
+# f854 T5/T6/T7: a Loja (linhas 240x40, Voltar 72x44, campo e Ok 38 de altura), a LutaConcluida (Inicio 144x48) e o ReiDosGalos (Voltar 72x44, Lutar 96x44) tambem no quadro novo.
+const CENAS_F854: Array[String] = ["res://menus/Loja.tscn", "res://menus/LutaConcluida.tscn", "res://menus/ReiDosGalos.tscn"]
 const ALVO_TELA_FIXA: float = 34.0
 const SEPARACAO_TELA_FIXA: float = 8.0
 const QUADRO_X_MAX: float = 480.0
