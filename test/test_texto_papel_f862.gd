@@ -61,7 +61,7 @@ func test_C2243_loja_nos_de_texto_usam_a_fontvariation_do_papel() -> void:
 
 
 func test_C2244_aviario_nos_de_texto_usam_a_fontvariation_do_papel() -> void:
-	_confere("res://menus/Aviario.tscn", {"Quantidade": TEXTO, "Voltar": ROTULO, "Melhorar": ROTULO})
+	_confere("res://menus/Aviario.tscn", {"QuantidadeLabel": TEXTO, "Quantidade": TEXTO, "Voltar": ROTULO, "Melhorar": ROTULO})
 
 
 func test_C2245_rei_dos_galos_nos_de_texto_usam_a_fontvariation_do_papel() -> void:

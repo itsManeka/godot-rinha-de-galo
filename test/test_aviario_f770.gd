@@ -52,16 +52,16 @@ func test_C358_quantidade_acompanha_a_racao_e_sem_racao_o_cta_desliga() -> void:
 	var aviario: Control = await _aviario()
 	var quantidade: Label = aviario.get_node("Quantidade") as Label
 	var usar: Button = aviario.get_node("Melhorar") as Button
-	assert_eq(quantidade.text, "Quantidade: 2", "C358: Quantidade vem de Dados.get_qtd_racao()")
+	assert_eq(quantidade.text, "2", "C358: Quantidade vem de Dados.get_qtd_racao()")
 	assert_eq(usar.theme_type_variation, &"Cta", "C358: Usar racao e a acao principal (cta)")
 	assert_false(usar.disabled, "C358: com racao o botao fica habilitado")
 	aviario._on_GridGalos_selecionou(Dados.get_galos()[0])
 	aviario._on_Melhorar_button_down()
-	assert_eq(quantidade.text, "Quantidade: 1", "C358: Quantidade atualiza depois de usar racao")
+	assert_eq(quantidade.text, "1", "C358: Quantidade atualiza depois de usar racao")
 	assert_false(usar.disabled, "C358: com 1 racao o botao segue habilitado")
 	aviario._on_Melhorar_button_down()
 	assert_eq(Dados.get_qtd_racao(), 0, "C358: a ultima racao foi usada")
-	assert_eq(quantidade.text, "Quantidade: 0", "C358: Quantidade mostra 0 sem racao")
+	assert_eq(quantidade.text, "0", "C358: Quantidade mostra 0 sem racao")
 	assert_true(usar.disabled, "C358: sem racao o Usar racao fica desabilitado")
 	assert_eq(usar.theme_type_variation, &"Cta", "C358: desabilitado continua cta (estilo desligado)")
 
@@ -69,8 +69,33 @@ func test_C358_quantidade_acompanha_a_racao_e_sem_racao_o_cta_desliga() -> void:
 func test_C358_degenerado_entrar_sem_racao_nasce_desligado() -> void:
 	Dados.qtd_racao_especial = 0
 	var aviario: Control = await _aviario()
-	assert_eq((aviario.get_node("Quantidade") as Label).text, "Quantidade: 0", "C358: Quantidade 0 ao entrar")
+	assert_eq((aviario.get_node("Quantidade") as Label).text, "0", "C358: Quantidade 0 ao entrar")
 	assert_true((aviario.get_node("Melhorar") as Button).disabled, "C358: sem racao o botao nasce desabilitado")
+
+
+func test_f853_rotulo_quantidade_e_valor_verde_separados_como_na_spec() -> void:
+	var aviario: Control = await _aviario()
+	var rotulo: Label = aviario.get_node("QuantidadeLabel") as Label
+	var valor: Label = aviario.get_node("Quantidade") as Label
+	assert_eq(rotulo.text, "Quantidade:", "o rotulo e so o texto fixo")
+	assert_eq(valor.text, str(Dados.get_qtd_racao()), "o valor e so o numero da racao")
+	assert_true(valor.has_theme_color_override("font_color"), "o valor tem cor propria")
+	assert_eq(valor.get_theme_color("font_color"), Color(0.301961, 0.835294, 0.14902, 1), "valor em verde")
+	assert_eq(rotulo.position, Vector2(168, 230), "rotulo em 168,230 (aviario.yaml)")
+	assert_eq(valor.position, Vector2(246, 230), "valor em 246,230 (aviario.yaml)")
+
+
+func test_f853_borda_racao_de_dois_digitos_cabe_na_largura_do_valor() -> void:
+	Dados.qtd_racao_especial = 12
+	var aviario: Control = await _aviario()
+	var valor: Label = aviario.get_node("Quantidade") as Label
+	assert_eq(valor.text, "12", "racao com 2 digitos")
+	# Largura do texto pela fonte contra a do no no .tscn (offset 246..294 = 48 px): o `size` do Control ja cresce ate o
+	# minimo, entao compara-lo com `get_minimum_size()` nao mede nada
+	var fonte: Font = valor.get_theme_font("font")
+	var tamanho: int = valor.get_theme_font_size("font_size")
+	var largura_texto: float = fonte.get_string_size(valor.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
+	assert_lte(largura_texto, valor.offset_right - valor.offset_left, "o valor de 2 digitos cabe nos 48 px do no")
 
 
 func test_C359_usar_racao_nao_altera_dinheiro() -> void:

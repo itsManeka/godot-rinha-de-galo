@@ -8,8 +8,8 @@ const FONTE_NOME_ORIGINAL: int = 20
 const FONTE_NOME_PISO: int = 8
 const DESCRICAO_CURTA: String = "Forte no ataque."
 const DESCRICAO_LONGA: String = "Galo de briga muito antigo, criado para o combate corpo a corpo. "
-# 245 caracteres: pior caso real de `dados/galos/plymouth_rock.tres`
-const DESCRICAO_PIOR_CASO: String = "Plymouth Rock e um galo robusto e calmo, de plumagem barrada e, criado para postura e corte. Resistente ao frio, tolera o descanso curto, mas ataca quando provocado e nunca recua. Seu peso o torna lento, porem muito dificil de empurrar do ringue"
+# 245 caracteres: fixture sintetica (o pior caso real hoje e `e_galo`/`hell_galo`)
+const DESCRICAO_245: String = "Plymouth Rock e um galo robusto e calmo, de plumagem barrada e, criado para postura e corte. Resistente ao frio, tolera o descanso curto, mas ataca quando provocado e nunca recua. Seu peso o torna lento, porem muito dificil de empurrar do ringue"
 
 
 func _galo(raca: String, texto: String) -> Galo:
@@ -39,8 +39,8 @@ func test_c2259_altura_da_rolagem_e_multiplo_da_linha_em_descricao_curta_longa_e
 	var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
 	var linha: float = _linha(painel)
 	assert_gt(linha, 0.0, "a altura de linha vem da fonte")
-	var textos: Array[String] = [DESCRICAO_CURTA, DESCRICAO_LONGA.repeat(6), DESCRICAO_PIOR_CASO]
-	assert_eq(DESCRICAO_PIOR_CASO.length(), 245, "o pior caso tem 245 caracteres")
+	var textos: Array[String] = [DESCRICAO_CURTA, DESCRICAO_LONGA.repeat(6), DESCRICAO_245]
+	assert_eq(DESCRICAO_245.length(), 245, "o pior caso tem 245 caracteres")
 	for texto: String in textos:
 		painel.preenche(_galo("Shamo", texto))
 		await wait_process_frames(2)

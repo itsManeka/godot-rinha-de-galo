@@ -75,7 +75,7 @@ func test_C315_melhorar_gasta_uma_racao_e_aumenta_os_atributos() -> void:
 	aviario._on_Melhorar_button_down()
 	assert_eq(Dados.get_qtd_racao(), 1, "C315: Melhorar custa exatamente 1 racao")
 	assert_gt(galo.get_forca(), forca_antes, "C315: Melhorar aumenta a forca")
-	assert_eq((aviario.get_node("Quantidade") as Label).text, "Quantidade: 1", "C315: label acompanha a racao")
+	assert_eq((aviario.get_node("Quantidade") as Label).text, "1", "C315: label acompanha a racao")
 
 
 func test_layout_voltar_nao_cobre_a_lista_nem_o_painel() -> void:
