@@ -164,6 +164,23 @@ func test_C441_luta_concluida_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> voi
 	await _confere_fundo_do_menu_f853(CENA_RESULTADO, QUADRO_BASE, "C441 LutaConcluida 320x180")
 
 
+func _quadro_novo_ligado_na_cena(caminho: String) -> Variant:
+	var estado: SceneState = (load(caminho) as PackedScene).get_state()
+	for i: int in estado.get_node_count():
+		if str(estado.get_node_path(i)) != "./Fundo":
+			continue
+		for p: int in estado.get_node_property_count(i):
+			if estado.get_node_property_name(i, p) == &"quadro_novo":
+				return estado.get_node_property_value(i, p)
+	return null
+
+
+# C2292 (f854 T9): Loja, Rei e LutaConcluida nao sao legado: a cena liga `quadro_novo` no Fundo (le o .tscn, sem instanciar).
+func test_C2292_loja_rei_e_luta_concluida_nao_sao_legado_deslocado() -> void:
+	for caminho: String in [CENA_LOJA, CENA_REI, CENA_RESULTADO]:
+		assert_eq(_quadro_novo_ligado_na_cena(caminho), true, "C2292: %s liga FundoLegado.quadro_novo (sem deslocamento 80,45)" % caminho)
+
+
 func test_C441_rei_dos_galos_fundo_cobre_o_quadro_com_a_raiz_deslocada() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	Global.proximo_campeao()

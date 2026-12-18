@@ -26,7 +26,7 @@ const AREA_Y_MAX: float = 168.0
 const EPS: float = 0.001
 # f852 D4 (docs/design/resolucao-logica/index.md:126, ADR 0011 itens 6-8): o MenuIniciar esta no quadro 480x270 inteiro (area
 # 0-480 x 0-270, sem a area segura legada) com alvo fixo de 34 px (48 dp no pior caso) e 8 px entre vizinhos. Nunca
-# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); SelecionarGalo e Aviario entram na f853 T3 (`CENAS_F853`); a Loja (T5) e a LutaConcluida (T6) entram na f854 (`CENAS_F854`); as demais ficam na regra antiga ate a f854 T7.
+# `ControlesToqueConfig.ALVO` (24) para ele: passaria com botao de 30 px. Opcoes (T6) segue a mesma regra (`_quadro_novo`); SelecionarGalo e Aviario entram na f853 T3 (`CENAS_F853`); a Loja (T5), a LutaConcluida (T6) e o ReiDosGalos (T7) entram na f854 (`CENAS_F854`); as demais ficam na regra antiga.
 const MENU_NOVO: String = "res://menus/MenuIniciar.tscn"
 const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
 # f853 T3: SelecionarGalo e Aviario tambem no quadro novo (a lista de galos e o rodape seguem alvo 34 / separacao 8).
@@ -117,7 +117,7 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 	return Rect2(global.position - raiz.global_position, global.size)
 
 
-## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar, Opcoes, Selecao, Aviario, Loja e LutaConcluida. Unica fonte para alvo e separacao.
+## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar, Opcoes, Selecao, Aviario, Loja, ReiDosGalos e LutaConcluida. Unica fonte para alvo e separacao.
 func _quadro_novo(caminho: String) -> bool:
 	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho) or CENAS_F854.has(caminho)
 
@@ -244,3 +244,11 @@ func test_C328_irmaos_interativos_separados_e_dentro_da_area_segura() -> void:
 					"C328: %s e %s separados %s >= separacao %s" % [raiz.get_path_to(a), raiz.get_path_to(b), dist, separacao]
 				)
 	assert_gt(total, 0, "C328: a varredura encontrou controles interativos")
+
+
+# C2292 (f854 T9): Loja, ReiDosGalos e LutaConcluida estao em CENAS_F854 e pela regra do quadro novo (alvo 34, separacao 8).
+func test_C2292_loja_rei_e_luta_concluida_estao_no_quadro_novo_da_regra_de_alvo() -> void:
+	for caminho: String in ["res://menus/Loja.tscn", "res://menus/ReiDosGalos.tscn", "res://menus/LutaConcluida.tscn"]:
+		assert_true(CENAS_F854.has(caminho), "C2292: %s em CENAS_F854" % caminho)
+		assert_true(_quadro_novo(caminho), "C2292: %s usa a regra do quadro novo" % caminho)
+		assert_eq(_alvo_minimo(caminho), ALVO_TELA_FIXA, "C2292: %s alvo minimo = 34" % caminho)
