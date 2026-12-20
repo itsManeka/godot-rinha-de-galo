@@ -18,6 +18,7 @@ da UI em todas as telas**, nao o aparelho. Hoje o quadro e 320x180 (ADR 0006 dec
 | [02-porte-galo-x-torcedor.md](02-porte-galo-x-torcedor.md) | Altura e largura do galo contra o torcedor, por raca, e o que cada politica (reduzir galo, refazer plateia, ambos) produziria |
 | [03-orcamento-ui.md](03-orcamento-ui.md) | Orcamento de espaco da UI nas 11 telas, por opcao, politica e plataforma: cabe, sobra, falta, texto, alvo |
 | [04-mundo-ui-separados.md](04-mundo-ui-separados.md) | Viabilidade de P1, P2 e de mundo e UI em resolucoes separadas; o que o Godot 4 documenta; o que so medir responde |
+| [05-triagem-refino-visual.md](05-triagem-refino-visual.md) | Triagem da lista herdada do refino visual: uma decisao por item (feito, sem trabalho ou slug dono) e as decisoes do dono |
 
 ## 1. Opcoes, politicas e plataformas
 
