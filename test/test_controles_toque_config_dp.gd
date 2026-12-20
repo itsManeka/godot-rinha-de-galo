@@ -6,26 +6,26 @@ extends GutTest
 
 const ZERO: Dictionary = {"esq": 0, "topo": 0, "dir": 0, "base": 0}
 
-# altura css 360: alvo 36, stick 60, ataque 48, slot 36, separacao 6, margem lateral 36, base 18, deslocamento do slot 18.
-# altura css 430: alvo 31, stick 51, ataque 41, slot 31, separacao 6, margem lateral 31, base 16, deslocamento do slot 16.
+# altura css 360: alvo 36, stick 60, ataque 48, slot 36, separacao 6, margem lateral 36, base 18, deslocamento do slot 12 (16 dp).
+# altura css 430: alvo 31, stick 51, ataque 41, slot 31, separacao 6, margem lateral 31, base 16, deslocamento do slot 11 (16 dp = 10,05).
 # Janela 16:9 = area visivel 480x270 (retangulo seguro 0..480); janela mais larga = 585x270 (retangulo seguro 52..532: folga
 # de 52 a esquerda e 53 a direita, a origem do seguro arredonda para baixo).
 const TABELA: Array = [
 	{
 		"h": 360, "w": 640, "alvo": 36.0, "sep": 6.0,
-		"stick": Rect2(36, 180, 60, 60), "ataque": Rect2(396, 192, 48, 48), "slot": Rect2(378, 150, 36, 36),
+		"stick": Rect2(36, 180, 60, 60), "ataque": Rect2(396, 192, 48, 48), "slot": Rect2(384, 150, 36, 36),
 	},
 	{
 		"h": 360, "w": 780, "alvo": 36.0, "sep": 6.0,
-		"stick": Rect2(88, 180, 60, 60), "ataque": Rect2(448, 192, 48, 48), "slot": Rect2(430, 150, 36, 36),
+		"stick": Rect2(88, 180, 60, 60), "ataque": Rect2(448, 192, 48, 48), "slot": Rect2(436, 150, 36, 36),
 	},
 	{
 		"h": 430, "w": 764, "alvo": 31.0, "sep": 6.0,
-		"stick": Rect2(31, 191, 51, 51), "ataque": Rect2(408, 201, 41, 41), "slot": Rect2(392, 164, 31, 31),
+		"stick": Rect2(31, 191, 51, 51), "ataque": Rect2(408, 201, 41, 41), "slot": Rect2(397, 164, 31, 31),
 	},
 	{
 		"h": 430, "w": 932, "alvo": 31.0, "sep": 6.0,
-		"stick": Rect2(83, 191, 51, 51), "ataque": Rect2(460, 201, 41, 41), "slot": Rect2(444, 164, 31, 31),
+		"stick": Rect2(83, 191, 51, 51), "ataque": Rect2(460, 201, 41, 41), "slot": Rect2(449, 164, 31, 31),
 	},
 ]
 const DPRS: Array[float] = [2.0, 2.625, 3.0, 3.75]
@@ -60,7 +60,7 @@ func test_C2313_metrica_de_referencia_reproduz_24_px_de_hoje() -> void:
 	var l: Dictionary = ControlesToqueConfig.layout_dp(ZERO, false, com_janela)
 	assert_eq(l["stick"], Rect2(24, 206, 40, 40), "C2313: stick na janela 960x540 (margem 24, base 258-12-40)")
 	assert_eq(l["ataque"], Rect2(424, 214, 32, 32), "C2313: ataque na janela 960x540")
-	assert_eq(l["slot"], Rect2(412, 186, 24, 24), "C2313: slot na janela 960x540")
+	assert_eq(l["slot"], Rect2(416, 186, 24, 24), "C2313: slot na janela 960x540 (ataque em 424 menos 8)")
 
 
 func test_C2314_tabela_altura_dpr_janela_alvo_stick_e_separacao_em_dp() -> void:
@@ -114,18 +114,18 @@ func test_C2316_base_24_dp_somada_a_faixa_do_home() -> void:
 	assert_eq(stick3.end.y, 250.0 - 18.0, "C2316: inset de base 20 encurta a linha: 250 - 18")
 
 
-func test_C2317_separacao_8_dp_slot_acima_do_ataque_e_deslocado_24_dp_para_dentro() -> void:
+func test_C2317_separacao_8_dp_slot_acima_do_ataque_e_deslocado_16_dp_para_dentro() -> void:
 	var m: Dictionary = _metrica(360.0, 640.0, 3.0)
 	var destro: Dictionary = ControlesToqueConfig.layout_dp(ZERO, false, m)
 	var da: Rect2 = destro["ataque"]
 	var ds: Rect2 = destro["slot"]
 	assert_eq(da.position.y - ds.end.y, 6.0, "C2317: slot 8 dp (6 px) acima do ataque")
-	assert_eq(da.position.x - ds.position.x, 18.0, "C2317: destro: slot 24 dp (18 px) para a esquerda do ataque")
+	assert_eq(da.position.x - ds.position.x, 12.0, "C2317: destro: slot 16 dp (12 px) para a esquerda do ataque")
 	var canhoto: Dictionary = ControlesToqueConfig.layout_dp(ZERO, true, m)
 	var ca: Rect2 = canhoto["ataque"]
 	var cl: Rect2 = canhoto["slot"]
 	assert_eq(ca.position.y - cl.end.y, 6.0, "C2317: canhoto: slot 6 px acima do ataque")
-	assert_eq(cl.end.x - ca.end.x, 18.0, "C2317: canhoto: slot 18 px para a direita do fim do ataque")
+	assert_eq(cl.end.x - ca.end.x, 12.0, "C2317: canhoto: slot 12 px para a direita do fim do ataque")
 
 
 # Regra (c): soma so o que sobra do inset depois da folga entre a area visivel e o retangulo seguro (decisao PA1 do dono).
@@ -171,17 +171,17 @@ func test_C2319_canhoto_preserva_a_margem_de_cada_lado_com_insets_assimetricos()
 	var a: Dictionary = {"esq": 44, "topo": 0, "dir": 20, "base": 0}
 	var da: Dictionary = ControlesToqueConfig.layout_dp(a, false, estreita)
 	var ca: Dictionary = ControlesToqueConfig.layout_dp(a, true, estreita)
-	assert_eq((da["slot"] as Rect2).position.x, 358.0, "C2319: destro 16:9: slot = 376 - 18")
+	assert_eq((da["slot"] as Rect2).position.x, 364.0, "C2319: destro 16:9: slot = 376 - 12")
 	assert_eq((ca["ataque"] as Rect2).position.x, 80.0, "C2319: canhoto 16:9: ataque na margem esquerda (44 + 36)")
 	assert_eq((ca["stick"] as Rect2).position.x, 364.0, "C2319: canhoto 16:9: stick na margem direita (460 - 36 - 60)")
-	assert_eq((ca["slot"] as Rect2).position.x, 110.0, "C2319: canhoto 16:9: slot = 80 + 48 + 18 - 36")
+	assert_eq((ca["slot"] as Rect2).position.x, 104.0, "C2319: canhoto 16:9: slot = 80 + 48 + 12 - 36")
 	var b: Dictionary = {"esq": 100, "topo": 0, "dir": 70, "base": 0}
 	var db: Dictionary = ControlesToqueConfig.layout_dp(b, false, larga)
 	var cb: Dictionary = ControlesToqueConfig.layout_dp(b, true, larga)
-	assert_eq((db["slot"] as Rect2).position.x, 413.0, "C2319: destro larga: slot = 431 - 18")
+	assert_eq((db["slot"] as Rect2).position.x, 419.0, "C2319: destro larga: slot = 431 - 12")
 	assert_eq((cb["ataque"] as Rect2).position.x, 136.0, "C2319: canhoto larga: ataque = 100 + 36")
 	assert_eq((cb["stick"] as Rect2).position.x, 419.0, "C2319: canhoto larga: stick = 515 - 36 - 60")
-	assert_eq((cb["slot"] as Rect2).position.x, 166.0, "C2319: canhoto larga: slot = 136 + 48 + 18 - 36")
+	assert_eq((cb["slot"] as Rect2).position.x, 160.0, "C2319: canhoto larga: slot = 136 + 48 + 12 - 36")
 	assert_eq((cb["slot"] as Rect2).position.y, (db["slot"] as Rect2).position.y, "C2319: y do slot nao muda no canhoto")
 
 
@@ -241,7 +241,7 @@ func test_C2323_legadas_seguem_existindo_com_os_mesmos_valores() -> void:
 	assert_eq(ControlesToqueConfig.FATOR_PADRAO, 2.0, "C2323: FATOR_PADRAO")
 	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_LATERAL_DP), 24.0, "C2323: margem lateral 48 dp = 24 px (era MARGEM_BORDA_LATERAL)")
 	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_BASE_DP), 12.0, "C2323: margem de base 24 dp = 12 px (era MARGEM_BORDA_BASE)")
-	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.DESLOCAMENTO_SLOT_DP), 12.0, "C2323: deslocamento do slot 24 dp = 12 px (era DESLOCAMENTO_SLOT_X)")
+	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.DESLOCAMENTO_SLOT_DP), 8.0, "C2323: deslocamento do slot 16 dp = 8 px")
 	assert_eq(ControlesToqueConfig.separacao_px(), 4.0, "C2323: slot a 8 dp = 4 px do ataque (era DISTANCIA_SLOT_ATAQUE = 6)")
 	assert_eq(ControlesToqueConfig.stick_px(), 40.0, "C2323: stick 80 dp = 40 px (era JOYSTICK_SIZE = 24)")
 	assert_eq(ControlesToqueConfig.tip_px(), 20.0, "C2323: ponta 40 dp = 20 px (era TIP_SIZE = 12)")

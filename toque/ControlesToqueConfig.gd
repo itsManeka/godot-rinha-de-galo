@@ -126,7 +126,7 @@ const MARGEM_BASE_DP: float = 24.0
 ## Separacao entre alvos: 8 dp (ADR 0007 d4); o slot fica essa distancia acima do ataque.
 const SEPARACAO_DP: float = 8.0
 ## Deslocamento do slot para dentro do ataque (destro: para a esquerda).
-const DESLOCAMENTO_SLOT_DP: float = 24.0
+const DESLOCAMENTO_SLOT_DP: float = 16.0
 ## Metrica de REFERENCIA `{dpr, fator}`: janela 960x540 do GUT e dos smokes (1 px logico = 2 px). Valor padrao dos testes.
 const METRICA_REFERENCIA: Dictionary = {"dpr": 1.0, "fator": 2.0}
 
