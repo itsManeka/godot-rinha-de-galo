@@ -288,7 +288,7 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 		botao_pausa.size = regiao.size
 		_centrar_glifo_pausa()
 
-# Monta o botao de pausa (forma plana semitransparente, como stick e ataque) e o overlay Retomar/Inicio. A camada fica
+# Monta o botao de pausa (pastilha do kit, opaca como o Tempo) e o overlay Retomar/Inicio. A camada fica
 # em PROCESS_MODE_ALWAYS: a luta pausa, o overlay segue vivo. O botao so aparece quando os controles de toque aparecem.
 func _montar_pausa() -> void:
 	var camada: CanvasLayer = CanvasLayer.new()
@@ -324,7 +324,7 @@ func _montar_pausa() -> void:
 	botao_pausa = Panel.new()
 	botao_pausa.name = "BotaoPausa"
 	botao_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
-	botao_pausa.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.OPACIDADE_PADRAO)
+	# Opaca (decisao do dono): a 0,45 do stick e do ataque o roxo se mistura ao fundo e parece botao desligado
 	# Pastilha do kit (mesmas margens e expand do Tempo: margem 17/17/17/19, expand 3 cobre a folga do PNG); a regiao de toque e o
 	# rect do no, o expand e so desenho.
 	fundo_pausa = StyleBoxTexture.new()

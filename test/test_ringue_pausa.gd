@@ -368,12 +368,12 @@ func test_C2338_botao_escondido_com_o_dedo_em_cima_volta_a_textura_normal() -> v
 	_dedo(ringue, ringue.regiao_pausa().get_center(), false)
 
 
-func test_C2339_pausa_so_aparece_com_os_controles_e_a_opacidade_e_a_padrao() -> void:
+func test_C2339_pausa_so_aparece_com_os_controles_e_e_opaca() -> void:
 	var ringue: Ringue = _ringue_metrica({"dpr": 1.0, "fator": 1.0})
 	assert_false(ringue.botao_pausa.visible, "C2339 sem controles, sem botao")
 	ringue.controles.visible = true
 	assert_true(ringue.botao_pausa.visible, "C2339 com os controles o botao aparece")
-	assert_almost_eq(ringue.botao_pausa.modulate.a, ControlesToqueAparencia.OPACIDADE_PADRAO, 0.001, "C2339 opacidade = OPACIDADE_PADRAO")
+	assert_almost_eq(ringue.botao_pausa.modulate.a, 1.0, 0.001, "C2339 a pausa e opaca")
 	ringue.controles.visible = false
 	assert_false(ringue.botao_pausa.visible, "C2339 controles escondidos escondem o botao")
 

@@ -50,7 +50,7 @@ func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
 	assert_eq(ringue.regiao_pausa(), Rect2(420, 10, 46, 46), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
 	var botao: Panel = ringue.botao_pausa
 	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
-	assert_almost_eq(botao.modulate.a, 0.45, 0.001, "C375 opacidade da pausa segue 0,45 (ADR 0010)")
+	assert_almost_eq(botao.modulate.a, 1.0, 0.001, "C375 a pausa e opaca, como o Tempo")
 	assert_true(botao.get_theme_stylebox("panel") is StyleBoxTexture, "C375 a pausa usa a pastilha do kit (f856 T6, StyleBoxTexture)")
 
 
