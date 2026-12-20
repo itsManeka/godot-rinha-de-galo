@@ -38,6 +38,9 @@ func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
 	var quadro: Vector2 = Vector2(SafeAreaFonte.tamanho_logico())
 	var montagem: MundoSubViewport.Montagem = MundoSubViewport.criar(variante, janela, quadro, Quadro.area_visivel())
 	var indice: int = get_index()
+	# Posse da cena: o remove_child zera `current_scene`; capturar ANTES. Sem repassar a posse a raiz da montagem, a troca de cena
+	# nao libera a luta (ela fica viva no SubViewport). So vale com a montagem filha direta do root.
+	var era_cena_atual: bool = get_tree().current_scene == self
 	_reparentando = true
 	pai.remove_child(self)
 	montagem.mundo.add_child(self)
@@ -47,6 +50,8 @@ func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
 		montagem.raiz.add_child(camada)
 	pai.add_child(montagem.raiz)
 	pai.move_child(montagem.raiz, indice)
+	if era_cena_atual and pai == get_tree().root:
+		get_tree().current_scene = montagem.raiz
 	_reparentando = false
 	mundo = montagem
 	tree_exited.connect(_liberar_mundo)
@@ -482,7 +487,7 @@ func _on_TimerAposta_timeout() -> void:
 		aposta.adiciona_aposta_adv(valor)
 
 func _on_TimerTerminou_timeout() -> void:
-	get_tree().change_scene_to_file(prepara_destino())
+	trocar_cena.call(prepara_destino())
 
 # Decide o destino do fim da luta e aplica os efeitos (dados da luta, avanco do campeao) sem trocar de cena (testavel).
 # Rei dos Galos: vencer o campeao != 4 avanca o campeao aqui, antes de abrir ReiDosGalos.
