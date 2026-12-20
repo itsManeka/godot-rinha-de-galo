@@ -59,7 +59,13 @@ const INSETS_RETRATO: Array = [
 	{"nome": "assimetrico", "insets": {"esq": 44, "topo": 0, "dir": 20, "base": 0}},
 ]
 
+# Janela nomeada fora da matriz (abaixo do piso de 340 css): celular em paisagem com a barra de endereco do Chrome, sem insets
+# laterais. Fica numa lista propria: o piso da matriz (C2349) vale para os casos com inset lateral.
+const JANELAS_BARRA_CHROME: Array = [{"w": 696, "h": 278, "dprs": [3.0]}]
+const INSETS_ZERO: Array = [{"nome": "zero", "insets": {"esq": 0, "topo": 0, "dir": 0, "base": 0}}]
+
 var _casos: Array[Dictionary] = []
+var _barra_chrome: Array[Dictionary] = []
 var _retrato: Array[Dictionary] = []
 var _plateia: Array[Dictionary] = []
 
@@ -75,6 +81,7 @@ func _contagem_esperada(janelas: Array, lista_insets: Array) -> int:
 func before_all() -> void:
 	_casos = _montar(JANELAS_PAISAGEM, INSETS)
 	_retrato = _montar(JANELAS_RETRATO, INSETS_RETRATO)
+	_barra_chrome = _montar(JANELAS_BARRA_CHROME, INSETS_ZERO)
 	_plateia = _medir_plateia()
 
 
@@ -304,3 +311,46 @@ func test_C2349_a_matriz_nao_inclui_altura_css_abaixo_de_340_limite_aceito_no_ad
 	for janela: Dictionary in JANELAS_PAISAGEM:
 		alturas[int(janela["h"])] = true
 	assert_true(alturas.has(360) and alturas.has(430), "C2349 a matriz cobre as alturas css 360 e 430")
+
+
+# C2365: janela 696x278 css (dpr 3, sem inset, destro e canhoto), abaixo do piso de 340 css, entra como caso nomeado fora da
+# matriz (o piso C2349 dos insets laterais nao muda): anel, plateia, separacao, HUD e retangulo seguro valem.
+func test_C2365_janela_696x278_css_dpr3_sem_inset_encaixa_destro_e_canhoto() -> void:
+	assert_eq(_barra_chrome.size(), 2, "C2365 o caso nomeado gerou destro e canhoto")
+	var pares: Array = [["stick", "ataque"], ["stick", "slot"], ["ataque", "slot"]]
+	for caso: Dictionary in _barra_chrome:
+		assert_eq(int(caso["altura_css"]), 278, "C2365 fixture: janela de 278 css de altura: %s" % caso["rotulo"])
+		var layout: Dictionary = caso["layout"]
+		var area: Rect2 = _area_esperada(caso)
+		var margem: float = _px(MARGEM_LATERAL_DP, caso)
+		var margem_base: float = _px(MARGEM_BASE_DP, caso)
+		var limite_inferior: float = minf(area.end.y, (caso["seguro"] as Rect2).end.y - ControlesToqueConfig.MARGEM_HOME_Y)
+		for chave: String in CHAVES:
+			var rect: Rect2 = layout[chave]
+			var mundo: Rect2 = _mundo(rect, caso)
+			var folga: float = _folga_anel(mundo)
+			assert_gte(folga, 0.0, "C2365 %s invade o anel em %.1f px: %s" % [chave, -folga, caso["rotulo"]])
+			assert_true(area.encloses(rect), "C2365 %s %s fora do retangulo seguro %s: %s" % [chave, rect, area, caso["rotulo"]])
+			for torcedor: Dictionary in _plateia:
+				assert_false(mundo.has_point(torcedor["pe"] as Vector2), "C2365 %s cobre o pe de %s: %s" % [chave, torcedor["nome"], caso["rotulo"]])
+				assert_false(mundo.has_point(torcedor["centro"] as Vector2), "C2365 %s cobre o centro de %s: %s" % [chave, torcedor["nome"], caso["rotulo"]])
+		for chave: String in ["stick", "ataque"]:
+			var rect: Rect2 = layout[chave]
+			var lateral: float = minf(rect.position.x - area.position.x, area.end.x - rect.end.x)
+			assert_gte(lateral, margem, "C2365 %s a %.1f px da lateral, minimo %.0f px: %s" % [chave, lateral, margem, caso["rotulo"]])
+			var base: float = limite_inferior - rect.end.y
+			assert_gte(base, margem_base, "C2365 %s a %.1f px da base, minimo %.0f px: %s" % [chave, base, margem_base, caso["rotulo"]])
+		var minimo: float = _px(SEPARACAO_DP, caso)
+		for par: Array in pares:
+			var distancia: float = _distancia(layout[par[0]] as Rect2, layout[par[1]] as Rect2)
+			assert_gte(distancia, minimo, "C2365 %s x %s a %.1f px, minimo %.0f px: %s" % [par[0], par[1], distancia, minimo, caso["rotulo"]])
+		var hud: Dictionary = caso["hud"]
+		var caixas: Dictionary = {
+			"pausa": hud["pausa"] as Rect2,
+			"tempo": hud["tempo"] as Rect2,
+			"apostas": Rect2(hud["apostas"] as Vector2, APOSTAS_TAMANHO),
+		}
+		for chave: String in CHAVES:
+			for nome: String in caixas:
+				var invasao: Vector2 = (layout[chave] as Rect2).intersection(caixas[nome] as Rect2).size
+				assert_false((layout[chave] as Rect2).intersects(caixas[nome] as Rect2), "C2365 %s invade o HUD %s em %s px: %s" % [chave, nome, invasao, caso["rotulo"]])

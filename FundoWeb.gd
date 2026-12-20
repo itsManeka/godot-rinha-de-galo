@@ -1,11 +1,11 @@
 class_name FundoWeb
 extends RefCounted
 
-## Cor do `body` da pagina na web (f855 T5): fora da faixa extra a luta mostra o cenario (`#8a6a48`) e os menus `#3c2214`. O
+## Cor do `body` da pagina na web: fora da area do jogo a luta mostra a cor dominante do gramado (`#6e6038`) e os menus `#3c2214`. O
 ## `<style>` fixo do `head_include` so casa com um dos dois, entao a luta troca a cor ao entrar e restaura ao sair.
 ## Fora da web nao ha pagina: `aplicar` nao faz nada.
 
-const COR_LUTA: String = "#8a6a48"
+const COR_LUTA: String = "#6e6038"
 const COR_MENUS: String = "#3c2214"
 
 

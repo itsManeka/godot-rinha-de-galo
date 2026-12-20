@@ -14,6 +14,7 @@ class_name Ringue
 @onready var controles: ControlesToque = $CamadaToque/ControlesToque
 @onready var camera_legado: Camera2D = $Camera
 @onready var fundo_arena: ColorRect = $Fundo
+@onready var gramado: GramadoRingue = $Gramado
 @onready var faixa_extra: Sprite2D = $FaixaExtra
 
 var tempo: int = 0  # valor real vem do Balanceamento no _ready
@@ -72,7 +73,8 @@ func _devolver_raiz() -> void:
 	MundoSubViewport.restaurar_raiz(arvore.root, _usa_raiz)
 	_usa_raiz = false
 
-# Camera e Fundo no quadro: a origem do mundo e a do retangulo seguro; a camera mostra a area visivel e o Fundo a cobre.
+# Camera, Fundo e Gramado no quadro: a origem do mundo e a do retangulo seguro; a camera mostra a area visivel e o Fundo e o
+# Gramado (ladrilhos do chao) a cobrem.
 func _ajustar_camera_e_fundo() -> void:
 	var visivel: Rect2 = Quadro.area_visivel()
 	var origem_do_quadro: Vector2 = Quadro.retangulo_seguro().position
@@ -80,6 +82,7 @@ func _ajustar_camera_e_fundo() -> void:
 	camera_legado.position = visivel.position - origem_do_quadro
 	fundo_arena.position = visivel.position - origem_do_quadro
 	fundo_arena.size = visivel.size
+	gramado.definir_area(Rect2(visivel.position - origem_do_quadro, visivel.size))
 
 # A janela mudou de tamanho (rotacao, redimensionar): a area visivel muda, o retangulo seguro acompanha e tudo e refeito.
 func _ao_mudar_janela() -> void:

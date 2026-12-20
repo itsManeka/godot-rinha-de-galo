@@ -129,11 +129,11 @@ func test_ko_esconde_placa_de_apostas_e_tempo_so_no_fim_por_ko() -> void:
 	vitoria.timer_terminou.stop()
 
 
-func test_fundo_da_luta_terra_8a6a48_e_ladrilhos_no_passo_da_arena() -> void:
+func test_fundo_da_luta_cor_do_gramado_6e6038_e_ladrilhos_no_passo_da_arena() -> void:
 	var ringue: Ringue = _ringue()
 	var fundo: ColorRect = ringue.get_node("Fundo") as ColorRect
 	var chao: Node2D = ringue.get_node("Chao") as Node2D
-	assert_eq(fundo.color, Color("#8a6a48"), "A1 fundo na cor da terra da arena (#8a6a48)")
+	assert_eq(fundo.color, Color("#6e6038"), "A1 fundo na cor do gramado da arena (#6e6038)")
 	var quadro: Vector2i = SafeAreaFonte.tamanho_logico()
 	# f855 T5: a cena e desenhada no quadro 480x270 e a camera nao tem desvio: o fundo cobre o quadro a partir de (0,0)
 	assert_eq(fundo.get_rect(), Rect2(Vector2.ZERO, Vector2(quadro)), "A1 o fundo cobre o quadro logico inteiro (480x270 sem desvio de camera)")
