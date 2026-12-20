@@ -44,6 +44,7 @@ const CANHOTO_PADRAO: bool = false
 
 
 ## Alvo em px logicos para o fator de escala `fator` (`48 dp / k`). Fator invalido (<= 0) rende 0.
+## So referencia da conta do ADR 0008: o runtime nao a chama (usa `dp_para_px_logicos`, que arredona com teto).
 static func alvo_para_fator(fator: float) -> float:
 	if fator <= 0.0:
 		return 0.0

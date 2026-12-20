@@ -138,6 +138,8 @@ const PAUSA_TEXTURA_APERTADO: Texture2D = preload("res://assets/ui/botao_hud-ape
 const PAUSA_TEXTURA_GLIFO: Texture2D = preload("res://assets/ui/icone-pausa.png")
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
 const PAUSA_AVISO: String = "Sair perde a entrada."
+# Folga transparente (px) de cada lado de `botao-normal.png`, medida no PNG (conteudo opaco de (3,3) a (43,47) em 46x50)
+const PAUSA_FOLGA_TEXTURA: float = 3.0
 
 # Clipes do kit no fim da luta (f685 T9): quem saiu do ringue perde, o outro comemora; empate = os dois parados
 const CLIPE_DERROTA: String = "lose"
@@ -321,6 +323,8 @@ func _montar_pausa() -> void:
 	aviso_entrada.text = PAUSA_AVISO
 	aviso_entrada.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso_entrada.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# So a rinha cobra entrada (SelecionarGalo); o tipo da luta nao muda durante ela, entao decide na montagem
+	aviso_entrada.visible = Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA
 	overlay_pausa.add_child(aviso_entrada)
 	_layout_pausa()
 
@@ -401,6 +405,17 @@ func _botao_overlay(texto: String, posicao: Vector2) -> Button:
 	botao.position = posicao
 	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.alvo_px(_metrica))
 	overlay_pausa.add_child(botao)
+	# A textura do botao tem 3 px de folga transparente por lado: o expand desenha a pastilha no tamanho do alvo tocavel. Copia por
+	# botao: o StyleBox do tema e compartilhado com todos os outros botoes do jogo.
+	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var estilo: StyleBox = botao.get_theme_stylebox(estado, "Button")
+		if estilo is StyleBoxTexture:
+			var copia: StyleBoxTexture = estilo.duplicate() as StyleBoxTexture
+			copia.expand_margin_left = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_top = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_right = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_bottom = PAUSA_FOLGA_TEXTURA
+			botao.add_theme_stylebox_override(estado, copia)
 	return botao
 
 func _sincronizar_botao_pausa() -> void:

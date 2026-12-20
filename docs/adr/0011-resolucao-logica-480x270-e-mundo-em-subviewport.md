@@ -212,7 +212,8 @@ logicos do ADR 0007.
 - **Stick e ataque:** stick de 80 dp (40 px logicos na metrica de referencia) e ataque de 64 dp (32 px), aprovados pelo
   dono em aparelho real.
 - **Slot reservado:** 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele (destro: para a esquerda; canhoto:
-  espelhado). A separacao entre stick, ataque e slot e 8 dp.
+  espelhado). A separacao entre stick, ataque e slot e 8 dp. O slot nao e desenhado ate a esquiva existir: o rect segue
+  no layout (nenhuma outra UI ocupa o lugar), mas nada aparece na tela.
 - **Margens:** lateral de 48 dp e de base de 24 dp, acima da faixa de 12 px do indicador de Home. A margem lateral conta a
   partir da area segura, que ja desconta a folga entre a area visivel e o retangulo seguro: so o inset que passa dessa
   folga empurra o controle para dentro.
@@ -225,7 +226,7 @@ logicos do ADR 0007.
 - **Celular com barra do Chrome:** 696x278 css, dpr 3, area visivel de 674 a 676 x 270 px logicos, sem recorte: os
   controles encaixam, coberto por teste proprio.
 - **Stick flutuante:** a base nasce centrada no dedo. So no canhoto com recorte direito grande ela pode cobrir um pedaco do
-  anel, enquanto o dedo esta ali.
+  anel, enquanto o dedo esta ali (medido com o toque pressionado, nao pela conta geometrica da zona).
 - **Chao da luta:** o ladrilho do chao (`GramadoRingue`) repete pela area visivel inteira, na rinha e no Rei dos Galos. O
   fundo da luta e o `body` da pagina em `#6e6038` (os menus usam `#3c2214`). Este trecho supera "a arte da faixa extra e de
   outra feature" do adendo da variante A.

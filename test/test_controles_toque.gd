@@ -520,6 +520,17 @@ func test_C2324_depois_do_ready_stick_ataque_e_slot_tem_o_tamanho_do_layout_dp()
 	assert_eq(_cena.rects(), ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, metrica), "posicoes = layout_dp")
 
 
+func test_slot_do_e3_fica_invisivel_com_os_controles_visiveis_e_o_rect_segue_reservado() -> void:
+	var metrica: Dictionary = {"dpr": 3.0, "fator": 2.0}
+	_monta_com_metrica(metrica)
+	await _espera()
+	assert_true(_cena.visible, "fixture: os controles estao visiveis (flag de debug)")
+	assert_false(_cena.slot_e3.visible, "slot do E3 escondido ate o golpe existir")
+	var esperado: Rect2 = ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, metrica)["slot"]
+	assert_gt(esperado.size.x, 0.0, "fixture: o rect do slot no layout nao e zero")
+	assert_eq(_cena.rects()["slot"], esperado, "o rect do slot segue reservado no layout")
+
+
 func test_C2325_novo_fator_e_novo_dpr_refazem_stick_forma_do_ataque_e_slot() -> void:
 	_monta_com_metrica({"dpr": 2.0, "fator": 2.0})
 	await _espera()

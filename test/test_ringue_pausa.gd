@@ -260,6 +260,54 @@ func test_T8_corr1_pausado_o_overlay_avisa_que_sair_perde_a_entrada() -> void:
 	assert_false(aviso.is_visible_in_tree(), "retomado, o aviso some")
 
 
+func test_retomar_e_inicio_desenham_a_pastilha_no_tamanho_do_alvo_sem_vazar_para_o_tema() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	var tema_ref: Button = Button.new()
+	add_child_autofree(tema_ref)
+	# normal e pressed sao textura no tema; os outros estados so contam quando o tema tambem os desenha com textura
+	var estados: Array[String] = ["normal", "pressed"]
+	for extra: String in ["hover", "disabled", "focus"]:
+		if tema_ref.get_theme_stylebox(extra, "Button") is StyleBoxTexture:
+			estados.append(extra)
+	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
+		for estado: String in estados:
+			var estilo: StyleBoxTexture = botao.get_theme_stylebox(estado, "Button") as StyleBoxTexture
+			assert_not_null(estilo, "%s %s: stylebox de textura" % [botao.text, estado])
+			assert_eq(estilo.expand_margin_left, 3.0, "%s %s: expand esquerdo 3" % [botao.text, estado])
+			assert_eq(estilo.expand_margin_top, 3.0, "%s %s: expand topo 3" % [botao.text, estado])
+			assert_eq(estilo.expand_margin_right, 3.0, "%s %s: expand direito 3" % [botao.text, estado])
+			assert_eq(estilo.expand_margin_bottom, 3.0, "%s %s: expand base 3" % [botao.text, estado])
+	var outro: Button = Button.new()
+	add_child_autofree(outro)
+	for estado: String in ["normal", "pressed"]:
+		var global: StyleBoxTexture = outro.get_theme_stylebox(estado, "Button") as StyleBoxTexture
+		assert_not_null(global, "tema global %s: stylebox de textura" % estado)
+		assert_eq(global.expand_margin_left, 0.0, "tema global %s: expand 0 (nao vazou)" % estado)
+		assert_eq(global.expand_margin_bottom, 0.0, "tema global %s: expand base 0 (nao vazou)" % estado)
+
+
+func test_aviso_de_entrada_aparece_na_pausa_da_rinha() -> void:
+	var rinha: Ringue = _ringue(_insets(0, 0, 0, 0))
+	_tocar_pausa(rinha)
+	assert_true(rinha.overlay_pausa.visible, "rinha: a pausa abriu")
+	assert_true(rinha.aviso_entrada.is_visible_in_tree(), "rinha: o aviso aparece na pausa aberta")
+	rinha.retomar()
+
+
+func test_aviso_de_entrada_nao_aparece_na_pausa_do_rei_dos_galos() -> void:
+	GameState.safe_insets = _insets(0, 0, 0, 0)
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
+	Global.set_galo_inimigo(GaloManager.catalogo[0])
+	var rei: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
+	rei.trocar_cena = func(destino: String) -> void: _cenas_pedidas.append(destino)
+	add_child_autofree(rei)
+	assert_true(rei.is_rei_dos_galos, "fixture: a cena abriu como Rei dos Galos")
+	rei.pausar()
+	assert_true(rei.overlay_pausa.visible, "rei: a pausa abriu")
+	assert_false(rei.aviso_entrada.is_visible_in_tree(), "rei: o aviso nao aparece (so a rinha cobra entrada)")
+	rei.retomar()
+
+
 func test_botao_de_pausa_acompanha_a_visibilidade_dos_controles() -> void:
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
 	assert_false(ringue.controles.visible, "fixture: sem toque e sem flag os controles estao escondidos")

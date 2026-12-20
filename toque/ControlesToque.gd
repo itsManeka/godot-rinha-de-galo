@@ -110,6 +110,8 @@ func _ready() -> void:
 	slot_e3.add_theme_stylebox_override(
 		"panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(ControlesToqueAparencia.Peca.SLOT))
 	)
+	# Slot do E3 escondido ate o golpe existir (decisao do dono, 2026-12-20): o rect segue reservado no layout e em `rects()`
+	slot_e3.visible = false
 	_aplicar_opacidade()
 	_mostrar_ataque(false)
 	_configurar_stick()

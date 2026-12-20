@@ -177,6 +177,22 @@ func test_C2326_o_dpr_e_lido_uma_vez_por_size_changed_em_qualquer_ordem_dos_dois
 		_confere_layout(ringue, _layout_esperado(ringue, GameState.safe_insets, estado["metrica"]), rotulo)
 
 
+func test_ordem_inversa_safe_area_chega_antes_da_janela_e_o_layout_final_usa_a_metrica_nova() -> void:
+	var estado: Dictionary = {"metrica": {"dpr": 2.0, "fator": 2.0}, "leituras": 0}
+	var insets: Dictionary = _insets(24, 0, 24, 12)
+	var ringue: Ringue = _ringue(insets, null, _fonte_contada(estado))
+	var antes: Dictionary = ringue.controles.rects()
+	# A janela muda: a metrica do ambiente e outra; a safe area chega ANTES de `_ao_mudar_janela` (o caminho que reaplica a guardada)
+	estado["metrica"] = {"dpr": 3.75, "fator": 1.5}
+	estado["leituras"] = 0
+	GameState.safe_area_mudou.emit(insets)
+	ringue._ao_mudar_janela()
+	assert_eq(estado["leituras"], 1, "ordem inversa: 1 leitura do ambiente (a janela nao relê)")
+	var esperado: Dictionary = _layout_esperado(ringue, insets, estado["metrica"])
+	assert_ne(esperado["stick"], antes["stick"], "ordem inversa: fixture, a metrica nova muda o stick")
+	_confere_layout(ringue, esperado, "ordem inversa: safe area antes da janela")
+
+
 func test_C2327_stick_ataque_e_slot_nao_se_sobrepoem_ao_anel_nem_ao_hud_destro_canhoto_e_insets_assimetricos() -> void:
 	var estado: Dictionary = {"metrica": ControlesToqueConfig.METRICA_REFERENCIA, "leituras": 0}
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0), null, _fonte_contada(estado))

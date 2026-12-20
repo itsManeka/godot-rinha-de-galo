@@ -45,9 +45,11 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
    - **slot** de 24x24 px logicos acima e a esquerda do ataque, a 6 px logicos de distancia; ou
    - **gesto**.
 
-   Nota (2026-12-20): no quadro 480x270 o slot e de 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele; o
-   numero de 24x24 px e 6 px deste trecho vale so para 320x180. Ver o adendo de 2026-12-20 do ADR 0011.
    A area do slot fica reservada no layout nos dois casos, para que nenhuma outra UI ocupe esse espaco.
+
+   Nota (2026-12-20): no quadro 480x270 o slot e de 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele; o
+   numero de 24x24 px e 6 px deste trecho vale so para 320x180. Enquanto a esquiva nao existe, o slot fica reservado e
+   invisivel: um circulo sem funcao na tela vira ruido. Ver o adendo de 2026-12-20 do ADR 0011.
 5. **Canhoto: opcao salva, liga/desliga.** Quando ligada, espelha o layout: stick a direita, ataque e esquiva a esquerda.
    **A pausa nao espelha**: ela continua no topo, no mesmo lugar, porque na esquerda cairia sobre o HUD de apostas.
 6. **Pausa: no topo, a esquerda do contador `Tempo`**, com area tocavel de **24x24 px logicos (48 dp)** a pelo menos
