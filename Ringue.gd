@@ -119,21 +119,20 @@ var rng: RandomNumberGenerator = null
 # HUD de luta nos cantos da AREA VISIVEL (f855 T7b, decisao do dono no G1 e no portao do HUD, 2026-12-16; excecao registrada no
 # adendo do ADR 0011): Apostas no canto sup. esq., pausa no canto sup. dir. e Tempo a esquerda dela. Pausa e Tempo 46x46, a
 # `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area do HUD (medidos da borda da area visivel, `SafeAreaFonte.insets_hud_para`).
-# Arte e margem de toque da pausa seguem na f856.
+# A arte da pausa (f856 T6) e desenho: a regiao de toque e o rect do no (T5).
 const HUD_LADO: float = 46.0
 const HUD_MARGEM: float = 4.0
 const HUD_VAO: float = 4.0
 
-# Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
+# Pausa por toque (f684 T8, ADR 0010): botao por codigo com a pastilha do kit e o glifo `icone-pausa.png` (f856 T6), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
 const CENA_INICIO: String = "res://menus/MenuIniciar.tscn"
 const PAUSA_CAMADA: int = 20
 const PAUSA_BOTAO_LARGURA: float = 96.0
 const PAUSA_BOTAO_Y: float = 64.0
-const PAUSA_GLIFO_X: Array[float] = [18.0, 25.0]
-const PAUSA_GLIFO_Y: float = 17.0
-const PAUSA_COR_BOTAO: Color = Color(0.85, 0.85, 0.85)
-const PAUSA_COR_GLIFO: Color = Color(0.1, 0.1, 0.1)
+const PAUSA_TEXTURA_NORMAL: Texture2D = preload("res://assets/ui/botao_hud-normal.png")
+const PAUSA_TEXTURA_APERTADO: Texture2D = preload("res://assets/ui/botao_hud-apertado.png")
+const PAUSA_TEXTURA_GLIFO: Texture2D = preload("res://assets/ui/icone-pausa.png")
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
 const PAUSA_AVISO: String = "Sair perde a entrada."
 
@@ -146,6 +145,8 @@ var _insets: Dictionary = SafeArea.zerados()
 
 # Pausa: nos montados por codigo no _ready. `trocar_cena` e injetavel (teste); vazio, vale `_trocar_cena`.
 var botao_pausa: Panel = null
+var fundo_pausa: StyleBoxTexture = null
+var glifo_pausa: TextureRect = null
 var overlay_pausa: Control = null
 var botao_retomar: Button = null
 var botao_inicio: Button = null
@@ -324,17 +325,30 @@ func _montar_pausa() -> void:
 	botao_pausa.name = "BotaoPausa"
 	botao_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
 	botao_pausa.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.OPACIDADE_PADRAO)
-	var fundo: StyleBoxFlat = StyleBoxFlat.new()
-	fundo.bg_color = PAUSA_COR_BOTAO
-	botao_pausa.add_theme_stylebox_override("panel", fundo)
-	for deslocamento: float in PAUSA_GLIFO_X:
-		var barra: ColorRect = ColorRect.new()
-		barra.color = PAUSA_COR_GLIFO
-		barra.position = Vector2(deslocamento, PAUSA_GLIFO_Y)
-		barra.size = Vector2(3.0, 12.0)
-		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		botao_pausa.add_child(barra)
+	# Pastilha do kit (mesmas margens e expand do Tempo: margem 17/17/17/19, expand 3 cobre a folga do PNG); a regiao de toque e o
+	# rect do no, o expand e so desenho.
+	fundo_pausa = StyleBoxTexture.new()
+	fundo_pausa.texture = PAUSA_TEXTURA_NORMAL
+	fundo_pausa.texture_margin_left = 17.0
+	fundo_pausa.texture_margin_top = 17.0
+	fundo_pausa.texture_margin_right = 17.0
+	fundo_pausa.texture_margin_bottom = 19.0
+	fundo_pausa.expand_margin_left = 3.0
+	fundo_pausa.expand_margin_top = 3.0
+	fundo_pausa.expand_margin_right = 3.0
+	fundo_pausa.expand_margin_bottom = 3.0
+	botao_pausa.add_theme_stylebox_override("panel", fundo_pausa)
+	glifo_pausa = TextureRect.new()
+	glifo_pausa.name = "Glifo"
+	glifo_pausa.texture = PAUSA_TEXTURA_GLIFO
+	glifo_pausa.stretch_mode = TextureRect.STRETCH_KEEP
+	glifo_pausa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	glifo_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glifo_pausa.size = PAUSA_TEXTURA_GLIFO.get_size()
+	botao_pausa.add_child(glifo_pausa)
 	botao_pausa.gui_input.connect(_ao_tocar_pausa)
+	# Escondido com o dedo em cima: a soltura nao chega, a pastilha volta ao normal
+	botao_pausa.visibility_changed.connect(_soltar_visual_pausa)
 	camada.add_child(botao_pausa)
 	controles.visibility_changed.connect(_sincronizar_botao_pausa)
 	_sincronizar_botao_pausa()
@@ -367,14 +381,15 @@ func _layout_pausa() -> void:
 		seguro.position.x - origem.x, botao_retomar.position.y - aviso_entrada.size.y - separacao
 	)
 
-# As duas barras do glifo tem posicao fixa para 46x46: ficam centradas na regiao quando ela cresce (a arte e da T6).
+# O glifo fica no tamanho nativo do PNG, centrado em px inteiro na regiao (que cresce com a metrica).
 func _centrar_glifo_pausa() -> void:
-	var desloc: Vector2 = (botao_pausa.size - Vector2(HUD_LADO, HUD_LADO)) / 2.0
-	var i: int = 0
-	for filho: Node in botao_pausa.get_children():
-		if filho is ColorRect and i < PAUSA_GLIFO_X.size():
-			(filho as ColorRect).position = Vector2(PAUSA_GLIFO_X[i], PAUSA_GLIFO_Y) + desloc
-			i += 1
+	if glifo_pausa == null:
+		return
+	glifo_pausa.position = ((botao_pausa.size - glifo_pausa.size) / 2.0).floor()
+
+func _soltar_visual_pausa() -> void:
+	if fundo_pausa != null:
+		fundo_pausa.texture = PAUSA_TEXTURA_NORMAL
 
 func _botao_overlay(texto: String, posicao: Vector2) -> Button:
 	var botao: Button = Button.new()
@@ -390,8 +405,14 @@ func _sincronizar_botao_pausa() -> void:
 
 # So o toque (ScreenTouch pressionado) alterna a pausa: o mouse emulado do toque chegaria como segundo evento.
 func _ao_tocar_pausa(evento: InputEvent) -> void:
-	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
+	if not evento is InputEventScreenTouch:
+		return
+	if (evento as InputEventScreenTouch).pressed:
+		fundo_pausa.texture = PAUSA_TEXTURA_APERTADO
 		alternar_pausa()
+	else:
+		# Soltura (ou toque cancelado): chega mesmo com a arvore pausada e o overlay aberto
+		_soltar_visual_pausa()
 
 func alternar_pausa() -> void:
 	if get_tree().paused:

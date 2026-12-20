@@ -234,12 +234,13 @@ func test_C2335_pausa_nao_espelha_no_canhoto_com_a_regiao_crescida() -> void:
 
 func test_C2332_glifo_da_pausa_fica_centrado_na_regiao_crescida() -> void:
 	var ringue: Ringue = _ringue_metrica({"dpr": 1.5, "fator": 1.0})
-	var barras: Array[ColorRect] = []
-	for filho: Node in ringue.botao_pausa.get_children():
-		barras.append(filho as ColorRect)
-	assert_eq(barras.size(), 2, "C2332 o glifo tem 2 barras")
-	var caixa: Rect2 = barras[0].get_rect().merge(barras[1].get_rect())
-	assert_eq(caixa.get_center(), ringue.botao_pausa.size / 2.0, "C2332 as barras ficam centradas na regiao de 72x72")
+	var glifo: TextureRect = ringue.botao_pausa.get_child(0) as TextureRect
+	assert_eq(ringue.botao_pausa.get_child_count(), 1, "C2332 o glifo e um unico TextureRect")
+	assert_eq(glifo.size, glifo.texture.get_size(), "C2332 o glifo fica no tamanho nativo do PNG")
+	var meio: Vector2 = glifo.position + glifo.size / 2.0
+	assert_lte((meio - ringue.botao_pausa.size / 2.0).abs().x, 0.5, "C2332 o glifo fica centrado em x na regiao de 72x72")
+	assert_lte((meio - ringue.botao_pausa.size / 2.0).abs().y, 0.5, "C2332 o glifo fica centrado em y na regiao de 72x72")
+	assert_eq(glifo.position, glifo.position.floor(), "C2332 o glifo cai em px inteiro")
 
 
 func test_T8_corr1_pausado_o_overlay_avisa_que_sair_perde_a_entrada() -> void:
@@ -265,6 +266,116 @@ func test_botao_de_pausa_acompanha_a_visibilidade_dos_controles() -> void:
 	assert_false(ringue.botao_pausa.visible, "sem controles, sem botao de pausa")
 	ringue.controles.visible = true
 	assert_true(ringue.botao_pausa.visible, "com os controles, o botao de pausa aparece")
+
+
+# f856 T6: o toque entra pela viewport (a camada do botao sobe acima da GUI do GUT, que come o evento), em coordenadas da
+# janela (transformacao final do viewport inclui o stretch).
+const PNG_NORMAL := "res://assets/ui/botao_hud-normal.png"
+const PNG_APERTADO := "res://assets/ui/botao_hud-apertado.png"
+const PNG_GLIFO := "res://assets/ui/icone-pausa.png"
+
+
+func _ringue_com_toque(metrica: Dictionary = {"dpr": 1.0, "fator": 1.0}) -> Ringue:
+	var ringue: Ringue = _ringue_metrica(metrica)
+	ringue.camada_pausa.layer = 128
+	ringue.controles.visible = true
+	return ringue
+
+
+func _dedo(ringue: Ringue, ponto: Vector2, apertado: bool, cancelado: bool = false) -> void:
+	var ev: InputEventScreenTouch = InputEventScreenTouch.new()
+	ev.index = 0
+	ev.position = ringue.get_viewport().get_final_transform() * ponto
+	ev.pressed = apertado
+	ev.canceled = cancelado
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _png_do_botao(ringue: Ringue) -> String:
+	var caixa: StyleBoxTexture = ringue.botao_pausa.get_theme_stylebox("panel") as StyleBoxTexture
+	return caixa.texture.resource_path
+
+
+func test_C2337_toque_nos_4_cantos_da_regiao_aciona_a_pausa_e_o_no_e_a_regiao_seguem() -> void:
+	var ringue: Ringue = _ringue_com_toque()
+	var regiao: Rect2 = ringue.regiao_pausa()
+	assert_eq(String(ringue.botao_pausa.name), "BotaoPausa", "C2337 o no segue chamado BotaoPausa")
+	assert_eq(Rect2(ringue.botao_pausa.position, ringue.botao_pausa.size), regiao, "C2337 o no ocupa a regiao de toque da T5")
+	var cantos: Array[Vector2] = [
+		regiao.position + Vector2(1, 1),
+		Vector2(regiao.end.x - 1, regiao.position.y + 1),
+		Vector2(regiao.position.x + 1, regiao.end.y - 1),
+		regiao.end - Vector2(1, 1),
+	]
+	for canto: Vector2 in cantos:
+		_dedo(ringue, canto, true)
+		assert_true(get_tree().paused, "C2337 toque em %s pausa" % canto)
+		_dedo(ringue, canto, false)
+		ringue.retomar()
+		assert_false(get_tree().paused, "C2337 fixture: retomado")
+
+
+func test_C2338_botao_pausa_usa_a_pastilha_do_kit_e_o_glifo_e_nao_tem_mais_barras() -> void:
+	var ringue: Ringue = _ringue_com_toque()
+	var caixa: StyleBoxTexture = ringue.botao_pausa.get_theme_stylebox("panel") as StyleBoxTexture
+	assert_not_null(caixa, "C2338 o painel usa StyleBoxTexture")
+	assert_eq(caixa.texture.resource_path, PNG_NORMAL, "C2338 pastilha normal do kit")
+	assert_eq(
+		[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
+		[17.0, 17.0, 17.0, 19.0],
+		"C2338 margens do kit 17/17/17/19"
+	)
+	assert_eq(
+		[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
+		[3.0, 3.0, 3.0, 3.0],
+		"C2338 expand 3 como o Tempo"
+	)
+	assert_eq(ringue.botao_pausa.get_child_count(), 1, "C2338 as 2 ColorRect sumiram: so o glifo")
+	var glifo: TextureRect = ringue.botao_pausa.get_child(0) as TextureRect
+	assert_not_null(glifo, "C2338 o filho e um TextureRect")
+	assert_eq(glifo.texture.resource_path, PNG_GLIFO, "C2338 glifo = icone-pausa.png")
+	assert_eq(glifo.mouse_filter, Control.MOUSE_FILTER_IGNORE, "C2338 o glifo nao come toque")
+
+
+func test_C2338_dedo_no_botao_troca_a_textura_e_soltar_volta_mesmo_pausado() -> void:
+	var ringue: Ringue = _ringue_com_toque()
+	var centro: Vector2 = ringue.regiao_pausa().get_center()
+	_dedo(ringue, centro, true)
+	assert_true(get_tree().paused, "C2338 fixture: o toque pausou")
+	assert_true(ringue.overlay_pausa.visible, "C2338 fixture: overlay aberto")
+	assert_eq(_png_do_botao(ringue), PNG_APERTADO, "C2338 com o dedo no botao a textura e a apertada")
+	_dedo(ringue, centro, false)
+	assert_eq(_png_do_botao(ringue), PNG_NORMAL, "C2338 soltar (arvore pausada) volta a textura normal")
+
+
+func test_C2338_toque_cancelado_volta_a_textura_normal() -> void:
+	var ringue: Ringue = _ringue_com_toque()
+	var centro: Vector2 = ringue.regiao_pausa().get_center()
+	_dedo(ringue, centro, true)
+	assert_eq(_png_do_botao(ringue), PNG_APERTADO, "C2338 fixture: apertado")
+	_dedo(ringue, centro, false, true)
+	assert_eq(_png_do_botao(ringue), PNG_NORMAL, "C2338 toque cancelado volta a textura normal")
+
+
+func test_C2338_botao_escondido_com_o_dedo_em_cima_volta_a_textura_normal() -> void:
+	var ringue: Ringue = _ringue_com_toque()
+	_dedo(ringue, ringue.regiao_pausa().get_center(), true)
+	assert_eq(_png_do_botao(ringue), PNG_APERTADO, "C2338 fixture: apertado")
+	ringue.controles.visible = false
+	assert_false(ringue.botao_pausa.visible, "C2338 fixture: botao escondido")
+	assert_eq(_png_do_botao(ringue), PNG_NORMAL, "C2338 escondido com o dedo em cima, volta a textura normal")
+	_dedo(ringue, ringue.regiao_pausa().get_center(), false)
+
+
+func test_C2339_pausa_so_aparece_com_os_controles_e_a_opacidade_e_a_padrao() -> void:
+	var ringue: Ringue = _ringue_metrica({"dpr": 1.0, "fator": 1.0})
+	assert_false(ringue.botao_pausa.visible, "C2339 sem controles, sem botao")
+	ringue.controles.visible = true
+	assert_true(ringue.botao_pausa.visible, "C2339 com os controles o botao aparece")
+	assert_almost_eq(ringue.botao_pausa.modulate.a, ControlesToqueAparencia.OPACIDADE_PADRAO, 0.001, "C2339 opacidade = OPACIDADE_PADRAO")
+	ringue.controles.visible = false
+	assert_false(ringue.botao_pausa.visible, "C2339 controles escondidos escondem o botao")
 
 
 func test_ringue_liberado_pausado_nao_deixa_a_arvore_pausada() -> void:

@@ -51,7 +51,7 @@ func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
 	var botao: Panel = ringue.botao_pausa
 	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
 	assert_almost_eq(botao.modulate.a, 0.45, 0.001, "C375 opacidade da pausa segue 0,45 (ADR 0010)")
-	assert_true(botao.get_theme_stylebox("panel") is StyleBoxFlat, "C375 forma plana da pausa (ADR 0010), sem arte do kit")
+	assert_true(botao.get_theme_stylebox("panel") is StyleBoxTexture, "C375 a pausa usa a pastilha do kit (f856 T6, StyleBoxTexture)")
 
 
 func test_C376_flag_fps_so_em_debug_e_gamestate_fps_zero_sem_ela() -> void:
