@@ -216,7 +216,8 @@ logicos do ADR 0007.
 - **Margens:** lateral de 48 dp e de base de 24 dp, acima da faixa de 12 px do indicador de Home. A margem lateral conta a
   partir da area segura, que ja desconta a folga entre a area visivel e o retangulo seguro: so o inset que passa dessa
   folga empurra o controle para dentro.
-- **DPR:** o dpr real so e lido na web de debug. No nativo ele vale 1,0; ler o dpr real na exportacao Android e pendencia.
+- **DPR:** o layout le o dpr real na web, em debug e em release (`SafeAreaFonte.dpr_atual`); so a ponte de estado e
+  restrita ao debug. No nativo ele vale 1,0; ler o dpr real na exportacao Android e pendencia.
 - **Pausa:** o botao de pausa e uma pastilha opaca do kit com o glifo de pausa. Stick e ataque seguem como forma plana a
   0,45. A regiao de toque da pausa e o maior entre 46 px logicos e o alvo de 48 dp.
 - **Limite aceito:** altura menor que 340 px css com recorte lateral grande pode encostar o slot no anel. A matriz de
