@@ -158,6 +158,90 @@ func test_retomar_pelo_botao_do_overlay_e_botoes_com_alvo_minimo() -> void:
 	assert_false(ringue.overlay_pausa.visible, "Retomar esconde o overlay")
 
 
+# f856 T5: metricas {dpr, fator} escolhidas para o teto exato, calculado a mao (ceil(48 * dpr / fator), sep = ceil(8 * dpr / fator)):
+# altura CSS 360 = dpr 3 / fator 4 -> alvo 36, sep 6; altura CSS 430 = dpr 1 / fator 430/270 -> alvo 31 (30,14), sep 6 (5,02);
+# altura CSS 270 = dpr 1 / fator 1 -> alvo 48, sep 8; dpr 1,5 / fator 1 -> alvo 72, sep 12.
+func _ringue_metrica(metrica: Dictionary, insets: Dictionary = {}) -> Ringue:
+	GameState.safe_insets = insets if not insets.is_empty() else _insets(0, 0, 0, 0)
+	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.set_galo_inimigo(GaloManager.catalogo[0])
+	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
+	ringue.trocar_cena = func(destino: String) -> void: _cenas_pedidas.append(destino)
+	ringue.fonte_metrica = func() -> Dictionary: return metrica
+	add_child_autofree(ringue)
+	return ringue
+
+
+func _casos_alvo() -> Array[Dictionary]:
+	return [
+		{"metrica": {"dpr": 3.0, "fator": 4.0}, "alvo": 36.0, "sep": 6.0, "rotulo": "CSS 360"},
+		{"metrica": {"dpr": 1.0, "fator": 430.0 / 270.0}, "alvo": 31.0, "sep": 6.0, "rotulo": "CSS 430"},
+	]
+
+
+func test_C2331_retomar_e_inicio_tem_o_alvo_em_dp_e_o_vao_e_a_separacao_em_dp() -> void:
+	for caso: Dictionary in _casos_alvo():
+		var ringue: Ringue = _ringue_metrica(caso["metrica"])
+		var rotulo: String = caso["rotulo"]
+		var retomar: Rect2 = Rect2(ringue.botao_retomar.position, ringue.botao_retomar.size)
+		var inicio: Rect2 = Rect2(ringue.botao_inicio.position, ringue.botao_inicio.size)
+		assert_eq(retomar.size.y, caso["alvo"], "C2331 %s: altura do Retomar = alvo 48 dp convertido" % rotulo)
+		assert_eq(inicio.size.y, caso["alvo"], "C2331 %s: altura do Inicio = alvo 48 dp convertido" % rotulo)
+		assert_eq(inicio.position.y - retomar.end.y, caso["sep"], "C2331 %s: vao entre Retomar e Inicio = separacao 8 dp convertido" % rotulo)
+		var aviso: Rect2 = Rect2(ringue.aviso_entrada.position, ringue.aviso_entrada.size)
+		assert_eq(retomar.position.y - aviso.end.y, caso["sep"], "C2331 %s: vao acima do Retomar = separacao 8 dp convertido" % rotulo)
+
+
+func test_C2331_retomar_e_inicio_seguem_a_metrica_depois_de_uma_mudanca_crescendo_e_voltando() -> void:
+	var metricas: Array[Dictionary] = _casos_alvo()
+	var ringue: Ringue = _ringue_metrica(metricas[0]["metrica"])
+	assert_eq(ringue.botao_retomar.size.y, 36.0, "C2331 abre com a metrica injetada (alvo 36)")
+	var grande: Dictionary = {"dpr": 1.5, "fator": 1.0}
+	ringue.fonte_metrica = func() -> Dictionary: return grande
+	GameState.safe_area_mudou.emit(_insets(0, 0, 0, 0))
+	assert_eq(ringue.botao_retomar.size.y, 72.0, "C2331 metrica maior: Retomar cresce para 72")
+	assert_eq(ringue.botao_inicio.size.y, 72.0, "C2331 metrica maior: Inicio cresce para 72")
+	assert_eq(ringue.botao_inicio.position.y - ringue.botao_retomar.get_rect().end.y, 12.0, "C2331 metrica maior: vao 12")
+	var volta: Dictionary = metricas[1]["metrica"]
+	ringue.fonte_metrica = func() -> Dictionary: return volta
+	GameState.safe_area_mudou.emit(_insets(0, 0, 0, 0))
+	assert_eq(ringue.botao_retomar.size.y, 31.0, "C2331 voltando: Retomar encolhe para 31")
+	assert_eq(ringue.botao_inicio.size.y, 31.0, "C2331 voltando: Inicio encolhe para 31")
+	assert_eq(ringue.botao_inicio.position.y - ringue.botao_retomar.get_rect().end.y, 6.0, "C2331 voltando: vao 6")
+
+
+func test_C2335_retomar_e_inicio_ficam_no_retangulo_seguro_com_insets_assimetricos() -> void:
+	var casos: Array[Dictionary] = _casos_alvo()
+	casos.append({"metrica": {"dpr": 1.0, "fator": 1.0}, "rotulo": "alvo 48 (regiao cresce)"})
+	casos.append({"metrica": {"dpr": 1.5, "fator": 1.0}, "rotulo": "alvo 72 (regiao cresce)"})
+	for caso: Dictionary in casos:
+		var ringue: Ringue = _ringue_metrica(caso["metrica"], _insets(30, 6, 10, 12))
+		var seguro: Rect2 = Quadro.retangulo_seguro()
+		var origem: Vector2 = Quadro.area_visivel().position
+		var seguro_no_overlay: Rect2 = Rect2(seguro.position - origem, seguro.size)
+		for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
+			assert_true(seguro_no_overlay.encloses(Rect2(botao.position, botao.size)), "C2335 %s: %s dentro do retangulo seguro" % [caso["rotulo"], botao.text])
+
+
+func test_C2335_pausa_nao_espelha_no_canhoto_com_a_regiao_crescida() -> void:
+	var ringue: Ringue = _ringue_metrica({"dpr": 1.5, "fator": 1.0}, _insets(24, 0, 24, 12))
+	var destra: Rect2 = ringue.regiao_pausa()
+	assert_eq(destra.size, Vector2(72, 72), "C2335 fixture: regiao crescida 72x72")
+	ringue.controles.aplicar_opcoes(ControlesToqueConfig.MODO_PADRAO, true)
+	assert_eq(ringue.regiao_pausa(), destra, "C2335 canhoto nao move a regiao da pausa")
+	assert_eq(Rect2(ringue.botao_pausa.position, ringue.botao_pausa.size), destra, "C2335 o botao ocupa a regiao")
+
+
+func test_C2332_glifo_da_pausa_fica_centrado_na_regiao_crescida() -> void:
+	var ringue: Ringue = _ringue_metrica({"dpr": 1.5, "fator": 1.0})
+	var barras: Array[ColorRect] = []
+	for filho: Node in ringue.botao_pausa.get_children():
+		barras.append(filho as ColorRect)
+	assert_eq(barras.size(), 2, "C2332 o glifo tem 2 barras")
+	var caixa: Rect2 = barras[0].get_rect().merge(barras[1].get_rect())
+	assert_eq(caixa.get_center(), ringue.botao_pausa.size / 2.0, "C2332 as barras ficam centradas na regiao de 72x72")
+
+
 func test_T8_corr1_pausado_o_overlay_avisa_que_sair_perde_a_entrada() -> void:
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
 	var aviso: Label = ringue.aviso_entrada

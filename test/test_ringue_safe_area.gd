@@ -146,6 +146,59 @@ func test_C506_pausa_no_canto_sup_dir_e_tempo_a_esquerda_com_vao_de_4_px() -> vo
 	assert_eq(ringue.regiao_pausa(), Ringue.layout_hud(Quadro.area_visivel(), _insets(0, 0, 0, 0))["pausa"], "C506 regiao_pausa() e a pausa do layout")
 
 
+# f856 T5: regiao de toque da pausa = max(46, alvo 48 dp convertido). Metricas {dpr, fator}: alvo = ceil(48 * dpr / fator).
+# CSS 360 (dpr 3, fator 4) -> 36; CSS 430 (dpr 1, fator 430/270) -> 31; CSS 270 (dpr 1, fator 1) -> 48, sep 8; dpr 1,5 / fator 1 -> 72, sep 12.
+func test_C2332_regiao_da_pausa_nunca_menor_que_46_e_cresce_para_o_alvo() -> void:
+	var visivel: Rect2 = _areas()["quadro"]
+	for metrica: Dictionary in [{"dpr": 3.0, "fator": 4.0}, {"dpr": 1.0, "fator": 430.0 / 270.0}, {"dpr": 1.0, "fator": 2.0}]:
+		var pausa: Rect2 = Ringue.layout_hud(visivel, _insets(0, 0, 0, 0), metrica)["pausa"]
+		assert_eq(pausa.size, Vector2(46, 46), "C2332 alvo < 46 px (%s): a regiao fica em 46, nunca menor" % str(metrica))
+	var casos: Array[Dictionary] = [
+		{"metrica": {"dpr": 1.0, "fator": 1.0}, "lado": 48.0},
+		{"metrica": {"dpr": 1.5, "fator": 1.0}, "lado": 72.0},
+	]
+	for caso: Dictionary in casos:
+		var pausa: Rect2 = Ringue.layout_hud(visivel, _insets(0, 0, 0, 0), caso["metrica"])["pausa"]
+		assert_eq(pausa.size, Vector2(caso["lado"], caso["lado"]), "C2332 alvo > 46 px (%s): a regiao cresce para o alvo" % str(caso["metrica"]))
+		assert_eq(pausa.end.x, visivel.end.x - 4.0, "C2332 a regiao maior segue a 4 px da borda direita")
+
+
+func test_C2333_vao_do_hud_e_4_px_sem_crescer_e_a_separacao_quando_cresce() -> void:
+	var visivel: Rect2 = _areas()["quadro"]
+	for metrica: Dictionary in [{"dpr": 3.0, "fator": 4.0}, {"dpr": 1.0, "fator": 430.0 / 270.0}]:
+		var hud: Dictionary = Ringue.layout_hud(visivel, _insets(0, 0, 0, 0), metrica)
+		assert_eq((hud["pausa"] as Rect2).position.x - (hud["tempo"] as Rect2).end.x, 4.0, "C2333 regiao nao cresce (%s): vao HUD_VAO = 4 px" % str(metrica))
+	var hud_a: Dictionary = Ringue.layout_hud(visivel, _insets(0, 0, 0, 0), {"dpr": 1.0, "fator": 1.0})
+	assert_eq((hud_a["pausa"] as Rect2).position.x - (hud_a["tempo"] as Rect2).end.x, 8.0, "C2333 regiao cresce (alvo 48): vao = separacao 8")
+	var hud_b: Dictionary = Ringue.layout_hud(visivel, _insets(0, 0, 0, 0), {"dpr": 1.5, "fator": 1.0})
+	assert_eq((hud_b["pausa"] as Rect2).position.x - (hud_b["tempo"] as Rect2).end.x, 12.0, "C2333 regiao cresce (alvo 72): vao = separacao 12")
+
+
+func test_C2334_placa_do_tempo_fica_46_e_nenhum_retangulo_do_hud_cobre_outro_nas_bordas() -> void:
+	var metricas: Array[Dictionary] = [
+		{"dpr": 3.0, "fator": 4.0}, {"dpr": 1.0, "fator": 430.0 / 270.0}, {"dpr": 1.0, "fator": 1.0}, {"dpr": 1.5, "fator": 1.0}
+	]
+	for rotulo: String in _areas():
+		var visivel: Rect2 = _areas()[rotulo]
+		for metrica: Dictionary in metricas:
+			var hud: Dictionary = Ringue.layout_hud(visivel, _insets(10, 6, 7, 30), metrica)
+			var tempo: Rect2 = hud["tempo"]
+			var pausa: Rect2 = hud["pausa"]
+			var apostas: Rect2 = Rect2(hud["apostas"], Vector2(96, 58))
+			var contexto: String = "%s %s" % [rotulo, str(metrica)]
+			assert_eq(tempo.size, Vector2(46, 46), "C2334 %s: a placa do Tempo segue 46x46" % contexto)
+			assert_false(pausa.intersects(tempo), "C2334 %s: pausa nao cobre o Tempo" % contexto)
+			assert_false(pausa.intersects(apostas), "C2334 %s: pausa nao cobre Apostas" % contexto)
+			assert_false(tempo.intersects(apostas), "C2334 %s: Tempo nao cobre Apostas" % contexto)
+			assert_eq(visivel.end.x - 7.0 - pausa.end.x, 4.0, "C2334 %s: a pausa fica a 4 px da borda (excecao do HUD)" % contexto)
+
+
+func test_C2336_regiao_da_pausa_da_luta_montada_na_referencia_segue_46x46_e_nao_abaixo_do_alvo() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	assert_gte(ringue.regiao_pausa().size.x, ControlesToqueConfig.ALVO, "C2336 regiao >= ALVO na metrica de referencia")
+	assert_eq(ringue.regiao_pausa(), Rect2(430, 4, 46, 46), "C2336 na referencia a regiao segue 46x46 em (430,4)")
+
+
 func test_C517_area_visivel_fracionaria_encosta_nas_bordas_sem_folga_de_arredondamento() -> void:
 	var fracionarias: Array[Rect2] = [Rect2(0, 0, 599.5, 270), Rect2(0, 0, 599.5, 270.5), _areas()["1601x721"]]
 	for visivel: Rect2 in fracionarias:

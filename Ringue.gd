@@ -99,6 +99,8 @@ func _ao_mudar_janela() -> void:
 # metrica nova em qualquer ordem de chegada: `_ao_mudar_janela` reaplica a guardada e este a atualiza e reaplica.
 func _ao_mudar_safe_area(insets: Dictionary) -> void:
 	_metrica = fonte_metrica.call()
+	# A metrica mudou: Retomar/Inicio (alvo e separacao em dp) seguem a nova, junto do HUD
+	_layout_pausa()
 	aplicar_safe_area(insets)
 
 # Fonte da metrica dos controles (dp -> px logicos); vazia, vale `ControlesToqueConfig.metrica_atual`. Teste injeta uma.
@@ -128,6 +130,8 @@ const CENA_INICIO: String = "res://menus/MenuIniciar.tscn"
 const PAUSA_CAMADA: int = 20
 const PAUSA_BOTAO_LARGURA: float = 96.0
 const PAUSA_BOTAO_Y: float = 64.0
+const PAUSA_GLIFO_X: Array[float] = [18.0, 25.0]
+const PAUSA_GLIFO_Y: float = 17.0
 const PAUSA_COR_BOTAO: Color = Color(0.85, 0.85, 0.85)
 const PAUSA_COR_GLIFO: Color = Color(0.1, 0.1, 0.1)
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
@@ -186,6 +190,8 @@ func _ready() -> void:
 	if not fonte_metrica.is_valid():
 		fonte_metrica = ControlesToqueConfig.metrica_atual
 	_metrica = fonte_metrica.call()
+	# `_montar_pausa` rodou antes da leitura da metrica: o overlay refaz o layout com a metrica lida
+	_layout_pausa()
 	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
 	# Opcoes salvas (modo do stick e canhoto): antes do 1o layout, que parte do canhoto dos controles
 	var opcoes: Dictionary = SaveUsuario.le_opcoes(Dados.caminho_save)
@@ -241,21 +247,32 @@ func _forcar_ko_debug() -> void:
 # Posicoes do HUD (coordenadas do raiz) para uma area visivel e os insets logicos: `apostas` (Vector2, canto sup. esq.), `tempo` e
 # `pausa` (Rect2, 46x46, canto sup. dir.; o Tempo a esquerda da pausa). Funcao pura: o inset soma na borda da area visivel,
 # nunca no retangulo seguro, e a borda direita vem do fim da area visivel (sem arredondar a folga do seguro).
-static func layout_hud(visivel: Rect2, insets: Dictionary) -> Dictionary:
+#
+# f856 T5: a REGIAO DE TOQUE da pausa e `max(HUD_LADO, alvo)` (alvo = 48 dp em px logicos da `metrica`); a placa do Tempo fica 46x46.
+# O vao entre pausa e Tempo continua `HUD_VAO` enquanto a regiao nao cresce e vira a separacao (8 dp) quando ela cresce.
+static func layout_hud(
+	visivel: Rect2, insets: Dictionary, metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
+) -> Dictionary:
 	var esq: float = float(insets.get("esq", 0))
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
 	var y: float = visivel.position.y + topo + HUD_MARGEM
-	var pausa: Rect2 = Rect2(visivel.end.x - dir - HUD_MARGEM - HUD_LADO, y, HUD_LADO, HUD_LADO)
-	var placa_tempo: Rect2 = Rect2(pausa.position.x - HUD_VAO - HUD_LADO, y, HUD_LADO, HUD_LADO)
+	var lado: float = lado_pausa(metrica)
+	var vao: float = HUD_VAO if lado <= HUD_LADO else ControlesToqueConfig.separacao_px(metrica)
+	var pausa: Rect2 = Rect2(visivel.end.x - dir - HUD_MARGEM - lado, y, lado, lado)
+	var placa_tempo: Rect2 = Rect2(pausa.position.x - vao - HUD_LADO, y, HUD_LADO, HUD_LADO)
 	return {"apostas": Vector2(visivel.position.x + esq + HUD_MARGEM, y), "tempo": placa_tempo, "pausa": pausa}
+
+# Lado da regiao de toque da pausa: nunca menor que `HUD_LADO` (46) e nunca menor que o alvo de 48 dp convertido.
+static func lado_pausa(metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA) -> float:
+	return maxf(HUD_LADO, ControlesToqueConfig.alvo_px(metrica))
 
 # Leva o HUD aos cantos da area visivel somados aos insets (sempre recalculado, nunca acumulado). O mundo tem a origem no
 # retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
 func aplicar_safe_area(insets: Dictionary) -> void:
 	_insets = insets
 	var insets_hud: Dictionary = insets_do_hud(insets)
-	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_hud)
+	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_hud, _metrica)
 	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
 	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
 	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
@@ -268,6 +285,7 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 		var regiao: Rect2 = regiao_pausa()
 		botao_pausa.position = regiao.position
 		botao_pausa.size = regiao.size
+		_centrar_glifo_pausa()
 
 # Monta o botao de pausa (forma plana semitransparente, como stick e ataque) e o overlay Retomar/Inicio. A camada fica
 # em PROCESS_MODE_ALWAYS: a luta pausa, o overlay segue vivo. O botao so aparece quando os controles de toque aparecem.
@@ -309,10 +327,10 @@ func _montar_pausa() -> void:
 	var fundo: StyleBoxFlat = StyleBoxFlat.new()
 	fundo.bg_color = PAUSA_COR_BOTAO
 	botao_pausa.add_theme_stylebox_override("panel", fundo)
-	for deslocamento: float in [18.0, 25.0]:
+	for deslocamento: float in PAUSA_GLIFO_X:
 		var barra: ColorRect = ColorRect.new()
 		barra.color = PAUSA_COR_GLIFO
-		barra.position = Vector2(deslocamento, 17.0)
+		barra.position = Vector2(deslocamento, PAUSA_GLIFO_Y)
 		barra.size = Vector2(3.0, 12.0)
 		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		botao_pausa.add_child(barra)
@@ -331,24 +349,39 @@ func _layout_pausa() -> void:
 	overlay_pausa.position = origem
 	overlay_pausa.size = visivel.size
 	veu_pausa.size = visivel.size
-	var x: float = seguro.position.x - origem.x + (seguro.size.x - PAUSA_BOTAO_LARGURA) / 2.0
+	# f856 T5: altura = alvo (48 dp) e vao = separacao (8 dp) pela metrica guardada; reaplicados a cada layout (a metrica muda)
+	var alvo: float = ControlesToqueConfig.alvo_px(_metrica)
+	var separacao: float = ControlesToqueConfig.separacao_px(_metrica)
+	var largura: float = maxf(PAUSA_BOTAO_LARGURA, alvo)
+	botao_retomar.size = Vector2(largura, alvo)
+	botao_inicio.size = Vector2(largura, alvo)
+	var x: float = seguro.position.x - origem.x + (seguro.size.x - largura) / 2.0
 	# y do Retomar: PAUSA_BOTAO_Y no quadro legado, acompanhando o centro do ringue (mesmo lugar de antes na tela)
 	var y_do_mundo: float = PAUSA_BOTAO_Y + GeometriaRingue.centro().y - GeometriaRingue.CENTRO_LEGADO.y
 	botao_retomar.position = Vector2(x, seguro.position.y + y_do_mundo - origem.y)
 	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
-	botao_inicio.position = Vector2(x, botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO)
+	botao_inicio.position = Vector2(x, botao_retomar.position.y + botao_retomar.size.y + separacao)
 	aviso_entrada.size = Vector2(seguro.size.x, aviso_entrada.get_minimum_size().y)
 	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
 	aviso_entrada.position = Vector2(
-		seguro.position.x - origem.x, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO
+		seguro.position.x - origem.x, botao_retomar.position.y - aviso_entrada.size.y - separacao
 	)
+
+# As duas barras do glifo tem posicao fixa para 46x46: ficam centradas na regiao quando ela cresce (a arte e da T6).
+func _centrar_glifo_pausa() -> void:
+	var desloc: Vector2 = (botao_pausa.size - Vector2(HUD_LADO, HUD_LADO)) / 2.0
+	var i: int = 0
+	for filho: Node in botao_pausa.get_children():
+		if filho is ColorRect and i < PAUSA_GLIFO_X.size():
+			(filho as ColorRect).position = Vector2(PAUSA_GLIFO_X[i], PAUSA_GLIFO_Y) + desloc
+			i += 1
 
 func _botao_overlay(texto: String, posicao: Vector2) -> Button:
 	var botao: Button = Button.new()
 	botao.text = texto
 	botao.focus_mode = Control.FOCUS_NONE
 	botao.position = posicao
-	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.ALVO)
+	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.alvo_px(_metrica))
 	overlay_pausa.add_child(botao)
 	return botao
 
@@ -395,10 +428,10 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 	_devolver_raiz()
 
-# Regiao da pausa: 46x46 no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
+# Regiao da pausa: `max(HUD_LADO, alvo)` (46 na referencia) no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
 # topo. O Tempo fica a esquerda dela (`layout_hud`).
 func regiao_pausa() -> Rect2:
-	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets))["pausa"] as Rect2
+	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets), _metrica)["pausa"] as Rect2
 
 # Insets do HUD dentro do dicionario da safe area: o GameState poe os medidos da area visivel na chave `hud` quando diferem dos
 # do quadro (janela mais larga que 16:9 sob A); sem a chave, valem os proprios insets. O HUD e os controles de toque usam estes
