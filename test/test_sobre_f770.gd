@@ -9,14 +9,16 @@ const DESTINO_OPCOES := "res://menus/Opcoes.tscn"
 ## Nunca `ControlesToqueConfig.ALVO` (24): passaria com botao de 30 px.
 const ALVO_TELA_FIXA: float = 34.0
 const SEPARACAO_TELA_FIXA: float = 8.0
-## sobre.yaml (480x270): Fechar 414,40 34x34 (:11); titulo 48,44 w340 h20 (:10); links y188 em x 48/90/132/174, 34x34 (:18-21).
-const CENTRO_FECHAR_YAML: Vector2 = Vector2(431, 57)
+## f857 T5 (f862c): o Fechar tem o tamanho e a posicao do Voltar da Loja e das Opcoes (24,214, 72x44); os links (34x34, y188)
+## andaram 64 px para a direita (x 112/154/196/238) para dar 16 px de folga ao Fechar. Titulo 48,44 w340 h20 (sobre.yaml:10).
+const FECHAR_RECT: Rect2 = Rect2(24, 214, 72, 44)
+const CENTRO_FECHAR_YAML: Vector2 = Vector2(60, 236)
 const CENTRO_OPCOES_YAML: Vector2 = Vector2(439, 29)
 const LINKS_YAML: Dictionary = {
-	"Link1J": Vector2(48, 188),
-	"LinkJT": Vector2(90, 188),
-	"LinkLJ": Vector2(132, 188),
-	"LinkiM": Vector2(174, 188),
+	"Link1J": Vector2(112, 188),
+	"LinkJT": Vector2(154, 188),
+	"LinkLJ": Vector2(196, 188),
+	"LinkiM": Vector2(238, 188),
 }
 const TITULO_YAML: Rect2 = Rect2(48, 44, 340, 20)
 const AREA: Rect2 = Rect2(0, 0, 480, 270)
@@ -88,7 +90,7 @@ func test_C351_toque_real_no_sobre_abre_o_painel_e_toque_no_fechar_fecha() -> vo
 	assert_false(infos.visible, "C351: o painel nasce fechado")
 	await _gesto(sobre.get_global_rect().get_center())
 	assert_true(infos.visible, "C351: um toque no Sobre abre o painel Infos")
-	assert_eq(fechar.get_global_rect().get_center(), _centro_fechar(), "C351: Fechar no canto da YAML (414,40,34x34)")
+	assert_eq(fechar.get_global_rect().get_center(), _centro_fechar(), "C351: Fechar na caixa do Voltar (24,214,72x44)")
 	await _gesto(fechar.get_global_rect().get_center())
 	assert_false(infos.visible, "C351: um toque no Fechar fecha o painel e o Sobre nao o reabre")
 	assert_true(sobre.visible, "C351: o Sobre volta a aparecer depois de fechar")
@@ -245,11 +247,11 @@ func test_C2221_fechar_e_links_com_34_de_lado_gap_8_e_tudo_dentro_do_quadro() ->
 	var area: Rect2 = Rect2(origem, AREA.size)
 	var fechar: Rect2 = (infos.get_node("Fechar") as Control).get_global_rect()
 	var titulo: Rect2 = (infos.get_node("Obrigado") as Control).get_global_rect()
-	assert_eq(fechar, Rect2(Vector2(414, 40) + origem, Vector2(34, 34)), "C2221: Fechar em 414,40 34x34 (sobre.yaml:11)")
+	assert_eq(fechar, Rect2(FECHAR_RECT.position + origem, FECHAR_RECT.size), "C2221: Fechar em 24,214 72x44 (f857 T5, igual ao Voltar da Loja)")
 	assert_gte(fechar.size.x, ALVO_TELA_FIXA, "C2221: Fechar largura >= 34 (D4, ADR 0011 item 8)")
 	assert_gte(fechar.size.y, ALVO_TELA_FIXA, "C2221: Fechar altura >= 34 (D4, ADR 0011 item 8)")
 	assert_eq(titulo.position, TITULO_YAML.position + origem, "C2221: titulo em 48,44 (sobre.yaml:10)")
-	assert_gte(fechar.position.x - titulo.end.x, SEPARACAO_TELA_FIXA, "C2221: gap >= 8 entre o titulo e o Fechar (ADR 0011 item 8)")
+	assert_gte((infos.get_node("Link1J") as Control).get_global_rect().position.x - fechar.end.x, SEPARACAO_TELA_FIXA, "C2221: gap >= 8 entre o Fechar e o 1o link (ADR 0011 item 8)")
 	assert_true(area.encloses(fechar), "C2221: Fechar dentro de x 0-480 / y 0-270")
 	var anterior: Rect2 = Rect2()
 	var primeiro: bool = true

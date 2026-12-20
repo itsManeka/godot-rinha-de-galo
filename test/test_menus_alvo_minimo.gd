@@ -180,6 +180,29 @@ func test_c2267_selecao_e_aviario_no_quadro_com_alvo_34_e_separacao_8() -> void:
 		await get_tree().process_frame
 
 
+# C2378 [mutacao] (f857 T5, f862c): Voltar da Loja, Voltar de Opcoes e X (Fechar) do Sobre tem o mesmo tamanho e a mesma
+# posicao na tela (1 px logico) e alvo >= 34 (ADR 0011).
+func test_C2378_voltar_da_loja_voltar_de_opcoes_e_fechar_do_sobre_tem_mesmo_retangulo_e_alvo_minimo() -> void:
+	var alvos: Array[Array] = [
+		["res://menus/Loja.tscn", "Voltar"],
+		["res://menus/Opcoes.tscn", "Voltar"],
+		["res://menus/MenuIniciar.tscn", "Infos/Fechar"],
+	]
+	var retangulos: Array[Rect2] = []
+	for alvo: Array in alvos:
+		var raiz: Control = await _cena(alvo[0] as String)
+		var botao: Control = raiz.get_node(alvo[1] as String) as Control
+		retangulos.append(_rect_na_cena(botao, raiz))
+		assert_true(_atende_alvo_tela_fixa(botao.size), "C2378: %s/%s alvo %s >= 34" % [(alvo[0] as String).get_file(), alvo[1], botao.size])
+		raiz.queue_free()
+		await get_tree().process_frame
+	for i: int in range(1, retangulos.size()):
+		assert_almost_eq(retangulos[i].position.x, retangulos[0].position.x, 1.0, "C2378: x de %s %s = x do Voltar da Loja %s" % [alvos[i][0], retangulos[i].position.x, retangulos[0].position.x])
+		assert_almost_eq(retangulos[i].position.y, retangulos[0].position.y, 1.0, "C2378: y de %s %s = y do Voltar da Loja %s" % [alvos[i][0], retangulos[i].position.y, retangulos[0].position.y])
+		assert_almost_eq(retangulos[i].size.x, retangulos[0].size.x, 1.0, "C2378: largura de %s %s = a do Voltar da Loja %s" % [alvos[i][0], retangulos[i].size.x, retangulos[0].size.x])
+		assert_almost_eq(retangulos[i].size.y, retangulos[0].size.y, 1.0, "C2378: altura de %s %s = a do Voltar da Loja %s" % [alvos[i][0], retangulos[i].size.y, retangulos[0].size.y])
+
+
 # C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre
 func test_C382_toda_cena_de_menus_esta_em_CENAS() -> void:
 	var achadas: int = 0

@@ -178,4 +178,11 @@ func test_tamanho_da_textura_nao_altera_os_retangulos_da_t1() -> void:
 	assert_eq(_cena.botao_ataque.texture_normal, null, "a textura vive no Panel, nao no TouchScreenButton")
 	var caixa: StyleBoxTexture = _cena.stick.get_theme_stylebox("normal_joystick") as StyleBoxTexture
 	assert_eq(caixa.texture_margin_left, 0.0, "sem margens de 9-patch: a imagem estica ao retangulo do no")
-	assert_eq(_cena.stick.texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "UI com filtro linear e mipmaps")
+	assert_eq(_cena.stick.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "controles com o filtro escolhido (NEAREST)")
+
+
+func test_C2374_filtro_dos_controles_e_o_escolhido_na_comparacao_a_60_px() -> void:
+	assert_eq(ControlesToqueAparencia.FILTRO, CanvasItem.TEXTURE_FILTER_NEAREST, "constante = NEAREST (arte pixel)")
+	assert_eq(_cena.stick.texture_filter, ControlesToqueAparencia.FILTRO, "stick usa o filtro escolhido")
+	assert_eq(_cena.fundo_ataque.texture_filter, ControlesToqueAparencia.FILTRO, "ataque usa o filtro escolhido")
+	assert_eq(_cena.slot_e3.texture_filter, ControlesToqueAparencia.FILTRO, "slot usa o filtro escolhido")

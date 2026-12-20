@@ -142,6 +142,17 @@ func test_C237_toque_real_mostra_os_controles() -> void:
 	assert_true(_cena.visible, "dispositivo de toque (stub de is_touchscreen_available) mostra os controles sem toque")
 
 
+func test_C2373_dispositivo_de_toque_e_flag_mostram_os_controles_antes_do_primeiro_toque_e_desktop_segue_sem() -> void:
+	_monta(true, false)
+	assert_true(_cena.visible, "?toque=1: visiveis na abertura, antes de qualquer toque")
+	_monta(false, true)
+	assert_true(_cena.visible, "dispositivo de toque: visiveis na abertura, antes de qualquer toque")
+	assert_true(_cena.is_visible_in_tree(), "visiveis na arvore")
+	_monta(false, false)
+	assert_false(_cena.visible, "desktop sem toque e sem flag: escondidos")
+	assert_false(ControlesToque.dispositivo_de_toque(), "o GUT em desktop nao se declara dispositivo de toque (mouse emulado nao conta)")
+
+
 func test_o_toque_que_revela_os_controles_ja_move_o_stick_e_vale_para_a_proxima_luta() -> void:
 	_monta(false, false)
 	await _espera()

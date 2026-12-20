@@ -287,3 +287,64 @@ func test_C381_cadeia_de_foco_do_rei_dos_galos_tem_foco_inicial_e_voltar() -> vo
 func test_C381_cadeia_de_foco_da_luta_concluida_tem_foco_inicial_e_saida() -> void:
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
 	await _confere_foco_inicial_e_voltar(CENA_RESULTADO, "VoltarMenu")
+
+
+# f857 T7 / f853b: o contorno do galo selecionado (GaloPanel/Seleciona) e o foco do Voltar sao contornos distintos.
+# Assinatura = tipo do StyleBox + textura (ou cor/largura da borda), lida do no real, nao do .tscn.
+func _assinatura_contorno(sb: StyleBox) -> String:
+	if sb is StyleBoxFlat:
+		var flat: StyleBoxFlat = sb as StyleBoxFlat
+		return "flat:%s:%d" % [flat.border_color, flat.border_width_left]
+	if sb is StyleBoxTexture:
+		var tex: StyleBoxTexture = sb as StyleBoxTexture
+		return "tex:%s" % (tex.texture.resource_path if tex.texture != null else "")
+	return "outro:%s" % sb.get_class()
+
+
+func _acha_galo_panel(raiz: Node) -> Node:
+	for filho: Node in raiz.get_children():
+		if filho.has_method("set_selecionado"):
+			return filho
+		var achado: Node = _acha_galo_panel(filho)
+		if achado != null:
+			return achado
+	return null
+
+
+func _acha_seleciona(raiz: Node) -> Panel:
+	for filho: Node in raiz.get_children():
+		if filho.name == "Seleciona" and filho is Panel:
+			return filho as Panel
+		var achado: Panel = _acha_seleciona(filho)
+		if achado != null:
+			return achado
+	return null
+
+
+func test_C2381_voltar_focado_com_galo_selecionado_tem_contorno_distinto() -> void:
+	var aviario: Control = await _cena(CENA_AVIARIO)
+	var panel: Node = _acha_galo_panel(aviario)
+	assert_not_null(panel, "C2381: a grade do Aviario tem um GaloPanel")
+	if panel == null:
+		return
+	panel.call("set_selecionado", true)
+	var seleciona: Panel = _acha_seleciona(panel)
+	assert_not_null(seleciona, "C2381: GaloPanel tem o contorno Seleciona")
+	if seleciona == null:
+		return
+	assert_true(seleciona.visible, "C2381: galo selecionado mostra o contorno")
+	var voltar: Button = aviario.get_node("Voltar") as Button
+	voltar.grab_focus()
+	await get_tree().process_frame
+	assert_true(voltar.has_focus(), "C2381: o Voltar recebe o foco")
+	var contorno_selecao: String = _assinatura_contorno(seleciona.get_theme_stylebox("panel"))
+	var contorno_foco: String = _assinatura_contorno(voltar.get_theme_stylebox("focus"))
+	assert_ne(contorno_selecao, contorno_foco, "C2381: contorno da selecao e do foco do Voltar sao distintos (%s x %s)" % [contorno_selecao, contorno_foco])
+
+
+func test_C2381_foco_do_voltar_do_aviario_segue_o_das_telas_irmas() -> void:
+	var aviario: Control = await _cena(CENA_AVIARIO)
+	var loja: Control = await _cena(CENA_LOJA)
+	var foco_aviario: String = _assinatura_contorno((aviario.get_node("Voltar") as Button).get_theme_stylebox("focus"))
+	var foco_loja: String = _assinatura_contorno((loja.get_node("Voltar") as Button).get_theme_stylebox("focus"))
+	assert_eq(foco_aviario, foco_loja, "C2381: foco do Voltar do Aviario igual ao da Loja")

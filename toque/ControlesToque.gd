@@ -5,8 +5,8 @@ extends Control
 ## O VirtualJoystick e o TouchScreenButton nativos rastreiam o dedo, o multitoque e o modo do stick, mas escrevem so
 ## nas acoes PRIVADAS `toque_*` (fora das `ui_*`). Este script le o vetor delas, quantiza em 8 setores com histerese
 ## (`StickDirecao`) e so pressiona/solta `ui_*` e `ataque` quando o teclado ou o controle fisico nao as seguram (d7).
-## Visibilidade: toque real visto em `_input`, dispositivo de toque ou flag de debug; nunca `TOUCHSCREEN_ONLY`
-## (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
+## Visibilidade (ADR 0012): dispositivo de toque ou flag de debug mostram desde a abertura da luta; o toque real visto em `_input`
+## segue valendo para o aparelho que nao se declara de toque; nunca `TOUCHSCREEN_ONLY` (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
 
 const ACAO_ESQUERDA: String = "toque_esquerda"
 const ACAO_DIREITA: String = "toque_direita"
@@ -31,7 +31,7 @@ const DESLOCAMENTO_INICIAL_STICK: Vector2 = Vector2(0.5, 0.5)
 ## Um toque real visto numa luta vale para as seguintes da mesma sessao (cada luta instancia a cena de novo).
 static var _toque_real_na_sessao: bool = false
 
-## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `nenhum_dispositivo_declarado`.
+## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `dispositivo_de_toque`.
 var fonte_flag_debug: Callable = Callable()
 var fonte_dispositivo_toque: Callable = Callable()
 ## Fonte da metrica `{dpr, fator}` lida no `_ready`; vazia, vale `ControlesToqueConfig.metrica_atual`. Depois do `_ready` quem
@@ -82,10 +82,14 @@ static func ler_flag_debug() -> bool:
 	return decide_flag(bruto, is_debug)
 
 
-## Sem toque real visto, o dispositivo nao mostra os controles (ADR 0007 d9): celular com controle fisico nao os ganha.
-## `is_touchscreen_available` do motor nao serve (e true com o mouse emulado); quem quiser outra fonte injeta a sua.
-static func nenhum_dispositivo_declarado() -> bool:
-	return false
+## Dispositivo com tela de toque (ADR 0012, supera o §9 do ADR 0007): os controles e a pausa aparecem desde a abertura da luta.
+## `DisplayServer.is_touchscreen_available` sozinho nao serve: e true com o mouse emulado (`emulate_touch_from_mouse`), entao o
+## desktop o ganharia. Web: o navegador declara os pontos de toque (`navigator.maxTouchPoints`); nativo: so mobile com tela de
+## toque. Teclado e controle fisico em desktop seguem sem controles. Quem quiser outra fonte injeta a sua.
+static func dispositivo_de_toque() -> bool:
+	if OS.has_feature("web"):
+		return JavaScriptBridge.eval("(navigator.maxTouchPoints || 0) > 0", true) == true
+	return OS.has_feature("mobile") and DisplayServer.is_touchscreen_available()
 
 
 ## Esquece o toque real visto na sessao (teste).
@@ -99,7 +103,7 @@ func _ready() -> void:
 	if not fonte_flag_debug.is_valid():
 		fonte_flag_debug = ler_flag_debug
 	if not fonte_dispositivo_toque.is_valid():
-		fonte_dispositivo_toque = nenhum_dispositivo_declarado
+		fonte_dispositivo_toque = dispositivo_de_toque
 	if not fonte_metrica.is_valid():
 		fonte_metrica = ControlesToqueConfig.metrica_atual
 	_metrica = fonte_metrica.call()

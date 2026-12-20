@@ -6,13 +6,15 @@ extends GutTest
 const CENA_OPCOES := "res://menus/Opcoes.tscn"
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const SAVE_REAL: String = "user://save.json"
-## Opcoes (f852 T6): quadro 480x270 inteiro; Voltar da yaml aprovada fica em x >= 104 e termina em y 230
-const AREA_X_MIN: float = 104.0
+## Opcoes (f852 T6): quadro 480x270 inteiro; Voltar (f857 T5) na caixa do Voltar da Loja: x >= 24, termina em y 258
+const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 270.0
 ## MenuIniciar (f852): quadro 480x270 inteiro, raiz na origem do retangulo seguro; alvo fixo 34 px e 8 px entre vizinhos (D4).
 const MENU_QUADRO: Vector2 = Vector2(480, 270)
 const MENU_ALVO_TELA_FIXA: float = 34.0
 const MENU_SEPARACAO_TELA_FIXA: float = 8.0
+## Topo das maiusculas do rotulo num botao de 34 de altura (tela aprovada).
+const MENU_ALVO_TELA_FIXA_ROTULO: float = 11.0
 ## Altura das maiusculas da ArkPixel10 (7 px nativos) no tamanho 20 (escala 2).
 const CAIXA_MAIUSCULA_ARK_PIXEL_20: float = 14.0
 
@@ -49,7 +51,7 @@ func test_C322_voltar_fica_no_canto_inferior_esquerdo_e_leva_ao_menu() -> void:
 	if voltar == null:
 		return
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
-	assert_gte(voltar.position.x, AREA_X_MIN, "C322: Voltar.position.x >= 104 (alinhado a placa)")
+	assert_gte(voltar.position.x, AREA_X_MIN, "C322: Voltar.position.x >= 24 (canto inferior esquerdo)")
 	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "C322: Voltar termina em y <= 270")
 	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "C322: centro do Voltar na metade esquerda")
 	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "C322: centro do Voltar na metade inferior")
@@ -72,8 +74,8 @@ func test_C2227_modo_canhoto_e_voltar_com_34_de_altura_gap_8_e_posicoes_da_yaml_
 	assert_eq(modo.size, Vector2(240, 34), "C2227: Modo 240x34 da yaml aprovada")
 	assert_eq(canhoto.position, Vector2(120, 130), "C2227: Canhoto na posicao da yaml aprovada")
 	assert_eq(canhoto.size, Vector2(240, 34), "C2227: Canhoto 240x34 da yaml aprovada")
-	assert_eq(voltar.position, Vector2(104, 196), "C2227: Voltar na posicao da yaml aprovada")
-	assert_eq(voltar.size, Vector2(72, 34), "C2227: Voltar 72x34 da yaml aprovada")
+	assert_eq(voltar.position, Vector2(24, 214), "C2227: Voltar na posicao do Voltar da Loja (f857 T5)")
+	assert_eq(voltar.size, Vector2(72, 44), "C2227: Voltar 72x44 como o da Loja (f857 T5)")
 
 
 func test_C2227_corr1_titulo_com_font_size_20_do_estilo_titulo_placa() -> void:
@@ -109,7 +111,9 @@ func test_C2227_corr3_rotulo_dos_botoes_com_topo_das_maiusculas_a_11_px_do_topo_
 		var caixa: StyleBox = botao.get_theme_stylebox("normal")
 		var conteudo_h: float = botao.size.y - caixa.get_margin(SIDE_TOP) - caixa.get_margin(SIDE_BOTTOM)
 		var topo: float = caixa.get_margin(SIDE_TOP) + (conteudo_h - fonte.get_height(tamanho)) / 2.0 + fonte.get_ascent(tamanho) - 7.0
-		assert_eq(topo, 11.0, "C2227 corr3: rotulo de %s com topo das maiusculas a 11 px do topo do botao" % nome)
+		# f857 T5: o Voltar tem 44 de altura (como o da Loja): a linha centrada desce (44 - 34) / 2 em relacao ao botao de 34.
+		var esperado: float = MENU_ALVO_TELA_FIXA_ROTULO + (botao.size.y - MENU_ALVO_TELA_FIXA) / 2.0
+		assert_eq(topo, esperado, "C2227 corr3: rotulo de %s com topo das maiusculas a %s px do topo do botao" % [nome, esperado])
 
 
 func test_C2227_corr1_botoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:

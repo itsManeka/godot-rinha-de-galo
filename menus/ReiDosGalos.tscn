@@ -27,9 +27,9 @@ color = Color(0.235294, 0.133333, 0.0784314, 1)
 [node name="Campeao" type="TextureRect" parent="."]
 mouse_filter = 2
 offset_left = 368.0
-offset_top = 40.0
+offset_top = 28.0
 offset_right = 428.0
-offset_bottom = 200.0
+offset_bottom = 188.0
 expand_mode = 1
 stretch_mode = 5
 
@@ -47,12 +47,16 @@ vertical_alignment = 1
 
 [node name="PainelGalo" parent="." instance=ExtResource("4")]
 offset_left = 24.0
-offset_top = 8.0
+offset_top = 1.0
 offset_right = 354.0
-offset_bottom = 210.0
+offset_bottom = 212.0
 
 [node name="Raca" parent="PainelGalo" index="0"]
 offset_right = 316.0
+
+[node name="Retrato" parent="PainelGalo" index="1"]
+offset_top = 29.0
+offset_bottom = 125.0
 
 [node name="Tamanho" parent="PainelGalo" index="3"]
 offset_left = 252.0
@@ -71,8 +75,9 @@ offset_left = 252.0
 offset_right = 292.0
 
 [node name="Rolagem" parent="PainelGalo" index="10"]
-offset_top = -78.0
+offset_top = -86.0
 offset_right = 314.0
+offset_bottom = -16.0
 
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0

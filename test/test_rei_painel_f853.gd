@@ -14,14 +14,17 @@ const LINHAS_DA_DESCRICAO: int = 5
 const PIOR_CASO_CARACTERES: int = 245
 
 # Placa da yaml: x 24-354 (330 de largura), y 8-210 (202 de altura)
-const PLACA: Rect2 = Rect2(24, 8, 330, 202)
+# f857 T8: placa x 24-354, y 1-212 (211 de altura): sobe 7 px e cresce 9 para a 5a linha da descricao ficar 2 px acima da
+# moldura de 14 px da textura da placa (folga > 0), sem mexer nos rotulos (relativos ao topo da placa).
+const PLACA: Rect2 = Rect2(24, 1, 330, 211)
 
-# Offsets (esq, topo, dir, base) relativos a placa, derivados da yaml: titulo (40,14,300,20); retrato 96 em (65,36); rotulos
-# x 186 w 100 e valores x 276 w 40, y 45/67/89/111, h 12; descricao (40,132,298,70) ancorada na base da placa (202 de altura:
-# top = 124 - 202, bottom = 194 - 202). Cada no listado e a excecao a herdar do `PainelGalo.tscn` registrada no 04-plan.
+# Offsets (esq, topo, dir, base) relativos a placa, derivados da yaml: titulo (40,14,300,20); retrato 96 em (65,36) (f857 T8:
+# 1 px mais baixo, para nao cruzar a caixa minima de 23 px da `Raca`); rotulos x 186 w 100 e valores x 276 w 40,
+# y 45/67/89/111, h 12; descricao (40,132,298,70) com topo a 125 e base a 195 da placa (211 de altura: top = 125 - 211,
+# bottom = 195 - 211). Cada no listado e a excecao a herdar do `PainelGalo.tscn` registrada no 04-plan.
 const OVERRIDES_DO_REI: Dictionary = {
 	"Raca": [16.0, 6.0, 316.0, 26.0],
-	"Retrato": [41.0, 28.0, 137.0, 124.0],
+	"Retrato": [41.0, 29.0, 137.0, 125.0],
 	"TamanhoTexto": [162.0, 37.0, 262.0, 49.0],
 	"Tamanho": [252.0, 37.0, 292.0, 49.0],
 	"ForcaTexto": [162.0, 59.0, 262.0, 71.0],
@@ -30,7 +33,7 @@ const OVERRIDES_DO_REI: Dictionary = {
 	"Velocidade": [252.0, 81.0, 292.0, 93.0],
 	"ResistenciaTexto": [162.0, 103.0, 262.0, 115.0],
 	"Resistencia": [252.0, 103.0, 292.0, 115.0],
-	"Rolagem": [16.0, -78.0, 314.0, -8.0],
+	"Rolagem": [16.0, -86.0, 314.0, -16.0],
 }
 const ROTULOS_DO_PAINEL: Array[String] = [
 	"Raca", "TamanhoTexto", "Tamanho", "ForcaTexto", "Forca", "VelocidadeTexto", "Velocidade", "ResistenciaTexto", "Resistencia", "Rolagem"
@@ -158,15 +161,76 @@ func test_c2289_nenhum_rotulo_do_painel_coberto_pelo_retrato_ou_pelo_campeao_e_b
 		for rotulo: String in ROTULOS_DO_PAINEL:
 			var rect: Rect2 = _rect_na_cena(rei.get_node("PainelGalo/%s" % rotulo) as Control, rei)
 			for nome_no: String in cobrem:
-				# `Raca` x `Retrato` do galo: a caixa minima do Label (23) passa dos 20 da yaml e herda o 1 px de sobra do
-				# `PainelGalo.tscn` (retrato com margem transparente no topo); a yaml aprovada o mantem assim
-				if rotulo == "Raca" and nome_no == "PainelGalo/Retrato":
-					continue
 				var cobre: Rect2 = cobrem[nome_no]
 				assert_false(rect.intersects(cobre), "campeao %d: %s %s coberto por %s %s" % [fase, rotulo, rect, nome_no, cobre])
 		for nome_no: String in ["Campeao", "Nome", "Voltar", "Lutar"]:
 			var rect: Rect2 = _rect_na_cena(rei.get_node(nome_no) as Control, rei)
 			assert_true(QUADRO.encloses(rect), "campeao %d: %s %s fora de 0-480 x 0-270" % [fase, nome_no, rect])
+
+
+# f857 T8: composicao de um campeao. O nome (etiqueta) nao cobre o retrato do campeao (antes 12 px de sobreposicao), a 5a
+# linha da descricao termina acima da moldura da placa (folga > 0) e a `Raca` nao cruza o `Retrato` (antes 1 px).
+func _confere_composicao(fase: int, quem: String) -> void:
+	var rei: Control = await _rei(fase)
+	var campeao: Rect2 = _rect_na_cena(rei.get_node("Campeao") as Control, rei)
+	var nome: Rect2 = _rect_na_cena(rei.get_node("Nome") as Control, rei)
+	assert_false(campeao.intersects(nome), "%s: Nome %s sobrepoe o retrato do campeao %s" % [quem, nome, campeao])
+	var placa: Control = rei.get_node("PainelGalo") as Control
+	var rolagem: Rect2 = _rect_na_cena(rei.get_node("PainelGalo/Rolagem") as Control, rei)
+	var moldura: float = placa.get_theme_stylebox("panel").get_margin(SIDE_BOTTOM)
+	var folga: float = _rect_na_cena(placa, rei).end.y - moldura - rolagem.end.y
+	assert_gt(folga, 0.0, "%s: 5a linha sem folga ate a moldura da placa (folga %s px)" % [quem, folga])
+	var raca: Rect2 = _rect_na_cena(rei.get_node("PainelGalo/Raca") as Control, rei)
+	var retrato: Rect2 = _rect_na_cena(rei.get_node("PainelGalo/Retrato") as Control, rei)
+	assert_false(raca.intersects(retrato), "%s: Raca %s cruza o Retrato %s" % [quem, raca, retrato])
+
+
+func test_C2382_rei_laerte_nome_5a_linha_e_raca_x_retrato() -> void:
+	await _confere_composicao(4, "rei_laerte")
+
+
+func test_C2383_rei_maneka_nome_5a_linha_e_raca_x_retrato() -> void:
+	await _confere_composicao(3, "rei_maneka")
+
+
+func test_C2384_rei_viniboy_nome_5a_linha_e_raca_x_retrato() -> void:
+	await _confere_composicao(1, "rei_viniboy")
+
+
+func test_C2385_rei_wilk_nome_5a_linha_e_raca_x_retrato() -> void:
+	await _confere_composicao(2, "rei_wilk")
+
+
+func test_C2386_rei_hellgalo_nome_5a_linha_e_raca_x_retrato() -> void:
+	var hell: Galo = load("res://dados/galos/hell_galo.tres") as Galo
+	assert_gt(hell.get_descricao().length(), PIOR_CASO_CARACTERES, "rei_hellgalo: o HellGalo tem a descricao longa (5a linha cheia)")
+	var rei: Control = await _rei(0)
+	rei.get_node("PainelGalo").call("preenche", hell)
+	await wait_process_frames(3)
+	var texto: RichTextLabel = rei.get_node("PainelGalo/Rolagem/Descricao") as RichTextLabel
+	assert_gte(texto.get_line_count(), LINHAS_DA_DESCRICAO, "rei_hellgalo: a descricao enche as 5 linhas da janela")
+	await _confere_composicao(0, "rei_hellgalo")
+
+
+# Luminancia relativa WCAG de uma cor sRGB
+func _luminancia(cor: Color) -> float:
+	var canais: Array[float] = []
+	for c: float in [cor.r, cor.g, cor.b]:
+		canais.append(c / 12.92 if c <= 0.03928 else pow((c + 0.055) / 1.055, 2.4))
+	return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+
+
+func test_C2387_contraste_dos_numeros_do_rei_na_placa_e_ao_menos_4_5() -> void:
+	var rei: Control = await _rei(0)
+	var imagem: Image = (load("res://assets/ui/placa-normal.png") as Texture2D).get_image()
+	var fundo: Color = imagem.get_pixel(imagem.get_width() / 2, imagem.get_height() / 2)
+	for nome_no: String in ["Tamanho", "Forca", "Velocidade", "Resistencia"]:
+		var numero: Label = rei.get_node("PainelGalo/%s" % nome_no) as Label
+		var texto: Color = numero.get_theme_color("font_color")
+		var a: float = _luminancia(texto)
+		var b: float = _luminancia(fundo)
+		var razao: float = (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
+		assert_gte(razao, 4.5, "%s: contraste %s:1 (texto %s sobre a placa %s) abaixo de 4,5:1" % [nome_no, snappedf(razao, 0.01), texto, fundo])
 
 
 func test_c2291_preenche_roda_para_os_5_campeoes_e_o_nome_cabe_na_etiqueta() -> void:

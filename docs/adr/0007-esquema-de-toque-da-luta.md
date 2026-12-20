@@ -1,6 +1,6 @@
 # 0007 — Esquema de toque da luta: stick flutuante ou fixo, ataque a direita, espelho para canhoto
 
-- **Status:** aceito
+- **Status:** aceito; decisao 9 superada pelo [0012](0012-controles-de-toque-visiveis-desde-a-abertura-da-luta.md)
 - **Data:** 2026-12-01
 - **Decisores:** itsManeka + Claude
 

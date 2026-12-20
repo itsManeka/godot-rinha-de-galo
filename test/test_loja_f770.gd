@@ -314,6 +314,18 @@ func test_C2282_racao_tem_folga_de_8_px_do_preco_a_borda_e_o_icone_cabe_no_botao
 	assert_true(botao.grow(EPS).encloses(area_icone), "C2282: IconeRacao %s inteiro dentro do botao Racao %s" % [area_icone, botao])
 
 
+# C2379 [mutacao] (f857 T5, D8): o botao Racao tem a altura dos irmaos Galo e GaloEsp.
+func test_C2379_racao_tem_a_mesma_altura_dos_irmaos_da_loja() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var base: String = "ItemList/Rolagem/VBoxContainer/"
+	var racao: float = (loja.get_node(base + "HBoxContainer3/Racao") as Control).get_global_rect().size.y
+	var galo: float = (loja.get_node(base + "HBoxContainer/Galo") as Control).get_global_rect().size.y
+	var galo_esp: float = (loja.get_node(base + "HBoxContainer2/GaloEsp") as Control).get_global_rect().size.y
+	assert_eq(racao, galo, "C2379: altura do Racao %s igual a do Galo %s" % [racao, galo])
+	assert_eq(racao, galo_esp, "C2379: altura do Racao %s igual a do GaloEsp %s" % [racao, galo_esp])
+
+
 # C2283 [mutacao]: raiz na origem do retangulo seguro (sem o deslocamento legado 80,45) e nenhum no interativo fora do quadro.
 func test_C2283_loja_no_quadro_novo_raiz_na_origem_e_nenhum_interativo_fora_de_480_por_270() -> void:
 	var cena: Dictionary = await _loja_em_viewport()

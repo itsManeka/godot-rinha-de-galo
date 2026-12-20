@@ -20,10 +20,10 @@ enum Peca {
 ## Opacidade padrao dos controles: semitransparente, para o jogador ver onde ficam sem atrapalhar a tela.
 const OPACIDADE_PADRAO: float = 0.45
 
-## Lado da textura gerada (px). Reduzida para o tamanho dos controles em dp (24 a ~63 px logicos conforme dpr e fator) pede
-## filtro linear com mipmaps; a escolha permanece: o filtro nao muda com o tamanho, so a textura e reduzida.
+## Lado da textura gerada (px). f857 T3 (f856i): comparacao `LINEAR_WITH_MIPMAPS` x `NEAREST` a ~60 px; escolhido `NEAREST` (arte
+## pixel do projeto, mesmo filtro do resto da UI; prints da comparacao a cargo do orchestrator, medida no aparelho = f858).
 const TAMANHO: int = 64
-const FILTRO: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+const FILTRO: CanvasItem.TextureFilter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 const CLARO: Color = Color(0.94, 0.94, 0.94, 1.0)
 const CONTORNO: Color = Color(0.25, 0.25, 0.25, 1.0)
