@@ -44,6 +44,9 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
 4. **Esquiva (futuro): configuravel nas opcoes entre dois formatos:**
    - **slot** de 24x24 px logicos acima e a esquerda do ataque, a 6 px logicos de distancia; ou
    - **gesto**.
+
+   Nota (2026-12-20): no quadro 480x270 o slot e de 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele; o
+   numero de 24x24 px e 6 px deste trecho vale so para 320x180. Ver o adendo de 2026-12-20 do ADR 0011.
    A area do slot fica reservada no layout nos dois casos, para que nenhuma outra UI ocupe esse espaco.
 5. **Canhoto: opcao salva, liga/desliga.** Quando ligada, espelha o layout: stick a direita, ataque e esquiva a esquerda.
    **A pausa nao espelha**: ela continua no topo, no mesmo lugar, porque na esquerda cairia sobre o HUD de apostas.

@@ -96,6 +96,13 @@ Duas decisoes de 2026-12-02 precisam ser lidas junto com esta:
 | Mockups de menus em pixel art (`docs/design/menus-tocaveis/`) | voltam a valer como **composicao e fluxo**; a aparencia final vem do kit de interface da esteira, com portao do dono por imagem |
 | Alvo de toque de 24 px logicos | **mantido** (a UI volta a ser montada em 320x180) |
 
+## Nota (2026-12-20): pausa e alvo no quadro 480x270
+
+- A pausa nao e mais a forma plana a 0,45 da tabela: e a pastilha opaca do kit, com o glifo de pausa. Stick e ataque
+  seguem como forma plana semitransparente (0,45).
+- O alvo de 24 px logicos da tabela vale so para 320x180. No quadro 480x270 o alvo e 48 dp, convertido em runtime com
+  teto. Ver o adendo de 2026-12-20 do [ADR 0011](0011-resolucao-logica-480x270-e-mundo-em-subviewport.md).
+
 ## Consequencias
 
 - **Positivas:** um padrao so, escrito; raca nova = arquivo de parametros + paleta; camera e direcao ajustaveis no

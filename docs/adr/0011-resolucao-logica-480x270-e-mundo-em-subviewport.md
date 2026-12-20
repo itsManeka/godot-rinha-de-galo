@@ -201,3 +201,30 @@ so para o HUD de luta:
   dois coincidem. A conta e `Ringue.layout_hud`, funcao pura.
 - **Fora da excecao:** controles de toque, `Retomar`/`Inicio`, ringue e galos continuam dentro do retangulo seguro. Arte e
   margem de toque da pausa seguem em outra feature.
+
+## Adendo de 2026-12-20: controles de toque na resolucao nova
+
+Medidas dos controles de toque no quadro 480x270. Os tamanhos e margens saem em dp e viram px logicos em runtime por
+`ceil(dp * dpr / fator)`, sempre com teto (nunca abaixo do dp convertido). A fonte das constantes e
+`toque/ControlesToqueConfig.gd`. Onde este adendo diz outra coisa, ele vale sobre o item 9, o item 10 e as medidas em px
+logicos do ADR 0007.
+
+- **Stick e ataque:** stick de 80 dp (40 px logicos na metrica de referencia) e ataque de 64 dp (32 px), aprovados pelo
+  dono em aparelho real.
+- **Slot reservado:** 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele (destro: para a esquerda; canhoto:
+  espelhado). A separacao entre stick, ataque e slot e 8 dp.
+- **Margens:** lateral de 48 dp e de base de 24 dp, acima da faixa de 12 px do indicador de Home. A margem lateral conta a
+  partir da area segura, que ja desconta a folga entre a area visivel e o retangulo seguro: so o inset que passa dessa
+  folga empurra o controle para dentro.
+- **DPR:** o dpr real so e lido na web de debug. No nativo ele vale 1,0; ler o dpr real na exportacao Android e pendencia.
+- **Pausa:** o botao de pausa e uma pastilha opaca do kit com o glifo de pausa. Stick e ataque seguem como forma plana a
+  0,45. A regiao de toque da pausa e o maior entre 46 px logicos e o alvo de 48 dp.
+- **Limite aceito:** altura menor que 340 px css com recorte lateral grande pode encostar o slot no anel. A matriz de
+  teste nao inclui essas janelas.
+- **Celular com barra do Chrome:** 696x278 css, dpr 3, area visivel de 674 a 676 x 270 px logicos, sem recorte: os
+  controles encaixam, coberto por teste proprio.
+- **Stick flutuante:** a base nasce centrada no dedo. So no canhoto com recorte direito grande ela pode cobrir um pedaco do
+  anel, enquanto o dedo esta ali.
+- **Chao da luta:** o ladrilho do chao (`GramadoRingue`) repete pela area visivel inteira, na rinha e no Rei dos Galos. O
+  fundo da luta e o `body` da pagina em `#6e6038` (os menus usam `#3c2214`). Este trecho supera "a arte da faixa extra e de
+  outra feature" do adendo da variante A.
