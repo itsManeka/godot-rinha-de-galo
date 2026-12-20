@@ -39,7 +39,7 @@ sem deslocamento (deriva de `ControlesToqueConfig.layout_dp` na metrica de refer
 conferido pelo GUT): o stick (80 dp = 40 px logicos) e o ataque (64 dp = 32 px logicos) ficam a 48 dp (24 px) da borda lateral e a
 24 dp (12 px) acima do limite inferior, que ja descontou a faixa do indicador de Home. `toque-luta` arrasta o stick do centro dele,
 (88, 452), ate (128, 452) e toca o ataque no centro dele, (880, 460), toca a pausa (906, 54) depois dos `touches` (o botao so aparece
-com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
+com os controles de toque: em dispositivo de toque ou com `?toque=1`, desde a abertura da luta, ADR 0012), confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
 Convencoes: viewport `[960, 540]` nos roteiros de paisagem (quadro 480x270 x 2; o de retrato mantem `[360, 640]`); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
