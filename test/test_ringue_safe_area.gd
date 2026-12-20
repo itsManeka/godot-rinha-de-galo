@@ -234,7 +234,8 @@ func test_T7b_corr1_controles_seguem_com_o_inset_quadro_relativo_em_3202x1442() 
 	assert_eq(estado.safe_insets["topo"], 6, "T7b.corr1 controles: topo quadro-relativo segue 6")
 	assert_gt(int((estado.safe_insets["hud"] as Dictionary)["esq"]), 16, "T7b.corr1 o HUD tem um inset proprio, maior (area visivel)")
 	var ringue: Ringue = _ringue(estado.safe_insets)
-	assert_eq(ringue.controles._insets["esq"], 16, "T7b.corr1 ControlesToque recebe o inset quadro-relativo")
+	# f856 T4 (C2350): `area_segura_em` espera inset medido da borda da janela; os do quadro (folga ja descontada) descontariam 2x
+	assert_eq(ringue.controles._insets, estado.safe_insets["hud"], "T7b.corr1 ControlesToque recebe o inset da janela (chave hud), sem desconto duplo da folga")
 
 
 func test_C508_ringue_sem_base_do_tscn_e_sem_literal_de_px_legado() -> void:

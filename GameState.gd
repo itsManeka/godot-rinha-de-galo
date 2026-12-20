@@ -61,8 +61,9 @@ func recalcular_safe_area() -> void:
 	else:
 		novos = SafeAreaFonte.insets_atuais()
 		hud = fonte_safe_insets_hud.call() if fonte_safe_insets_hud.is_valid() else SafeAreaFonte.insets_hud_atuais()
-	# Os controles usam os insets do quadro; o HUD ancora na area visivel (f855 T7b) e leva os seus na chave `hud`, so quando
-	# diferem (sem ela, quem desenha o HUD usa o proprio dicionario)
+	# O HUD e os controles de toque ancoram na area visivel (f855 T7b; `area_segura_em` espera inset medido da borda da janela) e
+	# usam os insets da chave `hud`, so quando diferem dos do quadro (sem ela, usam o proprio dicionario); os do quadro (folga ja
+	# descontada) ficam no nivel de cima, para a ponte de estado
 	if hud != novos:
 		novos = novos.merged({"hud": hud})
 	safe_insets = novos

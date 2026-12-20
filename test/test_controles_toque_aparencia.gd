@@ -167,12 +167,13 @@ func test_opacidade_zero_deixa_invisivel_mas_o_toque_continua_funcionando() -> v
 
 
 func test_tamanho_da_textura_nao_altera_os_retangulos_da_t1() -> void:
-	var esperado: Dictionary = ControlesToqueConfig.layout(SafeArea.zerados())
+	var esperado: Dictionary = ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, _cena._metrica)
 	assert_eq(_cena.rects(), esperado, "rects = layout da config, qualquer que seja o tamanho da textura")
 	var ataque: Rect2 = esperado["ataque"]
-	assert_eq(ataque.size, Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO), "ataque 24x24 logicos")
+	var lado: float = ControlesToqueConfig.ataque_px(_cena._metrica)
+	assert_eq(ataque.size, Vector2(lado, lado), "ataque no tamanho em dp (64 dp)")
 	var forma: RectangleShape2D = _cena.botao_ataque.shape as RectangleShape2D
-	assert_eq(forma.size, Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO), "forma tocavel do ataque continua 24x24")
+	assert_eq(forma.size, Vector2(lado, lado), "forma tocavel do ataque acompanha o rect do ataque")
 	assert_eq(_cena.botao_ataque.scale, Vector2.ONE, "o botao nao e escalado para casar com a textura")
 	assert_eq(_cena.botao_ataque.texture_normal, null, "a textura vive no Panel, nao no TouchScreenButton")
 	var caixa: StyleBoxTexture = _cena.stick.get_theme_stylebox("normal_joystick") as StyleBoxTexture

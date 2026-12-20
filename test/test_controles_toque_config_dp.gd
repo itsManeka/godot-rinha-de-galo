@@ -234,15 +234,15 @@ func test_C2322_dpr_fora_da_web_e_1_e_metrica_atual_usa_o_dpr_lido() -> void:
 
 
 func test_C2323_legadas_seguem_existindo_com_os_mesmos_valores() -> void:
+	# Titulo mantido (travado pelo relatorio da T3). As legadas em px fixos saem na T4 (C2330 prova a ausencia); `ALVO`,
+	# `SEPARACAO` e `FATOR_PADRAO` ficam (piso do fator padrao) e seus equivalentes em dp valem na referencia
 	assert_eq(ControlesToqueConfig.ALVO, 24.0, "C2323: ALVO")
 	assert_eq(ControlesToqueConfig.SEPARACAO, 4.0, "C2323: SEPARACAO")
 	assert_eq(ControlesToqueConfig.FATOR_PADRAO, 2.0, "C2323: FATOR_PADRAO")
-	assert_eq(ControlesToqueConfig.MARGEM_BORDA_LATERAL, 24.0, "C2323: MARGEM_BORDA_LATERAL")
-	assert_eq(ControlesToqueConfig.MARGEM_BORDA_BASE, 12.0, "C2323: MARGEM_BORDA_BASE")
-	assert_eq(ControlesToqueConfig.DISTANCIA_SLOT_ATAQUE, 6.0, "C2323: DISTANCIA_SLOT_ATAQUE")
-	assert_eq(ControlesToqueConfig.DESLOCAMENTO_SLOT_X, 12.0, "C2323: DESLOCAMENTO_SLOT_X")
-	assert_eq(ControlesToqueConfig.JOYSTICK_SIZE, 24.0, "C2323: JOYSTICK_SIZE")
-	assert_eq(ControlesToqueConfig.TIP_SIZE, 12.0, "C2323: TIP_SIZE")
-	assert_eq(ControlesToqueConfig.CLAMPZONE_SIZE, 12.0, "C2323: CLAMPZONE_SIZE")
-	var legado: Dictionary = ControlesToqueConfig.layout(ZERO)
-	assert_eq((legado["stick"] as Rect2).size, Vector2(24, 24), "C2323: layout legado segue 24x24")
+	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_LATERAL_DP), 24.0, "C2323: margem lateral 48 dp = 24 px (era MARGEM_BORDA_LATERAL)")
+	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_BASE_DP), 12.0, "C2323: margem de base 24 dp = 12 px (era MARGEM_BORDA_BASE)")
+	assert_eq(ControlesToqueConfig.px_de_dp(ControlesToqueConfig.DESLOCAMENTO_SLOT_DP), 12.0, "C2323: deslocamento do slot 24 dp = 12 px (era DESLOCAMENTO_SLOT_X)")
+	assert_eq(ControlesToqueConfig.separacao_px(), 4.0, "C2323: slot a 8 dp = 4 px do ataque (era DISTANCIA_SLOT_ATAQUE = 6)")
+	assert_eq(ControlesToqueConfig.stick_px(), 40.0, "C2323: stick 80 dp = 40 px (era JOYSTICK_SIZE = 24)")
+	assert_eq(ControlesToqueConfig.tip_px(), 20.0, "C2323: ponta 40 dp = 20 px (era TIP_SIZE = 12)")
+	assert_eq(ControlesToqueConfig.clamp_px(), 20.0, "C2323: clamp 40 dp = 20 px (era CLAMPZONE_SIZE = 12)")

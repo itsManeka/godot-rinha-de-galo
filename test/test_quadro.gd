@@ -79,9 +79,10 @@ func test_C446_controles_toque_config_segue_a_fonte_unica() -> void:
 		Rect2(0, 0, 640, 360),
 		"C446: area segura em cima do quadro trocado"
 	)
-	var pecas: Dictionary = ControlesToqueConfig.layout(SafeArea.zerados())
+	var pecas: Dictionary = ControlesToqueConfig.layout_dp(SafeArea.zerados())
 	var ataque: Rect2 = pecas["ataque"]
-	assert_eq(640.0 - ataque.end.x, ControlesToqueConfig.MARGEM_BORDA_LATERAL, "C446: ataque a margem da borda direita do quadro trocado")
+	var margem: float = ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_LATERAL_DP)
+	assert_eq(640.0 - ataque.end.x, margem, "C446: ataque a margem da borda direita do quadro trocado")
 
 
 func test_C447_safe_area_fonte_segue_a_fonte_unica() -> void:
@@ -184,13 +185,15 @@ func test_C481_controles_nas_bordas_do_quadro_e_overlay_no_conteudo_centralizado
 	var pecas: Dictionary = ringue.controles.rects()
 	var stick: Rect2 = pecas["stick"]
 	var ataque: Rect2 = pecas["ataque"]
-	var margem: float = ControlesToqueConfig.MARGEM_BORDA_LATERAL
+	var metrica: Dictionary = ControlesToqueConfig.metrica_atual()
+	var margem: float = ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_LATERAL_DP, metrica)
+	var base: float = ControlesToqueConfig.px_de_dp(ControlesToqueConfig.MARGEM_BASE_DP, metrica)
 	assert_eq(stick.position.x, margem, "C481: Stick encostado na borda esquerda do quadro pela margem")
 	assert_eq(480.0 - ataque.end.x, margem, "C481: Ataque encostado na borda direita do quadro pela margem")
 	assert_lt(stick.position.x, conteudo.position.x, "C481: Stick fora do conteudo legado (x < 80), nao deslocado")
 	assert_gt(ataque.end.x, conteudo.end.x, "C481: Ataque fora do conteudo legado (x > 400), nao deslocado")
 	assert_false(conteudo.intersects(stick), "C481: Stick nao toca o retangulo do conteudo")
-	assert_eq(stick.end.y, 270.0 - ControlesToqueConfig.MARGEM_HOME_Y - ControlesToqueConfig.MARGEM_BORDA_BASE, "C481: base do Stick no pe do quadro novo")
+	assert_eq(stick.end.y, 270.0 - ControlesToqueConfig.MARGEM_HOME_Y - base, "C481: base do Stick no pe do quadro novo")
 	assert_eq(ataque.end.y, stick.end.y, "C481: base do Ataque no pe do quadro, como a do Stick")
 	# CanvasLayer nao acompanha a camera da luta: a posicao global e a do layout
 	assert_eq(ringue.controles.stick.get_global_rect().position, stick.position, "C481: a camera nao desloca os controles")

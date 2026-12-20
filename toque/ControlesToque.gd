@@ -34,6 +34,9 @@ static var _toque_real_na_sessao: bool = false
 ## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `nenhum_dispositivo_declarado`.
 var fonte_flag_debug: Callable = Callable()
 var fonte_dispositivo_toque: Callable = Callable()
+## Fonte da metrica `{dpr, fator}` lida no `_ready`; vazia, vale `ControlesToqueConfig.metrica_atual`. Depois do `_ready` quem
+## manda a metrica e quem chama `aplicar_layout` (o Ringue le o ambiente 1x por mudanca de janela, nunca por frame).
+var fonte_metrica: Callable = Callable()
 
 var canhoto: bool = ControlesToqueConfig.CANHOTO_PADRAO
 var modo: ControlesToqueConfig.ModoStick = ControlesToqueConfig.MODO_PADRAO
@@ -45,6 +48,7 @@ var opacidade: float = ControlesToqueAparencia.OPACIDADE_PADRAO:
 		_aplicar_opacidade()
 
 var _insets: Dictionary = SafeArea.zerados()
+var _metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
 var _ativo: bool = true
 var _setor: int = StickDirecao.PARADO
 ## Acoes pressionadas por esta camada (e nao pelo teclado): so essas ela solta.
@@ -96,6 +100,9 @@ func _ready() -> void:
 		fonte_flag_debug = ler_flag_debug
 	if not fonte_dispositivo_toque.is_valid():
 		fonte_dispositivo_toque = nenhum_dispositivo_declarado
+	if not fonte_metrica.is_valid():
+		fonte_metrica = ControlesToqueConfig.metrica_atual
+	_metrica = fonte_metrica.call()
 	ControlesToqueAparencia.pre_aquecer()
 	for fundo: Panel in [fundo_ataque, slot_e3]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -116,9 +123,7 @@ func _configurar_stick() -> void:
 	stick.joystick_mode = (
 		VirtualJoystick.JOYSTICK_FIXED if modo == ControlesToqueConfig.ModoStick.FIXO else VirtualJoystick.JOYSTICK_DYNAMIC
 	)
-	stick.joystick_size = ControlesToqueConfig.JOYSTICK_SIZE
-	stick.tip_size = ControlesToqueConfig.TIP_SIZE
-	stick.clampzone_ratio = ControlesToqueConfig.CLAMPZONE_SIZE / ControlesToqueConfig.JOYSTICK_SIZE
+	_medidas_stick()
 	stick.deadzone_ratio = ControlesToqueConfig.DEADZONE_RATIO
 	stick.initial_offset_ratio = DESLOCAMENTO_INICIAL_STICK
 	stick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
@@ -138,6 +143,14 @@ func _configurar_stick() -> void:
 		stick.add_theme_stylebox_override(estilo, ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
 
 
+## Tamanho do stick, da ponta e da zona de clamp pela metrica corrente (em dp; refeito a cada `aplicar_layout`).
+func _medidas_stick() -> void:
+	var lado: float = ControlesToqueConfig.stick_px(_metrica)
+	stick.joystick_size = lado
+	stick.tip_size = ControlesToqueConfig.tip_px(_metrica)
+	stick.clampzone_ratio = ControlesToqueConfig.clamp_px(_metrica) / lado
+
+
 func _configurar_ataque() -> void:
 	botao_ataque.action = ACAO_ATAQUE_TOQUE
 	botao_ataque.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
@@ -145,7 +158,8 @@ func _configurar_ataque() -> void:
 	botao_ataque.shape_visible = false
 	botao_ataque.shape_centered = true
 	var forma: RectangleShape2D = RectangleShape2D.new()
-	forma.size = Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO)
+	var lado: float = ControlesToqueConfig.ataque_px(_metrica)
+	forma.size = Vector2(lado, lado)
 	botao_ataque.shape = forma
 	botao_ataque.pressed.connect(_ao_apertar_ataque)
 	botao_ataque.released.connect(_mostrar_ataque.bind(false))
@@ -178,14 +192,24 @@ func _aplicar_opacidade() -> void:
 		no.modulate = Color(1.0, 1.0, 1.0, opacidade)
 
 
-## Posiciona stick, ataque e slot a partir da area segura (insets logicos) e do canhoto. Recalcula sobre a base: idempotente.
+## Guarda a metrica `{dpr, fator}` (dp -> px logicos) que o proximo `aplicar_layout` usa; quem le o ambiente (o Ringue, 1x por
+## mudanca de janela) a entrega aqui. Sem chamada, vale a lida no `_ready`.
+func definir_metrica(metrica: Dictionary) -> void:
+	_metrica = metrica
+
+
+## Posiciona stick, ataque e slot a partir da area segura (insets logicos medidos da borda da JANELA, ver
+## `Ringue.insets_do_hud`), do canhoto e da metrica guardada. Tamanhos em dp: o stick, a forma tocavel do ataque e o slot sao
+## refeitos a cada chamada. Recalcula sobre a base: idempotente.
 func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
 	_insets = insets
 	canhoto = canhoto_ligado
-	var pecas: Dictionary = ControlesToqueConfig.layout(insets, canhoto)
+	var pecas: Dictionary = ControlesToqueConfig.layout_dp(insets, canhoto, _metrica)
 	var r_stick: Rect2 = pecas["stick"]
 	var r_ataque: Rect2 = pecas["ataque"]
 	var r_slot: Rect2 = pecas["slot"]
+	_medidas_stick()
+	(botao_ataque.shape as RectangleShape2D).size = r_ataque.size
 	stick.position = r_stick.position
 	stick.size = r_stick.size
 	fundo_ataque.position = r_ataque.position

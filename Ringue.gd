@@ -91,7 +91,19 @@ func _ao_mudar_janela() -> void:
 		)
 	_ajustar_camera_e_fundo()
 	_layout_pausa()
+	# Sem reler a metrica: quem le o ambiente e `_ao_mudar_safe_area` (o `GameState` emite a cada `size_changed`, em qualquer variante)
 	aplicar_safe_area(_insets)
+
+# `GameState.safe_area_mudou` (emitido a cada `size_changed` da janela): le a metrica `{dpr, fator}` do ambiente (1x por mudanca de
+# janela, nunca por frame) e refaz o layout. Os dois caminhos (este e `_ao_mudar_janela`, so na variante A) terminam com a
+# metrica nova em qualquer ordem de chegada: `_ao_mudar_janela` reaplica a guardada e este a atualiza e reaplica.
+func _ao_mudar_safe_area(insets: Dictionary) -> void:
+	_metrica = fonte_metrica.call()
+	aplicar_safe_area(insets)
+
+# Fonte da metrica dos controles (dp -> px logicos); vazia, vale `ControlesToqueConfig.metrica_atual`. Teste injeta uma.
+var fonte_metrica: Callable = Callable()
+var _metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
 
 # Debug `semderrota` (f778): a saida do jogador do ringue nao termina a luta (roteiros de smoke deterministas)
 var sem_derrota: bool = false
@@ -171,7 +183,10 @@ func _ready() -> void:
 	if not trocar_cena.is_valid():
 		trocar_cena = _trocar_cena
 	_montar_pausa()
-	GameState.safe_area_mudou.connect(aplicar_safe_area)
+	if not fonte_metrica.is_valid():
+		fonte_metrica = ControlesToqueConfig.metrica_atual
+	_metrica = fonte_metrica.call()
+	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
 	# Opcoes salvas (modo do stick e canhoto): antes do 1o layout, que parte do canhoto dos controles
 	var opcoes: Dictionary = SaveUsuario.le_opcoes(Dados.caminho_save)
 	var modo_salvo: ControlesToqueConfig.ModoStick = opcoes["modo"]
@@ -239,12 +254,16 @@ static func layout_hud(visivel: Rect2, insets: Dictionary) -> Dictionary:
 # retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
 func aplicar_safe_area(insets: Dictionary) -> void:
 	_insets = insets
-	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_do_hud(insets))
+	var insets_hud: Dictionary = insets_do_hud(insets)
+	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_hud)
 	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
 	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
 	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
-	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior
-	controles.aplicar_layout(insets, controles.canhoto)
+	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
+	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
+	# e os insets do quadro (folga descontada) a descontariam 2x. Tamanhos pela metrica guardada (dp -> px logicos).
+	controles.definir_metrica(_metrica)
+	controles.aplicar_layout(insets_hud, controles.canhoto)
 	if botao_pausa != null:
 		var regiao: Rect2 = regiao_pausa()
 		botao_pausa.position = regiao.position
@@ -382,7 +401,8 @@ func regiao_pausa() -> Rect2:
 	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets))["pausa"] as Rect2
 
 # Insets do HUD dentro do dicionario da safe area: o GameState poe os medidos da area visivel na chave `hud` quando diferem dos
-# do quadro (janela mais larga que 16:9 sob A); sem a chave, valem os proprios insets. Os controles de toque usam sempre os do quadro.
+# do quadro (janela mais larga que 16:9 sob A); sem a chave, valem os proprios insets. O HUD e os controles de toque usam estes
+# (`area_segura_em` espera inset medido da borda da janela); os do quadro, de folga ja descontada, ficam para a ponte.
 static func insets_do_hud(insets: Dictionary) -> Dictionary:
 	var hud: Variant = insets.get("hud", null)
 	return hud as Dictionary if hud is Dictionary else insets

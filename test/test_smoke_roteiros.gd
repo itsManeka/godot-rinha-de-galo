@@ -35,8 +35,8 @@ const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 const TAP_PAUSA: Array[float] = [906.0, 54.0]
 const TAP_RETOMAR: Array[float] = [480.0, 242.0]
 # Stick (centro) e ataque (centro) do `toque-luta`, nas bordas do quadro
-const TOQUE_STICK: Array[float] = [72.0, 468.0]
-const TOQUE_ATAQUE: Array[float] = [888.0, 468.0]
+const TOQUE_STICK: Array[float] = [88.0, 452.0]
+const TOQUE_ATAQUE: Array[float] = [880.0, 460.0]
 # Viewport do roteiro de paisagem e de retrato
 const VIEWPORT_PAISAGEM: Array[float] = [960.0, 540.0]
 const VIEWPORT_RETRATO: Array[float] = [360.0, 640.0]
@@ -693,7 +693,7 @@ func test_C456_toques_de_pausa_stick_e_ataque_batem_com_o_quadro_novo() -> void:
 	var viewport: Array = _carregar(nome).get("viewport", [])
 	assert_eq(float(viewport[0]), logico.x * ESCALA_ROTEIRO, "C456: largura do viewport = quadro x fator")
 	assert_eq(float(viewport[1]), logico.y * ESCALA_ROTEIRO, "C456: altura do viewport = quadro x fator")
-	var layout: Dictionary = ControlesToqueConfig.layout({})
+	var layout: Dictionary = ControlesToqueConfig.layout_dp({})
 	var stick: Vector2 = (layout["stick"] as Rect2).get_center() * ESCALA_ROTEIRO
 	var ataque: Vector2 = (layout["ataque"] as Rect2).get_center() * ESCALA_ROTEIRO
 	var ringue: Ringue = _ringue_para_pausa()

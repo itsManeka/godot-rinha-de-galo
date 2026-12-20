@@ -50,6 +50,7 @@ func _monta(
 	_cena.fonte_flag_debug = func() -> bool: return flag
 	_cena.fonte_dispositivo_toque = func() -> bool: return dispositivo
 	_cena.modo = modo
+	_cena.fonte_metrica = func() -> Dictionary: return ControlesToqueConfig.METRICA_REFERENCIA
 	_sub.add_child(_cena)
 
 
@@ -365,7 +366,7 @@ func test_C244_slot_do_e3_existe_vazio_e_no_rect_da_t1() -> void:
 			botoes += 1
 			assert_eq((filho as TouchScreenButton).action, ControlesToque.ACAO_ATAQUE_TOQUE, "o unico botao e o de ataque")
 	assert_eq(botoes, 1, "sem acao ligada ao slot: so o botao de ataque existe")
-	var pecas: Dictionary = ControlesToqueConfig.layout(SafeArea.zerados())
+	var pecas: Dictionary = ControlesToqueConfig.layout_dp(SafeArea.zerados())
 	var esperado: Rect2 = pecas["slot"]
 	assert_eq(Rect2(slot.position, slot.size), esperado, "slot no rect de ControlesToqueConfig")
 	_toque(0, esperado.get_center(), true)
@@ -413,14 +414,15 @@ func test_propriedades_do_stick_e_do_botao_vem_da_config() -> void:
 	await _espera()
 	var stick: VirtualJoystick = _cena.stick
 	assert_eq(stick.joystick_mode, VirtualJoystick.JOYSTICK_DYNAMIC, "modo padrao flutuante vira DYNAMIC")
-	assert_eq(stick.joystick_size, ControlesToqueConfig.JOYSTICK_SIZE, "joystick_size")
-	assert_eq(stick.tip_size, ControlesToqueConfig.TIP_SIZE, "tip_size")
-	assert_almost_eq(stick.clampzone_ratio, ControlesToqueConfig.CLAMPZONE_SIZE / ControlesToqueConfig.JOYSTICK_SIZE, 0.0001, "clampzone_ratio = px / tamanho")
+	assert_eq(stick.joystick_size, ControlesToqueConfig.stick_px(), "joystick_size")
+	assert_eq(stick.tip_size, ControlesToqueConfig.tip_px(), "tip_size")
+	assert_almost_eq(stick.clampzone_ratio, ControlesToqueConfig.clamp_px() / ControlesToqueConfig.stick_px(), 0.0001, "clampzone_ratio = px / tamanho")
 	assert_almost_eq(stick.deadzone_ratio, ControlesToqueConfig.DEADZONE_RATIO, 0.0001, "deadzone_ratio")
 	assert_ne(stick.visibility_mode, VirtualJoystick.VISIBILITY_WHEN_TOUCHED, "base sempre visivel (ADR 0007 d1)")
 	assert_eq(_cena.botao_ataque.visibility_mode, TouchScreenButton.VISIBILITY_ALWAYS, "nunca TOUCHSCREEN_ONLY")
 	var forma: RectangleShape2D = _cena.botao_ataque.shape as RectangleShape2D
-	assert_eq(forma.size, Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO), "alvo do ataque 24x24")
+	var lado_ataque: float = ControlesToqueConfig.ataque_px()
+	assert_eq(forma.size, Vector2(lado_ataque, lado_ataque), "forma do ataque = lado do ataque em dp (32 px na referencia)")
 	_monta(true, false, ControlesToqueConfig.ModoStick.FIXO)
 	assert_eq(_cena.stick.joystick_mode, VirtualJoystick.JOYSTICK_FIXED, "modo fixo vira FIXED")
 
@@ -465,14 +467,70 @@ func test_stick_quantiza_em_oito_setores_com_histerese_pela_cena() -> void:
 func test_layout_vem_da_config_e_aplicar_layout_e_idempotente_e_espelha_no_canhoto() -> void:
 	_monta()
 	await _espera()
-	var zerados: Dictionary = ControlesToqueConfig.layout(SafeArea.zerados())
+	var zerados: Dictionary = ControlesToqueConfig.layout_dp(SafeArea.zerados())
 	assert_eq(_cena.rects(), zerados, "rects dos nos = layout da config com insets zerados")
 	_cena.aplicar_layout(INSETS_ILUSTRACAO, false)
 	var uma_vez: Dictionary = _cena.rects()
 	_cena.aplicar_layout(INSETS_ILUSTRACAO, false)
 	assert_eq(_cena.rects(), uma_vez, "aplicar de novo da a mesma posicao (nunca acumula)")
-	assert_eq(uma_vez, ControlesToqueConfig.layout(INSETS_ILUSTRACAO, false), "insets 24,0,24,12 vindos da config")
+	assert_eq(uma_vez, ControlesToqueConfig.layout_dp(INSETS_ILUSTRACAO, false), "insets 24,0,24,12 vindos da config")
 	_cena.aplicar_layout(INSETS_ILUSTRACAO, true)
-	assert_eq(_cena.rects(), ControlesToqueConfig.layout(INSETS_ILUSTRACAO, true), "canhoto espelha os tres")
+	assert_eq(_cena.rects(), ControlesToqueConfig.layout_dp(INSETS_ILUSTRACAO, true), "canhoto espelha os tres")
 	var ataque: Rect2 = _cena.rects()["ataque"]
 	assert_eq(_cena.botao_ataque.position, ataque.get_center(), "o botao de ataque acompanha o rect")
+
+
+## Monta a cena lendo `metrica` no `_ready` (fonte injetada), como o ambiente de um aparelho.
+func _monta_com_metrica(metrica: Dictionary) -> void:
+	ControlesToque.esquecer_toque_real()
+	_sub = SubViewport.new()
+	_sub.size = Vector2i(320, 180)
+	add_child_autofree(_sub)
+	_cena = CENA.instantiate() as ControlesToque
+	_cena.fonte_flag_debug = func() -> bool: return true
+	_cena.fonte_dispositivo_toque = func() -> bool: return false
+	_cena.fonte_metrica = func() -> Dictionary: return metrica
+	_sub.add_child(_cena)
+
+
+func _confere_tamanhos(metrica: Dictionary, rotulo: String) -> void:
+	var stick_lado: float = ControlesToqueConfig.stick_px(metrica)
+	var ataque_lado: float = ControlesToqueConfig.ataque_px(metrica)
+	var slot_lado: float = ControlesToqueConfig.slot_px(metrica)
+	var pecas: Dictionary = _cena.rects()
+	assert_eq((pecas["stick"] as Rect2).size, Vector2(stick_lado, stick_lado), "%s: rect do stick" % rotulo)
+	assert_eq(_cena.stick.joystick_size, stick_lado, "%s: joystick_size do stick" % rotulo)
+	assert_eq(_cena.stick.tip_size, ControlesToqueConfig.tip_px(metrica), "%s: tip_size" % rotulo)
+	assert_almost_eq(
+		_cena.stick.clampzone_ratio, ControlesToqueConfig.clamp_px(metrica) / stick_lado, 0.0001, "%s: clampzone_ratio" % rotulo
+	)
+	assert_eq((pecas["ataque"] as Rect2).size, Vector2(ataque_lado, ataque_lado), "%s: rect do ataque" % rotulo)
+	var forma: RectangleShape2D = _cena.botao_ataque.shape as RectangleShape2D
+	assert_eq(forma.size, (pecas["ataque"] as Rect2).size, "%s: a forma tocavel acompanha o rect do ataque" % rotulo)
+	assert_eq((pecas["slot"] as Rect2).size, Vector2(slot_lado, slot_lado), "%s: rect do slot" % rotulo)
+
+
+func test_C2324_depois_do_ready_stick_ataque_e_slot_tem_o_tamanho_do_layout_dp() -> void:
+	var metrica: Dictionary = {"dpr": 3.0, "fator": 2.0}
+	_monta_com_metrica(metrica)
+	await _espera()
+	_confere_tamanhos(metrica, "dpr 3,0 fator 2,0")
+	var forma: RectangleShape2D = _cena.botao_ataque.shape as RectangleShape2D
+	assert_ne(forma.size, Vector2(24.0, 24.0), "a forma do ataque nao e mais o 24x24 fixo")
+	assert_eq(_cena.rects(), ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, metrica), "posicoes = layout_dp")
+
+
+func test_C2325_novo_fator_e_novo_dpr_refazem_stick_forma_do_ataque_e_slot() -> void:
+	_monta_com_metrica({"dpr": 2.0, "fator": 2.0})
+	await _espera()
+	var fator_novo: Dictionary = {"dpr": 2.0, "fator": 1.5}
+	_cena.definir_metrica(fator_novo)
+	_cena.aplicar_layout(SafeArea.zerados(), false)
+	_confere_tamanhos(fator_novo, "fator novo")
+	var dpr_novo: Dictionary = {"dpr": 3.75, "fator": 1.5}
+	_cena.definir_metrica(dpr_novo)
+	_cena.aplicar_layout(SafeArea.zerados(), false)
+	_confere_tamanhos(dpr_novo, "dpr novo")
+	# sem metrica nova, vale a ultima (nao volta para a do _ready)
+	_cena.aplicar_layout(SafeArea.zerados(), true)
+	_confere_tamanhos(dpr_novo, "metrica guardada")
