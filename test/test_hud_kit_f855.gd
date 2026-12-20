@@ -93,7 +93,7 @@ func test_T7b_corr2_tempo_continua_46x46_e_apostas_96x58() -> void:
 
 func test_T7b_corr2_tempo_fonte_30_estilo_titulo() -> void:
 	var tempo: Label = _ringue().label_tempo
-	assert_eq(tempo.get_theme_font_size("font_size"), 30, "Tempo: escala 3 da ArkPixel10 (titulo) = font_size 30")
+	assert_eq(tempo.get_theme_font_size("font_size"), 20, "Tempo: escala 2 da ArkPixel10 = font_size 20 (cabe no interior da placa, f857 T1)")
 
 
 func test_T7b_corr2_tempo_cor_e_contorno_do_titulo() -> void:

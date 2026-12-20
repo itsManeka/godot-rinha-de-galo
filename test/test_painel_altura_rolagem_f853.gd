@@ -71,6 +71,25 @@ func test_c2261_nome_longo_encolhe_a_fonte_mas_nunca_abaixo_do_piso() -> void:
 	assert_lt(corpo, FONTE_NOME_ORIGINAL, "o nome longo encolheu a fonte (%d) abaixo dos %d originais" % [corpo, FONTE_NOME_ORIGINAL])
 
 
+func test_c2380_descricao_longa_mostra_indicio_de_rolagem_e_curta_nao() -> void:
+	var painel: Panel = await _painel()
+	var indicio: Polygon2D = painel.get_node("IndicioRolagem") as Polygon2D
+	var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
+	var texto: RichTextLabel = painel.get_node("Rolagem/Descricao") as RichTextLabel
+	for caminho: String in ["res://dados/galos/e_galo.tres", "res://dados/galos/hell_galo.tres"]:
+		painel.preenche(load(caminho) as Galo)
+		await wait_process_frames(3)
+		assert_gt(texto.size.y, rolagem.size.y, "%s: a descricao excede a janela" % caminho)
+		assert_true(indicio.visible, "%s: indicio de rolagem visivel sem rolar" % caminho)
+		assert_gte(indicio.position.y, rolagem.position.y + rolagem.size.y, "%s: seta abaixo da janela" % caminho)
+		rolagem.scroll_vertical = 100000
+		await wait_process_frames(3)
+		assert_false(indicio.visible, "%s: no fim da rolagem o indicio some" % caminho)
+	painel.preenche(_galo("Shamo", DESCRICAO_CURTA))
+	await wait_process_frames(3)
+	assert_false(indicio.visible, "galo de descricao curta: sem indicio")
+
+
 func test_c2262_rolar_leva_ao_fim_e_preenche_de_outro_galo_volta_ao_topo() -> void:
 	var painel: Panel = await _painel()
 	var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer

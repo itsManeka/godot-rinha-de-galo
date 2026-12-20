@@ -138,6 +138,13 @@ const PAUSA_TEXTURA_APERTADO: Texture2D = preload("res://assets/ui/botao_hud-ape
 const PAUSA_TEXTURA_GLIFO: Texture2D = preload("res://assets/ui/icone-pausa.png")
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
 const PAUSA_AVISO: String = "Sair perde a entrada."
+# Rotulo da saida da pausa: difere do "Início" da LutaConcluida (f857 T2, decisao D3 do dono)
+const PAUSA_ROTULO_SAIR: String = "Sair"
+# Retomar = acao principal: mesma variacao de tema (cor/estilo) do CTA da LutaConcluida (f857 T2)
+const PAUSA_VARIACAO_CTA: StringName = &"Cta"
+# Glifo da pausa escurecido com a luta pausada (f857 T2, D5): o `||` pausado nao fica igual ao ativo
+const PAUSA_GLIFO_COR_ATIVO: Color = Color(1.0, 1.0, 1.0, 1.0)
+const PAUSA_GLIFO_COR_PAUSADO: Color = Color(0.55, 0.55, 0.55, 1.0)
 # Folga transparente (px) de cada lado de `botao-normal.png`, medida no PNG (conteudo opaco de (3,3) a (43,47) em 46x50)
 const PAUSA_FOLGA_TEXTURA: float = 3.0
 
@@ -313,9 +320,9 @@ func _montar_pausa() -> void:
 	veu_pausa.color = PAUSA_COR_VEU
 	veu_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_pausa.add_child(veu_pausa)
-	botao_retomar = _botao_overlay("Retomar", Vector2.ZERO)
+	botao_retomar = _botao_overlay("Retomar", Vector2.ZERO, PAUSA_VARIACAO_CTA)
 	botao_retomar.pressed.connect(retomar)
-	botao_inicio = _botao_overlay("Início", Vector2.ZERO)
+	botao_inicio = _botao_overlay(PAUSA_ROTULO_SAIR, Vector2.ZERO)
 	botao_inicio.pressed.connect(ir_para_inicio)
 	# Aviso (decisao do dono): desistir perde a entrada ja debitada; nada e devolvido nem pago
 	aviso_entrada = Label.new()
@@ -398,9 +405,11 @@ func _soltar_visual_pausa() -> void:
 	if fundo_pausa != null:
 		fundo_pausa.texture = PAUSA_TEXTURA_NORMAL
 
-func _botao_overlay(texto: String, posicao: Vector2) -> Button:
+func _botao_overlay(texto: String, posicao: Vector2, variacao: StringName = &"") -> Button:
 	var botao: Button = Button.new()
 	botao.text = texto
+	# Antes de copiar os estilos: a copia parte da variacao
+	botao.theme_type_variation = variacao
 	botao.focus_mode = Control.FOCUS_NONE
 	botao.position = posicao
 	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.alvo_px(_metrica))
@@ -444,10 +453,12 @@ func pausar() -> void:
 		return
 	get_tree().paused = true
 	overlay_pausa.visible = true
+	glifo_pausa.modulate = PAUSA_GLIFO_COR_PAUSADO
 
 func retomar() -> void:
 	get_tree().paused = false
 	overlay_pausa.visible = false
+	glifo_pausa.modulate = PAUSA_GLIFO_COR_ATIVO
 
 # Saida segura: despausa e volta ao menu sem Global.set_dados_luta, sem pagar e sem gravar resultado.
 func ir_para_inicio() -> void:

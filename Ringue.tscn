@@ -72,6 +72,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho01" type="Sprite2D" parent="Chao"]
 position = Vector2( 144, -13 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho02" type="Sprite2D" parent="Chao"]
 position = Vector2( 240, -13 )
@@ -80,6 +81,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho03" type="Sprite2D" parent="Chao"]
 position = Vector2( 336, -13 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho04" type="Sprite2D" parent="Chao"]
 position = Vector2( 432, -13 )
@@ -88,22 +90,29 @@ texture = ExtResource( 5 )
 [node name="Ladrilho10" type="Sprite2D" parent="Chao"]
 position = Vector2( 48, 60 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho11" type="Sprite2D" parent="Chao"]
 position = Vector2( 144, 60 )
 texture = ExtResource( 5 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho12" type="Sprite2D" parent="Chao"]
 position = Vector2( 240, 60 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho13" type="Sprite2D" parent="Chao"]
 position = Vector2( 336, 60 )
 texture = ExtResource( 5 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho14" type="Sprite2D" parent="Chao"]
 position = Vector2( 432, 60 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho20" type="Sprite2D" parent="Chao"]
 position = Vector2( 48, 133 )
@@ -112,6 +121,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho21" type="Sprite2D" parent="Chao"]
 position = Vector2( 144, 133 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho22" type="Sprite2D" parent="Chao"]
 position = Vector2( 240, 133 )
@@ -120,6 +130,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho23" type="Sprite2D" parent="Chao"]
 position = Vector2( 336, 133 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho24" type="Sprite2D" parent="Chao"]
 position = Vector2( 432, 133 )
@@ -128,22 +139,29 @@ texture = ExtResource( 5 )
 [node name="Ladrilho30" type="Sprite2D" parent="Chao"]
 position = Vector2( 48, 206 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho31" type="Sprite2D" parent="Chao"]
 position = Vector2( 144, 206 )
 texture = ExtResource( 5 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho32" type="Sprite2D" parent="Chao"]
 position = Vector2( 240, 206 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho33" type="Sprite2D" parent="Chao"]
 position = Vector2( 336, 206 )
 texture = ExtResource( 5 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho34" type="Sprite2D" parent="Chao"]
 position = Vector2( 432, 206 )
 texture = ExtResource( 5 )
+flip_v = true
 
 [node name="Ladrilho40" type="Sprite2D" parent="Chao"]
 position = Vector2( 48, 279 )
@@ -152,6 +170,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho41" type="Sprite2D" parent="Chao"]
 position = Vector2( 144, 279 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho42" type="Sprite2D" parent="Chao"]
 position = Vector2( 240, 279 )
@@ -160,6 +179,7 @@ texture = ExtResource( 5 )
 [node name="Ladrilho43" type="Sprite2D" parent="Chao"]
 position = Vector2( 336, 279 )
 texture = ExtResource( 5 )
+flip_h = true
 
 [node name="Ladrilho44" type="Sprite2D" parent="Chao"]
 position = Vector2( 432, 279 )
@@ -202,16 +222,16 @@ region_enabled = true
 region_rect = Rect2( 0, 2176, 128, 128 )
 
 [node name="Torcedor5" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 195, 300 )
-texture = ExtResource( 11 )
+position = Vector2( 195, 264 )
+texture = ExtResource( 10 )
 centered = false
 offset = Vector2( -64, -97 )
 region_enabled = true
 region_rect = Rect2( 0, 512, 128, 128 )
 
 [node name="Torcedor6" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 285, 300 )
-texture = ExtResource( 12 )
+position = Vector2( 285, 264 )
+texture = ExtResource( 6 )
 centered = false
 offset = Vector2( -64, -97 )
 region_enabled = true
@@ -260,7 +280,7 @@ theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource( "fonte_numero_hud" )
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource( 3 )
 text = "60"
 horizontal_alignment = 1
@@ -270,9 +290,9 @@ vertical_alignment = 1
 visible = false
 z_index = 1000
 offset_left = 190.0
-offset_top = 118.0
+offset_top = 86.0
 offset_right = 290.0
-offset_bottom = 148.0
+offset_bottom = 116.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource( "fonte_titulo" )

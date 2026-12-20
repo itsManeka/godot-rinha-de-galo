@@ -171,20 +171,99 @@ func test_C507_tempo_mostra_tempo_rinha_e_desconta_a_cada_segundo_ate_zerar_e_te
 	ringue.timer_terminou.stop()
 
 
-func test_C509_ko_centralizado_no_centro_do_ringue_nao_no_centro_do_quadro() -> void:
+func test_C509_ko_centralizado_em_x_no_ringue_e_acima_dos_galos_nao_no_centro_do_quadro() -> void:
 	var ringue: Ringue = _ringue()
 	var centro_ko: Vector2 = (ringue.get_node("Fim") as Label).get_rect().get_center()
-	assert_eq(centro_ko, GeometriaRingue.centro(), "C509 K.O! centrado no centro do ringue (dado)")
-	assert_eq(centro_ko, Vector2(240, 133), "C509 centro do K.O! = (240,133)")
+	assert_eq(centro_ko.x, GeometriaRingue.centro().x, "C509 K.O! centrado em x no centro do ringue (dado)")
+	assert_eq(centro_ko, Vector2(240, 101), "C509 centro do K.O! = (240,101): 32 px acima do centro do ringue (f857 T1)")
+	assert_lt(centro_ko.y, GeometriaRingue.centro().y, "C509 K.O! acima do centro do ringue, fora dos galos terminados")
 	assert_ne(centro_ko, Vector2(SafeAreaFonte.tamanho_logico()) / 2.0, "C509 K.O! nao esta no centro do quadro")
 
+
+func test_C2366_ko_fora_do_retangulo_dos_galos_terminados() -> void:
+	var ringue: Ringue = _ringue()
+	var galos_terminados: Rect2 = Rect2(218, 128, 60, 24)
+	var fim: Rect2 = (ringue.get_node("Fim") as Label).get_rect()
+	assert_false(fim.intersects(galos_terminados), "C2366 K.O! %s nao toca os galos terminados %s" % [fim, galos_terminados])
+	assert_lt(fim.end.y, galos_terminados.position.y, "C2366 K.O! termina acima do topo dos galos terminados (y 128)")
+
+
+func test_C2367_plateia_sem_celula_repetida_e_dentro_da_textura() -> void:
+	var ringue: Ringue = _ringue()
+	var vistos: Array[String] = []
+	var por_atlas: Dictionary = {}
+	var torcedores: Array[Node] = ringue.get_node("Pessoas").get_children()
+	assert_eq(torcedores.size(), 6, "C2367 fixture: 6 torcedores")
+	for no: Node in torcedores:
+		var torcedor: Sprite2D = no as Sprite2D
+		var atlas: String = torcedor.texture.resource_path
+		por_atlas[atlas] = int(por_atlas.get(atlas, 0)) + 1
+		var chave: String = "%s %s" % [atlas, torcedor.region_rect]
+		assert_false(vistos.has(chave), "C2367 %s repete atlas+celula %s" % [torcedor.name, chave])
+		vistos.append(chave)
+		var textura: Rect2 = Rect2(Vector2.ZERO, torcedor.texture.get_size())
+		assert_true(textura.encloses(torcedor.region_rect), "C2367 %s: region_rect %s cai fora da textura %s" % [torcedor.name, torcedor.region_rect, textura])
+		# medido nas celulas: a tinta termina ~5 px abaixo da posicao do no (pe); o quadro logico acaba em y 270
+		assert_lt(torcedor.position.y + 5.0, float(SafeAreaFonte.tamanho_logico().y), "C2367 %s: pe em y %s corta o torcedor na borda inferior do quadro" % [torcedor.name, torcedor.position.y])
+	assert_lte(int(por_atlas.get("res://assets/luta480/torcedor_chapeu.png", 0)), 1, "C2367 no maximo 1 torcedor de chapeu (f855b)")
+	assert_lte(int(por_atlas.get("res://assets/luta480/torcedor_palha.png", 0)), 1, "C2367 no maximo 1 torcedor de palha (f855b)")
+
+
+func test_C2368_ladrilhos_vizinhos_do_chao_tem_flips_diferentes() -> void:
+	var ringue: Ringue = _ringue()
+	var chao: Node2D = ringue.get_node("Chao") as Node2D
+	var pares: int = 0
+	for linha: int in range(5):
+		for coluna: int in range(5):
+			var atual: Sprite2D = chao.get_node("Ladrilho%d%d" % [linha, coluna]) as Sprite2D
+			var vizinhos: Array[Vector2i] = []
+			if coluna < 4:
+				vizinhos.append(Vector2i(linha, coluna + 1))
+			if linha < 4:
+				vizinhos.append(Vector2i(linha + 1, coluna))
+			for v: Vector2i in vizinhos:
+				var vizinho: Sprite2D = chao.get_node("Ladrilho%d%d" % [v.x, v.y]) as Sprite2D
+				var mesmo: bool = atual.flip_h == vizinho.flip_h and atual.flip_v == vizinho.flip_v
+				assert_false(mesmo, "C2368 %s e %s tem o mesmo flip (h=%s v=%s)" % [atual.name, vizinho.name, atual.flip_h, atual.flip_v])
+				pares += 1
+	assert_eq(pares, 40, "C2368 fixture: 40 pares de vizinhos conferidos (5x5)")
+
+
+func test_f856e_texto_das_apostas_acima_do_piso_de_glifo_de_10_px_e_cabe_na_placa() -> void:
+	const PISO_GLIFO_PX: int = 10  # ADR 0011: texto de HUD nunca abaixo de 10 px logicos (08-ux-review da f856, S5: a 10 estava no limite)
+	var apostas: Control = _ringue().get_node("Apostas") as Control
+	var rotulos: Array[Label] = []
+	for nome: String in ["Apostas", "SeuGalo", "ApostaSeuGalo", "GaloAdv", "ApostaGaloAdv"]:
+		rotulos.append(apostas.get_node("Panel/" + nome) as Label)
+	assert_eq(rotulos.size(), 5, "f856e fixture: 5 textos da placa de Apostas")
+	for rotulo: Label in rotulos:
+		var tamanho: int = rotulo.get_theme_font_size("font_size")
+		assert_gt(tamanho, PISO_GLIFO_PX, "f856e %s: font_size %s deve ficar acima do piso de %s px" % [rotulo.name, tamanho, PISO_GLIFO_PX])
+		var texto: Vector2 = rotulo.get_theme_font("font").get_string_size(rotulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho)
+		assert_lte(texto.x, rotulo.size.x, "f856e %s: texto de %s px de largura cabe no rotulo de %s px" % [rotulo.name, texto.x, rotulo.size.x])
+		assert_lte(texto.y, rotulo.size.y, "f856e %s: texto de %s px de altura cabe no rotulo de %s px" % [rotulo.name, texto.y, rotulo.size.y])
+		assert_true(Rect2(Vector2.ZERO, apostas.size).encloses(rotulo.get_rect()), "f856e %s: rotulo dentro da placa 96x58" % rotulo.name)
+	var seu_galo: Label = rotulos[1]
+	var valor: Label = rotulos[2]
+	assert_lt(seu_galo.get_rect().end.x, valor.get_rect().position.x, "f856e rotulo e valor nao se tocam na mesma linha")
+
+
+func test_C2369_digitos_do_tempo_cabem_na_placa_com_folga_de_2_px() -> void:
+	var tempo: Label = _ringue().label_tempo
+	var caixa: StyleBoxTexture = tempo.get_theme_stylebox("normal") as StyleBoxTexture
+	var placa: float = tempo.size.y + caixa.expand_margin_top + caixa.expand_margin_bottom
+	var interior: float = placa - caixa.texture_margin_top - caixa.texture_margin_bottom
+	var fonte: Font = tempo.get_theme_font("font")
+	var altura: float = fonte.get_height(tempo.get_theme_font_size("font_size"))
+	var folga: float = (interior - altura) / 2.0
+	assert_gte(folga, 2.0, "C2369 interior da placa %s, altura da fonte %s: folga %s px em cima e embaixo (minimo 2)" % [interior, altura, folga])
 
 func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
 	var ringue: Ringue = _ringue()
 	# f855 T7b: posicoes de telas/hud.yaml e hud_ko.yaml (cantos da area visivel; K.O! centrado no centro do ringue)
 	assert_eq(ringue.aposta.get_rect(), Rect2(4, 4, 96, 58), "C378 placa de Apostas em 4,4 96x58")
 	assert_eq(ringue.label_tempo.get_rect(), Rect2(380, 4, 46, 46), "C378 placa do Tempo em 380,4 46x46")
-	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(190, 118, 100, 30), "C378 K.O! em 190,118 100x30")
+	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(190, 86, 100, 30), "C378 K.O! em 190,86 100x30 (acima dos galos terminados, f857 T1)")
 	var seu_galo: Label = ringue.aposta.get_node("Panel/SeuGalo") as Label
 	var galo_adv: Label = ringue.aposta.get_node("Panel/GaloAdv") as Label
 	assert_true(seu_galo.text.begins_with("Seu galo"), "C378 rotulo Seu galo")

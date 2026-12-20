@@ -102,6 +102,10 @@ func test_c2287_geometria_do_rei_placa_de_330_e_overrides_so_nos_nos_da_lista() 
 		var caminho: String = str(base.get_path_to(no_base))
 		if OVERRIDES_DO_REI.has(caminho):
 			continue
+		# f857 T6: `IndicioRolagem` e um Polygon2D (sem offsets); so a existencia na placa do Rei e conferida
+		if not no_base is Control:
+			assert_not_null(rei.get_node_or_null("PainelGalo/%s" % caminho), "%s: o no existe na placa do Rei" % caminho)
+			continue
 		herdados += 1
 		var no_rei: Control = rei.get_node("PainelGalo/%s" % caminho) as Control
 		assert_not_null(no_rei, "%s: o no existe na placa do Rei" % caminho)

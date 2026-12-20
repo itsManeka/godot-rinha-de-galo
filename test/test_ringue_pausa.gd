@@ -426,6 +426,46 @@ func test_C2339_pausa_so_aparece_com_os_controles_e_e_opaca() -> void:
 	assert_false(ringue.botao_pausa.visible, "C2339 controles escondidos escondem o botao")
 
 
+func test_C2370_rotulo_de_sair_da_pausa_difere_do_inicio_da_luta_concluida() -> void:
+	var concluida: Node = (load("res://menus/LutaConcluida.tscn") as PackedScene).instantiate()
+	var rotulo_irma: String = (concluida.get_node("VoltarMenu") as Button).text
+	concluida.free()
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	assert_ne(ringue.botao_inicio.text, rotulo_irma, "C2370 o rotulo da saida da pausa difere do da LutaConcluida")
+	assert_eq(ringue.botao_inicio.text, "Sair", "C2370 o rotulo novo da saida da pausa e Sair")
+
+
+func test_C2371_glifo_da_pausa_pausado_tem_modulate_diferente_do_ativo() -> void:
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	var ativo: Color = ringue.glifo_pausa.modulate
+	_tocar_pausa(ringue)
+	assert_true(get_tree().paused, "C2371 fixture: pausado")
+	assert_ne(ringue.glifo_pausa.modulate, ativo, "C2371 pausado, o glifo tem modulate distinto do ativo")
+	assert_lt(ringue.glifo_pausa.modulate.v, ativo.v, "C2371 pausado, o glifo e mais escuro que o ativo")
+	ringue.retomar()
+	assert_eq(ringue.glifo_pausa.modulate, ativo, "C2371 retomado, o glifo volta ao modulate ativo")
+
+
+func test_C2372_retomar_usa_a_cor_e_o_estilo_do_cta_da_tela_irma() -> void:
+	var concluida: Node = (load("res://menus/LutaConcluida.tscn") as PackedScene).instantiate()
+	var variacao_irma: StringName = (concluida.get_node("VoltarMenu") as Button).theme_type_variation
+	concluida.free()
+	var irma: Button = Button.new()
+	irma.theme_type_variation = variacao_irma
+	add_child_autofree(irma)
+	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
+	assert_eq(ringue.botao_retomar.theme_type_variation, variacao_irma, "C2372 Retomar usa a variacao de tema do CTA da irma")
+	var estilo_irma: StyleBoxTexture = irma.get_theme_stylebox("normal") as StyleBoxTexture
+	var estilo: StyleBoxTexture = ringue.botao_retomar.get_theme_stylebox("normal") as StyleBoxTexture
+	assert_not_null(estilo_irma, "C2372 fixture: o CTA da irma e de textura")
+	assert_eq(estilo.texture, estilo_irma.texture, "C2372 Retomar usa a textura do CTA da irma")
+	for cor: String in ["font_color", "font_pressed_color", "font_hover_color"]:
+		assert_eq(
+			ringue.botao_retomar.get_theme_color(cor), irma.get_theme_color(cor), "C2372 Retomar usa a cor %s do CTA da irma" % cor
+		)
+	assert_ne(ringue.botao_inicio.theme_type_variation, variacao_irma, "C2372 a saida nao e CTA")
+
+
 func test_ringue_liberado_pausado_nao_deixa_a_arvore_pausada() -> void:
 	var ringue: Ringue = _ringue(_insets(0, 0, 0, 0))
 	_tocar_pausa(ringue)

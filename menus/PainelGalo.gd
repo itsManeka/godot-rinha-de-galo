@@ -15,10 +15,30 @@ const FONTE_NOME_MINIMA: int = 8
 @onready var resistencia: Label = $Resistencia
 @onready var rolagem: ScrollContainer = $Rolagem
 @onready var descricao: RichTextLabel = $Rolagem/Descricao
+@onready var indicio: Polygon2D = $IndicioRolagem
 
 
 func _ready() -> void:
 	_ajusta_altura_da_rolagem()
+	var barra: ScrollBar = rolagem.get_v_scroll_bar()
+	barra.changed.connect(_atualiza_indicio)
+	barra.value_changed.connect(_atualiza_indicio_valor)
+	descricao.resized.connect(_atualiza_indicio)
+	rolagem.resized.connect(_atualiza_indicio)
+	_atualiza_indicio()
+
+
+func _atualiza_indicio_valor(_valor: float) -> void:
+	_atualiza_indicio()
+
+
+# f853a: seta para baixo na margem de baixo da placa, abaixo da janela da descricao, enquanto ainda ha texto para rolar
+# (descricao maior que a janela e fim ainda nao alcancado); descricao curta ou rolagem no fim: sem seta.
+func _atualiza_indicio() -> void:
+	var sobra: float = descricao.size.y - rolagem.size.y
+	var falta_rolar: bool = sobra > 0.5 and float(rolagem.scroll_vertical) < sobra - 1.0
+	indicio.visible = falta_rolar
+	indicio.position = Vector2(rolagem.position.x + rolagem.size.x - 12.0, rolagem.position.y + rolagem.size.y + 2.0)
 
 
 # A janela da descricao mostra so linhas inteiras: a folga que a cena reserva (offset_bottom - offset_top, ja com os
@@ -52,6 +72,7 @@ func preenche(galo: Galo) -> void:
 	rolagem.queue_sort()
 	rolagem.scroll_vertical = 0
 	retrato.texture = _retrato_de(galo)
+	_atualiza_indicio.call_deferred()
 
 
 # Retrato da composicao (quadro 96x96 de `<raca>_retrato_galo.png`); raca sem retrato cai no quadro de frente do sprite do

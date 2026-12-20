@@ -342,8 +342,9 @@ func test_C2222_cena_sem_logo_compacto_com_quadro_novo_ligado_e_caminhos_de_no_p
 
 
 ## f862 T7 / C2254: o saldo (`Dinheiro`) fica dentro da area segura que a ponte publica (`safe.*`), no caso da base do aparelho.
-## O menu nao consome `safe_insets` (so a luta consome): o quadro e fixo. Por isso a checagem e a geometria contra a base
-## publicada, injetada pelo caminho real (`GameState.fonte_safe_insets`, como C206). Controle negativo sintetico encostado na base.
+## f857 T4: o menu consome `safe.base` (saldo sobe acima do inset). A base e injetada pelo caminho real
+## (`GameState.fonte_safe_insets` + `recalcular_safe_area` -> `safe_area_mudou`, como C206); `_area_segura_publicada` so
+## calcula o retangulo esperado. Controle negativo sintetico encostado na base.
 const EPS: float = 0.001
 const SAFE_BASE_CASO_COMUM: int = 6
 const SAFE_BASE_FIXTURE_FORA: int = 8
@@ -381,3 +382,66 @@ func test_C2254_dinheiro_do_menu_fica_dentro_da_area_segura_com_a_base_do_aparel
 	GameState.fonte_safe_insets = fonte_antiga
 	GameState.recalcular_safe_area()
 	GameState.safe_insets = insets_antigos
+
+
+## f857 T4 / C2375 / C2376: o menu consome `safe.base` pelo caminho de producao (fonte da ponte -> `recalcular_safe_area` ->
+## `safe_area_mudou`), sem setar area segura a mao: com base N > 0 o saldo sobe acima do inset; com insets 0 fica onde estava.
+const SAFE_BASE_ALTA: int = 30
+const SALDO_TOPO_PADRAO: float = 252.0
+const SALDO_FUNDO_PADRAO: float = 264.0
+
+
+func _saldo_rect(menu: Control, no: String) -> Rect2:
+	var global: Rect2 = (menu.get_node(no) as Control).get_global_rect()
+	return Rect2(global.position - _origem(), global.size)
+
+
+func test_C2375_saldo_sobe_acima_do_inset_inferior_e_com_insets_zero_fica_onde_estava() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(0)
+	GameState.recalcular_safe_area()
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	for no: String in ["Dinheiro", "LabelDinheiro"]:
+		var zero: Rect2 = _saldo_rect(menu, no)
+		assert_eq(zero.position.y, SALDO_TOPO_PADRAO, "C2375: %s com insets 0 fica no topo de hoje (252)" % no)
+		assert_eq(zero.end.y, SALDO_FUNDO_PADRAO, "C2375: %s com insets 0 fica no fundo de hoje (264)" % no)
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_ALTA)
+	GameState.recalcular_safe_area()
+	var limite: float = Quadro.logico().y - float(SAFE_BASE_ALTA)
+	for no: String in ["Dinheiro", "LabelDinheiro"]:
+		var alto: Rect2 = _saldo_rect(menu, no)
+		assert_lte(alto.end.y, limite + EPS, "C2375: %s acima do inset inferior %s (fundo %s)" % [no, SAFE_BASE_ALTA, alto.end.y])
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(0)
+	GameState.recalcular_safe_area()
+	assert_eq(_saldo_rect(menu, "Dinheiro").end.y, SALDO_FUNDO_PADRAO, "C2375: voltando a insets 0 o saldo volta ao fundo de hoje")
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
+
+
+func test_C2375_menu_aberto_com_base_ja_publicada_posiciona_o_saldo_no_ready() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_ALTA)
+	GameState.recalcular_safe_area()
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	assert_lte(_saldo_rect(menu, "Dinheiro").end.y, Quadro.logico().y - float(SAFE_BASE_ALTA) + EPS, "C2375: saldo acima do inset ao abrir o menu")
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
+
+
+## f857 T4 / C2377: D4=B (dono, G1): o Dinheiro tem o tamanho e a fonte dos rotulos vizinhos do menu (sem override).
+func test_C2377_dinheiro_tem_o_tamanho_de_fonte_dos_rotulos_vizinhos_do_menu() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var saldo: Label = menu.get_node("Dinheiro") as Label
+	var rotulo: Label = menu.get_node("LabelDinheiro") as Label
+	var vizinho: Label = menu.get_node("GridContainer/Aviario_") as Label
+	assert_false(saldo.has_theme_font_size_override("font_size"), "C2377: Dinheiro sem override de tamanho de fonte")
+	assert_eq(saldo.get_theme_font_size("font_size"), rotulo.get_theme_font_size("font_size"), "C2377: Dinheiro com o tamanho de fonte do rotulo vizinho")
+	assert_eq(saldo.get_theme_font_size("font_size"), vizinho.get_theme_font_size("font_size"), "C2377: Dinheiro com o tamanho de fonte dos rotulos do menu")
+	assert_eq(saldo.get_theme_font("font"), vizinho.get_theme_font("font"), "C2377: Dinheiro com a fonte dos rotulos do menu")

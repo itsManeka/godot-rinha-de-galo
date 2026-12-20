@@ -116,6 +116,11 @@ offset_right = 352.0
 offset_bottom = -8.0
 horizontal_scroll_mode = 0
 
+[node name="IndicioRolagem" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.2, 0.101961, 0.0627451, 1)
+polygon = PackedVector2Array(0, 0, 9, 0, 4.5, 5)
+
 [node name="Descricao" type="RichTextLabel" parent="Rolagem"]
 custom_minimum_size = Vector2(60, 0)
 mouse_filter = 1

@@ -112,7 +112,7 @@ func test_C2249_painel_galo_nos_de_texto_usam_a_fontvariation_do_papel() -> void
 
 func test_C2250_hud_tempo_30_e_fim_20_usam_a_fontvariation_do_papel() -> void:
 	_confere("res://Ringue.tscn", {"Tempo": NUMERO_HUD, "Fim": TITULO})
-	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", PROP_TAMANHO), 30, "C2250: Tempo segue com font_size 30")
+	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", PROP_TAMANHO), 20, "C2250: Tempo com font_size 20 (f857 T1: cabe na placa)")
 	assert_eq(_propriedade("res://Ringue.tscn", "Fim", PROP_TAMANHO), 20, "C2250: Fim segue com font_size 20")
 	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", &"theme_override_constants/outline_size"), 2, "C2250: contorno do Tempo inalterado")
 

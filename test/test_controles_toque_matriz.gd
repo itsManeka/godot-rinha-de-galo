@@ -119,7 +119,8 @@ func _montar(janelas: Array, lista_insets: Array) -> Array[Dictionary]:
 # Mede o conteudo visivel de P5/P6 na cena: instancia o Ringue fora da arvore (so propriedades de cena), le textura, regiao,
 # posicao e offset do `Sprite2D`, e acha o retangulo de pixels nao transparentes da regiao (`Image.get_used_rect`). O pe e a
 # posicao do no (y 300); o centro e o centro desse retangulo. Coordenadas do mundo (a cena vive na origem do retangulo seguro).
-# Medido na cena: P5 conteudo x 170..220, y 222..305, centro (195, 263.5); P6 conteudo x 255..315, y 231..305, centro (285, 268).
+# Medido na cena (f857 T1: pes em y 264, atlas careca e bone; a tinta termina ~5 px abaixo do pe, dentro do quadro de 270): o
+# teste le tudo em runtime (textura, regiao, posicao, offset); nao ha coordenada fixa aqui.
 func _medir_plateia() -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
 	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue

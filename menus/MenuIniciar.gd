@@ -46,12 +46,19 @@ var _quadro_abertura: int = -1
 var _quadro_fecho: int = -1
 
 @onready var dinheiro: Label = $Dinheiro
+@onready var rotulo_dinheiro: Label = $LabelDinheiro
 @onready var rolagem_descricao: ScrollContainer = $RolagemDescricao
 @onready var descricao: Label = $RolagemDescricao/Descricao
 @onready var informacao: Panel = $Infos
 
+# Saldo (f862a1): base do quadro 480x270 (offset 252..264 de hoje, com insets = 0) e a altura da linha
+const SALDO_BASE_PADRAO: float = 264.0
+const SALDO_ALTURA: float = 12.0
+
 func _ready() -> void:
 	informacao.visible = false
+	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
+	_ajusta_saldo(GameState.safe_insets)
 	dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
 	for botao: TextureButton in botoes_modo():
 		_liga_estados(botao)
@@ -60,6 +67,17 @@ func _ready() -> void:
 	($GridContainer.get_node(MODO_PADRAO) as TextureButton).grab_focus()
 	MovimentoUI.entra_tela(self)
 	GameState.publicar(PonteEstado.FASE_MENU)
+
+func _ao_mudar_safe_area(insets: Dictionary) -> void:
+	_ajusta_saldo(insets)
+
+# O saldo (rotulo + valor) fica acima do inset inferior publicado (`safe.base`); com base 0 (ou ate 6 px) fica onde estava
+func _ajusta_saldo(insets: Dictionary) -> void:
+	var base: float = float(insets.get("base", 0))
+	var fundo: float = minf(SALDO_BASE_PADRAO, Quadro.logico().y - base)
+	for rotulo: Label in [rotulo_dinheiro, dinheiro]:
+		rotulo.offset_bottom = fundo
+		rotulo.offset_top = fundo - SALDO_ALTURA
 
 func botoes_modo() -> Array[TextureButton]:
 	var botoes: Array[TextureButton] = []
