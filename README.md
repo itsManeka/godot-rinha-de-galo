@@ -11,7 +11,7 @@ A versão final será publicada na web (itch.io) e no Android.
 - As setas movem o galo.
 - Espaço ataca.
 - No celular, um stick virtual à esquerda move o galo e o botão no canto inferior direito ataca. Os controles aparecem
-  só depois de um toque na tela, junto com o botão de pausa no topo. Sair da luta pela pausa perde a entrada.
+  desde a abertura da luta, junto com o botão de pausa no topo. Sair da luta pela pausa perde a entrada.
 - Os menus funcionam por toque: botões no tamanho do dedo, listas roláveis arrastando e `Voltar` em todas as telas.
 - Em **Opções** (menu inicial) você escolhe o modo do stick e o modo canhoto; a escolha fica salva.
 - Empurre o adversário para fora do ringue para vencer. Se o tempo acabar, a luta termina em empate.
