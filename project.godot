@@ -53,6 +53,12 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 theme/custom="res://tema.tres"
 
+[importer_defaults]
+
+scene={
+"animation/fps": 1000
+}
+
 [input]
 
 ataque={
