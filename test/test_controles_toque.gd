@@ -151,6 +151,19 @@ func test_C2373_dispositivo_de_toque_e_flag_mostram_os_controles_antes_do_primei
 	_monta(false, false)
 	assert_false(_cena.visible, "desktop sem toque e sem flag: escondidos")
 	assert_false(ControlesToque.dispositivo_de_toque(), "o GUT em desktop nao se declara dispositivo de toque (mouse emulado nao conta)")
+	assert_true(ControlesToque.decide_toque_web(5), "web: navigator.maxTouchPoints=5 (int) e dispositivo de toque")
+
+
+func test_decide_toque_web_aceita_int_float_bool_e_trata_null_e_outro_tipo_como_ausente() -> void:
+	assert_false(ControlesToque.decide_toque_web(0), "int 0: sem toque")
+	assert_true(ControlesToque.decide_toque_web(1), "int 1: toque")
+	assert_true(ControlesToque.decide_toque_web(5), "int 5: toque")
+	assert_true(ControlesToque.decide_toque_web(2.0), "float 2.0: toque")
+	assert_false(ControlesToque.decide_toque_web(0.0), "float 0.0: sem toque")
+	assert_true(ControlesToque.decide_toque_web(true), "bool true: toque")
+	assert_false(ControlesToque.decide_toque_web(false), "bool false: sem toque")
+	assert_false(ControlesToque.decide_toque_web(null), "null: ausente, sem erro")
+	assert_false(ControlesToque.decide_toque_web("5"), "tipo inesperado: ausente, sem erro")
 
 
 func test_o_toque_que_revela_os_controles_ja_move_o_stick_e_vale_para_a_proxima_luta() -> void:

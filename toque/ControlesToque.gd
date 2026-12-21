@@ -62,6 +62,16 @@ var _ataque_pendente: bool = false
 @onready var slot_e3: Panel = $SlotE3
 
 
+## Pontos de toque que o navegador declara (`navigator.maxTouchPoints`). O `JavaScriptBridge.eval` devolve `int`/`float` (ou
+## `bool`), e comparar Variant numerico com `== true` e erro de runtime no GDScript: decide-se por tipo. Null/outro tipo = false.
+static func decide_toque_web(bruto: Variant) -> bool:
+	if bruto is bool:
+		return bruto
+	if bruto is int or bruto is float:
+		return float(bruto) > 0.0
+	return false
+
+
 ## Valor bruto do parametro de debug vira bool: ausente, vazio de build debug ou release -> false; `0` -> false.
 static func decide_flag(bruto: Variant, is_debug: bool) -> bool:
 	if not is_debug or bruto == null:
@@ -88,7 +98,7 @@ static func ler_flag_debug() -> bool:
 ## toque. Teclado e controle fisico em desktop seguem sem controles. Quem quiser outra fonte injeta a sua.
 static func dispositivo_de_toque() -> bool:
 	if OS.has_feature("web"):
-		return JavaScriptBridge.eval("(navigator.maxTouchPoints || 0) > 0", true) == true
+		return decide_toque_web(JavaScriptBridge.eval("navigator.maxTouchPoints || 0", true))
 	return OS.has_feature("mobile") and DisplayServer.is_touchscreen_available()
 
 
