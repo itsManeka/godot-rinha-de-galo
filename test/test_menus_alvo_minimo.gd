@@ -180,27 +180,73 @@ func test_c2267_selecao_e_aviario_no_quadro_com_alvo_34_e_separacao_8() -> void:
 		await get_tree().process_frame
 
 
+# Retangulo DESENHADO do botao: o do Control acrescido das margens de expansao do StyleBox (normal ou focus).
+func _retangulo_desenhado(botao: Control, raiz: Control, estado: String) -> Rect2:
+	var estilo: StyleBox = botao.get_theme_stylebox(estado)
+	return _rect_na_cena(botao, raiz).grow_individual(
+		estilo.get_expand_margin(SIDE_LEFT),
+		estilo.get_expand_margin(SIDE_TOP),
+		estilo.get_expand_margin(SIDE_RIGHT),
+		estilo.get_expand_margin(SIDE_BOTTOM)
+	)
+
+
 # C2378 [mutacao] (f857 T5, f862c): Voltar da Loja, Voltar de Opcoes e X (Fechar) do Sobre tem o mesmo tamanho e a mesma
-# posicao na tela (1 px logico) e alvo >= 34 (ADR 0011).
+# posicao na tela (1 px logico) e alvo >= 34 (ADR 0011). Compara o Control e o retangulo desenhado (normal e focus).
 func test_C2378_voltar_da_loja_voltar_de_opcoes_e_fechar_do_sobre_tem_mesmo_retangulo_e_alvo_minimo() -> void:
 	var alvos: Array[Array] = [
 		["res://menus/Loja.tscn", "Voltar"],
 		["res://menus/Opcoes.tscn", "Voltar"],
 		["res://menus/MenuIniciar.tscn", "Infos/Fechar"],
 	]
-	var retangulos: Array[Rect2] = []
+	var controles: Array[Rect2] = []
+	var desenhados_normal: Array[Rect2] = []
+	var desenhados_foco: Array[Rect2] = []
 	for alvo: Array in alvos:
 		var raiz: Control = await _cena(alvo[0] as String)
 		var botao: Control = raiz.get_node(alvo[1] as String) as Control
-		retangulos.append(_rect_na_cena(botao, raiz))
+		controles.append(_rect_na_cena(botao, raiz))
+		desenhados_normal.append(_retangulo_desenhado(botao, raiz, "normal"))
+		desenhados_foco.append(_retangulo_desenhado(botao, raiz, "focus"))
 		assert_true(_atende_alvo_tela_fixa(botao.size), "C2378: %s/%s alvo %s >= 34" % [(alvo[0] as String).get_file(), alvo[1], botao.size])
 		raiz.queue_free()
 		await get_tree().process_frame
-	for i: int in range(1, retangulos.size()):
-		assert_almost_eq(retangulos[i].position.x, retangulos[0].position.x, 1.0, "C2378: x de %s %s = x do Voltar da Loja %s" % [alvos[i][0], retangulos[i].position.x, retangulos[0].position.x])
-		assert_almost_eq(retangulos[i].position.y, retangulos[0].position.y, 1.0, "C2378: y de %s %s = y do Voltar da Loja %s" % [alvos[i][0], retangulos[i].position.y, retangulos[0].position.y])
-		assert_almost_eq(retangulos[i].size.x, retangulos[0].size.x, 1.0, "C2378: largura de %s %s = a do Voltar da Loja %s" % [alvos[i][0], retangulos[i].size.x, retangulos[0].size.x])
-		assert_almost_eq(retangulos[i].size.y, retangulos[0].size.y, 1.0, "C2378: altura de %s %s = a do Voltar da Loja %s" % [alvos[i][0], retangulos[i].size.y, retangulos[0].size.y])
+	for i: int in range(1, alvos.size()):
+		var nome: String = "%s/%s" % [(alvos[i][0] as String).get_file(), alvos[i][1]]
+		assert_almost_eq(controles[i].position.x, controles[0].position.x, 1.0, "C2378: x do Control de %s %s = x do Voltar da Loja %s" % [nome, controles[i].position.x, controles[0].position.x])
+		assert_almost_eq(controles[i].position.y, controles[0].position.y, 1.0, "C2378: y do Control de %s %s = y do Voltar da Loja %s" % [nome, controles[i].position.y, controles[0].position.y])
+		assert_almost_eq(controles[i].size.x, controles[0].size.x, 1.0, "C2378: largura do Control de %s %s = a do Voltar da Loja %s" % [nome, controles[i].size.x, controles[0].size.x])
+		assert_almost_eq(controles[i].size.y, controles[0].size.y, 1.0, "C2378: altura do Control de %s %s = a do Voltar da Loja %s" % [nome, controles[i].size.y, controles[0].size.y])
+		assert_almost_eq(desenhados_normal[i].position.x, desenhados_normal[0].position.x, 1.0, "C2378: x desenhado (normal) de %s %s = %s" % [nome, desenhados_normal[i].position.x, desenhados_normal[0].position.x])
+		assert_almost_eq(desenhados_normal[i].position.y, desenhados_normal[0].position.y, 1.0, "C2378: y desenhado (normal) de %s %s = %s" % [nome, desenhados_normal[i].position.y, desenhados_normal[0].position.y])
+		assert_almost_eq(desenhados_normal[i].size.x, desenhados_normal[0].size.x, 1.0, "C2378: largura desenhada (normal) de %s %s = %s" % [nome, desenhados_normal[i].size.x, desenhados_normal[0].size.x])
+		assert_almost_eq(desenhados_normal[i].size.y, desenhados_normal[0].size.y, 1.0, "C2378: altura desenhada (normal) de %s %s = %s" % [nome, desenhados_normal[i].size.y, desenhados_normal[0].size.y])
+		assert_almost_eq(desenhados_foco[i].size.x, desenhados_foco[0].size.x, 1.0, "C2378: largura desenhada (focus) de %s %s = %s" % [nome, desenhados_foco[i].size.x, desenhados_foco[0].size.x])
+		assert_almost_eq(desenhados_foco[i].size.y, desenhados_foco[0].size.y, 1.0, "C2378: altura desenhada (focus) de %s %s = %s" % [nome, desenhados_foco[i].size.y, desenhados_foco[0].size.y])
+
+
+# f857 T5 (correcao 1, item 2): o X (Fechar) do Sobre fica inteiro dentro ou inteiro fora do papel (Infos); nunca cruza a borda.
+func test_x_do_sobre_fica_inteiro_dentro_do_papel_e_nao_cruza_a_borda() -> void:
+	var raiz: Control = await _cena("res://menus/MenuIniciar.tscn")
+	var papel: Rect2 = _rect_na_cena(raiz.get_node("Infos") as Control, raiz)
+	var x: Rect2 = _retangulo_desenhado(raiz.get_node("Infos/Fechar") as Control, raiz, "normal")
+	assert_true(papel.encloses(x) or not papel.intersects(x), "X do Sobre %s cruza a borda do papel %s" % [x, papel])
+
+
+# f857 T5 (correcao 3, item 08-game-retest-1): o X do Sobre tem a mesma folga desenhada a esquerda e embaixo ate a borda
+# interna do papel (Infos), e essa folga e >= 4 px. Papel alargado 4 px a esquerda; filhos compensados para nao mudar de lugar.
+func test_f857_c2_folga_esquerda_e_inferior_do_x_do_sobre_sao_iguais_e_ao_menos_4() -> void:
+	var raiz: Control = await _cena("res://menus/MenuIniciar.tscn")
+	var papel: Rect2 = _rect_na_cena(raiz.get_node("Infos") as Control, raiz)
+	var x: Rect2 = _retangulo_desenhado(raiz.get_node("Infos/Fechar") as Control, raiz, "normal")
+	var folga_esquerda: float = x.position.x - papel.position.x
+	var folga_inferior: float = papel.end.y - x.end.y
+	assert_gte(folga_esquerda, 4.0 - EPS, "folga esquerda do X %s >= 4 (papel %s, X %s)" % [folga_esquerda, papel, x])
+	assert_gte(folga_inferior, 4.0 - EPS, "folga inferior do X %s >= 4 (papel %s, X %s)" % [folga_inferior, papel, x])
+	assert_almost_eq(folga_esquerda, folga_inferior, EPS, "folga esquerda %s = folga inferior %s do X do Sobre" % [folga_esquerda, folga_inferior])
+	# O X continua no lugar comum do Voltar das irmas (24,214): o papel alargou, o X nao andou.
+	assert_almost_eq(x.position.x, 24.0, EPS, "X do Sobre x %s = 24 (lugar comum do Voltar)" % x.position.x)
+	assert_almost_eq(x.position.y, 214.0, EPS, "X do Sobre y %s = 214 (lugar comum do Voltar)" % x.position.y)
 
 
 # C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre

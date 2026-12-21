@@ -29,7 +29,7 @@
       "timeout_ms": 5000
     },
     { "shots": 2, "every": 300, "name": "rei-campeao", "moving": false },
-    { "tap": [120, 472] },
+    { "tap": [120, 484] },
     { "wait": 1500 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "tap": [696, 296] },
@@ -44,7 +44,7 @@
       "expect": { "fase": "rei", "campeao": { "eq": 0 }, "campeao_nome": "Wendel" },
       "timeout_ms": 5000
     },
-    { "tap": [816, 472] },
+    { "tap": [816, 484] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rei" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "luta-rei-inicio", "moving": false }

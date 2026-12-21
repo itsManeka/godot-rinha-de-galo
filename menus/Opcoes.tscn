@@ -53,6 +53,39 @@ texture_margin_top = 17.0
 texture_margin_right = 17.0
 texture_margin_bottom = 19.0
 
+[sub_resource type="StyleBoxTexture" id="4"]
+content_margin_left = 2.0
+content_margin_top = 3.0
+content_margin_right = 2.0
+content_margin_bottom = 3.0
+texture = ExtResource("2")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+
+[sub_resource type="StyleBoxTexture" id="5"]
+content_margin_left = 2.0
+content_margin_top = 6.0
+content_margin_right = 2.0
+content_margin_bottom = 0.0
+texture = ExtResource("3")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+
+[sub_resource type="StyleBoxTexture" id="6"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+texture = ExtResource("4")
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+
 [node name="Opcoes" type="Control"]
 script = ExtResource("1")
 
@@ -112,9 +145,9 @@ offset_left = 24.0
 offset_top = 214.0
 offset_right = 96.0
 offset_bottom = 258.0
-theme_override_styles/normal = SubResource("1")
-theme_override_styles/hover = SubResource("1")
-theme_override_styles/pressed = SubResource("2")
-theme_override_styles/focus = SubResource("3")
+theme_override_styles/normal = SubResource("4")
+theme_override_styles/hover = SubResource("4")
+theme_override_styles/pressed = SubResource("5")
+theme_override_styles/focus = SubResource("6")
 theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"

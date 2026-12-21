@@ -47,16 +47,18 @@ vertical_alignment = 1
 
 [node name="PainelGalo" parent="." instance=ExtResource("4")]
 offset_left = 24.0
-offset_top = 1.0
+offset_top = 8.0
 offset_right = 354.0
-offset_bottom = 212.0
+offset_bottom = 214.0
 
 [node name="Raca" parent="PainelGalo" index="0"]
+offset_top = 2.0
 offset_right = 316.0
+offset_bottom = 25.0
 
 [node name="Retrato" parent="PainelGalo" index="1"]
-offset_top = 29.0
-offset_bottom = 125.0
+offset_top = 25.0
+offset_bottom = 121.0
 
 [node name="Tamanho" parent="PainelGalo" index="3"]
 offset_left = 252.0
@@ -75,23 +77,23 @@ offset_left = 252.0
 offset_right = 292.0
 
 [node name="Rolagem" parent="PainelGalo" index="10"]
-offset_top = -86.0
+offset_top = -85.0
 offset_right = 314.0
-offset_bottom = -16.0
+offset_bottom = -15.0
 
 [node name="Voltar" type="Button" parent="."]
 offset_left = 24.0
-offset_top = 214.0
+offset_top = 220.0
 offset_right = 96.0
-offset_bottom = 258.0
+offset_bottom = 264.0
 theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
 
 [node name="Lutar" type="Button" parent="."]
 offset_left = 360.0
-offset_top = 214.0
+offset_top = 220.0
 offset_right = 456.0
-offset_bottom = 258.0
+offset_bottom = 264.0
 theme_type_variation = &"Cta"
 theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Lutar"

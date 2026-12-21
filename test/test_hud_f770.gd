@@ -258,6 +258,19 @@ func test_C2369_digitos_do_tempo_cabem_na_placa_com_folga_de_2_px() -> void:
 	var folga: float = (interior - altura) / 2.0
 	assert_gte(folga, 2.0, "C2369 interior da placa %s, altura da fonte %s: folga %s px em cima e embaixo (minimo 2)" % [interior, altura, folga])
 
+# f857 T1 (correcao 1): a faixa extra de arte (640x360, em -80,-45) mostrava plateia fora do quadro 480x270 numa janela mais larga
+# que 16:9 (fantasmas laterais em 696x278). A regra: o recorte da faixa fica dentro do quadro, em qualquer janela.
+func test_f857_faixa_extra_so_desenha_dentro_do_quadro_em_janela_mais_larga() -> void:
+	var ringue: Ringue = _ringue()
+	var faixa: Sprite2D = ringue.get_node("FaixaExtra") as Sprite2D
+	assert_true(faixa.region_enabled, "f857 faixa extra recortada (region_enabled): sem recorte a arte mostra plateia fora do quadro em janela mais larga")
+	var textura: Rect2 = Rect2(Vector2.ZERO, faixa.texture.get_size())
+	assert_true(textura.encloses(faixa.region_rect), "f857 region_rect %s cai fora da textura %s" % [faixa.region_rect, textura])
+	var desenhado: Rect2 = Rect2(faixa.position, faixa.region_rect.size)
+	var quadro: Rect2 = Rect2(Vector2.ZERO, Vector2(SafeAreaFonte.tamanho_logico()))
+	assert_true(quadro.encloses(desenhado), "f857 faixa extra desenha %s fora do quadro %s" % [desenhado, quadro])
+
+
 func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
 	var ringue: Ringue = _ringue()
 	# f855 T7b: posicoes de telas/hud.yaml e hud_ko.yaml (cantos da area visivel; K.O! centrado no centro do ringue)

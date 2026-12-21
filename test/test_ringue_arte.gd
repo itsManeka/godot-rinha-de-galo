@@ -291,7 +291,7 @@ func test_C493_pessoas_e_faixa_extra_ocultas_no_rei_e_visiveis_na_rinha() -> voi
 	assert_false(faixa_rei.is_visible_in_tree(), "C493 a faixa extra (plateia lateral) some junto com as pessoas no Rei")
 	assert_true((rei.get_node("Fundo") as ColorRect).is_visible_in_tree(), "C493 no Rei sobra o Fundo")
 	assert_false(faixa_rei.is_ancestor_of(rei.pessoas) or rei.pessoas.is_ancestor_of(faixa_rei), "C493 faixa e pessoas sao ramos separados")
-	assert_eq(faixa_rei.position, Vector2(-80, -45), "C493 faixa a (-80,-45) da origem do quadro")
+	assert_eq(faixa_rei.position, Vector2.ZERO, "C493 faixa na origem do quadro (f857 T1: recorte 80,45 da arte no lugar do deslocamento -80,-45)")
 
 
 func test_C288_plateia_fora_da_elipse_do_ringue_sem_consumir_rng() -> void:

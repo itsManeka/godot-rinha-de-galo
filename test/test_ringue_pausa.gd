@@ -232,6 +232,19 @@ func test_C2335_pausa_nao_espelha_no_canhoto_com_a_regiao_crescida() -> void:
 	assert_eq(Rect2(ringue.botao_pausa.position, ringue.botao_pausa.size), destra, "C2335 o botao ocupa a regiao")
 
 
+## A1 (08-ux-review): na janela do S23 (696x278 css, dpr 2; 1392x556 fisicos = fator 556/270) o Control do Retomar e do Inicio
+## tem que medir >= 48 dp em css (`logico * fator / dpr`), mesmo que a pastilha desenhada saia menor (margem transparente do PNG).
+func test_C2341_retomar_e_inicio_no_s23_medem_48_dp_em_css_no_controle() -> void:
+	var metrica: Dictionary = {"dpr": 2.0, "fator": 556.0 / 270.0}
+	var ringue: Ringue = _ringue_metrica(metrica)
+	var alvo: float = ControlesToqueConfig.alvo_px(metrica)
+	assert_eq(alvo, 47.0, "C2341 fixture: alvo do S23 = ceil(48 * 2 / (556/270)) = 47 px logicos")
+	for botao: Button in [ringue.botao_retomar, ringue.botao_inicio]:
+		assert_eq(botao.size.y, alvo, "C2341 %s: altura do Control = alvo do S23" % botao.text)
+		var css: float = botao.size.y * float(metrica["fator"]) / float(metrica["dpr"])
+		assert_gte(css, 48.0, "C2341 %s: altura do Control >= 48 dp em css" % botao.text)
+
+
 func test_C2332_glifo_da_pausa_fica_centrado_na_regiao_crescida() -> void:
 	var ringue: Ringue = _ringue_metrica({"dpr": 1.5, "fator": 1.0})
 	var glifo: TextureRect = ringue.botao_pausa.get_child(0) as TextureRect

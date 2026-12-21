@@ -14,17 +14,19 @@ const LINHAS_DA_DESCRICAO: int = 5
 const PIOR_CASO_CARACTERES: int = 245
 
 # Placa da yaml: x 24-354 (330 de largura), y 8-210 (202 de altura)
-# f857 T8: placa x 24-354, y 1-212 (211 de altura): sobe 7 px e cresce 9 para a 5a linha da descricao ficar 2 px acima da
-# moldura de 14 px da textura da placa (folga > 0), sem mexer nos rotulos (relativos ao topo da placa).
-const PLACA: Rect2 = Rect2(24, 1, 330, 211)
+# f857 T8 (correcao 1): placa x 24-354, y 8-214 (206 de altura): a borda volta a y 8 (margem de e88c8ec); a base fica em 214
+# e `Voltar`/`Lutar` descem para y 220 (correcao 2, respiro de 6 px). Para caber, a folga interna de cima encurta: `Raca` 2-25 (caixa minima de 23 px),
+# `Retrato` 25-121 (96 px, quadro do f770), `Rolagem` 121-191 (5 linhas de 70 px); a 5a linha fica 1 px acima da moldura
+# de 14 px (folga > 0).
+const PLACA: Rect2 = Rect2(24, 8, 330, 206)
 
-# Offsets (esq, topo, dir, base) relativos a placa, derivados da yaml: titulo (40,14,300,20); retrato 96 em (65,36) (f857 T8:
-# 1 px mais baixo, para nao cruzar a caixa minima de 23 px da `Raca`); rotulos x 186 w 100 e valores x 276 w 40,
-# y 45/67/89/111, h 12; descricao (40,132,298,70) com topo a 125 e base a 195 da placa (211 de altura: top = 125 - 211,
-# bottom = 195 - 211). Cada no listado e a excecao a herdar do `PainelGalo.tscn` registrada no 04-plan.
+# Offsets (esq, topo, dir, base) relativos a placa, derivados da yaml: titulo (40,14,300,20); retrato 96 em (65,25) (f857 T8
+# correcao 1: topo 25, base 121); rotulos x 186 w 100 e valores x 276 w 40, y 45/67/89/111, h 12; descricao (janela `Rolagem`,
+# 5 linhas de 70 px) com topo a 121 e base a 191 da placa (206 de altura: top = H - 85, bottom = H - 15). Cada no listado
+# e a excecao a herdar do `PainelGalo.tscn` registrada no 04-plan.
 const OVERRIDES_DO_REI: Dictionary = {
-	"Raca": [16.0, 6.0, 316.0, 26.0],
-	"Retrato": [41.0, 29.0, 137.0, 125.0],
+	"Raca": [16.0, 2.0, 316.0, 25.0],
+	"Retrato": [41.0, 25.0, 137.0, 121.0],
 	"TamanhoTexto": [162.0, 37.0, 262.0, 49.0],
 	"Tamanho": [252.0, 37.0, 292.0, 49.0],
 	"ForcaTexto": [162.0, 59.0, 262.0, 71.0],
@@ -33,7 +35,7 @@ const OVERRIDES_DO_REI: Dictionary = {
 	"Velocidade": [252.0, 81.0, 292.0, 93.0],
 	"ResistenciaTexto": [162.0, 103.0, 262.0, 115.0],
 	"Resistencia": [252.0, 103.0, 292.0, 115.0],
-	"Rolagem": [16.0, -86.0, 314.0, -16.0],
+	"Rolagem": [16.0, -85.0, 314.0, -15.0],
 }
 const ROTULOS_DO_PAINEL: Array[String] = [
 	"Raca", "TamanhoTexto", "Tamanho", "ForcaTexto", "Forca", "VelocidadeTexto", "Velocidade", "ResistenciaTexto", "Resistencia", "Rolagem"
@@ -218,6 +220,30 @@ func _luminancia(cor: Color) -> float:
 	for c: float in [cor.r, cor.g, cor.b]:
 		canais.append(c / 12.92 if c <= 0.03928 else pow((c + 0.055) / 1.055, 2.4))
 	return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
+
+
+# f857 T8 (correcao 1): a placa do Rei nao sobe alem da margem de e88c8ec (borda superior em y 8). Mutacao: `offset_top` da
+# placa de volta a 1.
+func test_f857_t8_c1_placa_do_rei_tem_margem_superior_de_e88c8ec() -> void:
+	var rei: Control = (load(CENA_REI) as PackedScene).instantiate() as Control
+	autofree(rei)
+	var placa: Control = rei.get_node("PainelGalo") as Control
+	assert_gte(placa.offset_top, 8.0, "PainelGalo: margem superior da placa do Rei %s abaixo da de e88c8ec (8)" % placa.offset_top)
+
+
+# f857 T8 (correcao 2): respiro vertical entre a base da placa e o topo de Voltar/Lutar >= 6 px, igual nos dois. A placa
+# fica onde esta (base 214); os botoes descem. Mutacao: `offset_top` do Voltar de volta a 214 zera o respiro dele.
+func test_f857_t8_c2_respiro_placa_aos_botoes_do_rei_e_igual_nos_dois() -> void:
+	var rei: Control = (load(CENA_REI) as PackedScene).instantiate() as Control
+	autofree(rei)
+	var placa: Control = rei.get_node("PainelGalo") as Control
+	var voltar: Control = rei.get_node("Voltar") as Control
+	var lutar: Control = rei.get_node("Lutar") as Control
+	var respiro_voltar: float = voltar.offset_top - placa.offset_bottom
+	var respiro_lutar: float = lutar.offset_top - placa.offset_bottom
+	assert_gte(respiro_voltar, 6.0, "Voltar: respiro vertical a partir da placa do Rei %s abaixo de 6" % respiro_voltar)
+	assert_gte(respiro_lutar, 6.0, "Lutar: respiro vertical a partir da placa do Rei %s abaixo de 6" % respiro_lutar)
+	assert_eq(respiro_voltar, respiro_lutar, "Voltar e Lutar: respiro vertical diferente do Rei (%s x %s)" % [respiro_voltar, respiro_lutar])
 
 
 func test_C2387_contraste_dos_numeros_do_rei_na_placa_e_ao_menos_4_5() -> void:

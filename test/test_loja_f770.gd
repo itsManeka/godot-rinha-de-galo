@@ -314,16 +314,52 @@ func test_C2282_racao_tem_folga_de_8_px_do_preco_a_borda_e_o_icone_cabe_no_botao
 	assert_true(botao.grow(EPS).encloses(area_icone), "C2282: IconeRacao %s inteiro dentro do botao Racao %s" % [area_icone, botao])
 
 
-# C2379 [mutacao] (f857 T5, D8): o botao Racao tem a altura dos irmaos Galo e GaloEsp.
+# Altura OPACA desenhada de um botao num estado: retangulo do Control acrescido das margens de expansao do StyleBox
+# desse estado, menos a borda transparente da propria textura (bbox de alfa > 0,5, em px da textura = px logicas: a
+# borda de 2 px cai nas quinas de 8 px, sem escala). O Control mede 40 nos 3 botoes; o desenho e que diverge.
+func _altura_opaca_desenhada(botao: Button, estado: String) -> float:
+	var estilo: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
+	assert_not_null(estilo, "C2379: %s tem StyleBoxTexture no estado %s" % [botao.name, estado])
+	if estilo == null:
+		return -1.0
+	var imagem: Image = estilo.texture.get_image()
+	var topo_opaco: int = imagem.get_height()
+	var base_opaca: int = -1
+	for y: int in range(imagem.get_height()):
+		for x: int in range(imagem.get_width()):
+			if imagem.get_pixel(x, y).a > 0.5:
+				topo_opaco = mini(topo_opaco, y)
+				base_opaca = maxi(base_opaca, y)
+	var borda_topo: float = float(topo_opaco)
+	var borda_base: float = float(imagem.get_height() - 1 - base_opaca)
+	var desenhado: Rect2 = botao.get_global_rect().grow_individual(
+		estilo.get_expand_margin(SIDE_LEFT),
+		estilo.get_expand_margin(SIDE_TOP),
+		estilo.get_expand_margin(SIDE_RIGHT),
+		estilo.get_expand_margin(SIDE_BOTTOM)
+	)
+	return desenhado.size.y - borda_topo - borda_base
+
+
+# C2379 [mutacao] (f857 T5, D8): o botao Racao tem a altura dos irmaos Galo e GaloEsp. Compara a altura OPACA desenhada
+# do item focado (StyleBox de foco) com a do irmao normal: o aro do foco nao pode passar do corpo do item.
 func test_C2379_racao_tem_a_mesma_altura_dos_irmaos_da_loja() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
 	var base: String = "ItemList/Rolagem/VBoxContainer/"
-	var racao: float = (loja.get_node(base + "HBoxContainer3/Racao") as Control).get_global_rect().size.y
-	var galo: float = (loja.get_node(base + "HBoxContainer/Galo") as Control).get_global_rect().size.y
-	var galo_esp: float = (loja.get_node(base + "HBoxContainer2/GaloEsp") as Control).get_global_rect().size.y
-	assert_eq(racao, galo, "C2379: altura do Racao %s igual a do Galo %s" % [racao, galo])
-	assert_eq(racao, galo_esp, "C2379: altura do Racao %s igual a do GaloEsp %s" % [racao, galo_esp])
+	var botoes: Dictionary = {
+		"Galo": loja.get_node(base + "HBoxContainer/Galo") as Button,
+		"GaloEsp": loja.get_node(base + "HBoxContainer2/GaloEsp") as Button,
+		"Racao": loja.get_node(base + "HBoxContainer3/Racao") as Button,
+	}
+	var altura_racao_foco: float = _altura_opaca_desenhada(botoes["Racao"] as Button, "focus")
+	for irmao: String in ["Galo", "GaloEsp"]:
+		var altura_irmao: float = _altura_opaca_desenhada(botoes[irmao] as Button, "normal")
+		assert_eq(altura_racao_foco, altura_irmao, "C2379: altura opaca desenhada do Racao (foco) %s igual a do %s (normal) %s" % [altura_racao_foco, irmao, altura_irmao])
+	for nome: String in ["Galo", "GaloEsp", "Racao"]:
+		var normal: float = _altura_opaca_desenhada(botoes[nome] as Button, "normal")
+		var foco: float = _altura_opaca_desenhada(botoes[nome] as Button, "focus")
+		assert_eq(foco, normal, "C2379: %s com foco tem a mesma altura opaca do proprio normal (%s x %s)" % [nome, foco, normal])
 
 
 # C2283 [mutacao]: raiz na origem do retangulo seguro (sem o deslocamento legado 80,45) e nenhum no interativo fora do quadro.

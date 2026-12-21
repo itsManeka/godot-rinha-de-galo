@@ -234,8 +234,9 @@ func test_C444_filho_mantem_a_posicao_local_e_acompanha_o_deslocamento() -> void
 		# f854 T5: a Loja saiu desta lista (quadro novo; ver C440 e C2283)
 		# f854 T6: a LutaConcluida saiu desta lista (quadro novo; ver C441 e test_luta_concluida_f770)
 		# f854 T7: o ReiDosGalos saiu do deslocamento legado (quadro novo, raiz na origem do retangulo seguro): o Voltar fica na
-		# caixa da yaml aprovada (24,214) e o global e o local + a origem do retangulo seguro, nunca mais + (80,45)
-		[CENA_REI, "Voltar", Vector2(24, 214)],
+		# caixa da yaml aprovada (24,220; f857 T8 corr. 2: desceu 6 px so no Rei, respiro da placa) e o global e o local + a
+		# origem do retangulo seguro, nunca mais + (80,45)
+		[CENA_REI, "Voltar", Vector2(24, 220)],
 		# f852 T6 (C2228): Opcoes saiu desta lista (quadro novo; ver test_C2228)
 	]
 	Global.set_dados_luta(Global.resultado.GANHOU, 0.0)

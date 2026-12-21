@@ -125,15 +125,18 @@ func test_C2227_corr1_botoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados
 			assert_not_null(caixa, "C2227: %s/%s e StyleBoxTexture" % [nome, estado])
 			if caixa == null:
 				continue
+			# f857 T5 (corr1): o Voltar perde a folga de 3 (drawn = caixa do Control 72x44); a margem da arte segue a mesma.
+			var folga: float = 0.0 if nome == "Voltar" else 3.0
+			var margem_textura: Array = [17.0, 17.0, 17.0, 19.0]
 			assert_eq(
 				[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
-				[3.0, 3.0, 3.0, 3.0],
-				"C2227: %s/%s expand_margin = folga 3 do PNG" % [nome, estado]
+				[folga, folga, folga, folga],
+				"C2227: %s/%s expand_margin = folga %s da arte" % [nome, estado, folga]
 			)
 			assert_eq(
 				[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
-				[17.0, 17.0, 17.0, 19.0],
-				"C2227: %s/%s texture_margin = 17/17/17/19 intacto" % [nome, estado]
+				margem_textura,
+				"C2227: %s/%s texture_margin = %s intacto" % [nome, estado, margem_textura]
 			)
 
 

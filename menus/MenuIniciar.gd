@@ -54,6 +54,17 @@ var _quadro_fecho: int = -1
 # Saldo (f862a1): base do quadro 480x270 (offset 252..264 de hoje, com insets = 0) e a altura da linha
 const SALDO_BASE_PADRAO: float = 264.0
 const SALDO_ALTURA: float = 12.0
+# Faixa vertical (topo, base) de cada controle do bloco de baixo no .tscn com insets 0: sobe junto com o saldo (G-EXCECAO f857 corr4)
+const BLOCO_DE_BAIXO: Dictionary = {
+	"FundoAviario": Vector2(116.0, 180.0),
+	"FundoComprar": Vector2(116.0, 180.0),
+	"FundoRinha": Vector2(116.0, 180.0),
+	"FundoMestre": Vector2(116.0, 180.0),
+	"GridContainer": Vector2(116.0, 203.0),
+	"PlacaRotulo": Vector2(184.0, 208.0),
+	"PlacaDescricao": Vector2(216.0, 244.0),
+	"RolagemDescricao": Vector2(216.0, 244.0),
+}
 
 func _ready() -> void:
 	informacao.visible = false
@@ -75,9 +86,23 @@ func _ao_mudar_safe_area(insets: Dictionary) -> void:
 func _ajusta_saldo(insets: Dictionary) -> void:
 	var base: float = float(insets.get("base", 0))
 	var fundo: float = minf(SALDO_BASE_PADRAO, Quadro.logico().y - base)
-	for rotulo: Label in [rotulo_dinheiro, dinheiro]:
-		rotulo.offset_bottom = fundo
-		rotulo.offset_top = fundo - SALDO_ALTURA
+	rotulo_dinheiro.offset_bottom = fundo
+	rotulo_dinheiro.offset_top = fundo - SALDO_ALTURA
+	# Valor (fonte 15, FontVariation de FonteTextoPlaca com spacing_bottom -2, medido no Godot 4.7.2): ascent 17 / descent 3 /
+	# altura 20; a base da fonte sem o wrapper, em 15, da ascent 15 / descent 5 / altura 20. O -2 nao encurta a altura: tira
+	# 2 px do descent e os soma ao ascent. Linha de base do rotulo = topo do rotulo + ascent dele (9 em 10 px); a caixa do valor
+	# comeca em essa linha - ascent do valor (17), entao a base do texto do valor cai na mesma linha. Altura = minima do Label (20)
+	# e a caixa termina em `fundo` com insets 0 (264)
+	var base_linha: float = rotulo_dinheiro.offset_top + rotulo_dinheiro.get_theme_font("font").get_ascent(rotulo_dinheiro.get_theme_font_size("font_size"))
+	dinheiro.offset_top = base_linha - dinheiro.get_theme_font("font").get_ascent(dinheiro.get_theme_font_size("font_size"))
+	dinheiro.offset_bottom = dinheiro.offset_top + dinheiro.get_combined_minimum_size().y
+	# G-EXCECAO (f857 corr4): o saldo subiu `subida` px; o bloco de baixo (placa da descricao, grade dos modos, placa do rotulo) sobe o mesmo tanto
+	var subida: float = SALDO_BASE_PADRAO - fundo
+	for no: String in BLOCO_DE_BAIXO:
+		var faixa: Vector2 = BLOCO_DE_BAIXO[no]
+		var controle: Control = get_node(no) as Control
+		controle.offset_top = faixa.x - subida
+		controle.offset_bottom = faixa.y - subida
 
 func botoes_modo() -> Array[TextureButton]:
 	var botoes: Array[TextureButton] = []

@@ -173,6 +173,9 @@ func test_C2221_corr1_fechar_e_links_com_expand_3_e_texture_margin_da_arte_nos_4
 	var infos: Control = menu.get_node("Infos") as Control
 	for nome: String in ["Fechar", "Link1J", "LinkJT", "LinkLJ", "LinkiM"]:
 		var botao: Button = infos.get_node(nome) as Button
+		# f857 T5 (corr1): o Fechar perde a folga de 3 (drawn = caixa do Control 72x44); os Link* seguem a arte com folga 3.
+		var folga: float = 0.0 if nome == "Fechar" else 3.0
+		var margem_textura: Array = [17.0, 17.0, 17.0, 19.0]
 		for estado: String in ["normal", "hover", "pressed", "focus"]:
 			var caixa: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
 			assert_not_null(caixa, "C2221: %s/%s e StyleBoxTexture" % [nome, estado])
@@ -180,13 +183,13 @@ func test_C2221_corr1_fechar_e_links_com_expand_3_e_texture_margin_da_arte_nos_4
 				continue
 			assert_eq(
 				[caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom],
-				[3.0, 3.0, 3.0, 3.0],
-				"C2221: %s/%s expand_margin = folga 3 do PNG" % [nome, estado]
+				[folga, folga, folga, folga],
+				"C2221: %s/%s expand_margin = folga %s da arte" % [nome, estado, folga]
 			)
 			assert_eq(
 				[caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom],
-				[17.0, 17.0, 17.0, 19.0],
-				"C2221: %s/%s texture_margin = 17/17/17/19 intacto" % [nome, estado]
+				margem_textura,
+				"C2221: %s/%s texture_margin = %s intacto" % [nome, estado, margem_textura]
 			)
 
 
@@ -226,11 +229,16 @@ func test_C2221_corr3_topo_das_maiusculas_dos_rotulos_dos_modos_descricao_e_dinh
 		var fonte: Font = rotulo.get_theme_font("font")
 		assert_eq(fonte.get_ascent(rotulo.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: %s com topo das maiusculas a 2 px da caixa" % nome_rotulo)
 		assert_eq(rotulo.get_global_rect().position.y - origem.y, 191.0, "C2221 corr3: caixa de %s em y191 (menu_inicial.yaml)" % nome_rotulo)
-	for nome_no: String in ["LabelDinheiro", "Dinheiro"]:
-		var dinheiro: Label = menu.get_node(nome_no) as Label
-		var fonte_dinheiro: Font = dinheiro.get_theme_font("font")
-		assert_eq(fonte_dinheiro.get_ascent(dinheiro.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: %s com topo das maiusculas a 2 px da caixa" % nome_no)
-		assert_eq(dinheiro.get_global_rect().position.y - origem.y, 252.0, "C2221 corr3: caixa de %s em y252 (menu_inicial.yaml)" % nome_no)
+	var rotulo_saldo: Label = menu.get_node("LabelDinheiro") as Label
+	var fonte_rotulo: Font = rotulo_saldo.get_theme_font("font")
+	assert_eq(fonte_rotulo.get_ascent(rotulo_saldo.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: LabelDinheiro com topo das maiusculas a 2 px da caixa")
+	assert_eq(rotulo_saldo.get_global_rect().position.y - origem.y, 252.0, "C2221 corr3: caixa de LabelDinheiro em y252 (menu_inicial.yaml)")
+	# Dinheiro (fonte 15, decisao D4 do dono) divide a linha de base do rotulo ao lado, nao a regra de topo de fonte 10
+	var valor_saldo: Label = menu.get_node("Dinheiro") as Label
+	var fonte_valor: Font = valor_saldo.get_theme_font("font")
+	var base_rotulo: float = rotulo_saldo.get_global_rect().position.y + fonte_rotulo.get_ascent(rotulo_saldo.get_theme_font_size("font_size"))
+	var base_valor: float = valor_saldo.get_global_rect().position.y + fonte_valor.get_ascent(valor_saldo.get_theme_font_size("font_size"))
+	assert_eq(base_valor, base_rotulo, "C2221 corr3: linha de base do Dinheiro = a do LabelDinheiro (%s)" % base_rotulo)
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	var fonte_descricao: Font = descricao.get_theme_font("font")
 	var tamanho: int = descricao.get_theme_font_size("font_size")

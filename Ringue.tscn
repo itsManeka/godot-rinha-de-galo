@@ -58,9 +58,11 @@ script = ExtResource( 14 )
 
 [node name="FaixaExtra" type="Sprite2D" parent="."]
 z_index = -4
-position = Vector2( -80, -45 )
+position = Vector2( 0, 0 )
 texture = ExtResource( 13 )
 centered = false
+region_enabled = true
+region_rect = Rect2( 80, 45, 480, 270 )
 
 [node name="Chao" type="Node2D" parent="."]
 z_index = -2

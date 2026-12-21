@@ -305,7 +305,7 @@ func test_C2219_modos_placas_e_dinheiro_nas_posicoes_literais_da_yaml_aprovada()
 	var rotulo_saldo: Rect2 = (menu.get_node("LabelDinheiro") as Control).get_global_rect()
 	assert_eq(rotulo_saldo.position, Vector2(25, 252) + origem, "C2219: 'Dinheiro (R$):' em 25,252 (menu_inicial.yaml:34)")
 	var saldo: Rect2 = (menu.get_node("Dinheiro") as Control).get_global_rect()
-	assert_eq(saldo.position, Vector2(104, 252) + origem, "C2219: valor do dinheiro em 104,252 (menu_inicial.yaml:35)")
+	assert_eq(saldo.position, Vector2(104, 244) + origem, "C2219: valor do dinheiro em 104,244 (caixa de 20 px da fonte 15 ancorada na base 264; menu_inicial.yaml:35 era 252 com fonte 10)")
 	assert_eq(menu.get_node("Sobre").size, Vector2(34, 34), "C2219: Sobre 34x34")
 	assert_eq(menu.get_node("Opcoes").size, Vector2(34, 34), "C2219: Opcoes 34x34")
 
@@ -405,7 +405,10 @@ func test_C2375_saldo_sobe_acima_do_inset_inferior_e_com_insets_zero_fica_onde_e
 	var menu: Control = cena["menu"] as Control
 	for no: String in ["Dinheiro", "LabelDinheiro"]:
 		var zero: Rect2 = _saldo_rect(menu, no)
-		assert_eq(zero.position.y, SALDO_TOPO_PADRAO, "C2375: %s com insets 0 fica no topo de hoje (252)" % no)
+		if no == "LabelDinheiro":
+			assert_eq(zero.position.y, SALDO_TOPO_PADRAO, "C2375: %s com insets 0 fica no topo de hoje (252)" % no)
+		else:
+			assert_eq(zero.position.y, SALDO_FUNDO_PADRAO - zero.size.y, "C2375: %s (fonte 15) com insets 0 fica ancorado no fundo de hoje (264)" % no)
 		assert_eq(zero.end.y, SALDO_FUNDO_PADRAO, "C2375: %s com insets 0 fica no fundo de hoje (264)" % no)
 	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_ALTA)
 	GameState.recalcular_safe_area()
@@ -413,6 +416,11 @@ func test_C2375_saldo_sobe_acima_do_inset_inferior_e_com_insets_zero_fica_onde_e
 	for no: String in ["Dinheiro", "LabelDinheiro"]:
 		var alto: Rect2 = _saldo_rect(menu, no)
 		assert_lte(alto.end.y, limite + EPS, "C2375: %s acima do inset inferior %s (fundo %s)" % [no, SAFE_BASE_ALTA, alto.end.y])
+	var rotulo_alto: Label = menu.get_node("LabelDinheiro") as Label
+	var valor_alto: Label = menu.get_node("Dinheiro") as Label
+	var base_rotulo: float = _saldo_rect(menu, "LabelDinheiro").position.y + rotulo_alto.get_theme_font("font").get_ascent(rotulo_alto.get_theme_font_size("font_size"))
+	var base_valor: float = _saldo_rect(menu, "Dinheiro").position.y + valor_alto.get_theme_font("font").get_ascent(valor_alto.get_theme_font_size("font_size"))
+	assert_almost_eq(base_valor, base_rotulo, EPS, "C2375: linha de base do Dinheiro = linha de base do LabelDinheiro com base %s (valor %s, rotulo %s)" % [SAFE_BASE_ALTA, base_valor, base_rotulo])
 	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(0)
 	GameState.recalcular_safe_area()
 	assert_eq(_saldo_rect(menu, "Dinheiro").end.y, SALDO_FUNDO_PADRAO, "C2375: voltando a insets 0 o saldo volta ao fundo de hoje")
@@ -434,14 +442,116 @@ func test_C2375_menu_aberto_com_base_ja_publicada_posiciona_o_saldo_no_ready() -
 	GameState.safe_insets = insets_antigos
 
 
-## f857 T4 / C2377: D4=B (dono, G1): o Dinheiro tem o tamanho e a fonte dos rotulos vizinhos do menu (sem override).
-func test_C2377_dinheiro_tem_o_tamanho_de_fonte_dos_rotulos_vizinhos_do_menu() -> void:
+## f857 T4 / C2377: decisao do dono (G-EXCECAO 2026-12-20, D4): o valor do Dinheiro sobe a font_size 15 (1,5x dos rotulos
+## vizinhos de 10), mantendo a FonteTextoPlaca, e o texto cabe na caixa do saldo (nao corta, nao invade os vizinhos).
+func test_C2377_dinheiro_sobe_a_fonte_15_um_degrau_acima_dos_rotulos_e_cabe_na_caixa() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var saldo: Label = menu.get_node("Dinheiro") as Label
-	var rotulo: Label = menu.get_node("LabelDinheiro") as Label
 	var vizinho: Label = menu.get_node("GridContainer/Aviario_") as Label
-	assert_false(saldo.has_theme_font_size_override("font_size"), "C2377: Dinheiro sem override de tamanho de fonte")
-	assert_eq(saldo.get_theme_font_size("font_size"), rotulo.get_theme_font_size("font_size"), "C2377: Dinheiro com o tamanho de fonte do rotulo vizinho")
-	assert_eq(saldo.get_theme_font_size("font_size"), vizinho.get_theme_font_size("font_size"), "C2377: Dinheiro com o tamanho de fonte dos rotulos do menu")
-	assert_eq(saldo.get_theme_font("font"), vizinho.get_theme_font("font"), "C2377: Dinheiro com a fonte dos rotulos do menu")
+	var tamanho_vizinho: int = vizinho.get_theme_font_size("font_size")
+	var tamanho_saldo: int = saldo.get_theme_font_size("font_size")
+	assert_eq(tamanho_saldo, 15, "C2377: Dinheiro com font_size 15 (decisao D4 do dono)")
+	assert_gt(tamanho_saldo, tamanho_vizinho, "C2377: Dinheiro acima do tamanho dos rotulos vizinhos (%s)" % tamanho_vizinho)
+	# f857 T4 (corr3): a fonte do valor e um FontVariation que embrulha a FonteTextoPlaca (spacing_bottom -2 para a linha de base do rotulo)
+	assert_eq((saldo.get_theme_font("font") as FontVariation).base_font, vizinho.get_theme_font("font"), "C2377: Dinheiro mantem a fonte do menu (FonteTextoPlaca por baixo)")
+	var largura: float = saldo.get_theme_font("font").get_string_size(saldo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho_saldo).x
+	assert_lte(largura, saldo.size.x, "C2377: o valor (%s px) cabe na caixa do saldo (%s px)" % [largura, saldo.size.x])
+	var minimo: Vector2 = saldo.get_combined_minimum_size()
+	assert_lte(minimo.y, saldo.size.y, "C2377: a caixa do saldo (%s) cabe o minimo do Label (%s), sem crescer sobre a base" % [saldo.size.y, minimo.y])
+	assert_eq(saldo.get_global_rect().end.y - _origem().y, SALDO_FUNDO_PADRAO, "C2377: a base da caixa do valor segue no fundo do saldo (264)")
+
+
+## f857 T4 (correcao 4) / C2375: decisao do dono (G-EXCECAO): com safe.base N > 0 o saldo sobe e a placa da descricao, a grade
+## dos modos e a placa do rotulo sobem o mesmo tanto, sem sobreposicao entre saldo, placa, grade e logo. N medio = 12 (sobe 6).
+const SAFE_BASE_MEDIA: int = 12
+const SUBIDA_MEDIA: float = 6.0
+
+
+func test_C2375_bloco_de_baixo_sobe_com_o_saldo_sem_sobreposicao_com_base_media() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_MEDIA)
+	GameState.recalcular_safe_area()
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var limite: float = Quadro.logico().y - float(SAFE_BASE_MEDIA)
+	var nomes: Array[String] = ["Dinheiro", "LabelDinheiro", "PlacaDescricao", "RolagemDescricao", "GridContainer", "PlacaRotulo", "Logo"]
+	var rects: Dictionary = {}
+	for no: String in nomes:
+		rects[no] = _saldo_rect(menu, no)
+	for no: String in ["Dinheiro", "LabelDinheiro", "PlacaDescricao", "RolagemDescricao", "GridContainer", "PlacaRotulo"]:
+		var r: Rect2 = rects[no]
+		assert_lte(r.end.y, limite + EPS, "C2375: %s acima do inset inferior %s (fundo %s)" % [no, SAFE_BASE_MEDIA, r.end.y])
+	assert_almost_eq((rects["PlacaDescricao"] as Rect2).position.y, 216.0 - SUBIDA_MEDIA, EPS, "C2375: a placa da descricao sobe o mesmo que o saldo (6 px)")
+	assert_almost_eq((rects["GridContainer"] as Rect2).position.y, 116.0 - SUBIDA_MEDIA, EPS, "C2375: a grade dos modos sobe o mesmo que o saldo (6 px)")
+	assert_almost_eq((rects["Dinheiro"] as Rect2).end.y, SALDO_FUNDO_PADRAO - SUBIDA_MEDIA, EPS, "C2375: o saldo sobe 6 px com base %s" % SAFE_BASE_MEDIA)
+	var pares: Array[Array] = [["Dinheiro", "PlacaDescricao"], ["LabelDinheiro", "PlacaDescricao"], ["Dinheiro", "GridContainer"], ["PlacaDescricao", "GridContainer"], ["PlacaRotulo", "PlacaDescricao"], ["GridContainer", "Logo"], ["PlacaRotulo", "Logo"]]
+	for par: Array in pares:
+		var a: Rect2 = rects[par[0]]
+		var b: Rect2 = rects[par[1]]
+		assert_false(a.intersects(b), "C2375: %s e %s nao se sobrepoem com base %s (%s x %s)" % [par[0], par[1], SAFE_BASE_MEDIA, a, b])
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
+
+
+## f857 T4 (correcao 4) / C2375: o bloco sobe pelo sinal com o menu ja aberto (caminho real, sem reabrir), e volta a 0 no mesmo
+## menu. N alto (SAFE_BASE_ALTA): saldo, placa e grade sem interseccao entre si e acima do inset. O logo fica fora desta checagem:
+## com N 30 a grade invade a caixa do logo (ver test_C2375_bloco_de_baixo_no_limite_sem_encostar_no_logo e o relatorio).
+func test_C2375_bloco_de_baixo_sem_sobreposicao_com_base_alta_pelo_sinal_com_menu_aberto() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(0)
+	GameState.recalcular_safe_area()
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	assert_almost_eq((menu.get_node("PlacaDescricao") as Control).get_global_rect().position.y - _origem().y, 216.0, EPS, "C2375: placa da descricao em 216 com insets 0 (sinal ainda nao disparado)")
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_ALTA)
+	GameState.recalcular_safe_area()
+	var limite: float = Quadro.logico().y - float(SAFE_BASE_ALTA)
+	var nomes: Array[String] = ["Dinheiro", "LabelDinheiro", "PlacaDescricao", "GridContainer", "PlacaRotulo"]
+	var rects: Dictionary = {}
+	for no: String in nomes:
+		rects[no] = _saldo_rect(menu, no)
+		assert_lte((rects[no] as Rect2).end.y, limite + EPS, "C2375: %s acima do inset %s com menu aberto (fundo %s)" % [no, SAFE_BASE_ALTA, (rects[no] as Rect2).end.y])
+	var pares: Array[Array] = [["Dinheiro", "PlacaDescricao"], ["LabelDinheiro", "PlacaDescricao"], ["Dinheiro", "GridContainer"], ["PlacaDescricao", "GridContainer"], ["PlacaRotulo", "PlacaDescricao"]]
+	for par: Array in pares:
+		var a: Rect2 = rects[par[0]]
+		var b: Rect2 = rects[par[1]]
+		assert_false(a.intersects(b), "C2375: %s e %s nao se sobrepoem com base %s (%s x %s)" % [par[0], par[1], SAFE_BASE_ALTA, a, b])
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(0)
+	GameState.recalcular_safe_area()
+	assert_almost_eq((menu.get_node("PlacaDescricao") as Control).get_global_rect().position.y - _origem().y, 216.0, EPS, "C2375: voltando a insets 0 no mesmo menu a placa volta a 216")
+	assert_almost_eq((menu.get_node("GridContainer") as Control).get_global_rect().position.y - _origem().y, 116.0, EPS, "C2375: voltando a insets 0 no mesmo menu a grade volta a 116")
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
+
+
+## f857 T4 (correcao 4) / C2375: limite de N sem a grade/anel do cta encostar na caixa do logo (quadro 264x100, logo em y 4..104).
+## Medido: tinta do logo termina em y 97; anel do cta em foco fica 3 px acima do fundo (113 com insets 0). Sobe s = N - 6 px:
+## anel em 113 - s >= 104 (caixa do logo) -> s <= 9 -> N <= 15. Com N 15 o anel encosta na caixa, nao na tinta.
+const SAFE_BASE_LIMITE: int = 15
+
+
+func test_C2375_bloco_de_baixo_no_limite_sem_encostar_no_logo() -> void:
+	var fonte_antiga: Callable = GameState.fonte_safe_insets
+	var insets_antigos: Dictionary = GameState.safe_insets
+	GameState.fonte_safe_insets = func() -> Dictionary: return _insets_com_base(SAFE_BASE_LIMITE)
+	GameState.recalcular_safe_area()
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var logo_caixa: Rect2 = _saldo_rect(menu, "Logo")
+	var tinta: Rect2 = _tinta_do_logo(menu.get_node("Logo") as TextureRect)
+	var tinta_global: Rect2 = Rect2(logo_caixa.position + tinta.position, tinta.size)
+	var fundo: Panel = menu.get_node("FundoAviario") as Panel
+	var anel: float = (fundo.get_theme_stylebox("panel") as StyleBoxTexture).expand_margin_top
+	var anel_top: float = _saldo_rect(menu, "FundoAviario").position.y - anel
+	assert_gte(anel_top, logo_caixa.end.y - EPS, "C2375: o anel do cta em foco (%s) nao entra na caixa do logo (fim %s) com base %s" % [anel_top, logo_caixa.end.y, SAFE_BASE_LIMITE])
+	assert_gte(anel_top, tinta_global.end.y, "C2375: o anel do cta nao encosta na tinta do logo (fim %s) com base %s" % [tinta_global.end.y, SAFE_BASE_LIMITE])
+	var grade: Rect2 = _saldo_rect(menu, "GridContainer")
+	assert_false(grade.intersects(logo_caixa), "C2375: a grade nao cruza a caixa do logo com base %s" % SAFE_BASE_LIMITE)
+	GameState.fonte_safe_insets = fonte_antiga
+	GameState.recalcular_safe_area()
+	GameState.safe_insets = insets_antigos
