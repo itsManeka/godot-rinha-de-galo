@@ -17,19 +17,27 @@ function workspaceTools() {
   return JSON.parse(fs.readFileSync(cfg, 'utf8')).ecosystems?.['rinha-de-galo']?.tools ?? {};
 }
 
-// Fator do teto de cada passo (workspace passa 1; em par, 2). Invalido, vazio ou <= 0 cai em 1.
+// Teto de cada passo = base x fator (workspace passa 1; em par, 2). Invalido, vazio ou <= 0 cai em 1.
+const TETO_RUN_MS = 120_000;
+const TETO_GUT_MS = 600_000;
 const fatorLido = Number(process.env.CLAUDE_VERIFY_STEP_TIMEOUT_FACTOR);
 const FATOR = Number.isFinite(fatorLido) && fatorLido > 0 ? fatorLido : 1;
 if (FATOR !== 1) {
-  const teto = `run 120 s -> ${120 * FATOR} s, GUT 600 s -> ${600 * FATOR} s`;
+  const teto = `run ${TETO_RUN_MS / 1000} s -> ${(TETO_RUN_MS * FATOR) / 1000} s, GUT ${TETO_GUT_MS / 1000} s -> ${(TETO_GUT_MS * FATOR) / 1000} s`;
   console.log(`warn CLAUDE_VERIFY_STEP_TIMEOUT_FACTOR=${FATOR}: teto efetivo ${teto}`);
 }
 
-function run(bin, args, timeoutMs = 120_000) {
+// Prazo do workspace (CLAUDE_VERIFY_CUSTOM_DEADLINE_MS, epoch em ms, ja com margem antes do corte externo): nenhum passo
+// passa dele, para o passo estourar aqui dentro (com saida parcial e taskkill do Godot) e nao no SIGTERM externo.
+const prazoLido = Number(process.env.CLAUDE_VERIFY_CUSTOM_DEADLINE_MS);
+const PRAZO = Number.isFinite(prazoLido) && prazoLido > 0 ? prazoLido : Infinity;
+const tetoDoPasso = (baseMs) => Math.max(1_000, Math.min(baseMs * FATOR, PRAZO - Date.now()));
+
+function run(bin, args, timeoutMs = TETO_RUN_MS) {
   const r = spawnSync(bin, args, {
     cwd: root,
     encoding: 'utf8',
-    timeout: timeoutMs * FATOR,
+    timeout: tetoDoPasso(timeoutMs),
     // maxBuffer: a saida do Godot passou do 1 MB padrao do spawnSync (ENOBUFS) com saida grande.
     maxBuffer: 64 * 1024 * 1024,
   });
@@ -40,6 +48,8 @@ function run(bin, args, timeoutMs = 120_000) {
 // GUT: o Godot as vezes imprime o resumo inteiro e nao encerra o processo. O veredito sai do resumo: depois da linha
 // final dele, espera SAIDA_GUT_MS e derruba o processo (com aviso). Sem a linha final, vale o teto, como nos outros passos.
 // `taskkill /T` porque o `_console.exe` e so um lancador: matar so ele deixa o Godot orfao.
+// GUT derrubado nao imprime os `leaked at exit` do encerramento: o verde dele nao prova ausencia de vazamento (o passo
+// `run` continua pegando vazamento no fim do jogo).
 const SAIDA_GUT_MS = 20_000;
 const FIM_DO_GUT = /^---- (All tests passed!|\d+ pending\/risky tests\.|\d+ failing tests|\d+ assert\(s\) in .* failed) ----$/m;
 const GUT_VERDE = /^---- (All tests passed!|\d+ pending\/risky tests\.) ----$/m;
@@ -56,7 +66,7 @@ function runGut(bin, args, timeoutMs) {
       else child.kill('SIGKILL');
     };
     const teto = setTimeout(() => {
-      error = new Error(`teto de ${timeoutMs / 1000} s sem o resumo do GUT; ultimas linhas:\n${out.slice(-1500)}`);
+      error = new Error(`teto de ${Math.round(timeoutMs / 1000)} s sem o resumo do GUT; ultimas linhas:\n${out.slice(-1500)}`);
       derrubar();
     }, timeoutMs);
     const ler = (parte) => {
@@ -162,7 +172,7 @@ if (fs.existsSync(path.join(root, 'addons', 'gut'))) {
   const gut = await runGut(
     bin,
     ['--headless', '--fixed-fps', '600', '--path', '.', '-s', 'addons/gut/gut_cmdln.gd', '-gdir=res://test', '-gexit'],
-    600_000 * FATOR,
+    tetoDoPasso(TETO_GUT_MS),
   );
   // Resumo do GUT 9.x: bloco "Totals" impresso por addons/gut/summary.gd (linhas "Tests   <N>" e, so se > 0,
   // "Risky/Pending   <M>"), com codigos ANSI no meio. Pending/risky nao reprovam: so entram na mensagem.
