@@ -198,6 +198,19 @@ func test_C2391_peca_so_de_um_lado_reprova_com_a_raca() -> void:
 	assert_eq(_erro_coerencia("galo_teste", glb, igual), "", "C2391 controle: lados iguais passam")
 
 
+# Sem `frame_ms` (ou com outra contagem de quadros) o giro da vitoria sai desligado ou fora do quadro, sem aviso no jogo.
+func test_frame_ms_da_vitoria_casa_com_a_tabela_de_giro_nas_12_racas() -> void:
+	var racas: Array[String] = _racas()
+	assert_eq(racas.size(), TOTAL_RACAS, "12 racas varridas")
+	for raca: String in racas:
+		var lido: Variant = JSON.parse_string(FileAccess.get_file_as_string(_glb(raca).get_basename() + ".materiais.json"))
+		var sidecar: Dictionary = lido as Dictionary if lido is Dictionary else {}
+		var animacoes: Dictionary = sidecar.get("animacoes", {})
+		var clipe: Dictionary = animacoes.get(GaloVisual.CLIPE_VITORIA, {})
+		var frame_ms: Array = clipe.get("frame_ms", [])
+		assert_eq(frame_ms.size(), GaloVisual.GIRO_VITORIA.size(), "raca %s: um frame_ms por giro da vitoria" % raca)
+
+
 func test_C2392_modelo3d_carrega_as_12_racas() -> void:
 	if DisplayServer.get_name() == "headless":
 		pending("headless: Modelo3D.carregar exige GPU; a coerencia fica nos C2388-C2391")

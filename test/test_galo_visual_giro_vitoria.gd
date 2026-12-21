@@ -103,6 +103,11 @@ func test_C2395_yaw_menor_que_o_passo_para_em_zero_sem_ultrapassar() -> void:
 		assert_eq(obtido[QUADROS - 1], yaw, "yaw %s: ultimo quadro volta ao yaw do jogo" % str(yaw))
 
 
+func test_yaw_no_meio_da_tabela_para_em_zero_so_no_pico() -> void:
+	var esperado: Array[float] = [17.0, 2.7, 0.0, 0.0, 0.0, 2.7, 14.2, 60.0]
+	_confere(esperado, await _powerup(60.0, false), "yaw 60")
+
+
 func test_C2396_yaw_de_costas_nunca_chega_a_zero_e_volta_a_180() -> void:
 	var positivo: Array[float] = await _powerup(180.0, false)
 	assert_almost_eq(positivo[3], 114.1, TOL, "yaw 180: pico no quadro 3 = 114.1, nunca 0")
