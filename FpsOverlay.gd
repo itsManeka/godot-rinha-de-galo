@@ -33,7 +33,9 @@ func _init() -> void:
 	add_child(_label)
 
 
-func _ready() -> void:
+## Liga a medicao a cada entrada na arvore: o `Ringue` se reparenta para o SubViewport do mundo (sai e volta a arvore),
+## e o `_ready` nao roda de novo nessa volta.
+func _enter_tree() -> void:
 	GameState.medir_fps(true)
 
 
