@@ -277,13 +277,23 @@
   },
   "cranio__pv1": {
    "materiais": [
-    "corpo",
     "linha"
    ],
    "prioridade": 1.0,
    "when": "paint:canal",
    "repouso": false,
-   "linha": true
+   "linha": true,
+   "peca": "cranio"
+  },
+  "cranio__comum": {
+   "materiais": [
+    "corpo"
+   ],
+   "prioridade": 1.0,
+   "when": "g_cabeca_on > 0.5 and g_caixa_cab < 0.5",
+   "repouso": true,
+   "linha": true,
+   "peca": "cranio"
   },
   "bico": {
    "materiais": [
@@ -1077,6 +1087,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -1551,6 +1571,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -1841,6 +1871,12 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -2035,6 +2071,10 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0
@@ -2226,6 +2266,10 @@
     "fofo_cauda_R": [
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1
     ],
     "cranio__pv1": [
      0,
@@ -2510,6 +2554,12 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      0,
@@ -2981,6 +3031,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -3270,6 +3330,12 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      0,
@@ -3740,6 +3806,16 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      1,
@@ -4215,6 +4291,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -4596,6 +4682,14 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      0,
@@ -5069,6 +5163,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -5450,6 +5554,14 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      0,
@@ -5922,6 +6034,16 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "cranio__pv1": [
      1,

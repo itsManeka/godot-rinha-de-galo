@@ -56,7 +56,8 @@ theme/custom="res://tema.tres"
 [importer_defaults]
 
 scene={
-"animation/fps": 1000
+"animation/fps": 1000,
+"meshes/generate_lods": false
 }
 
 [input]

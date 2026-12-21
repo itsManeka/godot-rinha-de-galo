@@ -324,13 +324,23 @@
   },
   "cranio__pv1": {
    "materiais": [
-    "corpo",
     "linha"
    ],
    "prioridade": 1.0,
    "when": "paint:canal",
    "repouso": false,
-   "linha": true
+   "linha": true,
+   "peca": "cranio"
+  },
+  "cranio__comum": {
+   "materiais": [
+    "corpo"
+   ],
+   "prioridade": 1.0,
+   "when": "g_cabeca_on > 0.5 and g_caixa_cab < 0.5",
+   "repouso": true,
+   "linha": true,
+   "peca": "cranio"
   },
   "bico": {
    "materiais": [
@@ -470,14 +480,26 @@
   },
   "fone_L__pv1": {
    "materiais": [
-    "fone",
     "linha",
+    "fone",
     "franja_m"
    ],
    "prioridade": 2.0,
    "when": "paint:canal",
    "repouso": false,
-   "linha": true
+   "linha": true,
+   "peca": "fone_L"
+  },
+  "fone_L__comum": {
+   "materiais": [
+    "fone",
+    "franja_m"
+   ],
+   "prioridade": 2.0,
+   "when": null,
+   "repouso": true,
+   "linha": true,
+   "peca": "fone_L"
   },
   "fone_arco": {
    "materiais": [
@@ -601,14 +623,25 @@
   },
   "fone_R__pv1": {
    "materiais": [
-    "fone",
     "linha",
-    "franja_m"
+    "fone"
    ],
    "prioridade": 2.0,
    "when": "paint:canal",
    "repouso": false,
-   "linha": true
+   "linha": true,
+   "peca": "fone_R"
+  },
+  "fone_R__comum": {
+   "materiais": [
+    "fone",
+    "franja_m"
+   ],
+   "prioridade": 2.0,
+   "when": null,
+   "repouso": true,
+   "linha": true,
+   "peca": "fone_R"
   },
   "palpebra_L": {
    "materiais": [
@@ -1196,6 +1229,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -1205,6 +1248,16 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -1217,6 +1270,16 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -1720,6 +1783,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -1729,6 +1802,16 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -1741,6 +1824,16 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -2056,11 +2149,23 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -2069,6 +2174,12 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -2278,15 +2389,27 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
      0
     ],
     "fone_L": [
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1
     ],
@@ -2490,15 +2613,27 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
      0
     ],
     "fone_L": [
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1
     ],
@@ -2796,11 +2931,23 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -2809,6 +2956,12 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -3300,6 +3453,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -3309,6 +3472,16 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -3321,6 +3494,16 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -3636,11 +3819,23 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -3649,6 +3844,12 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -4140,7 +4341,27 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_L__comum": [
      1,
      1,
      1,
@@ -4169,6 +4390,16 @@
      0,
      0,
      0
+    ],
+    "fone_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_R__pv1": [
      1,
@@ -4664,6 +4895,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -4673,6 +4914,16 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -4685,6 +4936,16 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -5094,6 +5355,14 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -5101,6 +5370,14 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -5111,6 +5388,14 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -5608,6 +5893,16 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -5617,6 +5912,16 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -5629,6 +5934,16 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -6038,6 +6353,14 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
      0,
      0,
@@ -6045,6 +6368,14 @@
      0,
      0,
      0
+    ],
+    "fone_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_L__pv1": [
      0,
@@ -6055,6 +6386,14 @@
      0
     ],
     "fone_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_R__comum": [
      1,
      1,
      1,
@@ -6552,7 +6891,27 @@
      0,
      0
     ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
     "cranio__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "fone_L__comum": [
      1,
      1,
      1,
@@ -6581,6 +6940,16 @@
      0,
      0,
      0
+    ],
+    "fone_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ],
     "fone_R__pv1": [
      1,
