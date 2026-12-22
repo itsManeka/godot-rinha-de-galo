@@ -76,6 +76,33 @@ laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetid
   até o cartão de esquiva e ataca mais devagar até o fim (`ControladorIA.fator_intervalo`). O relógio da luta continua
   correndo durante o tutorial.
 
+### Borda do ringue
+
+- Só o empurrão de um golpe tira o galo do ringue. Andar, esquivar e o avanço do próprio golpe param a
+  `Lutador.FOLGA_DA_BORDA` px da borda (`_segurar_na_borda`); quem já foi empurrado além dela não é puxado de volta, só
+  não se afasta mais. A simulação usa o mesmo código (`centro_do_ringue` injetado).
+- Medido em 2026-12-22 (nível 3, 1320 lutas): 29,9 s de média, 0,4% de empate, 0,1% de saída sozinho. A regra não
+  aumentou os empates por tempo (antes: 29,6 s e 0,5%).
+
+### Leitura da luta
+
+- `luta/LeituraLuta.gd` mostra, em cima dos galos, o efeito de cada ação: barra de carga do golpe forte (pisca quando
+  cheia, nos dois galos: é o aviso para esquivar), a tontura que o acerto somou ("+12%", "FORTE! +30%"), "ESQUIVOU!" e
+  "SEM FÔLEGO". No teclado, um lembrete dos comandos aparece no começo da luta.
+- Os botões de toque seguem o galo do jogador (`ControlesToque.acompanhar`): a esquiva apaga quando não vale (fora do
+  estado livre ou sem fôlego), o ataque apaga sem fôlego para a bicada e fica dourado com a carga cheia.
+
+## Torcida e mestre
+
+- Os seis torcedores de `Ringue.tscn` (`Pessoas/*`) são `FiguraTorcida`: trocam o `region_rect` pelo quadro do clipe
+  atual da folha (`FolhaAnimada`, lê o JSON ao lado da textura). Parados = `idle` em laço com fase por índice.
+- Reação (`Torcida`, funções puras): golpe leve faz metade comemorar (`cheer` uma vez, alternando), pesado faz todos;
+  no fim o lado do vencedor comemora em laço e o outro alterna `boo`/`sad`; empate deixa parado.
+- O mestre (`Ringue._montar_mestre`) fica em pé no lado direito, do galo rival, com a folha de
+  `assets/composicao/<slug>_retrato/` do campeão (Rei dos Galos) ou do adversário da campanha, se houver folha. Comemora
+  quando o galo dele acerta e vaia quando apanha.
+- Com `Lutador.sem_visual` a figura não anima (sem custo nos testes).
+
 ## Integração
 
 - `Ringue` liga os dois lutadores à HUD, aos efeitos, à marca e ao tutorial, e publica `feitos()` em

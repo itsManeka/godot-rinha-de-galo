@@ -45,6 +45,8 @@ O mesmo arquivo guarda as opcoes da tela Opcoes, sem subir a versao:
   `grava_opcoes` regrava o arquivo sem mexer em dinheiro, racao e galos.
 - O autosave do estado (`SaveUsuario.grava`) preserva as opcoes que ja estao no arquivo.
 - A luta (`Ringue`) le as opcoes de `Dados.caminho_save` ao abrir e as aplica aos controles de toque.
+- Apagar progresso (tela Opcoes, dois toques) chama `Dados.apaga_progresso()`: volta ao estado inicial de dinheiro, galos,
+  racao, campanha e granja e grava. As opcoes de toque ficam no mesmo arquivo e sobrevivem.
 
 ### Racoes por galo (campo opcional)
 
@@ -58,7 +60,7 @@ O mesmo arquivo guarda o progresso da campanha e o estado da granja, sem subir a
 ```json
 {
   "versao": 1, "dinheiro": 123.45, "racao": 4, "galos": [],
-  "campanha": { "vencidas": ["vila_seu_ze"], "fama": 2, "prologo_visto": true },
+  "campanha": { "vencidas": ["vila_seu_ze"], "fama": 2, "prologo_visto": true, "protagonista": "f" },
   "granja": {
     "niveis": { "poleiro": 1, "milharal": 1, "paiol": 1, "banca": 1 },
     "milho": 12.5, "coletado_em": 1798000000, "trabalhando": 1
@@ -70,6 +72,7 @@ O mesmo arquivo guarda o progresso da campanha e o estado da granja, sem subir a
 - `granja.niveis`: nivel por `id` de estrutura, ajustado ao intervalo do catalogo (nunca abaixo do nivel inicial).
   `milho` e limitado a capacidade do paiol; `coletado_em` (segundos unix) nunca fica no futuro; `trabalhando` e
   limitado as vagas do milharal.
+- `campanha.protagonista`: `"m"`, `"f"` ou `""` (ainda nao escolheu; save antigo sem o campo cai aqui e o retrato e o de sempre).
 - Bloco ausente ou invalido = campanha zerada e granja inicial; nunca invalida o save.
 - `Dados.salva` grava os dois blocos junto com o resto. Validacao: `Campanha.progresso_de_dicionario` e
   `GranjaRegras.de_dicionario`.

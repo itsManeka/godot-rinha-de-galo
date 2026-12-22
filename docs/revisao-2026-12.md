@@ -198,6 +198,23 @@ a recomposição de todas as telas. A tabela da seção 4.6 descreve o jogo de a
 Continua aberto: plateia reagindo, escala galo x torcedor, equilíbrio entre raças, bairros 2 a 5, vendedor da loja
 refeito na esteira, e tudo o que só o dono confere jogando no celular (sensação, leitura, toque).
 
+### 5.2 Terceira passada: playtest do dono (2026-12-22)
+
+O dono jogou o PR #53 mesclado e devolveu 21 pontos. O que entrou no branch `playtest/correcoes-dezembro`:
+
+- **Navegação:** "Voltar" e o fim de luta avulsa voltam para a tela de onde o jogador veio (`Global.cena_de_volta`); a
+  revanche da luta de rua repete o rival; o botão principal do menu diz "Minha granja" e o da granja, "Próxima luta".
+- **Luta:** só golpe tira do ringue (esquiva e andar param na borda); barra de carga e texto de acerto, esquiva e falta
+  de fôlego sobre os galos; botões de toque apagam quando a ação não vale; torcida animada que reage; mestre do galo
+  à beira do ringue no Rei dos Galos; estrelas de tontura com transparência.
+- **Arte:** seleção sem gaiolas; ícone de força novo; vendedor sentado atrás do balcão; retrato e ícone novos para as 12
+  raças (nenhuma tela cai mais no sprite do protótipo); menu inicial em camadas, com o galo animado.
+- **História:** escolha do protagonista (ele ou ela), introdução com ilustrações de tela cheia, "Rever introdução" e
+  "Apagar progresso" nas opções. O botão "?" do protótipo saiu.
+
+Continua aberto: equilíbrio entre raças (#41), escala galo x torcedor (#47), bairros 2 a 5, som, e a conferência no
+celular real.
+
 ## 6. O que ficou para depois
 
 Listado por epic no plano. O que depende do dono está em "Decisões para o dono" do ADR 0013.

@@ -29,6 +29,22 @@ nome, salvo os quatro ids de estrutura que têm efeito no jogo. Enredo e tom:
   pagam e não custam: a luta continua esperando.
 - A luta da campanha não cobra entrada.
 
+### Introdução e protagonista
+
+- `Global.cena_da_abertura(destino, marcar)` prepara o prólogo. Sem protagonista escolhido (`Dados.protagonista == ""`),
+  passa antes por `campanha/EscolhaProtagonista` ("Quem é você?"). A escolha (`"m"`/`"f"`) vai para o bloco `campanha` do
+  save e decide o retrato de "VOCÊ" (`Retratos.arquivo`). As falas e ilustrações nunca mostram o rosto nem usam gênero.
+- `prologo_visto` só é gravado quando o prólogo termina ou é pulado (`Global.marcar_prologo_ao_concluir`, lido em
+  `Dialogo.concluir`). "Rever introdução" nas opções chama a mesma função com `marcar = false`.
+- No diálogo, a linha `@fundo:<id>` aceita lugar (`fundo_<id>.png`) ou ilustração de tela cheia (`<id>.png`, como
+  `abertura_ovo`). Fala sem nome é narração: legenda clara numa faixa escura, sem a placa. O fundo passeia devagar.
+
+### Navegação de volta
+
+- `Global.sair_de(cena)` marca de onde o jogador saiu (menu ou granja); `Global.cena_de_volta()` é o destino do "Voltar"
+  da loja, do aviário e da seleção, do fim de luta avulsa e da saída pela pausa. Sem origem marcada, vale `cena_base()`.
+- A luta de rua sorteia o rival em `Global.prepara_luta_de_rua()`; a revanche não prepara de novo, então repete o galo.
+
 ### Granja
 
 - Dados: um `EstruturaDef` por arquivo em `dados/granja/`, com vetores por nível (custo em dinheiro, custo em milho,
