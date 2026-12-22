@@ -23,6 +23,14 @@ func _arquivos_do_manifesto() -> Dictionary:
 	return arquivos as Dictionary
 
 
+# O git grava os .json em LF e o checkout do Windows os abre em CRLF: o manifesto guarda o sha256 do conteudo em LF.
+# Os PNG seguem comparados byte a byte.
+func _sha256_do_dado(caminho: String) -> String:
+	if caminho.ends_with(".json"):
+		return FileAccess.get_file_as_string(caminho).replace("\r\n", "\n").sha256_text()
+	return FileAccess.get_sha256(caminho)
+
+
 func test_C499_copias_luta480_iguais_ao_export_da_esteira() -> void:
 	var arquivos: Dictionary = _arquivos_do_manifesto()
 	assert_eq(arquivos.size(), QUANTIDADE_ESPERADA, "manifesto lista os 12 arquivos de dado")
@@ -41,7 +49,7 @@ func test_C499_copias_luta480_iguais_ao_export_da_esteira() -> void:
 
 	for nome: String in esperados:
 		var caminho: String = PASTA + nome
-		assert_eq(FileAccess.get_sha256(caminho), str(arquivos[nome]), "copia %s tem o sha256 do manifesto" % nome)
+		assert_eq(_sha256_do_dado(caminho), str(arquivos[nome]), "copia %s tem o sha256 do manifesto" % nome)
 		if nome.ends_with(".png"):
 			var recurso: Variant = load(caminho) if ResourceLoader.exists(caminho) else null
 			assert_true(recurso is Texture2D, "%s carrega como Texture2D" % nome)
@@ -54,4 +62,4 @@ func test_C499_copias_luta480_iguais_ao_export_da_esteira() -> void:
 		var base: String = nome.get_basename()
 		var origem: String = export_dir.path_join(base).path_join(nome)
 		assert_true(FileAccess.file_exists(origem), "export tem %s" % nome)
-		assert_eq(FileAccess.get_sha256(origem), str(arquivos[nome]), "export de %s bate com o manifesto" % nome)
+		assert_eq(_sha256_do_dado(origem), str(arquivos[nome]), "export de %s bate com o manifesto" % nome)
