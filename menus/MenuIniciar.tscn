@@ -2,10 +2,11 @@
 
 [ext_resource path="res://menus/MenuIniciar.gd" type="Script" id=1]
 [ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
-[ext_resource path="res://assets/composicao/ilustracoes/modo_aviario.png" type="Texture2D" id=2]
-[ext_resource path="res://assets/composicao/ilustracoes/modo_rinha.png" type="Texture2D" id=3]
-[ext_resource path="res://assets/composicao/ilustracoes/modo_rei.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/composicao/ilustracoes/modo_loja.png" type="Texture2D" id=5]
+[ext_resource path="res://assets/composicao/icones/shamo_icone_galo.png" type="Texture2D" id=2]
+[ext_resource path="res://assets/menus_fundo/modo_luta_rua.png" type="Texture2D" id=3]
+[ext_resource path="res://assets/menus_fundo/modo_rei.png" type="Texture2D" id=4]
+[ext_resource path="res://assets/menus_fundo/modo_loja.png" type="Texture2D" id=5]
+[ext_resource path="res://assets/menus_fundo/modo_granja.png" type="Texture2D" id="modo_granja"]
 [ext_resource path="res://assets/composicao/ilustracoes/logo_empilhado.png" type="Texture2D" id=6]
 [ext_resource path="res://assets/ui/icone-opcoes.png" type="Texture2D" id=15]
 [ext_resource path="res://assets/ui/icone-sobre.png" type="Texture2D" id=7]
@@ -19,6 +20,10 @@
 [ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
 [ext_resource path="res://menus/fontes/FonteTextoPlaca.tres" type="FontVariation" id="fonte_texto"]
 [ext_resource path="res://menus/fontes/FonteRotuloBotao.tres" type="FontVariation" id="fonte_rotulo"]
+
+[sub_resource type="AtlasTexture" id="icone_aviario"]
+atlas = ExtResource( 2 )
+region = Rect2( 8, 8, 32, 32 )
 
 [sub_resource type="StyleBoxTexture" id=1]
 content_margin_left = 2.0
@@ -166,106 +171,61 @@ offset_bottom = 104.0
 mouse_filter = 2
 texture = ExtResource( 6 )
 
-[node name="FundoAviario" type="Panel" parent="."]
-offset_left = 100.0
-offset_top = 116.0
-offset_right = 164.0
-offset_bottom = 180.0
-mouse_filter = 2
-
-[node name="FundoComprar" type="Panel" parent="."]
-offset_left = 172.0
-offset_top = 116.0
-offset_right = 236.0
-offset_bottom = 180.0
-mouse_filter = 2
-
-[node name="FundoRinha" type="Panel" parent="."]
-offset_left = 244.0
-offset_top = 116.0
-offset_right = 308.0
-offset_bottom = 180.0
-mouse_filter = 2
-
-[node name="FundoMestre" type="Panel" parent="."]
-offset_left = 316.0
-offset_top = 116.0
-offset_right = 380.0
-offset_bottom = 180.0
-mouse_filter = 2
-
-[node name="PlacaRotulo" type="Panel" parent="."]
-offset_left = 100.0
-offset_top = 184.0
-offset_right = 164.0
-offset_bottom = 208.0
-mouse_filter = 2
-
 [node name="GridContainer" type="GridContainer" parent="."]
-offset_left = 100.0
-offset_top = 116.0
-offset_right = 380.0
-offset_bottom = 203.0
+offset_left = 4.0
+offset_top = 170.0
+offset_right = 476.0
+offset_bottom = 239.0
 theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 11
-columns = 4
+columns = 5
 
-[node name="Aviario" type="TextureButton" parent="GridContainer"]
-texture_normal = ExtResource( 2 )
-texture_pressed = ExtResource( 2 )
-texture_focused = ExtResource( 2 )
+[node name="Rinha" type="Button" parent="GridContainer"]
+custom_minimum_size = Vector2( 88, 54 )
+icon = ExtResource( 3 )
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "Luta de rua"
 
-[node name="Comprar" type="TextureButton" parent="GridContainer"]
-texture_normal = ExtResource( 5 )
-texture_pressed = ExtResource( 5 )
-texture_focused = ExtResource( 5 )
+[node name="Mestre" type="Button" parent="GridContainer"]
+custom_minimum_size = Vector2( 88, 54 )
+icon = ExtResource( 4 )
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "Rei dos Galos"
 
-[node name="Rinha" type="TextureButton" parent="GridContainer"]
-texture_normal = ExtResource( 3 )
-texture_pressed = ExtResource( 3 )
-texture_focused = ExtResource( 3 )
+[node name="Granja" type="Button" parent="GridContainer"]
+custom_minimum_size = Vector2( 88, 54 )
+icon = ExtResource( "modo_granja" )
+icon_alignment = 1
+vertical_icon_alignment = 0
+text = "Granja"
 
-[node name="Mestre" type="TextureButton" parent="GridContainer"]
-texture_normal = ExtResource( 4 )
-texture_pressed = ExtResource( 4 )
-texture_focused = ExtResource( 4 )
-
-[node name="Aviario_" type="Label" parent="GridContainer"]
-clip_text = true
-theme_override_fonts/font = ExtResource( "fonte_texto" )
+[node name="Aviario" type="Button" parent="GridContainer"]
+custom_minimum_size = Vector2( 88, 54 )
+icon = SubResource( "icone_aviario" )
+icon_alignment = 1
+vertical_icon_alignment = 0
 text = "Aviário"
-horizontal_alignment = 1
 
-[node name="Comprar_" type="Label" parent="GridContainer"]
-clip_text = true
-theme_override_fonts/font = ExtResource( "fonte_texto" )
+[node name="Comprar" type="Button" parent="GridContainer"]
+custom_minimum_size = Vector2( 88, 54 )
+icon = ExtResource( 5 )
+icon_alignment = 1
+vertical_icon_alignment = 0
 text = "Loja"
-horizontal_alignment = 1
-
-[node name="Rinha_" type="Label" parent="GridContainer"]
-clip_text = true
-theme_override_fonts/font = ExtResource( "fonte_texto" )
-text = "Rinha"
-horizontal_alignment = 1
-
-[node name="Mestre_" type="Label" parent="GridContainer"]
-clip_text = true
-theme_override_fonts/font = ExtResource( "fonte_texto" )
-text = "Rei dos galos"
-horizontal_alignment = 1
 
 [node name="PlacaDescricao" type="Panel" parent="."]
 offset_left = 24.0
-offset_top = 216.0
+offset_top = 242.0
 offset_right = 456.0
-offset_bottom = 244.0
+offset_bottom = 264.0
 mouse_filter = 2
 
 [node name="RolagemDescricao" type="ScrollContainer" parent="."]
-offset_left = 40.0
-offset_top = 216.0
-offset_right = 440.0
-offset_bottom = 244.0
+offset_left = 32.0
+offset_top = 242.0
+offset_right = 448.0
+offset_bottom = 264.0
 horizontal_scroll_mode = 0
 
 [node name="Descricao" type="Label" parent="RolagemDescricao"]
@@ -278,19 +238,11 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="LabelDinheiro" type="Label" parent="."]
-offset_left = 25.0
-offset_top = 252.0
-offset_right = 99.0
-offset_bottom = 264.0
-theme_override_fonts/font = ExtResource( "fonte_texto" )
-text = "Dinheiro (R$):"
-
 [node name="Dinheiro" type="Label" parent="."]
-offset_left = 104.0
-offset_top = 244.0
-offset_right = 160.0
-offset_bottom = 264.0
+offset_left = 308.0
+offset_top = 20.0
+offset_right = 374.0
+offset_bottom = 40.0
 theme_override_colors/font_color = Color( 0.466667, 0.952941, 0.223529, 1 )
 theme_override_fonts/font = SubResource( "fonte_saldo" )
 theme_override_font_sizes/font_size = 15
@@ -462,13 +414,10 @@ theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "iM"
 
 [connection signal="button_down" from="GridContainer/Aviario" to="." method="_on_Aviario_button_down"]
-[connection signal="mouse_entered" from="GridContainer/Aviario" to="." method="_on_Aviario_mouse_entered"]
 [connection signal="button_down" from="GridContainer/Comprar" to="." method="_on_Comprar_button_down"]
-[connection signal="mouse_entered" from="GridContainer/Comprar" to="." method="_on_Comprar_mouse_entered"]
 [connection signal="button_down" from="GridContainer/Rinha" to="." method="_on_Rinha_button_down"]
-[connection signal="mouse_entered" from="GridContainer/Rinha" to="." method="_on_Rinha_mouse_entered"]
 [connection signal="button_down" from="GridContainer/Mestre" to="." method="_on_Mestre_button_down"]
-[connection signal="mouse_entered" from="GridContainer/Mestre" to="." method="_on_Mestre_mouse_entered"]
+[connection signal="button_down" from="GridContainer/Granja" to="." method="_on_Granja_button_down"]
 [connection signal="button_down" from="Sobre" to="." method="_on_Sobre_button_down"]
 [connection signal="button_down" from="Opcoes" to="." method="_on_Opcoes_button_down"]
 [connection signal="button_down" from="Infos/Fechar" to="." method="_on_Fechar_button_down"]

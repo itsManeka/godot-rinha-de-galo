@@ -22,6 +22,10 @@ A versão final será publicada na web (itch.io) e no Android.
 
 ### Locais do jogo
 
+No menu, o botão grande (**Jogar**, depois **Continuar**) leva à campanha; os outros locais são os botões com ícone
+logo abaixo. No fim de uma luta, **Revanche** volta direto ao ringue (na rua cobra a entrada de novo; na campanha só
+aparece em derrota ou empate).
+
 - **Campanha:** a história. Vença as lutas de cada bairro e o chefe dele para abrir o bairro seguinte, ganhar fama e
   levar o galo do chefe para o seu plantel.
 - **Granja:** a sua base, aberta depois da primeira vitória da campanha. Construa e melhore o poleiro, o milharal, o
@@ -62,7 +66,7 @@ release os ignora:
 
 | Parâmetro | Nativo | Web | Efeito |
 |---|---|---|---|
-| Tela direta | `-- --tela=<alvo>` | `?tela=<alvo>` | `hud_ko` (luta já terminada por K.O.), `rei_laerte`, `rei_maneka`, `rei_viniboy`, `rei_wilk`, `selecao_<N>` ou `aviario_<N>` (N de 1 a 12 galos, num save temporário que não toca o save real) |
+| Tela direta | `-- --tela=<alvo>` | `?tela=<alvo>` | `hud_ko` (luta já terminada por K.O.), `rei_laerte`, `rei_maneka`, `rei_viniboy`, `rei_wilk`, `selecao_<N>` ou `aviario_<N>` (N de 1 a 12 galos, num save temporário que não toca o save real), `resultado_vitoria`, `resultado_derrota` ou `resultado_empate` |
 | Raças da seleção | `-- --racas=<a>,<b>` | `?racas=<a>,<b>` | com `selecao_<N>`/`aviario_<N>`, semeia essas raças (nome do arquivo em `dados/galos/`, ex.: `e_galo,asil`); nome desconhecido é ignorado |
 | FPS | `-- --fps` | `?fps` | mostra o contador de FPS na luta |
 

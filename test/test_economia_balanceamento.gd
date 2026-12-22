@@ -6,7 +6,7 @@ extends GutTest
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
 const CENA_LOJA := "res://menus/Loja.tscn"
-const TEXTO_RINHA := "Entrada de R$20,00. Vença para levar o cachê de R$30,00 e a gorjeta da torcida: quanto mais estilo, mais ela paga."
+const TEXTO_RINHA := "Entrada de R$20,00. Vença: cachê de R$30,00 e gorjeta da torcida."
 
 var _dinheiro: float = 0.0
 var _racao: int = 0
@@ -39,7 +39,7 @@ func _cena(caminho: String) -> Node:
 
 func test_C83_texto_do_menu_iniciar_montado_e_identico_ao_original() -> void:
 	var menu: Control = _cena(CENA_MENU) as Control
-	menu.call("_on_Rinha_mouse_entered")
+	menu.call("selecionar", "Rinha")
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq(descricao.text, TEXTO_RINHA, "C83: texto da Rinha montado do recurso igual ao literal original")
 

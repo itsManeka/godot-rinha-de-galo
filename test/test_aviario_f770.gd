@@ -77,12 +77,12 @@ func test_f853_rotulo_quantidade_e_valor_verde_separados_como_na_spec() -> void:
 	var aviario: Control = await _aviario()
 	var rotulo: Label = aviario.get_node("QuantidadeLabel") as Label
 	var valor: Label = aviario.get_node("Quantidade") as Label
-	assert_eq(rotulo.text, "Quantidade:", "o rotulo e so o texto fixo")
+	assert_eq(rotulo.text, "Rações que você tem:", "o rotulo e so o texto fixo")
 	assert_eq(valor.text, str(Dados.get_qtd_racao()), "o valor e so o numero da racao")
 	assert_true(valor.has_theme_color_override("font_color"), "o valor tem cor propria")
 	assert_eq(valor.get_theme_color("font_color"), Color(0.301961, 0.835294, 0.14902, 1), "valor em verde")
-	assert_eq(rotulo.position, Vector2(168, 230), "rotulo em 168,230 (aviario.yaml)")
-	assert_eq(valor.position, Vector2(246, 230), "valor em 246,230 (aviario.yaml)")
+	assert_eq(rotulo.position, Vector2(120, 238), "rotulo em 120,238, na ficha do rodape")
+	assert_eq(valor.position, Vector2(260, 238), "valor em 260,238, ao lado do rotulo")
 
 
 func test_f853_borda_racao_de_dois_digitos_cabe_na_largura_do_valor() -> void:

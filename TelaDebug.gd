@@ -9,6 +9,7 @@ extends RefCounted
 ## devolve `{}` (sem alvo: nao abre cena nem toca o save).
 ## `granja` (granja aberta, com dinheiro e fama para melhorar), `campanha` (tela da campanha na primeira luta),
 ## `dialogo` (prologo) e `luta_campanha` (primeira luta da campanha, direto no ringue).
+## `resultado_vitoria|derrota|empate` (tela de resultado de uma luta de rua, com feitos semeados).
 ## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
 
@@ -20,8 +21,20 @@ const TIPO_GRANJA: String = "granja"
 const TIPO_CAMPANHA: String = "campanha"
 const TIPO_DIALOGO: String = "dialogo"
 const TIPO_LUTA_CAMPANHA: String = "luta_campanha"
+## Tela de resultado de uma luta de rua ja terminada.
+const TIPO_RESULTADO_VITORIA: String = "resultado_vitoria"
+const TIPO_RESULTADO_DERROTA: String = "resultado_derrota"
+const TIPO_RESULTADO_EMPATE: String = "resultado_empate"
+const TIPOS_DE_RESULTADO: Array[String] = [TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE]
+const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
+## Feitos e pote semeados pelas telas de resultado.
+const RESULTADO_FEITOS: Dictionary = {"duracao": 17.0, "virada": true, "pesados": 3, "esquivas": 2}
+const RESULTADO_POTE: float = 80.0
 ## Alvos sem parametro, alem do `hud_ko`.
-const TIPOS_SIMPLES: Array[String] = [TIPO_GRANJA, TIPO_CAMPANHA, TIPO_DIALOGO, TIPO_LUTA_CAMPANHA]
+const TIPOS_SIMPLES: Array[String] = [
+	TIPO_GRANJA, TIPO_CAMPANHA, TIPO_DIALOGO, TIPO_LUTA_CAMPANHA,
+	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE
+]
 ## Estado semeado pelo alvo `granja`: o bastante para subir estruturas ao nivel 2.
 const GRANJA_DINHEIRO: float = 600.0
 const GRANJA_FAMA: int = 12
@@ -109,6 +122,8 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_DIALOGO
 		TIPO_LUTA_CAMPANHA:
 			return CENA_RINGUE
+		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE:
+			return CENA_RESULTADO
 	return ""
 
 
@@ -160,6 +175,8 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			for galo: Galo in semeados:
 				Dados.adiciona_galo(galo)
 	forcar_ko = false
+	if tipo == TIPO_SELECAO:
+		Global.prepara_luta_de_rua()
 	if tipo == TIPO_HUD_KO:
 		forcar_ko = true
 		_prepara_luta(Global.tipo_luta.RINHA)
@@ -179,6 +196,15 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	elif tipo == TIPO_LUTA_CAMPANHA:
 		Global.prepara_luta_campanha(CampanhaDef.padrao().bairros[0].lutas[0])
 		Global.set_galo_selecionado(Dados.galos[0])
+	elif TIPOS_DE_RESULTADO.has(tipo):
+		_prepara_luta(Global.tipo_luta.RINHA)
+		var resultados: Dictionary = {
+			TIPO_RESULTADO_VITORIA: Global.resultado.GANHOU,
+			TIPO_RESULTADO_DERROTA: Global.resultado.PERDEU,
+			TIPO_RESULTADO_EMPATE: Global.resultado.EMPATE,
+		}
+		Global.set_dados_luta(resultados[tipo], RESULTADO_POTE)
+		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
 	trocar.call(cena)
 
 

@@ -79,6 +79,9 @@ func test_C2240_botoes_de_menu_e_opcoes_tem_delta_efetivo_3_e_botao_sem_override
 			# o rotulo; a regra do delta 3 e da peca `botao`.
 			if botao.theme_type_variation == &"Cta":
 				continue
+			# Botao escondido num container (a Granja antes de abrir) nao passa pelo layout: sem retangulo a conferir
+			if not botao.is_visible_in_tree():
+				continue
 			var normal: StyleBox = botao.get_theme_stylebox("normal")
 			var pressed: StyleBox = botao.get_theme_stylebox("pressed")
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(botao)]

@@ -33,7 +33,7 @@ func _menu_com_captura() -> Control:
 
 
 func _toca(menu: Control, nome_botao: String) -> void:
-	var botao: TextureButton = menu.get_node("GridContainer/%s" % nome_botao) as TextureButton
+	var botao: Button = menu.get_node("GridContainer/%s" % nome_botao) as Button
 	botao.button_down.emit()
 
 
@@ -41,7 +41,7 @@ func test_C106_aviario_descricao_usa_gerencie_sem_circunflexo() -> void:
 	var cena: PackedScene = load(CENA_MENU) as PackedScene
 	var menu: Control = cena.instantiate() as Control
 	add_child_autofree(menu)
-	menu.call("_on_Aviario_mouse_entered")
+	menu.call("selecionar", "Aviario")
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_true(descricao.text.contains("gerencie seus galos"), "C106: descricao tem 'gerencie seus galos'")
 	assert_false(descricao.text.contains("gerêncie"), "C106: descricao nao tem 'gerêncie'")
@@ -52,12 +52,12 @@ func test_C307_descricao_da_selecao_padrao_visivel_ao_abrir() -> void:
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_ne(descricao.text, "", "C307: descricao da selecao padrao nao e vazia")
 	assert_true(descricao.is_visible_in_tree(), "C307: descricao visivel ao abrir")
-	assert_eq(descricao.text, "Visualize e gerencie seus galos.", "C307: selecao padrao e o Aviario")
+	assert_eq(descricao.text, "A história: conquiste a cidade bairro por bairro.", "C307: selecao padrao e a campanha")
 
 
 func test_C307_foco_em_outro_modo_troca_a_descricao() -> void:
 	var menu: Control = _menu_com_captura()
-	(menu.get_node("GridContainer/Comprar") as TextureButton).grab_focus()
+	(menu.get_node("GridContainer/Comprar") as Button).grab_focus()
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_true(descricao.text.begins_with("Compre galos novos"), "C307: foco no Comprar mostra a descricao da Loja")
 

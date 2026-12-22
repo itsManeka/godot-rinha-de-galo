@@ -486,7 +486,7 @@ func test_menu_campanha_abre_o_prologo_so_na_primeira_vez() -> void:
 	var menu: Control = (load(Global.CENA_MENU) as PackedScene).instantiate()
 	add_child_autofree(menu)
 	var botao: Button = menu.get("botao_campanha")
-	assert_eq(botao.text, "Campanha")
+	assert_eq(botao.text, "Jogar")
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_DIALOGO)
 	assert_eq(Global.cena_apos_falas, Global.CENA_CAMPANHA)
 	assert_true(Dados.prologo_visto)
@@ -571,7 +571,9 @@ func test_detalhe_com_todos_os_feitos_e_fama_nao_passa_do_botao() -> void:
 	await wait_process_frames(2)
 	var detalhe: Label = tela.get("detalhe")
 	assert_string_contains(detalhe.text, "Fama +%d" % _chefe().fama)
-	assert_lte(detalhe.get_line_count(), 2, "duas linhas no maximo: %s" % detalhe.text)
+	assert_lte(detalhe.get_line_count(), 3, "tres linhas no maximo: %s" % detalhe.text)
+	var altura: float = detalhe.get_line_count() * (detalhe.get_line_height() + detalhe.get_theme_constant("line_spacing"))
+	assert_lte(altura, detalhe.size.y + 1.0, "as linhas cabem na caixa: %s" % detalhe.text)
 	assert_lte(detalhe.get_rect().end.y, (tela.get("botao_voltar") as Button).position.y, "nao encosta no botao")
 
 

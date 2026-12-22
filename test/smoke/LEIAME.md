@@ -11,7 +11,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
-| `campanha.smoke.json` | menu -> `Campanha` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha; seta a direita segurada + toques no botao de ataque, `?toque=1`) -> resultado (`ganhou`, `dinheiro` > 160) -> `Continuar` -> dialogo -> `Pular` -> granja |
+| `campanha.smoke.json` | menu -> `Jogar` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha; seta a direita segurada + toques no botao de ataque, `?toque=1`) -> resultado (`ganhou`, `dinheiro` > 160) -> `Continuar` -> dialogo -> `Pular` -> granja |
 | `tela-granja.smoke.json`, `tela-campanha.smoke.json` | entrada direta `?tela=granja` (granja aberta, R$ 600 e fama 12) e `?tela=campanha` (primeira luta): `fase` granja e campanha |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
@@ -35,9 +35,10 @@ Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no ex
 `Opções` e com o Sobre aberto, e a subtela vai em `menu.sub` (`""` no menu e fora dele, `sobre`, `opcoes`; valor fora da lista vira `""`):
 o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem dos prints `menu-*`).
 Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
-64x64 ficam em x 100/172/244/316, y 116 da yaml aprovada; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
+88x69 ficam, com a granja fechada, em x 52/148/244/340, y 170; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
 no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
-Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296); a Selecao e o Aviario
+Aviario (576, 409), Loja (768, 409), Rinha (192, 409), Mestre (384, 409); o botao principal da campanha (312, 282) e o
+`Continuar` do resultado sem revanche (480, 468); a Selecao e o Aviario
 ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos tambem
 (f854 T7), com `Voltar` (120, 484) e `Lutar` (816, 484); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista rola, mas a Ração fica inteira à vista sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
 sem deslocamento (deriva de `ControlesToqueConfig.layout_dp` na metrica de referencia, dpr 1 e fator 2, e de `Ringue.regiao_pausa`,

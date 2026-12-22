@@ -4,6 +4,7 @@ extends Control
 var valor_galo_normal: float = Dados.preco_na_banca(Balanceamento.padrao().preco_galo)
 var valor_galo_especial: float = Dados.preco_na_banca(Balanceamento.padrao().preco_galo_especial)
 var valor_racao: float = Dados.preco_na_banca(Balanceamento.padrao().preco_racao)
+const SAUDACAO: String = "O que vai ser hoje?"
 const MENSAGEM_POLEIRO_CHEIO: String = "Poleiro cheio. Melhore o poleiro na granja."
 
 var _cheats_habilitados: bool = false
@@ -23,15 +24,51 @@ var _arraste_acumulado: float = 0.0
 @onready var preco_racao_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer3/Preco
 
 func _ready() -> void:
+	PecasUI.cenario(self, "fundo_loja")
+	_monta_saldo()
+	_monta_cartoes()
 	MovimentoUI.entra_tela(painel_lista)
-	preco_galo_normal_texto.text = "R$ " + Formato.dinheiro(valor_galo_normal)
-	preco_galo_especial_texto.text = "R$ " + Formato.dinheiro(valor_galo_especial)
-	preco_racao_texto.text = "R$ " + Formato.dinheiro(valor_racao)
+	var bal: Balanceamento = Balanceamento.padrao()
+	preco_galo_normal_texto.text = texto_preco(valor_galo_normal, bal.preco_galo)
+	preco_galo_especial_texto.text = texto_preco(valor_galo_especial, bal.preco_galo_especial)
+	preco_racao_texto.text = texto_preco(valor_racao, bal.preco_racao)
 
 	atualiza_seu_dinheiro()
-	atualiza_mensagem("")
+	atualiza_mensagem(SAUDACAO)
 	aplica_visibilidade_cheats(OS.is_debug_build())
 	_foca_principal.call_deferred()
+
+
+## "R$ N"; com o desconto da banca, o percentual vai junto ("R$ 90,00  -10%").
+static func texto_preco(preco: float, preco_cheio: float) -> String:
+	var texto: String = "R$ " + Formato.dinheiro(preco)
+	if preco < preco_cheio and preco_cheio > 0.0:
+		texto += "   -%d%%" % roundi((1.0 - preco / preco_cheio) * 100.0)
+	return texto
+
+
+# Ficha escura com a moeda atras do saldo
+func _monta_saldo() -> void:
+	var ficha: Panel = PecasUI.faixa(self, Rect2(20.0, 12.0, 116.0, 20.0))
+	ficha.name = "FichaSaldo"
+	var moeda: TextureRect = PecasUI.icone(self, "moeda", Vector2(26.0, 16.0))
+	moeda.name = "Moeda"
+	move_child(ficha, seu_dinheiro.get_index())
+	move_child(moeda, seu_dinheiro.get_index())
+
+
+# Cada item vira um cartao com o icone do que se compra e a moeda antes do preco
+func _monta_cartoes() -> void:
+	var base: String = "ItemList/Rolagem/VBoxContainer/"
+	var icones: Dictionary = {"HBoxContainer": "modo_luta_rua", "HBoxContainer2": "modo_rei"}
+	for linha_nome: String in ["HBoxContainer", "HBoxContainer2", "HBoxContainer3"]:
+		var linha: Control = get_node(base + linha_nome) as Control
+		var moeda: TextureRect = PecasUI.icone(linha, "moeda", Vector2(16.0, 20.0))
+		moeda.name = "Moeda"
+		(linha.get_node("Preco") as Label).offset_left = 31.0
+		if icones.has(linha_nome):
+			var icone: TextureRect = PecasUI.imagem(linha, PecasUI.arte_de_menu(str(icones[linha_nome])), Vector2(196.0, 4.0))
+			icone.name = "IconeItem"
 
 
 # Foco inicial no 1o item que o saldo compra; nenhum comprável cai no Voltar

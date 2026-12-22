@@ -76,7 +76,7 @@ func _e_multiplo(altura: float, linha: float) -> bool:
 # Regra por galo no painel da tela: descricao que cabe na janela aparece sem barra; maior mostra linhas inteiras na janela
 # (altura multipla da linha), rolar ate o fim alcanca a ultima linha (scroll maximo = Descricao.size.y - Rolagem.size.y) e a
 # barra fica dentro da placa. Devolve as falhas (uma por galo, nomeando-o) e quantos galos cairam em cada ramo.
-func _confere_galos(cena: String) -> Dictionary:
+func _confere_galos(cena: String, aberta: bool) -> Dictionary:
 	var tela: Control = await _tela(cena)
 	var painel: Control = tela.get_node("PainelGalo") as Control
 	var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
@@ -89,6 +89,8 @@ func _confere_galos(cena: String) -> Dictionary:
 	for caminho: String in _caminhos_dos_galos():
 		var galo: Galo = _carrega(caminho)
 		painel.call("preenche", galo)
+		if aberta:
+			painel.call("alternar_descricao")
 		await wait_process_frames(3)
 		var quem: String = "%s (%s)" % [galo.raca, caminho.get_file()]
 		if not _e_multiplo(rolagem.size.y, linha):
@@ -113,11 +115,16 @@ func _confere_galos(cena: String) -> Dictionary:
 
 func _prova_laco(cena: String, onde: String) -> void:
 	assert_gte(_caminhos_dos_galos().size(), MINIMO_GALOS, "a pasta %s lista ao menos %d galos (lida do diretorio)" % [PASTA_GALOS, MINIMO_GALOS])
-	var r: Dictionary = await _confere_galos(cena)
+	# Recolhida (2 linhas): os textos longos rolam ate o fim
+	var resumo: Dictionary = await _confere_galos(cena, false)
+	var falhas_resumo: Array = resumo["falhas"]
+	assert_eq(falhas_resumo.size(), 0, "%s recolhida: %s" % [onde, falhas_resumo])
+	assert_gte(int(resumo["rolam"]), 1, "%s: ao menos 1 galo passa da janela (ramo com rolagem)" % onde)
+	# Aberta pelo "mais"
+	var r: Dictionary = await _confere_galos(cena, true)
 	var falhas: Array = r["falhas"]
-	assert_eq(falhas.size(), 0, "%s: %s" % [onde, falhas])
+	assert_eq(falhas.size(), 0, "%s aberta: %s" % [onde, falhas])
 	assert_gte(int(r["cabem"]), 1, "%s: ao menos 1 galo cabe na janela (ramo sem barra)" % onde)
-	assert_gte(int(r["rolam"]), 1, "%s: ao menos 1 galo passa da janela (ramo com rolagem)" % onde)
 
 
 func test_c2271_selecao_descricao_cabe_sem_barra_ou_rola_ate_a_ultima_linha_inteira() -> void:
@@ -137,6 +144,7 @@ func test_c2273_pior_caso_plymouth_rock_inteiro_sem_rolar_e_sem_barra_em_selecao
 		var tela: Control = await _tela(cena)
 		var painel: Control = tela.get_node("PainelGalo") as Control
 		painel.call("preenche", galo)
+		painel.call("alternar_descricao")
 		await wait_process_frames(3)
 		var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
 		var texto: RichTextLabel = painel.get_node("Rolagem/Descricao") as RichTextLabel

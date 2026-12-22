@@ -37,6 +37,18 @@ static func fundo(pai: Control, cor: Color = COR_FUNDO) -> ColorRect:
 	return no
 
 
+## Cenario 720x270 de `assets/menus_fundo` (o quadro e o centro), desenhado logo acima do `Fundo` da tela.
+static func cenario(pai: Control, nome: String) -> TextureRect:
+	var no: TextureRect = imagem(pai, arte_de_menu(nome), Vector2(-SOBRA_DO_CENARIO, 0.0))
+	no.name = "Cenario"
+	pai.move_child(no, mini(1, pai.get_child_count() - 1))
+	return no
+
+
+static func arte_de_menu(nome: String) -> Texture2D:
+	return load("res://assets/menus_fundo/%s.png" % nome) as Texture2D
+
+
 ## Textura no tamanho natural (ou em `tamanho`), sem filtro e sem receber toque.
 static func imagem(pai: Node, textura: Texture2D, posicao: Vector2, tamanho: Vector2 = Vector2.ZERO) -> TextureRect:
 	var no: TextureRect = TextureRect.new()

@@ -14,14 +14,14 @@ const ACOES_RUNNER: Array[String] = [
 # Quadro 480x270 (ADR 0011), viewport do roteiro 960x540 (fator 2). As cenas legadas (320x180) ficam centralizadas no
 # quadro, deslocadas de (80,45) logicos = (160,90) no viewport: cada TAP_* e o centro do no alvo (coordenada de antes
 # do quadro novo + (160,90)); o C482 mede cada um em `get_global_rect()` da cena. MenuIniciar (f852 T5): ocupa o quadro
-# sem deslocamento; botoes de modo 64x64 em x 100/172/244/316, y 116 (yaml aprovada `menu_inicial.yaml:16-22`), centro
-# logico x 132/204/276/348, y 148, x2 = TAP_AVIARIO/LOJA/RINHA/MESTRE;
+# sem deslocamento; fileira de botoes de modo 88x69 (granja fechada) em x 52/148/244/340, y 170, centro logico
+# x 96/192/288/384, y 204,5, x2 = TAP_RINHA/MESTRE/AVIARIO/LOJA;
 # SelecionarGalo/Aviario/ReiDosGalos `Voltar` e `Batalhar`/`Lutar`; `Racao` da Loja: 3a linha da lista, visivel sem
 # rolar, depois da animacao de entrada. Stick, ataque e pausa NAO deslocam: ficam nas bordas do quadro (C456).
-const TAP_AVIARIO: Array[float] = [264.0, 296.0]
-const TAP_LOJA: Array[float] = [408.0, 296.0]
-const TAP_RINHA: Array[float] = [552.0, 296.0]
-const TAP_MESTRE: Array[float] = [696.0, 296.0]
+const TAP_AVIARIO: Array[float] = [576.0, 409.0]
+const TAP_LOJA: Array[float] = [768.0, 409.0]
+const TAP_RINHA: Array[float] = [192.0, 409.0]
+const TAP_MESTRE: Array[float] = [384.0, 409.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [816.0, 484.0]
 # Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
@@ -45,10 +45,10 @@ const VIEWPORT_RETRATO: Array[float] = [360.0, 640.0]
 const DESLOCAMENTO_LEGADO: Vector2 = Vector2(160.0, 90.0)
 
 # Botoes de modo do menu inicial na yaml aprovada (esteira-sprites/jogos/rinha-de-galo/telas/menu_inicial.yaml:16-22),
-# em px logicos do quadro 480x270: x de cada modo, y 116, 64x64. Literais da yaml, nunca lidos da cena (C2229/C2230)
-const YAML_MODOS_X: Dictionary = {"aviario": 100.0, "loja": 172.0, "rinha": 244.0, "mestre": 316.0}
-const YAML_MODOS_Y: float = 116.0
-const YAML_MODOS_LADO: float = 64.0
+# em px logicos do quadro 480x270: x de cada modo, y 170, 88x69. Literais do layout, nunca lidos da cena (C2229/C2230)
+const YAML_MODOS_X: Dictionary = {"aviario": 244.0, "loja": 340.0, "rinha": 52.0, "mestre": 148.0}
+const YAML_MODOS_Y: float = 170.0
+const YAML_MODOS_TAMANHO: Vector2 = Vector2(88.0, 69.0)
 # Roteiro -> modos que ele toca no menu, na ordem (o `rei-dos-galos` volta ao menu e toca o Mestre de novo)
 const MODOS_POR_ROTEIRO: Dictionary = {
 	"aviario": ["aviario"],
@@ -908,7 +908,7 @@ func test_C2280_tap_fora_do_centro_de_algum_no_medido_reprova() -> void:
 
 # Retangulo logico do botao de modo na yaml aprovada (`menu_inicial.yaml:16-22`)
 func _rect_modo_yaml(modo: String) -> Rect2:
-	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), Vector2(YAML_MODOS_LADO, YAML_MODOS_LADO))
+	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), YAML_MODOS_TAMANHO)
 
 
 # Ponto do `tap` em px logicos do quadro 480x270: paisagem = viewport / 2; retrato = inverso da formula do LEIAME.md

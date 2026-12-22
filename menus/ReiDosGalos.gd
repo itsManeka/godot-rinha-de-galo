@@ -14,6 +14,7 @@ var galo_inimigo : Galo = null
 var campeao: int = -1
 
 func _ready() -> void:
+	PecasUI.cenario(self, "fundo_selecao")
 	# So leitura: o avanco do campeao ocorre antes de abrir esta cena (SelecionarGalo e Ringue)
 	campeao = Global.get_campeao()
 	galo_inimigo = Global.get_galo_campeao()

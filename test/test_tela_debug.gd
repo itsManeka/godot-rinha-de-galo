@@ -149,6 +149,24 @@ func test_selecao_com_racas_semeia_exatamente_essas_racas_na_ordem() -> void:
 	assert_eq(Dados.get_galos().size(), 2, "sem racas o comportamento antigo (N galos da raca inicial)")
 
 
+func test_resultado_vitoria_derrota_e_empate_abrem_a_tela_de_resultado_com_o_desfecho_semeado() -> void:
+	var feitos_antes: Dictionary = Global.feitos_luta
+	var casos: Dictionary = {
+		"resultado_vitoria": Global.resultado.GANHOU,
+		"resultado_derrota": Global.resultado.PERDEU,
+		"resultado_empate": Global.resultado.EMPATE,
+	}
+	for alvo: String in casos:
+		_destino = ""
+		_abre(alvo)
+		assert_eq(_destino, "res://menus/LutaConcluida.tscn", "%s abre o resultado" % alvo)
+		assert_eq(Global.get_resultado_luta(), casos[alvo], "%s: desfecho" % alvo)
+		assert_eq(Global.get_tipo_luta_iniciado(), Global.tipo_luta.RINHA, "%s: luta de rua" % alvo)
+		assert_eq(Global.feitos_luta, TelaDebug.RESULTADO_FEITOS, "%s: feitos semeados" % alvo)
+		assert_true(TelaDebug.decide(alvo, false).is_empty(), "release ignora %s" % alvo)
+	Global.feitos_luta = feitos_antes
+
+
 func test_selecao_n_e_aviario_n_com_5_semeiam_5_galos_e_abrem_a_cena_certa() -> void:
 	_abre("selecao_5")
 	assert_eq(_destino, "res://menus/SelecionarGalo.tscn", "selecao_5 abre SelecionarGalo")

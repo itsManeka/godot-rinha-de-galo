@@ -6,7 +6,7 @@
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "tap": [756, 156] },
+    { "tap": [312, 282] },
     { "wait": 1500 },
     { "expect": { "fase": "dialogo" }, "timeout_ms": 5000 },
     { "shots": 1, "every": 300, "name": "campanha-prologo", "moving": false },
@@ -109,7 +109,7 @@
     { "wait": 2000 },
     { "expect": { "fase": "resultado", "tipo_luta": "campanha", "resultado": "ganhou", "dinheiro": { "gt": 160 } }, "timeout_ms": 45000 },
     { "shots": 1, "every": 300, "name": "resultado-campanha", "moving": false },
-    { "tap": [480, 456] },
+    { "tap": [480, 468] },
     { "wait": 1500 },
     { "expect": { "fase": "dialogo", "dinheiro": { "gt": 160 } }, "timeout_ms": 5000 },
     { "shots": 1, "every": 300, "name": "campanha-falas-depois", "moving": false },

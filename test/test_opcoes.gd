@@ -180,7 +180,7 @@ func test_C322_opcoes_nao_cobre_titulo_sobre_modos_placa_nem_dinheiro() -> void:
 	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
 		var modo: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
 		assert_false(rect.intersects(modo), "C322: Opcoes nao cobre o modo %s" % nome_modo)
-	for nome_no: String in ["PlacaDescricao", "Dinheiro", "LabelDinheiro"]:
+	for nome_no: String in ["PlacaDescricao", "Dinheiro", "FichaSaldo", "Campanha"]:
 		var outro: Rect2 = (menu.get_node(nome_no) as Control).get_global_rect()
 		assert_false(rect.intersects(outro), "C322: Opcoes nao cobre %s" % nome_no)
 

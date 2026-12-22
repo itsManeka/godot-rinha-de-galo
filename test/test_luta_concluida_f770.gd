@@ -12,8 +12,8 @@ const ALVO_MINIMO: float = 24.0
 const ALVO_TELA_FIXA: float = 34.0
 const QUADRO_X_MAX: float = 480.0
 const QUADRO_Y_MAX: float = 270.0
-const PLACA_Y: float = 112.0
-const CENTRO_INICIO: Vector2 = Vector2(240.0, 228.0)
+const PLACA_Y: float = 68.0
+const CENTRO_INICIO: Vector2 = Vector2(316.0, 232.0)
 
 var _dinheiro: float = 0.0
 var _tipo_luta: Variant = null
@@ -96,7 +96,7 @@ func test_C367_empate_paga_e_exibe_o_mesmo_valor() -> void:
 	assert_eq((cena.get_node("Titulo") as Label).text, "Empate!", "C367: titulo do empate")
 
 
-func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
+func test_C368_continuar_e_cta_tocavel_ao_lado_da_revanche() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	Global.set_dados_luta(Global.resultado.GANHOU, APOSTA)
 	var vp: SubViewport = SubViewport.new()
@@ -106,15 +106,14 @@ func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
 	vp.add_child(cena)
 	await wait_seconds(0.3)
 	var botoes: Array[Node] = cena.find_children("*", "BaseButton", true, false)
-	assert_eq(botoes.size(), 1, "C368: so existe um botao de saida (Inicio)")
-	var inicio: Button = botoes[0] as Button
-	assert_eq(inicio.name, &"VoltarMenu", "C368: o botao e o Inicio")
+	assert_eq(botoes.size(), 2, "C368: luta de rua tem Revanche e Continuar")
+	var inicio: Button = cena.get_node("VoltarMenu") as Button
 	assert_eq(inicio.theme_type_variation, &"Cta", "C368: Inicio usa a variacao cta do tema")
 	assert_gte(inicio.size.x, ALVO_MINIMO, "C368: Inicio largura >= alvo minimo")
 	assert_gte(inicio.size.y, ALVO_MINIMO, "C368: Inicio altura >= alvo minimo")
 	assert_lte(inicio.position.x + inicio.size.x, QUADRO_X_MAX, "C368: Inicio termina em x <= 480")
 	assert_lte(inicio.position.y + inicio.size.y, QUADRO_Y_MAX, "C368: Inicio termina em y <= 270")
-	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (240, 228), abaixo da linha de detalhe do pagamento")
+	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Continuar em (316, 232), abaixo da placa do resumo")
 	await _toca(vp, inicio.get_global_rect().get_center())
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -124,6 +123,65 @@ func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
 		assert_eq(atual.scene_file_path, CENA_MENU, "C368: o toque no Inicio leva ao menu")
 		atual.queue_free()
 		get_tree().current_scene = null
+
+
+# Revanche: a regra e pura (`info_revanche`) e `prepara_revanche` cobra a entrada so na luta de rua.
+func test_revanche_de_rua_cobra_a_entrada_e_volta_ao_ringue_com_o_mesmo_galo() -> void:
+	var galo_antes: Galo = Global.galo_selecionado
+	var galo: Galo = Dados.galos[0]
+	Global.set_galo_selecionado(galo)
+	var cena: Control = await _instancia_resultado(Global.resultado.PERDEU)
+	var entrada: float = Balanceamento.padrao().entrada_rinha
+	Dados.dinheiro = entrada + 5.0
+	assert_eq(cena.call("prepara_revanche"), Global.CENA_RINGUE, "revanche leva direto ao ringue")
+	assert_eq(Dados.get_dinheiro(), 5.0, "cobra a entrada uma vez")
+	assert_same(Global.get_galo_selecionado(), galo, "mesmo galo")
+	assert_eq(cena.call("prepara_revanche"), "", "sem saldo nao prepara")
+	assert_eq(Dados.get_dinheiro(), 5.0, "sem saldo nada e cobrado")
+	Global.galo_selecionado = galo_antes
+
+
+func test_revanche_sem_dinheiro_nasce_desligada_com_o_motivo() -> void:
+	var cena: Control = await _instancia_resultado(Global.resultado.PERDEU)
+	var revanche: Button = cena.get_node("Revanche") as Button
+	assert_true(revanche.disabled, "saldo 0: revanche desligada")
+	assert_eq((cena.get_node("Motivo") as Label).text, "Falta dinheiro: entrada R$ 20,00")
+
+
+func test_regra_da_revanche_por_tipo_e_resultado() -> void:
+	var casos: Array[Array] = [
+		[Global.tipo_luta.RINHA, Global.resultado.GANHOU, 100.0, false, true, true],
+		[Global.tipo_luta.RINHA, Global.resultado.PERDEU, 19.0, false, true, false],
+		[Global.tipo_luta.RINHA, Global.resultado.EMPATE, 20.0, false, true, true],
+		[Global.tipo_luta.CAMPANHA, Global.resultado.PERDEU, 0.0, true, true, true],
+		[Global.tipo_luta.CAMPANHA, Global.resultado.EMPATE, 0.0, true, true, true],
+		[Global.tipo_luta.CAMPANHA, Global.resultado.GANHOU, 500.0, true, false, false],
+		[Global.tipo_luta.CAMPANHA, Global.resultado.PERDEU, 0.0, false, false, false],
+		[Global.tipo_luta.REI_DOS_GALOS, Global.resultado.PERDEU, 500.0, false, false, false],
+	]
+	var script: GDScript = load("res://menus/LutaConcluida.gd") as GDScript
+	for caso: Array in casos:
+		var info: Dictionary = script.call("info_revanche", caso[0], caso[1], caso[2], caso[3])
+		assert_eq([info["visivel"], info["disponivel"]], [caso[4], caso[5]], "revanche %s" % str(caso))
+
+
+func test_revanche_da_campanha_derrotada_tenta_a_mesma_luta_sem_falas_e_sem_cobrar() -> void:
+	var luta_antes: LutaDef = Global.luta_campanha
+	var luta: LutaDef = CampanhaDef.padrao().bairros[0].lutas[0]
+	Global.prepara_luta_campanha(luta)
+	Global.set_dados_luta(Global.resultado.PERDEU, APOSTA)
+	var cena: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
+	var destinos: Array[String] = []
+	cena.set("trocar_cena", func(destino: String) -> void: destinos.append(destino))
+	add_child_autofree(cena)
+	await get_tree().process_frame
+	Dados.dinheiro = 0.0
+	(cena.get_node("Revanche") as Button).pressed.emit()
+	(cena.get_node("Revanche") as Button).pressed.emit()
+	assert_eq(destinos, [Global.CENA_RINGUE] as Array[String], "um toque so, direto no ringue (sem dialogo)")
+	assert_same(Global.luta_campanha, luta, "mesma luta")
+	assert_eq(Dados.get_dinheiro(), 0.0, "campanha nao cobra entrada")
+	Global.luta_campanha = luta_antes
 
 
 func test_luta_concluida_titulo_cabe_na_caixa_em_todas_as_frases() -> void:
