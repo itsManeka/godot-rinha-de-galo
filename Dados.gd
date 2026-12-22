@@ -4,11 +4,22 @@ extends Node
 # Nada de Global/GameState no save: so o que SaveUsuario guarda.
 const CAMINHO_SAVE_PADRAO: String = "user://save.json"
 const RACA_INICIAL: String = "Rhode Island Red"
+const BLOCO_CAMPANHA: String = "campanha"
+const BLOCO_GRANJA: String = "granja"
 
 var caminho_save: String = CAMINHO_SAVE_PADRAO
 var dinheiro: float = Balanceamento.padrao().dinheiro_inicial
 var galos: Array[Galo] = []
 var qtd_racao_especial: int = 0
+
+# Campanha e granja (ADR 0013): blocos opcionais `campanha` e `granja` do mesmo arquivo de save.
+var fama: int = 0
+var lutas_vencidas: PackedStringArray = []
+var prologo_visto: bool = false
+## Estado da granja (`GranjaRegras`): niveis das estruturas, milho, instante da ultima coleta, galos trabalhando.
+var granja: Dictionary = {}
+## Relogio em segundos unix; vazio usa o do sistema. Teste injeta um.
+var relogio: Callable = Callable()
 
 func _ready() -> void:
 	# `--save=<caminho>` (so build debug nativo) troca o arquivo do save; o boot so le, nunca grava.
@@ -25,6 +36,13 @@ func _ready() -> void:
 	var lista: Array = estado["galos"]
 	for item: Variant in lista:
 		galos.append(item as Galo)
+	var progresso: Dictionary = Campanha.progresso_de_dicionario(
+		SaveUsuario.bloco(caminho_save, BLOCO_CAMPANHA), CampanhaDef.padrao()
+	)
+	lutas_vencidas = progresso["vencidas"]
+	fama = progresso["fama"]
+	prologo_visto = progresso["prologo_visto"]
+	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
 
 # Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e caminho fora de `user://` (regra de `SaveUsuario.caminho_valido`) nao substituem o save.
 func caminho_do_arg(is_web: bool, is_debug: bool, args: PackedStringArray) -> Variant:
@@ -39,10 +57,22 @@ func _estado_inicial() -> void:
 	qtd_racao_especial = 0
 	galos.clear()
 	galos.append(GaloManager.get_galo_por_raca(RACA_INICIAL))
+	fama = 0
+	lutas_vencidas = PackedStringArray()
+	prologo_visto = false
+	granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), agora())
+
+## Agora, em segundos unix (relogio injetavel).
+func agora() -> int:
+	if relogio.is_valid():
+		return int(relogio.call())
+	return int(Time.get_unix_time_from_system())
 
 # Grava o estado atual. Falha de escrita nao derruba o jogo: avisa e segue com o valor em memoria.
 func salva() -> void:
 	var d: Dictionary = SaveUsuario.para_dicionario(dinheiro, galos, qtd_racao_especial)
+	d[BLOCO_CAMPANHA] = Campanha.progresso_para_dicionario(lutas_vencidas, fama, prologo_visto)
+	d[BLOCO_GRANJA] = granja
 	var erro: Error = SaveUsuario.grava(caminho_save, d)
 	if erro != OK:
 		push_warning("Dados: falha ao gravar o save (%s): %s" % [caminho_save, error_string(erro)])
@@ -91,3 +121,62 @@ func melhora_galo(galo: Galo) -> bool:
 	galo.aplica_racao()
 	salva()
 	return true
+
+
+# --- Campanha ---
+
+func marca_prologo_visto() -> void:
+	if prologo_visto:
+		return
+	prologo_visto = true
+	salva()
+
+## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela.
+func registra_vitoria_campanha(luta: LutaDef) -> bool:
+	if luta == null or lutas_vencidas.has(luta.id):
+		return false
+	lutas_vencidas.append(luta.id)
+	fama += luta.fama
+	if luta.premio_raca != "" and not racas_do_plantel().has(luta.premio_raca):
+		var premio: Galo = GaloManager.get_galo_por_raca(luta.premio_raca)
+		if premio != null:
+			galos.append(premio)
+	salva()
+	return true
+
+# --- Granja ---
+
+## Quantos galos cabem no plantel (nivel do poleiro).
+func capacidade_plantel() -> int:
+	return GranjaRegras.capacidade_plantel(granja, EstruturaDef.catalogo())
+
+func plantel_cheio() -> bool:
+	return galos.size() >= capacidade_plantel()
+
+## Preco de loja com o desconto da banca.
+func preco_na_banca(preco: float) -> float:
+	return GranjaRegras.preco_com_desconto(preco, granja, EstruturaDef.catalogo())
+
+## Guarda o milho produzido desde a ultima coleta. Devolve quanto entrou.
+func coleta_milho() -> float:
+	var pendente: float = GranjaRegras.milho_pendente(granja, EstruturaDef.catalogo(), agora())
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	salva()
+	return pendente
+
+## Sobe a estrutura um nivel, cobrando dinheiro e milho. Devolve o motivo de nao poder; vazio = melhorou.
+func melhora_estrutura(def: EstruturaDef) -> String:
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	var motivo: String = GranjaRegras.motivo_para_nao_melhorar(granja, def, dinheiro, fama)
+	if motivo != "":
+		return motivo
+	var feito: Dictionary = GranjaRegras.melhorar(granja, def, dinheiro, fama)
+	granja = feito["estado"]
+	dinheiro -= float(feito["dinheiro"])
+	salva()
+	return ""
+
+## Poe `quantos` galos para trabalhar no milharal (limitado pelas vagas e pelo plantel).
+func define_trabalhando(quantos: int) -> void:
+	granja = GranjaRegras.definir_trabalhando(granja, EstruturaDef.catalogo(), quantos, galos.size(), agora())
+	salva()

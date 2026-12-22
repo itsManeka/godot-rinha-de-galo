@@ -1,7 +1,7 @@
 extends GutTest
 
-# f770 T10: LutaConcluida na composicao da f760 (fundo, placa de ganhos, Inicio em cta). Valores esperados sao literais
-# da economia do jogo (aposta 80: vitoria paga 25% = 20, empate 10% = 8, derrota 0), nao lidos do SUT.
+# LutaConcluida: fundo, placa de ganhos e Inicio em cta. Valores esperados sao literais da economia do jogo (pote 80:
+# vitoria sem feitos paga cache 30 + 10% do pote = 38, empate o cache de 10, derrota 0), nao lidos do SUT.
 # O toque entra por um SubViewport proprio + push_input (a GUI do GUT come o evento de um Control filho direto).
 
 const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
@@ -13,21 +13,29 @@ const ALVO_TELA_FIXA: float = 34.0
 const QUADRO_X_MAX: float = 480.0
 const QUADRO_Y_MAX: float = 270.0
 const PLACA_Y: float = 112.0
-const CENTRO_INICIO: Vector2 = Vector2(240.0, 208.0)
+const CENTRO_INICIO: Vector2 = Vector2(240.0, 228.0)
 
 var _dinheiro: float = 0.0
 var _tipo_luta: Variant = null
+var _feitos: Dictionary = {}
 
 
 func before_each() -> void:
 	_dinheiro = Dados.dinheiro
 	_tipo_luta = Global.tipo_luta_iniciado
+	_feitos = Global.feitos_luta
+	Global.feitos_luta = {}
 	Dados.dinheiro = 0.0
 
 
 func after_each() -> void:
 	Dados.dinheiro = _dinheiro
 	Global.tipo_luta_iniciado = _tipo_luta
+	Global.feitos_luta = _feitos
+
+
+func _pago(resultado: int) -> float:
+	return PagamentoLuta.luta_de_rua(resultado, APOSTA, {}, Balanceamento.padrao())["total"]
 
 
 func _instancia_resultado(resultado: int) -> Control:
@@ -57,18 +65,18 @@ func _toca(vp: SubViewport, pos: Vector2) -> void:
 
 func test_C365_vitoria_paga_e_exibe_o_mesmo_valor() -> void:
 	var cena: Control = await _instancia_resultado(Global.resultado.GANHOU)
-	var pago: float = PagamentoLuta.vitoria(APOSTA, Balanceamento.padrao())
-	assert_eq(pago, 20.0, "C365: vitoria com aposta 80 paga 20.0")
-	assert_eq(Dados.get_dinheiro(), 20.0, "C365: o saldo recebe os 20.0 pagos")
+	var pago: float = _pago(Global.resultado.GANHOU)
+	assert_eq(pago, 38.0, "C365: vitoria com pote 80 paga 38.0")
+	assert_eq(Dados.get_dinheiro(), 38.0, "C365: o saldo recebe os 38.0 pagos")
 	var exibido: Label = cena.get_node("GanhosValor") as Label
-	assert_eq(exibido.text, "20,00", "C365: GanhosValor mostra 20,00 (formatado com virgula)")
+	assert_eq(exibido.text, "38,00", "C365: GanhosValor mostra 38,00 (formatado com virgula)")
 	assert_eq(exibido.text, Formato.dinheiro(pago), "C365: valor exibido = valor pago")
 	assert_eq((cena.get_node("Titulo") as Label).text, "Vitória!", "C365: titulo da vitoria")
 
 
 func test_C366_derrota_paga_e_exibe_o_mesmo_valor() -> void:
 	var cena: Control = await _instancia_resultado(Global.resultado.PERDEU)
-	var pago: float = PagamentoLuta.derrota(APOSTA, Balanceamento.padrao())
+	var pago: float = _pago(Global.resultado.PERDEU)
 	assert_eq(pago, 0.0, "C366: derrota com aposta 80 paga 0.0")
 	assert_eq(Dados.get_dinheiro(), 0.0, "C366: o saldo recebe os 0.0 pagos")
 	var exibido: Label = cena.get_node("GanhosValor") as Label
@@ -79,11 +87,11 @@ func test_C366_derrota_paga_e_exibe_o_mesmo_valor() -> void:
 
 func test_C367_empate_paga_e_exibe_o_mesmo_valor() -> void:
 	var cena: Control = await _instancia_resultado(Global.resultado.EMPATE)
-	var pago: float = PagamentoLuta.empate(APOSTA, Balanceamento.padrao())
-	assert_eq(pago, 8.0, "C367: empate com aposta 80 paga 8.0")
-	assert_eq(Dados.get_dinheiro(), 8.0, "C367: o saldo recebe os 8.0 pagos")
+	var pago: float = _pago(Global.resultado.EMPATE)
+	assert_eq(pago, 10.0, "C367: empate paga o cache de 10.0")
+	assert_eq(Dados.get_dinheiro(), 10.0, "C367: o saldo recebe os 10.0 pagos")
 	var exibido: Label = cena.get_node("GanhosValor") as Label
-	assert_eq(exibido.text, "8,00", "C367: GanhosValor mostra 8,00")
+	assert_eq(exibido.text, "10,00", "C367: GanhosValor mostra 10,00")
 	assert_eq(exibido.text, Formato.dinheiro(pago), "C367: valor exibido = valor pago")
 	assert_eq((cena.get_node("Titulo") as Label).text, "Empate!", "C367: titulo do empate")
 
@@ -106,7 +114,7 @@ func test_C368_inicio_e_cta_tocavel_e_unico_botao_de_saida() -> void:
 	assert_gte(inicio.size.y, ALVO_MINIMO, "C368: Inicio altura >= alvo minimo")
 	assert_lte(inicio.position.x + inicio.size.x, QUADRO_X_MAX, "C368: Inicio termina em x <= 480")
 	assert_lte(inicio.position.y + inicio.size.y, QUADRO_Y_MAX, "C368: Inicio termina em y <= 270")
-	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (240, 208)")
+	assert_eq(inicio.position + inicio.size / 2.0, CENTRO_INICIO, "C368: centro do Inicio em (240, 228), abaixo da linha de detalhe do pagamento")
 	await _toca(vp, inicio.get_global_rect().get_center())
 	await get_tree().process_frame
 	await get_tree().process_frame

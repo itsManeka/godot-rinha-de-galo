@@ -10,7 +10,7 @@ const RACAS: Dictionary = {
 	"Rhode Island Red": {
 		"sprite": "res://assets/galos/galo_rhode_island_red.png", "tamanho": 0.8, "velocidade": 80, "forca": 90, "resistencia": 20,
 		"especial": false,
-		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se sentir-se ameaçado ou não reconhecer o intruso.",
+		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se se sentir ameaçado ou não reconhecer o intruso.",
 	},
 	"Índio Gigante": {
 		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 120, "resistencia": 35,

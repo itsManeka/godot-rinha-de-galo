@@ -234,6 +234,8 @@ func _tipo_luta_texto() -> String:
 			return PonteEstado.TIPO_LUTA_RINHA
 		Global.tipo_luta.REI_DOS_GALOS:
 			return PonteEstado.TIPO_LUTA_REI
+		Global.tipo_luta.CAMPANHA:
+			return PonteEstado.TIPO_LUTA_CAMPANHA
 	return ""
 
 

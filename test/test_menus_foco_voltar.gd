@@ -256,9 +256,9 @@ func _confere_foco_inicial_e_voltar(caminho: String, voltar: String) -> void:
 func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_sobre_e_engrenagem() -> void:
 	var menu: Control = await _cena(CENA_MENU)
 	var conjunto: Array[Control] = _confere_cadeia(
-		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes"]
+		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes", "Campanha"]
 	)
-	assert_eq(conjunto.size(), 6, "C380: 4 modos + Sobre + Opcoes sao os unicos focaveis com o Infos fechado")
+	assert_eq(conjunto.size(), 7, "C380: 4 modos + Sobre + Opcoes + Campanha sao os unicos focaveis com o Infos fechado")
 
 
 func test_C381_cadeia_de_foco_do_selecionar_galo_tem_foco_inicial_e_voltar() -> void:

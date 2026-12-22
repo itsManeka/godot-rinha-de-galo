@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EstruturaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/granja/EstruturaDef.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = "poleiro"
+nome = "Poleiro"
+descricao = "Quantos galos cabem no seu plantel."
+unidade = "galos"
+nivel_inicial = 1
+custos_dinheiro = PackedFloat32Array(0, 150, 400, 900, 2000)
+custos_milho = PackedFloat32Array(0, 0, 20, 60, 150)
+famas_minimas = PackedInt32Array(0, 0, 10, 25, 45)
+valores = PackedFloat32Array(3, 4, 6, 8, 12)
+vagas = PackedInt32Array(0, 0, 0, 0, 0)

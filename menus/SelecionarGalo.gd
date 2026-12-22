@@ -54,6 +54,9 @@ func prepara_batalha() -> Variant:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		cobra_entrada()
 		return "res://Ringue.tscn"
+	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
+		# Luta da campanha: sem entrada; as falas do adversario vem antes do ringue
+		return Global.cena_com_falas(Global.luta_campanha.falas_antes, Global.CENA_RINGUE)
 	Global.proximo_campeao()
 	return "res://menus/ReiDosGalos.tscn"
 
@@ -61,4 +64,10 @@ func cobra_entrada() -> void:
 	Dados.deduz_dinheiro(Balanceamento.padrao().entrada_rinha)
 
 func _on_Voltar_button_down() -> void:
-	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
+	get_tree().change_scene_to_file(destino_de_volta())
+
+## Voltar: a tela da campanha quando a luta e dela; senao a base do jogador.
+static func destino_de_volta() -> String:
+	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
+		return Global.CENA_CAMPANHA
+	return Global.cena_base()

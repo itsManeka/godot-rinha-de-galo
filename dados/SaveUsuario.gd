@@ -154,6 +154,15 @@ static func grava_opcoes(caminho: String, modo: ControlesToqueConfig.ModoStick, 
 	return grava(caminho, cru)
 
 
+# Bloco opcional do arquivo (`campanha`, `granja`): dicionario cru, sem validar; ausente ou de outro tipo = {}. Quem le
+# valida (`Campanha.progresso_de_dicionario`, `GranjaRegras.de_dicionario`). Como as opcoes de toque, nao sobe VERSAO.
+static func bloco(caminho: String, chave: String) -> Dictionary:
+	var valor: Variant = _le_cru(caminho).get(chave)
+	if typeof(valor) != TYPE_DICTIONARY: return {}
+	var lido: Dictionary = valor
+	return lido
+
+
 # JSON do arquivo como dicionario, sem validar o save; qualquer falha (caminho, ausente, vazio, invalido, raiz) = {}.
 static func _le_cru(caminho: String) -> Dictionary:
 	if not caminho_valido(caminho): return {}

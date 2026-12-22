@@ -1,0 +1,149 @@
+class_name GranjaRegras
+extends RefCounted
+
+## Regras puras da granja (a base do jogador, ADR 0013). O estado e um dicionario simples, que vai para o bloco
+## `granja` do save: {niveis: {id: int}, milho: float, coletado_em: int (unix s), trabalhando: int}.
+## Nenhuma funcao le o relogio: quem chama passa `agora`. Nenhuma altera o estado recebido: devolve um novo.
+##
+## Producao: os galos postos no milharal produzem milho em tempo real, inclusive com o jogo fechado, ate `TETO_OFFLINE`
+## por coleta e ate a capacidade do paiol. Relogio que anda para tras conta zero.
+
+const TETO_OFFLINE: int = 8 * 3600
+const SEGUNDOS_POR_HORA: float = 3600.0
+
+## Motivos de `motivo_para_nao_melhorar` (vazio = pode).
+const MOTIVO_MAXIMO: String = "Nível máximo."
+const MOTIVO_FAMA: String = "Falta fama: %d."
+const MOTIVO_DINHEIRO: String = "Falta dinheiro."
+const MOTIVO_MILHO: String = "Falta milho."
+
+
+static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Dictionary:
+	var niveis: Dictionary = {}
+	for def: EstruturaDef in catalogo:
+		niveis[def.id] = def.nivel_inicial
+	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0}
+
+
+## Estado valido a partir do bloco do save. Ausente ou invalido = estado inicial; nivel fora da tabela e ajustado; o
+## instante de coleta nunca fica no futuro.
+static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: int) -> Dictionary:
+	var estado: Dictionary = estado_inicial(catalogo, agora)
+	if typeof(bruto) != TYPE_DICTIONARY:
+		return estado
+	var d: Dictionary = bruto
+	var niveis_lidos: Variant = d.get("niveis")
+	if typeof(niveis_lidos) == TYPE_DICTIONARY:
+		var niveis: Dictionary = estado["niveis"]
+		for def: EstruturaDef in catalogo:
+			var lido: Variant = (niveis_lidos as Dictionary).get(def.id)
+			if typeof(lido) == TYPE_INT or typeof(lido) == TYPE_FLOAT:
+				# Nunca abaixo do nivel inicial: o save nao desconstroi o que a granja ja tem de saida
+				niveis[def.id] = clampi(int(lido), def.nivel_inicial, def.nivel_maximo())
+	var milho: Variant = d.get("milho")
+	if typeof(milho) == TYPE_INT or typeof(milho) == TYPE_FLOAT:
+		estado["milho"] = clampf(float(milho), 0.0, capacidade_milho(estado, catalogo))
+	var coletado: Variant = d.get("coletado_em")
+	if typeof(coletado) == TYPE_INT or typeof(coletado) == TYPE_FLOAT:
+		estado["coletado_em"] = clampi(int(coletado), 0, agora)
+	var trabalhando: Variant = d.get("trabalhando")
+	if typeof(trabalhando) == TYPE_INT or typeof(trabalhando) == TYPE_FLOAT:
+		estado["trabalhando"] = clampi(int(trabalhando), 0, vagas_de_trabalho(estado, catalogo))
+	return estado
+
+
+static func nivel(estado: Dictionary, id: String) -> int:
+	return int((estado["niveis"] as Dictionary).get(id, 0))
+
+
+static func _def(catalogo: Array[EstruturaDef], id: String) -> EstruturaDef:
+	for def: EstruturaDef in catalogo:
+		if def.id == id:
+			return def
+	return null
+
+
+static func _valor(estado: Dictionary, catalogo: Array[EstruturaDef], id: String) -> float:
+	var def: EstruturaDef = _def(catalogo, id)
+	return def.valor(nivel(estado, id)) if def != null else 0.0
+
+
+## Quantos galos cabem no plantel.
+static func capacidade_plantel(estado: Dictionary, catalogo: Array[EstruturaDef]) -> int:
+	return int(_valor(estado, catalogo, EstruturaDef.POLEIRO))
+
+
+static func capacidade_milho(estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
+	return _valor(estado, catalogo, EstruturaDef.PAIOL)
+
+
+## Desconto da banca, de 0 a 1.
+static func desconto_banca(estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
+	return clampf(_valor(estado, catalogo, EstruturaDef.BANCA) / 100.0, 0.0, 1.0)
+
+
+static func preco_com_desconto(preco: float, estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
+	return roundf(preco * (1.0 - desconto_banca(estado, catalogo)))
+
+
+static func vagas_de_trabalho(estado: Dictionary, catalogo: Array[EstruturaDef]) -> int:
+	var def: EstruturaDef = _def(catalogo, EstruturaDef.MILHARAL)
+	return def.vagas_no_nivel(nivel(estado, EstruturaDef.MILHARAL)) if def != null else 0
+
+
+## Milho por hora com os galos que estao trabalhando.
+static func producao_por_hora(estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
+	return _valor(estado, catalogo, EstruturaDef.MILHARAL) * float(int(estado["trabalhando"]))
+
+
+## Milho produzido desde a ultima coleta e ainda nao guardado (ja limitado pelo teto offline e pelo espaco do paiol).
+static func milho_pendente(estado: Dictionary, catalogo: Array[EstruturaDef], agora: int) -> float:
+	var passou: int = clampi(agora - int(estado["coletado_em"]), 0, TETO_OFFLINE)
+	var produzido: float = producao_por_hora(estado, catalogo) * float(passou) / SEGUNDOS_POR_HORA
+	var espaco: float = maxf(capacidade_milho(estado, catalogo) - float(estado["milho"]), 0.0)
+	return minf(produzido, espaco)
+
+
+## Guarda o milho pendente e marca o instante da coleta.
+static func coletar(estado: Dictionary, catalogo: Array[EstruturaDef], agora: int) -> Dictionary:
+	var novo: Dictionary = estado.duplicate(true)
+	novo["milho"] = float(estado["milho"]) + milho_pendente(estado, catalogo, agora)
+	novo["coletado_em"] = agora
+	return novo
+
+
+## Poe `quantos` galos no milharal: limitado pelas vagas do nivel e pelo plantel (um galo sempre fica para lutar).
+## Coleta antes de mudar, para a producao ja feita valer pela taxa antiga.
+static func definir_trabalhando(
+	estado: Dictionary, catalogo: Array[EstruturaDef], quantos: int, tamanho_plantel: int, agora: int
+) -> Dictionary:
+	var novo: Dictionary = coletar(estado, catalogo, agora)
+	var teto: int = mini(vagas_de_trabalho(novo, catalogo), maxi(tamanho_plantel - 1, 0))
+	novo["trabalhando"] = clampi(quantos, 0, teto)
+	return novo
+
+
+## Por que a estrutura nao pode subir de nivel agora; vazio = pode.
+static func motivo_para_nao_melhorar(estado: Dictionary, def: EstruturaDef, dinheiro: float, fama: int) -> String:
+	var custo: Dictionary = def.custo_do_nivel(nivel(estado, def.id) + 1)
+	if custo.is_empty():
+		return MOTIVO_MAXIMO
+	if fama < int(custo["fama"]):
+		return MOTIVO_FAMA % int(custo["fama"])
+	if dinheiro < float(custo["dinheiro"]):
+		return MOTIVO_DINHEIRO
+	if float(estado["milho"]) < float(custo["milho"]):
+		return MOTIVO_MILHO
+	return ""
+
+
+## Sobe a estrutura um nivel e desconta o milho. Devolve {estado, dinheiro} (dinheiro = quanto cobrar do jogador);
+## se nao pode, devolve o estado igual e dinheiro 0. Quem chama confere antes com `motivo_para_nao_melhorar`.
+static func melhorar(estado: Dictionary, def: EstruturaDef, dinheiro: float, fama: int) -> Dictionary:
+	if motivo_para_nao_melhorar(estado, def, dinheiro, fama) != "":
+		return {"estado": estado, "dinheiro": 0.0}
+	var custo: Dictionary = def.custo_do_nivel(nivel(estado, def.id) + 1)
+	var novo: Dictionary = estado.duplicate(true)
+	(novo["niveis"] as Dictionary)[def.id] = nivel(estado, def.id) + 1
+	novo["milho"] = float(estado["milho"]) - float(custo["milho"])
+	return {"estado": novo, "dinheiro": float(custo["dinheiro"])}

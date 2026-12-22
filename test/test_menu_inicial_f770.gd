@@ -143,7 +143,7 @@ func test_C350_placa_do_rotulo_e_a_descricao_acompanham_cada_um_dos_4_modos() ->
 	var esperado: Dictionary = {
 		"Aviario": {"x": 100.0, "texto": "Visualize e gerencie seus galos."},
 		"Comprar": {"x": 172.0, "texto": "Compre galos novos ou ração para aumentar o poder de seus galos."},
-		"Rinha": {"x": 244.0, "texto": "Aposte R$"},
+		"Rinha": {"x": 244.0, "texto": "Entrada de R$"},
 		"Mestre": {"x": 316.0, "texto": "Derrote os 5 campeões e seus galos especiais e seja o Rei dos Galos."},
 	}
 	for nome_modo: String in ["Comprar", "Rinha", "Mestre", "Aviario"]:
@@ -154,7 +154,7 @@ func test_C350_placa_do_rotulo_e_a_descricao_acompanham_cada_um_dos_4_modos() ->
 		assert_eq(placa.get_global_rect().position, Vector2(esperado[nome_modo]["x"], 184.0) + _origem(), "C350: a placa fica sob o card %s" % nome_modo)
 		var texto: String = esperado[nome_modo]["texto"]
 		if nome_modo == "Rinha":
-			assert_true(descricao.text.begins_with(texto), "C350: a descricao da Rinha comeca com 'Aposte R$'")
+			assert_true(descricao.text.begins_with(texto), "C350: a descricao da Rinha comeca com 'Entrada de R$'")
 		else:
 			assert_eq(descricao.text, texto, "C350: a descricao de %s acompanha a selecao" % nome_modo)
 

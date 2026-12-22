@@ -31,7 +31,7 @@ func _on_GridGalos_selecionou(galo: Galo) -> void:
 	atualiza_quantidade_racao()
 
 func _on_TextureButton_button_down() -> void:
-	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
+	get_tree().change_scene_to_file(Global.cena_base())
 
 func _on_Melhorar_button_down() -> void:
 	if Dados.melhora_galo(galo_selecionado):

@@ -8,7 +8,7 @@ extends RefCounted
 # Campos publicados: `fase` (menu|selecao|luta|resultado|rei|loja|aviario), `dinheiro` (float), `campeao` (int, -1 sem campeao),
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
-# `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
+# `tipo_luta` (rinha|rei|campanha|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
 # logico, `escala` = fator inteiro (floor); `fator` = fator efetivo do quadro na janela, float (fracionario sob A);
 # `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
 # quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao)
@@ -22,6 +22,9 @@ const FASE_RESULTADO := "resultado"
 const FASE_REI := "rei"
 const FASE_LOJA := "loja"
 const FASE_AVIARIO := "aviario"
+const FASE_GRANJA := "granja"
+const FASE_CAMPANHA := "campanha"
+const FASE_DIALOGO := "dialogo"
 
 const RESULTADO_GANHOU := "ganhou"
 const RESULTADO_PERDEU := "perdeu"
@@ -30,15 +33,18 @@ const RESULTADO_REI := "rei"
 
 const TIPO_LUTA_RINHA := "rinha"
 const TIPO_LUTA_REI := "rei"
+const TIPO_LUTA_CAMPANHA := "campanha"
 
 # Subtela do menu inicial (`menu.sub`): "" = menu sem subtela; so existe com fase menu
 const SUB_SOBRE := "sobre"
 const SUB_OPCOES := "opcoes"
 const SUBS_MENU: Array[String] = [SUB_SOBRE, SUB_OPCOES]
 
-const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO]
+const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO,
+	FASE_GRANJA, FASE_CAMPANHA, FASE_DIALOGO
+]
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
-const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
+const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI, TIPO_LUTA_CAMPANHA]
 
 # `tela.dpr` e o devicePixelRatio em milesimos, inteiro (2,625 -> 2625; 1000 = dpr 1,0)
 const DPR_MILESIMOS: float = 1000.0

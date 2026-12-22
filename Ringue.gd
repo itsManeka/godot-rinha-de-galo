@@ -482,7 +482,13 @@ func retomar() -> void:
 # Saida segura: despausa e volta ao menu sem Global.set_dados_luta, sem pagar e sem gravar resultado.
 func ir_para_inicio() -> void:
 	retomar()
-	trocar_cena.call(CENA_INICIO)
+	trocar_cena.call(cena_de_saida())
+
+## Para onde a saida pela pausa leva: a tela da campanha na luta dela; senao a base do jogador.
+static func cena_de_saida() -> String:
+	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
+		return Global.CENA_CAMPANHA
+	return Global.cena_base()
 
 func _trocar_cena(destino: String) -> void:
 	get_tree().change_scene_to_file(destino)
@@ -662,6 +668,10 @@ func _on_TimerTerminou_timeout() -> void:
 func prepara_destino() -> String:
 	const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
+		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
+		Global.feitos_luta = feitos()
+		return CENA_RESULTADO
+	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
 		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
 		Global.feitos_luta = feitos()
 		return CENA_RESULTADO

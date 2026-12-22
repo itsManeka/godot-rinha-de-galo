@@ -75,6 +75,10 @@ func test_C2240_botoes_de_menu_e_opcoes_tem_delta_efetivo_3_e_botao_sem_override
 		add_child_autofree(raiz)
 		await get_tree().process_frame
 		for botao: Button in _botoes(raiz):
+			# O botao de destaque (`Cta`, montado por codigo no menu) usa a peca propria do kit, cujo apertado nao desce
+			# o rotulo; a regra do delta 3 e da peca `botao`.
+			if botao.theme_type_variation == &"Cta":
+				continue
 			var normal: StyleBox = botao.get_theme_stylebox("normal")
 			var pressed: StyleBox = botao.get_theme_stylebox("pressed")
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(botao)]

@@ -666,7 +666,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 16, "C455: 16 roteiros (15 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 19, "C455: 19 roteiros (18 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -675,7 +675,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 15, "C455: 15 roteiros de paisagem")
+	assert_eq(paisagem, 18, "C455: 18 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:

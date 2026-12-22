@@ -76,8 +76,38 @@ func _ready() -> void:
 	_liga_links()
 	selecionar(MODO_PADRAO)
 	($GridContainer.get_node(MODO_PADRAO) as TextureButton).grab_focus()
+	_monta_botao_campanha()
 	MovimentoUI.entra_tela(self)
 	GameState.publicar(PonteEstado.FASE_MENU)
+
+# Entrada da campanha (ADR 0013): botao de destaque ao lado do logo. Montado por codigo ate a tela do menu ser
+# recomposta na esteira com a campanha como acao principal.
+const CAMPANHA_RETANGULO: Rect2 = Rect2(300.0, 56.0, 156.0, 44.0)
+const CAMPANHA_ROTULO_NOVA: String = "Campanha"
+const CAMPANHA_ROTULO_CONTINUAR: String = "Continuar"
+var botao_campanha: Button = null
+
+func _monta_botao_campanha() -> void:
+	botao_campanha = Button.new()
+	botao_campanha.name = "Campanha"
+	botao_campanha.theme_type_variation = &"Cta"
+	botao_campanha.text = CAMPANHA_ROTULO_CONTINUAR if Dados.prologo_visto else CAMPANHA_ROTULO_NOVA
+	botao_campanha.position = CAMPANHA_RETANGULO.position
+	botao_campanha.size = CAMPANHA_RETANGULO.size
+	botao_campanha.pressed.connect(_on_Campanha_pressed)
+	add_child(botao_campanha)
+
+func _on_Campanha_pressed() -> void:
+	_vai_para(destino_da_campanha())
+
+## Para onde o botao da campanha leva: o prologo na primeira vez; depois a base (granja, se ja abriu) ou a campanha.
+func destino_da_campanha() -> String:
+	if not Dados.prologo_visto:
+		Dados.marca_prologo_visto()
+		return Global.cena_com_falas(CampanhaDef.padrao().prologo, Global.CENA_CAMPANHA)
+	if Global.cena_base() == Global.CENA_GRANJA:
+		return Global.CENA_GRANJA
+	return Global.CENA_CAMPANHA
 
 func _ao_mudar_safe_area(insets: Dictionary) -> void:
 	_ajusta_saldo(insets)
@@ -201,7 +231,7 @@ func texto_modo(nome_modo: String) -> String:
 	return ""
 
 func _on_Rinha_button_down() -> void:
-	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
+	Global.prepara_luta_de_rua()
 	_vai_para(DESTINO_SELECAO)
 
 func _on_Aviario_button_down() -> void:

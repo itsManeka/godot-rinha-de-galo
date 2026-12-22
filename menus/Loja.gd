@@ -1,8 +1,10 @@
 extends Control
 
-var valor_galo_normal: float = Balanceamento.padrao().preco_galo
-var valor_galo_especial: float = Balanceamento.padrao().preco_galo_especial
-var valor_racao: float = Balanceamento.padrao().preco_racao
+# Precos ja com o desconto da banca da granja (nivel 1 = sem desconto)
+var valor_galo_normal: float = Dados.preco_na_banca(Balanceamento.padrao().preco_galo)
+var valor_galo_especial: float = Dados.preco_na_banca(Balanceamento.padrao().preco_galo_especial)
+var valor_racao: float = Dados.preco_na_banca(Balanceamento.padrao().preco_racao)
+const MENSAGEM_POLEIRO_CHEIO: String = "Poleiro cheio. Melhore o poleiro na granja."
 
 var _cheats_habilitados: bool = false
 # Arraste na lista (rolagem por toque): o item sob o dedo nao compra quando o gesto foi um arraste
@@ -48,7 +50,7 @@ func _foca_principal() -> void:
 	alvo.grab_focus()
 
 func _on_Voltar_button_down() -> void:
-	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
+	get_tree().change_scene_to_file(Global.cena_base())
 
 # Compra so no toque solto (`pressed`) e se o gesto nao foi um arraste da lista
 func _on_Galo_pressed() -> void:
@@ -83,7 +85,9 @@ func _soma_arraste(passo: float) -> void:
 		_arrastou = true
 
 func _on_Galo_button_down() -> void:
-	if Dados.get_dinheiro() >= valor_galo_normal:
+	if Dados.plantel_cheio():
+		atualiza_mensagem(MENSAGEM_POLEIRO_CHEIO)
+	elif Dados.get_dinheiro() >= valor_galo_normal:
 		var galo: Galo = GaloManager.sortear_fora_de(false, Dados.racas_do_plantel())
 		if galo == null:
 			atualiza_mensagem("Você já tem todos os galos comuns.")
@@ -96,7 +100,9 @@ func _on_Galo_button_down() -> void:
 		atualiza_mensagem("Dinheiro insuficiente.")
 
 func _on_GaloEsp_button_down() -> void:
-	if Dados.get_dinheiro() >= valor_galo_especial:
+	if Dados.plantel_cheio():
+		atualiza_mensagem(MENSAGEM_POLEIRO_CHEIO)
+	elif Dados.get_dinheiro() >= valor_galo_especial:
 		var galo: Galo = GaloManager.sortear_fora_de(true, Dados.racas_do_plantel())
 		if galo == null:
 			atualiza_mensagem("Você já tem todos os galos especiais.")

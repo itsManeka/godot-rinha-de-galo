@@ -11,6 +11,8 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
+| `campanha.smoke.json` | menu -> `Campanha` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha) |
+| `tela-granja.smoke.json`, `tela-campanha.smoke.json` | entrada direta `?tela=granja` (granja aberta, R$ 600 e fama 12) e `?tela=campanha` (primeira luta): `fase` granja e campanha |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
 | `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico do botao de modo no quadro 480x270 + barra (y logico + 291; x * 0,75); `tela.escala` 1 |
