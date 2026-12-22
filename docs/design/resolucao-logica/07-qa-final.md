@@ -63,7 +63,7 @@ A falta de print da ref em `tela-rei-maneka` aconteceu 1 vez em 3 rodadas, só n
 
 | Item | Tema | Situação | Resultado |
 |---|---|---|---|
-| A1 | Botão apertado | corrigido; linhas da Loja com `rinha-e8-arte-e-audio` | No `Ok` da Loja o estado apertado aparecia (7918 de 12160 pixels), mas o rótulo não descia; agora `Ok` e `Voltar` da Loja descem 3 px lógicos. As linhas de compra não mudam ao apertar (0 pixels; #26) |
+| A1 | Botão apertado | corrigido; linhas da Loja com `rinha-e8-arte-e-audio` | No `Ok` da Loja o estado apertado aparecia (7918 de 12160 pixels), mas o rótulo não descia; agora os dois estilos descem 3 px lógicos. Em jogo só o `Ok` (que só existe em debug) mostra isso: o `Voltar` troca de tela já no toque (#39). As linhas de compra não mudam ao apertar (0 pixels; #26) |
 | A2 | Janela nativa menor que 480x270 | medido | 400x225 e 400x200, variantes B e off, menu e luta: quadro inteiro, sem recorte, barras só em 400x200. Abaixo da escala 1 o texto pequeno perde pixels (B e off só existem em debug) |
 | A3 | Contraste, toques e `Voltar` | medido; reprovações com `rinha-e8-arte-e-audio` e `rinha-e9-publicacao` | Ver abaixo |
 | A4 | Chão contínuo | medido | Contínuo até as quatro bordas em 780x360, 932x430, 2560x1080, 800x600 e 360x640 |
@@ -105,7 +105,7 @@ Nenhum item abaixo foi medido no S23. A coluna "Emulador" não substitui o apare
 | V3 | Recorte, margens, botões | emulador: ver abaixo | `MANUAL:` | `rinha-e9-publicacao` |
 | V4 | Faixa em volta do jogo e menu | emulador: cor da faixa não medida; grade sem tocar o logo | `MANUAL:` | `rinha-e9-publicacao` |
 | V5 | Nitidez dos controles | emulador: não medido | `MANUAL:` | `rinha-e8-arte-e-audio` |
-| V6 | Olho em X e fluidez do Galo 3D | emulador: olho em X não legível | `MANUAL:` (fluidez) | `rinha-e8-arte-e-audio` |
+| V6 | Olho em X e fluidez do Galo 3D | emulador: olho em X não legível | `MANUAL:` (olho em X e fluidez) | `rinha-e8-arte-e-audio` |
 | V7 | FPS das raças pesadas | emulador: não medido (usa a GPU do PC) | `MANUAL:` | `rinha-e9-publicacao` |
 
 **V3, no emulador, em tela cheia**, nas 4 combinações (deitado e em pé, destro e canhoto):
@@ -117,10 +117,11 @@ Nenhum item abaixo foi medido no S23. A coluna "Emulador" não substitui o apare
 - em pé, os controles ficam no meio da tela, sobre a plateia, com área vazia embaixo (#29).
 
 A altura em dp dos botões dos menus não foi medida no toque. Pela escala do quadro, o alvo mínimo de 34 px lógicos dá
-cerca de 35 dp em 696x278 e 45 dp em 772x360, abaixo do piso de 48 dp (#36, `rinha-e9-publicacao`).
+cerca de 32 dp em 729x252 (a janela com barra do emulador), 35 dp em 696x278 e 45 dp em 772x360 (tela cheia). Os três
+ficam abaixo do piso de 48 dp (#36, `rinha-e9-publicacao`).
 
 **V6:** o modelo do Galo 3D tem o olho em X, mas ele não é legível na resolução do jogo (#27). A resposta veio de print
-e gravação do emulador.
+e gravação do emulador; no S23 ela segue `MANUAL:`.
 
 O que falta no aparelho, um por um:
 
@@ -128,6 +129,7 @@ O que falta no aparelho, um por um:
 - `MANUAL:` tempo de tela parada ao abrir a luta (#23);
 - `MANUAL:` conforto de leitura na seleção e no HUD;
 - `MANUAL:` nitidez dos controles;
+- `MANUAL:` olho em X do Galo 3D derrotado, legível ou não;
 - `MANUAL:` fluidez da animação;
 - `MANUAL:` toque com o dedo e posição dos controles;
 - `MANUAL:` recorte e cantos reais, em retrato e paisagem, destro e canhoto;
@@ -137,6 +139,20 @@ O que falta no aparelho, um por um:
 - `MANUAL:` margem do HUD, pausa em relação ao canto e base do stick no canhoto;
 - `MANUAL:` grade e caixa do logo no print do menu, com barra e em tela cheia;
 - `MANUAL:` cor e largura da faixa do `body` atrás do canvas.
+
+### Como conferir no aparelho
+
+1. Gere o export debug (`--export-debug "Web"`) fora de `export/web` e sirva a pasta na rede local, em `http://<ip>:<porta>`.
+2. No Chrome do celular, abra `chrome://flags/#unsafely-treat-insecure-origin-as-secure`, cole a origem, ative e reinicie.
+3. Leia `innerWidth`, `innerHeight`, `devicePixelRatio`, `screen` e os `env(safe-area-inset-*)`, deitado e em pé, com barra
+   e em tela cheia.
+4. Abra `/index.html`: print do menu com barra e em tela cheia. Depois `Rinha` -> `Batalhar`: print da seleção e da luta,
+   deitado e em pé, destro e canhoto (em Opções), e um com a pausa aberta; use `Retomar` e `Sair`.
+5. Galo 3D: `?tela=selecao_1&racas=galo_3d&fps` -> `Voltar` -> `Rinha` -> `Batalhar`. Olhe andar e atacar, perca a luta e
+   veja se o olho em X se lê.
+6. FPS: o mesmo caminho com `racas=brahma` e `racas=indio_gigante`, 3 lutas de cada, recarregando a página a cada luta.
+   Cronometre a tela parada depois de `Batalhar` e leia o FPS atual e o mínimo perto do fim (pisos 30 e 20, ADR 0010).
+7. No fim, desative a flag no celular e derrube o servidor.
 
 ## Sintomas
 
@@ -155,6 +171,10 @@ cumprida em parte. A referência anterior está em
 ficou sem quadros por 5,1 a 10,6 s (mediana 7,9 s). É outro sintoma: acontece antes da fase de luta. A causa não foi
 investigada. É medida de export debug, com carga alheia em parte das rodadas, e o tempo acompanhou o uso de CPU
 (correlação 0,90, que não mostra quem causa o quê): nas 4 rodadas mais leves, de 5,1 a 6,0 s.
+
+**Rota das duas medidas:** `?seed=42&tela=selecao_1&racas=brahma&fps&semderrota=1` -> `Batalhar` -> tela do Rei dos Galos
+-> `Lutar`. Ela só existe em debug: `?tela=` abre a seleção sem tipo de luta e o `Batalhar` cai no Rei. O caminho do
+jogador (menu -> `Rinha` -> `Batalhar`) não foi cronometrado.
 
 Não medidos: export release, segunda luta na mesma sessão, celular e GPU dedicada. No aparelho: `MANUAL:`.
 
@@ -187,9 +207,10 @@ O menu não foi corrigido porque não houve invasão medida no emulador, e não 
 | Descrição do Galo-sem-cabeça quebra linha diferente no web e no nativo; causa não verificada | #33 | `rinha-e9-publicacao` |
 | "folclore tipico" sem acento na mesma descrição | #34 | `rinha-e5-conteudo-e-eventos` |
 | `itch-push.mjs` falha em clone novo sem `export/web` | #35 | `rinha-e9-publicacao` |
-| Alvo mínimo dos menus abaixo de 48 dp com a barra do Chrome (calculado) | #36 | `rinha-e9-publicacao` |
+| Alvo mínimo dos menus abaixo de 48 dp, com a barra do Chrome e em tela cheia (calculado) | #36 | `rinha-e9-publicacao` |
 | Erros WebGL `bindBuffer` e `bufferSubData` no console da seleção, só na renderização por software; zero em 20 rodadas na GPU real | #37 | `rinha-e9-publicacao` |
 | No emulador, a tela cheia reaberta após navegar não usou a área do recorte; não investigado | #38 | `rinha-e9-publicacao` |
+| Botões trocam de tela já no toque e o estado apertado não aparece | #39 | `rinha-e9-publicacao` |
 
 A luta do Rei sem plateia e sem HUD de aposta não é defeito: o ringue os esconde de propósito e há teste para isso.
 

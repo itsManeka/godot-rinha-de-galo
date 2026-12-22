@@ -42,7 +42,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Rodar sem janela | `<godot> --headless --path . --quit-after <frames>` |
 | Jogar (janela) | `<godot> --path .` |
 | Oraculo completo (import, compile, GUT, run de 10 s) | `node .verify.mjs` (exit 0 ok, 1 falha, 2 ambiente; o argumento de wave nao e lido) |
-| So os testes GUT (sem janela; com janela, tire `--headless`: C298/C299 de render ficam pending no headless) | `<godot> --headless --fixed-fps 600 --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit` |
+| So os testes GUT (sem janela; com janela, troque `--headless` por `--disable-vsync --max-fps 0`, senao a rodada para com a tela em repouso: C298/C299 de render ficam pending no headless) | `<godot> --headless --fixed-fps 600 --path . -s addons/gut/gut_cmdln.gd -gdir=res://test -gexit` |
 | Captura de paridade com a 3.6 | passos de [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md) |
 | Jogar a referencia da jam | `<godot3> --path .` num checkout do commit `e15d113` |
 | Export web (preset `Web`) | `<godot> --headless --path . --export-release "Web" export/web/index.html` |
