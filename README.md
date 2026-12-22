@@ -1,7 +1,7 @@
 # Super Galo Fighter Alpha Zero
 
-Luta sumo de galos vista de cima: empurre o adversário para fora do ringue. Ganhe dinheiro nas rinhas de galo com
-apostas e derrote os 5 campeões para se tornar o Rei dos Galos.
+Luta sumô de galos vista de cima: empurre o adversário para fora do ringue. Você perdeu tudo no tigrinho, achou um
+ovo e dele nasceu um galo fighter. Vença as lutas da cidade, monte a sua granja e chegue ao Rei dos Galos.
 
 Jogo feito para a [#JamSecreto](https://itch.io/jam/1jam-secreto/rate/867089) da [@Jamtastic](https://twitter.com/jamtasticgd).
 A versão final será publicada na web (itch.io) e no Android.
@@ -9,19 +9,28 @@ A versão final será publicada na web (itch.io) e no Android.
 ## Como jogar
 
 - As setas movem o galo.
-- Espaço ataca.
-- No celular, um stick virtual à esquerda move o galo e o botão no canto inferior direito ataca. Os controles aparecem
-  desde a abertura da luta, junto com o botão de pausa no topo. Sair da luta pela pausa perde a entrada.
+- Espaço ataca. Segure o Espaço para carregar um golpe mais forte e solte para dispará-lo.
+- Shift ou X esquiva: um passo rápido em que o golpe do adversário não pega.
+- Cada golpe deixa o galo mais tonto (o número no topo da tela). Quanto mais tonto, mais longe ele voa.
+- Golpe e esquiva gastam fôlego (a barra no topo). Sem fôlego, o galo não responde.
+- No celular, um stick virtual à esquerda move o galo e os botões no canto inferior direito atacam e esquivam. Os
+  controles aparecem desde a abertura da luta, junto com o botão de pausa no topo. Sair da luta de rua pela pausa
+  perde a entrada.
 - Os menus funcionam por toque: botões no tamanho do dedo, listas roláveis arrastando e `Voltar` em todas as telas.
 - Em **Opções** (menu inicial) você escolhe o modo do stick e o modo canhoto; a escolha fica salva.
 - Empurre o adversário para fora do ringue para vencer. Se o tempo acabar, a luta termina em empate.
 
 ### Locais do jogo
 
-- **Rinha:** aposte em uma luta comum e ganhe uma parte do pote de apostas se o seu galo vencer.
+- **Campanha:** a história. Vença as lutas de cada bairro e o chefe dele para abrir o bairro seguinte, ganhar fama e
+  levar o galo do chefe para o seu plantel.
+- **Granja:** a sua base, aberta depois da primeira vitória da campanha. Construa e melhore o poleiro, o milharal, o
+  paiol e a banca; os galos que não estão lutando produzem milho, mesmo com o jogo fechado.
+- **Rinha (luta de rua):** pague a entrada e enfrente um galo sorteado. A vitória paga um cachê e a gorjeta da
+  torcida, maior para quem vence rápido, vira a luta, acerta golpes carregados e esquiva.
 - **Rei dos Galos:** enfrente os 5 campeões em sequência. Vencer o último campeão, o Laerte, leva à tela do Rei dos Galos.
-- **Aviário:** veja e gerencie os seus galos. Use ração especial para fortalecer um galo.
-- **Loja:** compre galos e ração com o dinheiro que você ganhou nas rinhas.
+- **Aviário:** veja e gerencie os seus galos. Use ração especial para fortalecer um galo (até 5 por galo).
+- **Loja:** compre galos que você ainda não tem e ração com o dinheiro que ganhou nas lutas.
 
 ## Como rodar
 

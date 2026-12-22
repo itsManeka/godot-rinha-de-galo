@@ -143,6 +143,32 @@ O "tigrinho" aparece na história como vilão e piada recorrente, nunca como mec
   esquiva segue o padrão do ADR 0007 (desenhado por código, em dp).
 - Menus com alvo abaixo de 48 dp (#36) e botões que trocam de tela no toque (#39) seguem abertos no E9.
 
+### 4.6 Achados da captura das telas (jogo de antes da revisão)
+
+Capturas do jogo rodando no commit de partida, tela a tela. O que a revisão já resolveu está marcado; o resto tem dono
+no plano.
+
+| Achado | Situação |
+|---|---|
+| Luta sem estado legível: não dava para saber quem estava ganhando | Resolvido: tontura % dos dois e fôlego no topo |
+| Painel "Apostas (R$)" domina a HUD sem explicação e o resultado não dizia de onde vinha o dinheiro | Parcial: o resultado agora detalha cachê e gorjeta; o painel da luta segue igual (E4) |
+| "Ganhos" positivos no empate sem descontar a entrada | Resolvido: cachê de empate menor que a entrada, e o detalhe mostra a conta |
+| Custo da entrada não aparece antes de "Batalhar" | Aberto (E4); o menu já diz o valor na descrição da Rinha |
+| Resultado sem resumo, sem saldo e sem revanche (3 toques para lutar de novo) | Aberto (E4) |
+| Galos pequenos perto dos torcedores; ringue ocupa pouco da tela; câmera fixa | Aberto (E3, decisão de arte do dono) |
+| Sem efeito de golpe e plateia parada | Parcial: hitstop e tremida entraram; partículas e plateia dependem da esteira (E3) |
+| Nada marca qual galo é o do jogador | Aberto (E3) |
+| "K.O!" pequeno, sem faixa nem destaque do vencedor | Aberto (E3) |
+| Relógio em caixa igual a botão, ao lado da pausa | Aberto (E3, junto da HUD desenhada) |
+| Luta do Rei dos Galos sem plateia, relógio e apostas: parece outra build | Aberto: o modo é absorvido pelo último bairro da campanha (E4/E7) |
+| Adversário da luta do Rei não se parece com o galo da ficha do campeão | Não verificado; conferir ao levar os campeões para a campanha (E7) |
+| Menus em marrom chapado com caixas bege, sem cenário nem identidade por tela | Aberto: fundos por tela na esteira (E6 granja, E7 campanha, E8 o resto) |
+| Menu: quatro modos com o mesmo peso e foco inicial fora da ação principal | Parcial: botão da campanha em destaque; a recomposição do menu fica com o E7 |
+| Fichas como formulário, texto de enciclopédia, atributo sem barra nem comparação | Aberto (E4, com os ícones de atributo) |
+| Lista de galos só com o sprite: três iguais ficam indistinguíveis | Aberto (E6, galo com nome) |
+| Erro de texto "se sentir-se" | Resolvido |
+| Rei dos Galos sem progresso, prêmio nem fala do campeão | Coberto pela tela da campanha (etapa, prêmio, dica e falas) |
+
 ## 5. O que esta revisão implementou
 
 Ver o estado por item em [`planejamento-implementacao.md`](planejamento-implementacao.md), seção "Revisão de dezembro

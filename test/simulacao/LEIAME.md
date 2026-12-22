@@ -19,4 +19,4 @@ Saída: por raça, vitórias %, empates % e duração média; no total, empates 
 
 Alvos de referência (2026-12-22): duração média entre 20 e 35 s, empate abaixo de 5%, saída sozinho abaixo de 2%.
 Medido nessa data, nível 3: 29,6 s, 0,5% de empate, 0% de saída sozinho. As raças ainda não estão equilibradas entre
-si (Galo-sem-cabeça acima de 90%, Asil abaixo de 25%): os atributos vêm do protótipo e o ajuste é do epic de economia.
+si (Galo-sem-cabeça acima de 90%, Asil abaixo de 25%): os atributos vêm do protótipo e o ajuste é do epic de combate.
