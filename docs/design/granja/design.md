@@ -56,12 +56,11 @@ Todas têm níveis de 1 a 5. Cada nível tem custo em dinheiro, custo em milho e
 Uma tela só, a base do jogo depois do prólogo:
 
 - Topo: dinheiro, milho (atual / capacidade), fama.
-- Centro: lista das estruturas com nível, o que produz e o botão de melhorar com o custo. Sem dinheiro, milho ou fama,
-  o botão fica desligado e diz o que falta.
-- Base: os destinos — **Campanha** (ação principal), **Luta de rua**, **Poleiro**, **Banca**.
-
-A versão implementada usa só o kit de interface que já existe. O desenho final (terreno visto de cima com as
-estruturas no lugar e os galos andando) depende da rodada de arte "fundo e itens da granja" do inventário da esteira.
+- Centro: o terreno visto de cima, com cada estrutura desenhada no estágio do nível e os galos andando. Tocar numa
+  construção abre o painel dela (o que faz, custo, construir ou melhorar). Sem dinheiro, milho ou fama, o botão fica
+  desligado e o painel diz o que falta.
+- Base: os destinos — **Campanha** (ação principal), **Luta de rua**, **Menu**. O **Poleiro** e a **Banca** abrem pelo
+  painel da própria construção.
 
 ## Perguntas em aberto (dono)
 

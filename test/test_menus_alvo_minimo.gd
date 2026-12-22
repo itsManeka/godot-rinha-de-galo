@@ -12,7 +12,6 @@ const CENAS: Array[String] = [
 	"res://menus/ReiDosGalos.tscn",
 	"res://menus/LutaConcluida.tscn",
 	"res://menus/Opcoes.tscn",
-	"res://menus/Apostas.tscn",
 	"res://menus/PainelGalo.tscn",
 ]
 

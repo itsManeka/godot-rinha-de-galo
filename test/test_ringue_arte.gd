@@ -136,7 +136,7 @@ func test_C286_hud_acima_de_galos_e_plateia_e_galos_ordenados_por_y() -> void:
 			torcedor_frente = p
 		if torcedor_tras == null or p.position.y < (torcedor_tras as Sprite2D).position.y:
 			torcedor_tras = p
-	var hud: Array[CanvasItem] = [ringue.label_tempo, ringue.label_fim, ringue.aposta]
+	var hud: Array[CanvasItem] = [ringue.label_tempo, ringue.faixa_fim, ringue.hud_luta.placa_jogador]
 	# ControlesToque vive numa CanvasLayer propria (f851 T3): desenha sempre acima do mundo (galos, plateia, HUD em z), nao por z_index
 	var camada_toque: CanvasLayer = ringue.controles.get_parent() as CanvasLayer
 	assert_not_null(camada_toque, "C286 ControlesToque acima do galo: fica numa CanvasLayer acima da camada do mundo")

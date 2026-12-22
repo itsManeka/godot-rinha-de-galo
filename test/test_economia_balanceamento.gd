@@ -5,7 +5,6 @@ extends GutTest
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
-const CENA_APOSTAS := "res://menus/Apostas.tscn"
 const CENA_LOJA := "res://menus/Loja.tscn"
 const TEXTO_RINHA := "Entrada de R$20,00. Vença para levar o cachê de R$30,00 e a gorjeta da torcida: quanto mais estilo, mais ela paga."
 
@@ -76,10 +75,10 @@ func test_C86_selecionar_galo_recusa_com_19_99_e_aceita_com_20_deduzindo_20() ->
 
 
 func test_C86_apostas_inicia_com_pote_20_mais_20() -> void:
-	var apostas: Control = _cena(CENA_APOSTAS) as Control
-	assert_eq(apostas.get("aposta_galo"), 20.0, "C86: pote do galo inicia em 20")
-	assert_eq(apostas.get("aposta_adv"), 20.0, "C86: pote do adversario inicia em 20")
-	assert_eq(apostas.call("get_total_aposta"), 40.0, "C86: total inicial do pote 40")
+	var pote: PoteTorcida = PoteTorcida.new()
+	assert_eq(pote.aposta_galo, 20.0, "C86: pote do galo inicia em 20")
+	assert_eq(pote.aposta_adv, 20.0, "C86: pote do adversario inicia em 20")
+	assert_eq(pote.get_total_aposta(), 40.0, "C86: total inicial do pote 40")
 
 
 func test_C87_loja_compra_galo_por_200() -> void:

@@ -35,6 +35,8 @@ var luta_campanha: LutaDef = null
 ## Falas que a cena de dialogo mostra e a cena que abre depois da ultima.
 var falas_pendentes: PackedStringArray = []
 var cena_apos_falas: String = CENA_MENU
+## Fundo em que as falas pendentes comecam.
+var fundo_falas: String = ""
 
 # Seed efetiva do boot (decidida ou sorteada).
 var semente_rng: int = 0
@@ -131,11 +133,13 @@ func get_galo_campeao() -> Galo:
 
 
 ## Abre a cena de dialogo com as falas dadas e segue para `destino` depois da ultima. Sem falas, devolve o destino
-## direto. Quem chama troca de cena para o caminho devolvido.
-func cena_com_falas(falas: PackedStringArray, destino: String) -> String:
+## direto. `fundo` e o lugar em que as falas comecam (`assets/campanha/fundo_<id>.png`; vazio = sem imagem).
+## Quem chama troca de cena para o caminho devolvido.
+func cena_com_falas(falas: PackedStringArray, destino: String, fundo: String = "") -> String:
 	if falas.is_empty():
 		return destino
 	falas_pendentes = falas
+	fundo_falas = fundo
 	cena_apos_falas = destino
 	return CENA_DIALOGO
 

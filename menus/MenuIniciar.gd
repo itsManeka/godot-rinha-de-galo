@@ -104,7 +104,8 @@ func _on_Campanha_pressed() -> void:
 func destino_da_campanha() -> String:
 	if not Dados.prologo_visto:
 		Dados.marca_prologo_visto()
-		return Global.cena_com_falas(CampanhaDef.padrao().prologo, Global.CENA_CAMPANHA)
+		var campanha: CampanhaDef = CampanhaDef.padrao()
+		return Global.cena_com_falas(campanha.prologo, Global.CENA_CAMPANHA, campanha.fundo_prologo)
 	if Global.cena_base() == Global.CENA_GRANJA:
 		return Global.CENA_GRANJA
 	return Global.CENA_CAMPANHA
@@ -300,5 +301,6 @@ func fecha_sobre() -> void:
 func _menu_ativo(ativo: bool) -> void:
 	$Sobre.visible = ativo
 	$Opcoes.visible = ativo
+	botao_campanha.visible = ativo
 	for botao: TextureButton in botoes_modo():
 		botao.focus_mode = Control.FOCUS_ALL if ativo else Control.FOCUS_NONE

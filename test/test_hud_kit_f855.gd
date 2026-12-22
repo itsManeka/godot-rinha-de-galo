@@ -1,15 +1,11 @@
 extends GutTest
 
-# HUD da luta reproduz a proposta aprovada (f855 T7b correcao 2, item 14). Valores do kit da esteira:
-# `esteira-sprites/jogos/rinha-de-galo/ui.yaml` (estilos `titulo`: escala 3, #fffdf5, contorno 2 #26100c;
-# `sobre_jogo`: escala 1, #fffdf5, contorno 1 #26100c; `dinheiro`: escala 1, #77f339, contorno 1 #26100c) e
-# `export/ui/ui.json` (peca `botao_hud`: PNG 46x50, arte 40x44 com folga 3; margens 17/17/17/19 = `texture_margin` do kit, expand 3 cobre a folga do PNG).
-# Fonte ArkPixel10 nativa 10 px: escala 3 = font_size 30. `contorno N` = `outline_size` N.
+# Aparencia da HUD da luta: as placas dos lutadores vem da esteira (`assets/hud_luta/manifesto.json`) e o relogio e uma
+# pastilha pequena sem cara de botao. Texto sobre o jogo: #fffdf5 com contorno #26100c. Fonte ArkPixel10 nativa 10 px.
 
 const CENA_RINGUE := "res://Ringue.tscn"
 const BRANCO := Color("#fffdf5")
 const CONTORNO := Color("#26100c")
-const DINHEIRO := Color("#77f339")
 
 var _galo_anterior: Galo = null
 var _inimigo_anterior: Galo = null
@@ -44,8 +40,8 @@ func _ringue() -> Ringue:
 	return ringue
 
 
-func _rotulo(ringue: Ringue, caminho: String) -> Label:
-	return ringue.get_node("Apostas/Panel/" + caminho) as Label
+func _placas(ringue: Ringue) -> Array[PlacaLutador]:
+	return [ringue.hud_luta.placa_jogador, ringue.hud_luta.placa_rival]
 
 
 ## Cor da cena (float32 do .tscn) contra o hex do kit: igual a menos de 1/255.
@@ -54,68 +50,71 @@ func _cor_igual(lida: Color, esperada: Color, mensagem: String) -> void:
 	assert_true(proxima, "%s (lido %s)" % [mensagem, lida.to_html(false)])
 
 
-func _margens(caixa: StyleBoxTexture) -> Array:
-	return [caixa.texture_margin_left, caixa.texture_margin_top, caixa.texture_margin_right, caixa.texture_margin_bottom]
+func test_tempo_e_uma_pastilha_chata_sem_textura_de_botao() -> void:
+	var caixa: StyleBoxFlat = _ringue().label_tempo.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_not_null(caixa, "Tempo: StyleBoxFlat (nao usa a pastilha de botao)")
+	assert_eq(
+		[caixa.border_width_left, caixa.border_width_top, caixa.border_width_right, caixa.border_width_bottom],
+		[1, 1, 1, 3],
+		"Tempo: borda 1 px, base 3 px"
+	)
+	assert_eq(caixa.expand_margin_left, 0.0, "Tempo: a pastilha nao passa da caixa")
 
 
-func _expand(caixa: StyleBoxTexture) -> Array:
-	return [caixa.expand_margin_left, caixa.expand_margin_top, caixa.expand_margin_right, caixa.expand_margin_bottom]
+func test_barras_das_placas_usam_as_margens_9slice_do_manifesto() -> void:
+	for placa: PlacaLutador in _placas(_ringue()):
+		var barras: Dictionary = {"tontura_cheio.png": placa.barra_tontura, "folego_cheio.png": placa.barra_folego}
+		for arquivo: String in barras:
+			var margens: Dictionary = ManifestoArte.peca(ManifestoArte.HUD, arquivo)["margens_9slice"]
+			var barra: NinePatchRect = barras[arquivo]
+			assert_eq(
+				[barra.patch_margin_left, barra.patch_margin_top, barra.patch_margin_right, barra.patch_margin_bottom],
+				[int(margens["esq"]), int(margens["cima"]), int(margens["dir"]), int(margens["baixo"])],
+				"%s: margens do manifesto" % arquivo
+			)
+			assert_eq(barra.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "%s: nearest" % arquivo)
 
 
-func test_T7b_corr2_tempo_margens_do_botao_hud_na_arte() -> void:
-	var caixa: StyleBoxTexture = _ringue().label_tempo.get_theme_stylebox("normal") as StyleBoxTexture
-	assert_eq(_margens(caixa), [17.0, 17.0, 17.0, 19.0], "Tempo: texture_margin = 17/17/17/19 (ui.json botao_hud) + expand 3 da folga do PNG")
-
-
-func test_T7b_corr2_tempo_expand_cobre_a_folga_do_png() -> void:
-	var caixa: StyleBoxTexture = _ringue().label_tempo.get_theme_stylebox("normal") as StyleBoxTexture
-	assert_eq(_expand(caixa), [3.0, 3.0, 3.0, 3.0], "Tempo: expand_margin = folga 3 do PNG (arte cai no retangulo da proposta)")
-
-
-func test_T7b_corr2_placa_de_apostas_margens_do_botao_hud_na_arte() -> void:
-	var placa: Panel = _ringue().get_node("Apostas/Placa") as Panel
-	var caixa: StyleBoxTexture = placa.get_theme_stylebox("panel") as StyleBoxTexture
-	assert_eq(_margens(caixa), [17.0, 17.0, 17.0, 19.0], "Apostas: texture_margin = 17/17/17/19 (ui.json botao_hud)")
-
-
-func test_T7b_corr2_placa_de_apostas_expand_cobre_a_folga_do_png() -> void:
-	var placa: Panel = _ringue().get_node("Apostas/Placa") as Panel
-	var caixa: StyleBoxTexture = placa.get_theme_stylebox("panel") as StyleBoxTexture
-	assert_eq(_expand(caixa), [3.0, 3.0, 3.0, 3.0], "Apostas: expand_margin = folga 3 do PNG")
-
-
-func test_T7b_corr2_tempo_continua_46x46_e_apostas_96x58() -> void:
+func test_tempo_28x20_no_centro_e_placas_150x34() -> void:
 	var ringue: Ringue = _ringue()
-	assert_eq(Rect2(ringue.label_tempo.position, ringue.label_tempo.size), Rect2(380, 4, 46, 46), "Tempo segue 46x46 em (380, 4)")
-	var apostas: Control = ringue.get_node("Apostas") as Control
-	assert_eq(apostas.size, Vector2(96, 58), "Apostas segue 96x58")
+	assert_eq(Rect2(ringue.label_tempo.position, ringue.label_tempo.size), Rect2(226, 6, 28, 20), "Tempo 28x20 em (226, 6)")
+	for placa: PlacaLutador in _placas(ringue):
+		assert_eq(placa.size, Vector2(150, 34), "placa 150x34")
 
 
-func test_T7b_corr2_tempo_fonte_30_estilo_titulo() -> void:
+func test_tempo_fonte_10_cor_e_contorno() -> void:
 	var tempo: Label = _ringue().label_tempo
-	assert_eq(tempo.get_theme_font_size("font_size"), 20, "Tempo: escala 2 da ArkPixel10 = font_size 20 (cabe no interior da placa, f857 T1)")
+	assert_eq(tempo.get_theme_font_size("font_size"), 10, "Tempo: ArkPixel10 nativa")
+	_cor_igual(tempo.get_theme_color("font_color"), BRANCO, "Tempo: cor #fffdf5")
+	_cor_igual(tempo.get_theme_color("font_outline_color"), CONTORNO, "Tempo: contorno #26100c")
+	assert_eq(tempo.get_theme_constant("outline_size"), 1, "Tempo: contorno 1")
 
 
-func test_T7b_corr2_tempo_cor_e_contorno_do_titulo() -> void:
-	var tempo: Label = _ringue().label_tempo
-	_cor_igual(tempo.get_theme_color("font_color"), BRANCO, "Tempo: cor #fffdf5 (titulo)")
-	_cor_igual(tempo.get_theme_color("font_outline_color"), CONTORNO, "Tempo: contorno #26100c (titulo)")
-	assert_eq(tempo.get_theme_constant("outline_size"), 2, "Tempo: contorno 2 (titulo)")
+func test_textos_das_placas_cor_e_contorno_sobre_o_jogo() -> void:
+	for placa: PlacaLutador in _placas(_ringue()):
+		_cor_igual(placa.nome.get_theme_color("font_color"), BRANCO, "nome: cor #fffdf5")
+		for rotulo: Label in [placa.nome, placa.numero]:
+			_cor_igual(rotulo.get_theme_color("font_outline_color"), CONTORNO, "contorno #26100c")
+			assert_eq(rotulo.get_theme_constant("outline_size"), 2, "contorno 2 sobre a arte da placa")
+		assert_eq(placa.numero.get_theme_color("font_color"), HudLuta.COR_CALMA, "numero na cor do degrau")
 
 
-func test_T7b_corr2_valores_das_apostas_cor_e_contorno_do_dinheiro() -> void:
-	var ringue: Ringue = _ringue()
-	for caminho: String in ["ApostaSeuGalo", "ApostaGaloAdv"]:
-		var rotulo: Label = _rotulo(ringue, caminho)
-		_cor_igual(rotulo.get_theme_color("font_color"), DINHEIRO, "%s: cor #77f339 (dinheiro)" % caminho)
-		_cor_igual(rotulo.get_theme_color("font_outline_color"), CONTORNO, "%s: contorno #26100c" % caminho)
-		assert_eq(rotulo.get_theme_constant("outline_size"), 1, "%s: contorno 1 (dinheiro)" % caminho)
-
-
-func test_T7b_corr2_rotulos_das_apostas_cor_e_contorno_sobre_jogo() -> void:
-	var ringue: Ringue = _ringue()
-	for caminho: String in ["Apostas", "SeuGalo", "GaloAdv"]:
-		var rotulo: Label = _rotulo(ringue, caminho)
-		_cor_igual(rotulo.get_theme_color("font_color"), BRANCO, "%s: cor #fffdf5 (sobre_jogo)" % caminho)
-		_cor_igual(rotulo.get_theme_color("font_outline_color"), CONTORNO, "%s: contorno #26100c" % caminho)
-		assert_eq(rotulo.get_theme_constant("outline_size"), 1, "%s: contorno 1 (sobre_jogo)" % caminho)
+func test_texto_das_placas_no_piso_de_glifo_de_10_px_e_cabe() -> void:
+	const PISO_GLIFO_PX: int = 10  # ADR 0011: texto de HUD nunca abaixo de 10 px logicos
+	var nomes: Array[String] = [HudLuta.ROTULO_JOGADOR, HudLuta.ROTULO_ADVERSARIO]
+	for galo: Galo in GaloManager.catalogo:
+		nomes.append(galo.raca)
+	for bairro: BairroDef in CampanhaDef.padrao().bairros:
+		for luta: LutaDef in bairro.lutas:
+			nomes.append(luta.adversario)
+	var placa: PlacaLutador = _placas(_ringue())[0]
+	var tamanho: int = placa.nome.get_theme_font_size("font_size")
+	assert_gte(tamanho, PISO_GLIFO_PX, "font_size %s" % tamanho)
+	var fonte: Font = placa.nome.get_theme_font("font")
+	for nome: String in nomes:
+		var texto: Vector2 = fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho)
+		assert_lte(texto.x, placa.nome.size.x, "'%s' (%s px) cabe no nome da placa (%s px)" % [nome, texto.x, placa.nome.size.x])
+	var maior: float = fonte.get_string_size("999%", HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
+	assert_lte(maior, placa.numero.size.x, "999% cabe no numero da tontura")
+	for rotulo: Label in [placa.nome, placa.numero]:
+		assert_true(Rect2(Vector2.ZERO, placa.size).encloses(rotulo.get_rect()), "rotulo dentro da placa 150x34")

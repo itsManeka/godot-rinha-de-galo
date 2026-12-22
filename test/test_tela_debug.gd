@@ -119,7 +119,7 @@ func test_hud_ko_abre_a_luta_ja_terminada_por_ko_e_publica_luta() -> void:
 	await wait_process_frames(3)
 	assert_true(ringue.terminou, "a luta abre terminada")
 	assert_eq(ringue.resultado_luta, Global.resultado.PERDEU, "K.O.: o jogador saiu do ringue")
-	assert_true(ringue.label_fim.visible, "o letreiro de fim aparece")
+	assert_true(ringue.faixa_fim.visible, "o letreiro de fim aparece")
 	assert_true(ringue.timer_terminou.is_stopped(), "o timer de fim para: a tela nao troca sozinha")
 	assert_eq(GameState.ultimo_estado["fase"], "luta", "fase luta publicada na ponte")
 	assert_false(TelaDebug.forcar_ko, "o gancho consome a flag")

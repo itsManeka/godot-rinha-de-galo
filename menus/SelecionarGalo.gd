@@ -56,7 +56,9 @@ func prepara_batalha() -> Variant:
 		return "res://Ringue.tscn"
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
 		# Luta da campanha: sem entrada; as falas do adversario vem antes do ringue
-		return Global.cena_com_falas(Global.luta_campanha.falas_antes, Global.CENA_RINGUE)
+		var bairro: BairroDef = Campanha.bairro_da_luta(CampanhaDef.padrao(), Global.luta_campanha)
+		var fundo: String = bairro.fundo if bairro != null else ""
+		return Global.cena_com_falas(Global.luta_campanha.falas_antes, Global.CENA_RINGUE, fundo)
 	Global.proximo_campeao()
 	return "res://menus/ReiDosGalos.tscn"
 

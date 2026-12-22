@@ -282,8 +282,8 @@ func test_C480_controles_de_toque_ficam_na_camada_fora_da_camera_do_ringue() -> 
 	var stick: Control = ringue.controles.stick
 	assert_eq(stick.get_global_transform_with_canvas().origin, stick.position, "C480 a camera nao desloca o Stick")
 	assert_eq(
-		ringue.aposta.get_global_transform_with_canvas().origin,
-		ringue.aposta.position,
+		ringue.hud_luta.placa_jogador.get_global_transform_with_canvas().origin,
+		ringue.hud_luta.placa_jogador.position,
 		"C480 o HUD do mundo tambem nao e deslocado: a camera da luta nao tem desvio e a posicao da cena ja inclui (80,45)"
 	)
 	ringue.timer_terminou.stop()

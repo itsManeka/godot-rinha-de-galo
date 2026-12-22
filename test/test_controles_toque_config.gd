@@ -166,7 +166,7 @@ func test_C226_canhoto_espelha_x_e_pausa_nao_muda() -> void:
 		assert_eq(ca.position.y, da.position.y, "y do ataque nao muda")
 		assert_eq(cl.position.y, dl.position.y, "y do slot nao muda")
 		var pausa: Rect2 = _pausa(insets)
-		var esperada: Rect2 = Rect2(430, 4, 46, 46) if insets == SafeArea.zerados() else Rect2(406, 4, 46, 46)
+		var esperada: Rect2 = Rect2(430, 42, 46, 46) if insets == SafeArea.zerados() else Rect2(406, 42, 46, 46)
 		assert_eq(pausa, esperada, "regiao_pausa fica onde esta (nao espelha) com canhoto")
 		for r: Rect2 in [cs, ca, cl]:
 			assert_false(r.intersects(pausa), "rect canhoto %s fora da pausa %s" % [r, pausa])

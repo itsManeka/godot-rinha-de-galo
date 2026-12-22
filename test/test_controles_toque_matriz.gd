@@ -17,8 +17,8 @@ const MARGEM_LATERAL_DP: float = 48.0
 const MARGEM_BASE_DP: float = 24.0
 const SEPARACAO_DP: float = 8.0
 const ALTURA_CSS_MINIMA: int = 340
-# Tamanho da caixa de Apostas (mesmo literal de `test_ringue_safe_area.gd`)
-const APOSTAS_TAMANHO := Vector2(96, 58)
+# Tamanho da placa de lutador (mesmo literal de `test_ringue_safe_area.gd`)
+const PLACA_TAMANHO := Vector2(150, 34)
 const CHAVES: Array[String] = ["stick", "ataque", "slot"]
 
 const DPRS_MOBILE: Array[float] = [1.5, 2.0, 2.625, 3.0, 3.75]
@@ -244,7 +244,8 @@ func test_C2346_controles_nao_se_sobrepoem_entre_si_nem_ao_hud_e_ficam_a_8_dp() 
 		var caixas: Dictionary = {
 			"pausa": hud["pausa"] as Rect2,
 			"tempo": hud["tempo"] as Rect2,
-			"apostas": Rect2(hud["apostas"] as Vector2, APOSTAS_TAMANHO),
+			"placa_jogador": Rect2(hud["placa_jogador"] as Vector2, PLACA_TAMANHO),
+		"placa_rival": Rect2(hud["placa_rival"] as Vector2, PLACA_TAMANHO),
 		}
 		for chave: String in CHAVES:
 			var rect: Rect2 = layout[chave]
@@ -349,7 +350,8 @@ func test_C2365_janela_696x278_css_dpr3_sem_inset_encaixa_destro_e_canhoto() -> 
 		var caixas: Dictionary = {
 			"pausa": hud["pausa"] as Rect2,
 			"tempo": hud["tempo"] as Rect2,
-			"apostas": Rect2(hud["apostas"] as Vector2, APOSTAS_TAMANHO),
+			"placa_jogador": Rect2(hud["placa_jogador"] as Vector2, PLACA_TAMANHO),
+		"placa_rival": Rect2(hud["placa_rival"] as Vector2, PLACA_TAMANHO),
 		}
 		for chave: String in CHAVES:
 			for nome: String in caixas:

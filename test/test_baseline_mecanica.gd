@@ -234,7 +234,7 @@ func test_C257_ring_out_do_jogador_perde() -> void:
 	var fora: bool = await _saiu(r, r.jogador, 1.0, SAIDA_JOGADOR[1])
 	assert_true(fora, "a %d px do centro o jogador saiu" % SAIDA_JOGADOR[1])
 	assert_eq(r.resultado_luta, Global.resultado.PERDEU, "jogador fora -> PERDEU")
-	assert_true(r.label_fim.visible, "K.O! visivel")
+	assert_true(r.faixa_fim.visible, "K.O! visivel")
 
 
 func test_C257_ring_out_do_inimigo_ganha() -> void:

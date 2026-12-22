@@ -193,13 +193,74 @@ func test_dialogo_mostra_as_falas_e_segue_para_o_destino() -> void:
 	assert_eq(quem.text, "NEIDE")
 	assert_eq(texto.text, "Primeira.")
 	assert_eq(GameState.fase, PonteEstado.FASE_DIALOGO)
-	tela.call("avancar")
+	_proxima(tela)
 	assert_false(quem.visible, "narracao nao mostra nome")
 	assert_eq(texto.text, "Narração aqui.")
 	assert_eq(destinos.size(), 0)
-	tela.call("avancar")
+	_proxima(tela)
 	assert_eq(destinos, [Global.CENA_CAMPANHA] as Array[String])
 	assert_eq(Global.falas_pendentes.size(), 0, "as falas nao voltam numa segunda visita")
+
+
+# Completa o texto que esta aparecendo e passa de fala.
+func _proxima(tela: Control) -> void:
+	tela.call("completar")
+	tela.call("avancar")
+
+
+func test_dialogo_o_primeiro_toque_completa_o_texto_e_o_segundo_avanca() -> void:
+	Global.cena_com_falas(PackedStringArray(["DONA NEIDE: Primeira fala.", "Segunda."]), Global.CENA_CAMPANHA)
+	var tela: Control = _abre(Global.CENA_DIALOGO)
+	var texto: Label = tela.get("rotulo_texto")
+	assert_eq(texto.visible_characters, 0, "comeca sem letra nenhuma")
+	tela.call("_process", 0.1)
+	assert_between(texto.visible_characters, 1, texto.text.length() - 1, "letra a letra")
+	tela.call("avancar")
+	assert_eq(texto.visible_characters, -1, "completa")
+	assert_eq(texto.text, "Primeira fala.")
+	tela.call("avancar")
+	assert_eq(texto.text, "Segunda.")
+
+
+func test_dialogo_retrato_so_para_quem_tem_e_fundo_troca_pela_diretiva() -> void:
+	Global.cena_com_falas(
+		PackedStringArray(["TIGRINHO: Oi.", "@fundo:rua_noite", "Na rua.", "GALO: CÓ."]), Global.CENA_CAMPANHA, "tigrinho"
+	)
+	var tela: Control = _abre(Global.CENA_DIALOGO)
+	var retrato: TextureRect = tela.get("retrato")
+	var contador: Label = tela.get("rotulo_contador")
+	assert_true(retrato.visible, "tigrinho tem retrato")
+	assert_eq(tela.get("fundo_atual"), "tigrinho")
+	assert_eq(contador.text, "1/3", "a diretiva nao conta como fala")
+	_proxima(tela)
+	assert_eq(tela.get("fundo_atual"), "rua_noite")
+	assert_eq((tela.get("rotulo_texto") as Label).text, "Na rua.")
+	assert_false(retrato.visible, "narracao sem retrato")
+	assert_not_null((tela.get("cenario") as TextureRect).texture)
+	_proxima(tela)
+	assert_false(retrato.visible, "o galo nao tem retrato")
+
+
+func test_prologo_vai_do_tigrinho_ao_quintal() -> void:
+	var falas: Array = (load("res://campanha/Dialogo.gd") as GDScript).call(
+		"separar_falas", campanha.prologo, campanha.fundo_prologo
+	)
+	var ordem: Array[String] = []
+	for fala: Dictionary in falas:
+		if ordem.is_empty() or ordem[ordem.size() - 1] != str(fala["fundo"]):
+			ordem.append(str(fala["fundo"]))
+	assert_eq(ordem, ["tigrinho", "rua_noite", "quintal"] as Array[String])
+	for id: String in ordem + [campanha.fundo_granja, campanha.bairros[0].fundo]:
+		assert_true(ResourceLoader.exists("res://assets/campanha/fundo_%s.png" % id), "fundo %s" % id)
+
+
+func test_retratos_espelham_o_manifesto_e_cobrem_as_falas() -> void:
+	var manifesto: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/retratos/manifesto.json"))
+	assert_eq(Retratos.POR_NOME.size(), manifesto.size())
+	for item: Dictionary in manifesto:
+		assert_eq(Retratos.POR_NOME.get(item["nome"]), item["id"], str(item["nome"]))
+	for luta: LutaDef in campanha.bairros[0].lutas:
+		assert_not_null(Retratos.folha_do_adversario(luta.adversario), luta.adversario)
 
 
 func test_dialogo_pular_vai_direto_ao_destino() -> void:
@@ -237,7 +298,33 @@ func test_tela_da_campanha_marca_o_chefe() -> void:
 		Dados.lutas_vencidas.append(lutas[i].id)
 	var tela: Control = _abre(Global.CENA_CAMPANHA)
 	assert_eq((tela.get("rotulo_etapa") as Label).text, "CHEFE DO BAIRRO")
-	assert_string_contains((load("res://campanha/CampanhaTela.gd") as GDScript).call("texto_premio", _chefe()), _chefe().premio_raca)
+	assert_eq((tela.get("rotulo_premio") as Label).text, _chefe().premio_raca)
+
+
+func test_mapa_marca_atual_vencido_e_trancado() -> void:
+	var tela: Control = _abre(Global.CENA_CAMPANHA)
+	var marcadores: Array = tela.get("marcadores")
+	assert_eq(marcadores.size(), campanha.mapa_nomes.size())
+	assert_eq(campanha.mapa_pontos.size(), campanha.mapa_nomes.size())
+	assert_eq(marcadores[0]["estado"], "atual")
+	assert_eq(marcadores[1]["estado"], "trancado")
+	for luta: LutaDef in campanha.bairros[0].lutas:
+		Dados.lutas_vencidas.append(luta.id)
+	tela = _abre(Global.CENA_CAMPANHA)
+	assert_eq((tela.get("marcadores") as Array)[0]["estado"], "vencido")
+
+
+func test_mapa_tocar_bairro_trancado_diz_por_que() -> void:
+	var tela: Control = _abre(Global.CENA_CAMPANHA)
+	var info: Label = tela.get("rotulo_info")
+	assert_false(info.visible)
+	_botao(tela, "Bairro1").pressed.emit()
+	assert_true(info.visible)
+	assert_string_contains(info.text, "Centrão")
+	assert_string_contains(info.text, "em breve")
+	for i: int in campanha.mapa_nomes.size():
+		var alvo: Button = _botao(tela, "Bairro%d" % i)
+		assert_gte(minf(alvo.size.x, alvo.size.y), PecasUI.ALVO_MINIMO, "alvo do bairro %d" % i)
 
 
 func test_tela_da_campanha_concluida_desliga_o_lutar() -> void:
@@ -255,32 +342,84 @@ func test_tela_da_campanha_concluida_desliga_o_lutar() -> void:
 func test_granja_mostra_recursos_e_publica_a_fase() -> void:
 	Dados.fama = 7
 	var tela: Control = _abre(Global.CENA_GRANJA)
-	assert_eq((tela.get("rotulo_fama") as Label).text, "Fama 7")
-	assert_eq((tela.get("rotulo_milho") as Label).text, "Milho 0/40")
+	assert_eq((tela.get("rotulo_fama") as Label).text, "7")
+	assert_eq((tela.get("rotulo_milho") as Label).text, "0/40")
 	assert_eq((tela.get("rotulo_plantel") as Label).text, "Galos 1/3")
 	assert_eq(GameState.fase, PonteEstado.FASE_GRANJA)
 
 
-func test_granja_constroi_o_milharal_pelo_botao() -> void:
+func _abre_painel(tela: Control, id: String) -> Node:
+	_botao(tela, "Alvo_" + id).pressed.emit()
+	return tela.get("painel")
+
+
+func test_granja_constroi_o_milharal_pelo_painel() -> void:
 	Dados.dinheiro = 100.0
 	var tela: Control = _abre(Global.CENA_GRANJA)
-	var linha: Node = tela.find_child("Linha_" + EstruturaDef.MILHARAL, true, false)
-	var botao: Button = linha.find_child("Melhorar", true, false) as Button
+	var sprite: Sprite2D = tela.get("construcoes")[EstruturaDef.MILHARAL]["sprite"]
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_0.png")
+	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
+	var botao: Button = _botao(painel, "Melhorar")
+	assert_eq(botao.text, "Construir")
 	assert_false(botao.disabled)
-	assert_false((linha.find_child("Mais", true, false) as Button).visible, "sem milharal nao ha vaga para mexer")
+	assert_false(_botao(painel, "Mais").visible, "sem milharal nao ha vaga para mexer")
 	botao.pressed.emit()
 	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 1)
 	assert_eq(Dados.dinheiro, 20.0)
-	assert_true((linha.find_child("Mais", true, false) as Button).visible)
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "a construcao troca de estagio")
+	assert_true(_botao(painel, "Mais").visible)
 	assert_true(botao.disabled, "sem dinheiro para o proximo nivel")
 	assert_ne(botao.tooltip_text, "")
+	assert_eq((painel.get("rotulo_motivo") as Label).text, botao.tooltip_text, "o motivo fica escrito")
+	_botao(painel, "Fechar").pressed.emit()
+	assert_null(tela.get("painel"), "fechar volta ao terreno")
+
+
+func test_granja_construcoes_sao_tocaveis_e_o_painel_nao_cobre_a_propria() -> void:
+	var tela: Control = _abre(Global.CENA_GRANJA)
+	for def: EstruturaDef in EstruturaDef.catalogo():
+		var alvo: Button = _botao(tela, "Alvo_" + def.id)
+		assert_gte(minf(alvo.size.x, alvo.size.y), PecasUI.ALVO_MINIMO, def.id)
+		assert_eq(alvo.focus_mode, Control.FOCUS_ALL, "teclado e controle chegam")
+		var painel: Control = _abre_painel(tela, def.id)
+		assert_false(painel.get_rect().has_point(ArteGranja.posicao(def.id)), "painel ao lado de %s" % def.id)
+		assert_eq(alvo.focus_mode, Control.FOCUS_NONE, "o terreno nao recebe foco com o painel aberto")
+		tela.call("fechar_painel")
+
+
+func test_granja_desenha_os_galos_do_plantel_ate_seis() -> void:
+	for i: int in 8:
+		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
+	Dados.dinheiro = 100.0
+	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
+	Dados.define_trabalhando(1)
+	var tela: Control = _abre(Global.CENA_GRANJA)
+	var quintal: Quintal = tela.get("quintal")
+	assert_eq(quintal.bichos.size(), Quintal.MAX_GALOS)
+	assert_eq(quintal.trabalhadores(), 1)
+	for bicho: Dictionary in quintal.bichos:
+		var area: Rect2 = Quintal.AREA_MILHARAL if bool(bicho["trabalha"]) else Quintal.AREA_PASSEIO
+		assert_true(area.grow(1.0).has_point(bicho["pos"]), "galo na area dele")
+
+
+func test_arte_da_granja_espelha_o_manifesto() -> void:
+	var manifesto: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/granja/manifesto.json"))
+	var arquivos: Dictionary = manifesto["arquivos"]
+	for nome: String in ArteGranja.ANCORAS:
+		var item: Dictionary = arquivos[nome + ".png"]
+		var id: String = nome.get_slice("_", 0)
+		assert_eq(ArteGranja.ANCORAS[nome], Vector2(item["ancora"][0], item["ancora"][1]), nome)
+		assert_eq(ArteGranja.posicao(id), Vector2(item["posicao_480x270"][0], item["posicao_480x270"][1]), nome)
+	for nivel: int in 6:
+		assert_eq(ArteGranja.estagio(nivel), [0, 1, 1, 2, 2, 3][nivel], "nivel %d" % nivel)
 
 
 func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 	Dados.dinheiro = 100.0
 	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	var tela: Control = _abre(Global.CENA_GRANJA)
-	var mais: Button = tela.find_child("Mais", true, false) as Button
+	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
+	var mais: Button = _botao(painel, "Mais")
 	mais.pressed.emit()
 	assert_eq(int(Dados.granja["trabalhando"]), 0, "galo unico nao trabalha")
 	assert_string_contains((tela.get("rotulo_mensagem") as Label).text, "livre para lutar")
@@ -290,7 +429,9 @@ func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 	mais.pressed.emit()
 	assert_eq(int(Dados.granja["trabalhando"]), 1)
 	assert_string_contains((tela.get("rotulo_mensagem") as Label).text, "Sem vaga")
-	(tela.find_child("Menos", true, false) as Button).pressed.emit()
+	assert_eq((painel.get("rotulo_trabalhando") as Label).text, "1/1")
+	assert_eq((tela.get("quintal") as Quintal).trabalhadores(), 1, "o galo desenhado vai para o milharal")
+	_botao(painel, "Menos").pressed.emit()
 	assert_eq(int(Dados.granja["trabalhando"]), 0)
 
 
@@ -302,12 +443,36 @@ func test_granja_avisa_do_milho_colhido_ao_abrir() -> void:
 	_agora = AGORA + 3600
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	assert_string_contains((tela.get("rotulo_mensagem") as Label).text, "6 de milho")
-	assert_eq((tela.get("rotulo_milho") as Label).text, "Milho 6/40")
+	assert_eq((tela.get("rotulo_milho") as Label).text, "6/40")
+
+
+func test_granja_painel_mostra_o_custo_completo_dentro_da_placa() -> void:
+	Dados.dinheiro = 1000.0
+	Dados.fama = 12
+	Dados.melhora_estrutura(_estrutura(EstruturaDef.POLEIRO))
+	var tela: Control = _abre(Global.CENA_GRANJA)
+	var painel: Control = _abre_painel(tela, EstruturaDef.POLEIRO)
+	await wait_process_frames(2)
+	var custo: Dictionary = _estrutura(EstruturaDef.POLEIRO).custo_do_nivel(3)
+	assert_gt(float(custo["milho"]), 0.0, "fixture: nivel com custo em milho")
+	assert_eq((painel.get("rotulo_custo_dinheiro") as Label).text, str(int(float(custo["dinheiro"]))))
+	assert_eq((painel.get("rotulo_custo_milho") as Label).text, str(int(float(custo["milho"]))))
+	assert_eq((painel.get("rotulo_custo_fama") as Label).text, "fama %d" % int(custo["fama"]))
+	for filho: Node in painel.get_children():
+		var no: Control = filho as Control
+		if no.visible:
+			assert_true(Rect2(Vector2.ZERO, painel.size).encloses(no.get_rect()), "dentro da placa: %s %s" % [no, no.get_rect()])
 
 
 func test_granja_leva_aos_destinos() -> void:
 	var tela: Control = _abre(Global.CENA_GRANJA)
-	for nome: String in ["Campanha", "Poleiro", "Banca", "Menu", "LutaDeRua"]:
+	_botao(tela, "Campanha").pressed.emit()
+	# Poleiro e Banca: pelo toque na propria construcao
+	for par: Array in [[EstruturaDef.POLEIRO, "Poleiro"], [EstruturaDef.BANCA, "Banca"]]:
+		var painel: Node = _abre_painel(tela, str(par[0]))
+		_botao(painel, str(par[1])).pressed.emit()
+		tela.call("fechar_painel")
+	for nome: String in ["Menu", "LutaDeRua"]:
 		_botao(tela, nome).pressed.emit()
 	assert_eq(destinos, [
 		Global.CENA_CAMPANHA, "res://menus/Aviario.tscn", "res://menus/Loja.tscn", Global.CENA_MENU, Global.CENA_SELECAO,
@@ -328,6 +493,37 @@ func test_menu_campanha_abre_o_prologo_so_na_primeira_vez() -> void:
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_CAMPANHA, "prologo ja visto: direto")
 	Dados.registra_vitoria_campanha(_luta(0))
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_GRANJA, "granja aberta: a base")
+
+
+func test_menu_sobre_aberto_esconde_o_botao_da_campanha() -> void:
+	var menu: Control = (load(Global.CENA_MENU) as PackedScene).instantiate()
+	add_child_autofree(menu)
+	var botao: Button = menu.get("botao_campanha")
+	menu.call("abre_sobre")
+	assert_false(botao.visible, "o botao da campanha nao fica sobre o Sobre")
+	await wait_process_frames(2)
+	menu.call("fecha_sobre")
+	assert_true(botao.visible, "volta ao fechar o Sobre")
+
+
+func test_telas_montadas_por_codigo_cobrem_a_janela_e_centram_no_quadro() -> void:
+	var janela: Window = get_tree().root
+	var tamanho_antes: Vector2i = janela.size
+	var forcada_antes: int = MundoSubViewport.forcada
+	MundoSubViewport.forcada = MundoSubViewport.Variante.A
+	janela.size = Vector2i(1392, 556)
+	Global.cena_com_falas(PackedStringArray(["A: oi", "B: tchau"]), Global.CENA_CAMPANHA)
+	for caminho: String in [Global.CENA_GRANJA, Global.CENA_CAMPANHA, Global.CENA_DIALOGO]:
+		var tela: Control = _abre(caminho)
+		var visivel: Rect2 = Quadro.area_visivel()
+		assert_gt(visivel.size.x, PecasUI.QUADRO.x, "%s: janela mais larga que o quadro (fixture)" % caminho)
+		assert_eq(tela.position, Quadro.retangulo_seguro().position, "%s: raiz no retangulo seguro" % caminho)
+		assert_eq((tela.get_node("Fundo") as Control).get_global_rect(), visivel, "%s: fundo cobre a janela" % caminho)
+		if caminho == Global.CENA_DIALOGO:
+			var avancar: Button = tela.get("botao_avancar")
+			assert_eq(avancar.get_global_rect(), visivel, "o toque fora do quadro tambem avanca")
+	MundoSubViewport.forcada = forcada_antes
+	janela.size = tamanho_antes
 
 
 func test_selecao_da_campanha_nao_cobra_entrada_e_passa_pelas_falas() -> void:
@@ -364,6 +560,19 @@ func test_vitoria_na_campanha_paga_registra_e_abre_a_granja() -> void:
 	var esperadas: PackedStringArray = luta.falas_depois.duplicate()
 	esperadas.append_array(campanha.apos_primeira_vitoria)
 	assert_eq(Global.falas_pendentes, esperadas, "a primeira vitoria apresenta a granja")
+
+
+func test_detalhe_com_todos_os_feitos_e_fama_nao_passa_do_botao() -> void:
+	Global.prepara_luta_campanha(_chefe())
+	var feitos: Dictionary = {
+		"duracao": 5.0, "virada": true, "pesados": 12, "esquivas": 12,
+	}
+	var tela: Control = _resultado(Global.resultado.GANHOU, 100.0, feitos)
+	await wait_process_frames(2)
+	var detalhe: Label = tela.get("detalhe")
+	assert_string_contains(detalhe.text, "Fama +%d" % _chefe().fama)
+	assert_lte(detalhe.get_line_count(), 2, "duas linhas no maximo: %s" % detalhe.text)
+	assert_lte(detalhe.get_rect().end.y, (tela.get("botao_voltar") as Button).position.y, "nao encosta no botao")
 
 
 func test_revanche_vencida_paga_mas_nao_da_fama_de_novo() -> void:

@@ -8,3 +8,5 @@ extends Resource
 @export var nome: String = ""
 @export_multiline var descricao: String = ""
 @export var lutas: Array[LutaDef] = []
+## Fundo das falas antes das lutas do bairro (`assets/campanha/fundo_<id>.png`).
+@export var fundo: String = ""

@@ -40,14 +40,14 @@ func _ringue() -> Ringue:
 
 func test_C375_regiao_da_pausa_nao_depende_da_posicao_do_tempo() -> void:
 	var ringue: Ringue = _ringue()
-	var esperada: Rect2 = Rect2(430, 4, 46, 46)
-	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa no canto sup. dir. da area visivel (x 430, 4 px da borda) com o Tempo em x 380")
+	var esperada: Rect2 = Rect2(430, 42, 46, 46)
+	assert_eq(ringue.regiao_pausa(), esperada, "C375 regiao da pausa a direita (x 430, 4 px da borda), abaixo da placa do rival")
 	ringue.label_tempo.position.x = 280.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 mover o Tempo para x 280 nao move a regiao da pausa")
 	ringue.label_tempo.position.x = 196.0
 	assert_eq(ringue.regiao_pausa(), esperada, "C375 o Tempo em x 196 nao move a regiao da pausa")
 	ringue.aplicar_safe_area({"esq": 0, "topo": 6, "dir": 10, "base": 0})
-	assert_eq(ringue.regiao_pausa(), Rect2(420, 10, 46, 46), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
+	assert_eq(ringue.regiao_pausa(), Rect2(420, 48, 46, 46), "C375 so os insets (dir -10, topo +6) deslocam a regiao")
 	var botao: Panel = ringue.botao_pausa
 	assert_eq(Rect2(botao.position, botao.size), ringue.regiao_pausa(), "C375 o botao ocupa a regiao")
 	assert_almost_eq(botao.modulate.a, 1.0, 0.001, "C375 a pausa e opaca, como o Tempo")
@@ -77,54 +77,54 @@ func test_C376_flag_fps_so_em_debug_e_gamestate_fps_zero_sem_ela() -> void:
 
 func test_C377_ko_visivel_so_apos_luta_terminada_por_ko() -> void:
 	var durante: Ringue = _ringue()
-	assert_false(durante.label_fim.visible, "C377 durante a luta o K.O! esta invisivel")
+	assert_false(durante.faixa_fim.visible, "C377 durante a luta o K.O! esta invisivel")
 	durante._on_timeout()
-	assert_false(durante.label_fim.visible, "C377 tick de tempo com a luta em curso nao mostra K.O!")
+	assert_false(durante.faixa_fim.visible, "C377 tick de tempo com a luta em curso nao mostra K.O!")
 
 	var empate: Ringue = _ringue()
 	empate.tempo = 1
 	empate._on_timeout()
 	assert_true(empate.terminou, "C377 fixture: o tempo esgotou")
 	assert_eq(empate.resultado_luta, Global.resultado.EMPATE, "C377 fixture: fim por tempo e empate")
-	assert_false(empate.label_fim.visible, "C377 empate por tempo nao mostra K.O!")
+	assert_false(empate.faixa_fim.visible, "C377 empate por tempo nao mostra K.O!")
 	empate.timer_terminou.stop()
 
 	var derrota: Ringue = _ringue()
 	derrota._on_saiu_do_ringue(derrota.jogador.area_limite)
 	assert_eq(derrota.resultado_luta, Global.resultado.PERDEU, "C377 fixture: jogador fora do ringue perde")
-	assert_true(derrota.label_fim.visible, "C377 derrota por K.O. mostra K.O!")
+	assert_true(derrota.faixa_fim.visible, "C377 derrota por K.O. mostra K.O!")
 	derrota.timer_terminou.stop()
 
 	var vitoria: Ringue = _ringue()
 	vitoria._on_saiu_do_ringue(vitoria.inimigo.area_limite)
 	assert_eq(vitoria.resultado_luta, Global.resultado.GANHOU, "C377 fixture: inimigo fora do ringue perde")
-	assert_true(vitoria.label_fim.visible, "C377 vitoria por K.O. mostra K.O!")
+	assert_true(vitoria.faixa_fim.visible, "C377 vitoria por K.O. mostra K.O!")
 	vitoria.timer_terminou.stop()
 
 
-func test_ko_esconde_placa_de_apostas_e_tempo_so_no_fim_por_ko() -> void:
+func test_ko_esconde_placas_e_tempo_so_no_fim_por_ko() -> void:
 	var durante: Ringue = _ringue()
-	assert_true(durante.aposta.visible, "A6 durante a luta a placa de Apostas aparece")
+	assert_true(durante.hud_luta.visible, "A6 durante a luta as placas aparecem")
 	assert_true(durante.label_tempo.visible, "A6 durante a luta o Tempo aparece")
 
 	var empate: Ringue = _ringue()
 	empate.tempo = 1
 	empate._on_timeout()
 	assert_eq(empate.resultado_luta, Global.resultado.EMPATE, "A6 fixture: fim por tempo e empate")
-	assert_true(empate.aposta.visible, "A6 empate por tempo mantem a placa de Apostas")
+	assert_true(empate.hud_luta.visible, "A6 empate por tempo mantem as placas")
 	assert_true(empate.label_tempo.visible, "A6 empate por tempo mantem o Tempo")
 	empate.timer_terminou.stop()
 
 	var derrota: Ringue = _ringue()
 	derrota._on_saiu_do_ringue(derrota.jogador.area_limite)
-	assert_true(derrota.label_fim.visible, "A6 fixture: derrota por K.O. mostra K.O!")
-	assert_false(derrota.aposta.visible, "A6 derrota por K.O. esconde a placa de Apostas")
+	assert_true(derrota.faixa_fim.visible, "A6 fixture: derrota por K.O. mostra K.O!")
+	assert_false(derrota.hud_luta.visible, "A6 derrota por K.O. esconde as placas")
 	assert_false(derrota.label_tempo.visible, "A6 derrota por K.O. esconde o Tempo")
 	derrota.timer_terminou.stop()
 
 	var vitoria: Ringue = _ringue()
 	vitoria._on_saiu_do_ringue(vitoria.inimigo.area_limite)
-	assert_false(vitoria.aposta.visible, "A6 vitoria por K.O. esconde a placa de Apostas")
+	assert_false(vitoria.hud_luta.visible, "A6 vitoria por K.O. esconde as placas")
 	assert_false(vitoria.label_tempo.visible, "A6 vitoria por K.O. esconde o Tempo")
 	vitoria.timer_terminou.stop()
 
@@ -173,9 +173,9 @@ func test_C507_tempo_mostra_tempo_rinha_e_desconta_a_cada_segundo_ate_zerar_e_te
 
 func test_C509_ko_centralizado_em_x_no_ringue_e_acima_dos_galos_nao_no_centro_do_quadro() -> void:
 	var ringue: Ringue = _ringue()
-	var centro_ko: Vector2 = (ringue.get_node("Fim") as Label).get_rect().get_center()
+	var centro_ko: Vector2 = (ringue.get_node("Fim") as TextureRect).get_rect().get_center()
 	assert_eq(centro_ko.x, GeometriaRingue.centro().x, "C509 K.O! centrado em x no centro do ringue (dado)")
-	assert_eq(centro_ko, Vector2(240, 101), "C509 centro do K.O! = (240,101): 32 px acima do centro do ringue (f857 T1)")
+	assert_eq(centro_ko, Vector2(240, 84), "C509 centro do K.O! = (240,84): a faixa fica acima do centro do ringue")
 	assert_lt(centro_ko.y, GeometriaRingue.centro().y, "C509 K.O! acima do centro do ringue, fora dos galos terminados")
 	assert_ne(centro_ko, Vector2(SafeAreaFonte.tamanho_logico()) / 2.0, "C509 K.O! nao esta no centro do quadro")
 
@@ -183,7 +183,7 @@ func test_C509_ko_centralizado_em_x_no_ringue_e_acima_dos_galos_nao_no_centro_do
 func test_C2366_ko_fora_do_retangulo_dos_galos_terminados() -> void:
 	var ringue: Ringue = _ringue()
 	var galos_terminados: Rect2 = Rect2(218, 128, 60, 24)
-	var fim: Rect2 = (ringue.get_node("Fim") as Label).get_rect()
+	var fim: Rect2 = (ringue.get_node("Fim") as TextureRect).get_rect()
 	assert_false(fim.intersects(galos_terminados), "C2366 K.O! %s nao toca os galos terminados %s" % [fim, galos_terminados])
 	assert_lt(fim.end.y, galos_terminados.position.y, "C2366 K.O! termina acima do topo dos galos terminados (y 128)")
 
@@ -229,30 +229,10 @@ func test_C2368_ladrilhos_vizinhos_do_chao_tem_flips_diferentes() -> void:
 	assert_eq(pares, 40, "C2368 fixture: 40 pares de vizinhos conferidos (5x5)")
 
 
-func test_f856e_texto_das_apostas_acima_do_piso_de_glifo_de_10_px_e_cabe_na_placa() -> void:
-	const PISO_GLIFO_PX: int = 10  # ADR 0011: texto de HUD nunca abaixo de 10 px logicos (08-ux-review da f856, S5: a 10 estava no limite)
-	var apostas: Control = _ringue().get_node("Apostas") as Control
-	var rotulos: Array[Label] = []
-	for nome: String in ["Apostas", "SeuGalo", "ApostaSeuGalo", "GaloAdv", "ApostaGaloAdv"]:
-		rotulos.append(apostas.get_node("Panel/" + nome) as Label)
-	assert_eq(rotulos.size(), 5, "f856e fixture: 5 textos da placa de Apostas")
-	for rotulo: Label in rotulos:
-		var tamanho: int = rotulo.get_theme_font_size("font_size")
-		assert_gt(tamanho, PISO_GLIFO_PX, "f856e %s: font_size %s deve ficar acima do piso de %s px" % [rotulo.name, tamanho, PISO_GLIFO_PX])
-		var texto: Vector2 = rotulo.get_theme_font("font").get_string_size(rotulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho)
-		assert_lte(texto.x, rotulo.size.x, "f856e %s: texto de %s px de largura cabe no rotulo de %s px" % [rotulo.name, texto.x, rotulo.size.x])
-		assert_lte(texto.y, rotulo.size.y, "f856e %s: texto de %s px de altura cabe no rotulo de %s px" % [rotulo.name, texto.y, rotulo.size.y])
-		assert_true(Rect2(Vector2.ZERO, apostas.size).encloses(rotulo.get_rect()), "f856e %s: rotulo dentro da placa 96x58" % rotulo.name)
-	var seu_galo: Label = rotulos[1]
-	var valor: Label = rotulos[2]
-	assert_lt(seu_galo.get_rect().end.x, valor.get_rect().position.x, "f856e rotulo e valor nao se tocam na mesma linha")
-
-
 func test_C2369_digitos_do_tempo_cabem_na_placa_com_folga_de_2_px() -> void:
 	var tempo: Label = _ringue().label_tempo
-	var caixa: StyleBoxTexture = tempo.get_theme_stylebox("normal") as StyleBoxTexture
-	var placa: float = tempo.size.y + caixa.expand_margin_top + caixa.expand_margin_bottom
-	var interior: float = placa - caixa.texture_margin_top - caixa.texture_margin_bottom
+	var caixa: StyleBoxFlat = tempo.get_theme_stylebox("normal") as StyleBoxFlat
+	var interior: float = tempo.size.y - caixa.border_width_top - caixa.border_width_bottom
 	var fonte: Font = tempo.get_theme_font("font")
 	var altura: float = fonte.get_height(tempo.get_theme_font_size("font_size"))
 	var folga: float = (interior - altura) / 2.0
@@ -271,21 +251,19 @@ func test_f857_faixa_extra_so_desenha_dentro_do_quadro_em_janela_mais_larga() ->
 	assert_true(quadro.encloses(desenhado), "f857 faixa extra desenha %s fora do quadro %s" % [desenhado, quadro])
 
 
-func test_C378_placas_de_apostas_e_tempo_nas_posicoes_da_yaml() -> void:
+func test_C378_placas_tempo_e_faixa_nas_posicoes_da_montagem() -> void:
 	var ringue: Ringue = _ringue()
-	# f855 T7b: posicoes de telas/hud.yaml e hud_ko.yaml (cantos da area visivel; K.O! centrado no centro do ringue)
-	assert_eq(ringue.aposta.get_rect(), Rect2(4, 4, 96, 58), "C378 placa de Apostas em 4,4 96x58")
-	assert_eq(ringue.label_tempo.get_rect(), Rect2(380, 4, 46, 46), "C378 placa do Tempo em 380,4 46x46")
-	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(190, 86, 100, 30), "C378 K.O! em 190,86 100x30 (acima dos galos terminados, f857 T1)")
-	var seu_galo: Label = ringue.aposta.get_node("Panel/SeuGalo") as Label
-	var galo_adv: Label = ringue.aposta.get_node("Panel/GaloAdv") as Label
-	assert_true(seu_galo.text.begins_with("Seu galo"), "C378 rotulo Seu galo")
-	assert_true(galo_adv.text.begins_with("Galo adv"), "C378 rotulo Galo adv")
-	ringue.aposta.aposta_galo = 12.5
-	ringue.aposta.aposta_adv = 7.0
-	ringue.aposta.atualiza_texto_aposta()
-	assert_eq(ringue.aposta.label_aposta_galo.text, "12,50", "C378 aposta do galo com virgula")
-	assert_eq(ringue.aposta.label_aposta_adv.text, "7,00", "C378 aposta do adversario com virgula")
+	assert_eq(ringue.hud_luta.placa_jogador.get_rect(), Rect2(4, 4, 150, 34), "C378 placa do jogador em 4,4 150x34")
+	assert_eq(ringue.hud_luta.placa_rival.get_rect(), Rect2(326, 4, 150, 34), "C378 placa do rival em 326,4 150x34")
+	assert_eq(ringue.label_tempo.get_rect(), Rect2(226, 6, 28, 20), "C378 Tempo em 226,6 28x20")
+	assert_eq(ringue.get_node("Fim").get_rect(), Rect2(90, 44, 300, 80), "C378 faixa de K.O. em 90,44 300x80")
+	assert_eq(ringue.hud_luta.placa_jogador.nome.text, HudLuta.ROTULO_JOGADOR, "C378 placa do jogador")
+	assert_eq(ringue.hud_luta.placa_rival.nome.text, ringue.inimigo.dados_galo.raca, "C378 na rua o rival leva o nome da raca")
+	# O pote da torcida nao aparece na luta: so entra no pagamento
+	assert_null(ringue.get_node_or_null("Apostas"), "C378 a luta nao tem painel de apostas")
+	ringue.pote.aposta_galo = 12.5
+	ringue.pote.aposta_adv = 7.0
+	assert_eq(ringue.pote.get_total_aposta(), 19.5, "C378 o pote soma os dois lados")
 	assert_eq(ringue.label_tempo.text, "%02d" % ringue.tempo, "C378 o Tempo mostra o tempo da luta com 2 digitos")
 	assert_false(ringue.controles.visible, "C378 sem toque os controles de toque estao escondidos (Q2)")
 	assert_false(ringue.botao_pausa.visible, "C378 sem toque o botao de pausa esta escondido (Q2)")

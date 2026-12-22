@@ -84,8 +84,15 @@ static func progresso_para_dicionario(vencidas: PackedStringArray, fama: int, pr
 	return {"vencidas": Array(vencidas), "fama": fama, "prologo_visto": prologo_visto}
 
 
-## Separa `Quem: texto` em {quem, texto}; sem `Quem:` e narracao (quem vazio).
+## Linha especial das falas que troca o lugar ao fundo (`@fundo:rua_noite`); nunca aparece como texto.
+const DIRETIVA_FUNDO: String = "@fundo:"
+
+
+## Separa `Quem: texto` em {quem, texto}; sem `Quem:` e narracao (quem vazio). A diretiva de fundo vem com quem e
+## texto vazios e a chave `fundo`.
 static func fala(bruta: String) -> Dictionary:
+	if bruta.begins_with(DIRETIVA_FUNDO):
+		return {"quem": "", "texto": "", "fundo": bruta.trim_prefix(DIRETIVA_FUNDO).strip_edges()}
 	var corte: int = bruta.find(": ")
 	# Nome curto e em maiusculas antes dos dois pontos: evita cortar uma narracao que tenha ": " no meio
 	if corte > 0 and corte <= 24 and bruta.substr(0, corte) == bruta.substr(0, corte).to_upper():

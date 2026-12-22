@@ -19,7 +19,12 @@ nome, salvo os quatro ids de estrutura que têm efeito no jogo. Enredo e tom:
   as lutas dos anteriores foram vencidas. A última luta do bairro é o chefe.
 - A `LutaDef` define adversário, raça, nível da IA, cachê, fama, prêmio (raça entregue na primeira vitória), dica e as
   falas de antes e de depois. O `id` da luta vai para o save: nunca renomear depois de publicado.
-- Fala no formato `QUEM: texto` (nome em maiúsculas, até 24 caracteres); sem nome é narração. Até 80 caracteres.
+- Fala no formato `QUEM: texto` (nome em maiúsculas, até 24 caracteres); sem nome é narração. Até 80 caracteres. A
+  linha `@fundo:<id>` não é fala: troca o lugar atrás do diálogo (`assets/campanha/fundo_<id>.png`).
+- Fundos: `CampanhaDef.fundo_prologo` (início do prólogo), `BairroDef.fundo` (falas antes das lutas do bairro) e
+  `CampanhaDef.fundo_granja` (falas depois da vitória).
+- Mapa: `CampanhaDef.mapa_nomes` e `mapa_pontos`, na ordem dos bairros; ponto sem `BairroDef` aparece trancado, "em
+  breve". Tocar num bairro diz o estado dele.
 - Vitória paga o cachê da luta mais a gorjeta da torcida. Fama e prêmio só na primeira vitória. Derrota e empate não
   pagam e não custam: a luta continua esperando.
 - A luta da campanha não cobra entrada.
@@ -61,13 +66,23 @@ Granja ──> Campanha | Luta de rua (Seleção) | Poleiro (Aviário) | Banca (
   `luta_campanha`, `nivel_ia`.
 - Ponte de estado: fases `granja`, `campanha` e `dialogo`.
 - Entrada direta de debug: `tela=granja`, `tela=campanha`, `tela=dialogo`, `tela=luta_campanha`.
-- As telas `campanha/Dialogo`, `campanha/CampanhaTela` e `granja/Granja` são montadas por código com `menus/PecasUI.gd`
-  e o tema do jogo, porque ainda não têm composição na esteira.
+- `campanha/Dialogo`, `campanha/CampanhaTela` e `granja/Granja` montam por código a arte de `assets/granja`,
+  `assets/campanha` e `assets/retratos` com o tema do jogo (`menus/PecasUI.gd`). Os cenários têm 720×270 e o quadro
+  começa em x 120: a sobra cobre janela larga. `PecasUI.fundo` usa o `FundoLegado` das cenas de menu (quadro novo): a
+  tela fica no retângulo seguro e o fundo cobre a janela inteira; no diálogo, o toque vale nela toda.
+- Granja: cada estrutura é uma construção no estágio do nível (1–2, 3–4, 5; o milharal tem o "não construído"), tocável
+  e focável; o toque abre o `PainelEstrutura` (nível, efeito, custo, construir ou melhorar, galos no milharal, "Ver
+  galos" no poleiro, "Abrir loja" na banca). `Quintal` passeia até 6 galos do plantel, só de enfeite.
+- Diálogo: o texto aparece letra a letra; o primeiro toque completa, o segundo avança. O retrato vem do nome de quem
+  fala (`campanha/Retratos`); quem não tem retrato usa a caixa centrada.
 
 ## Gotchas
 
 - Bairro novo: criar o `.tres`, acrescentar em `campanha.tres` e conferir que as raças citadas existem no catálogo.
   Nenhum código muda.
-- Estrutura nova com efeito novo precisa de código (`GranjaRegras`); estrutura só com níveis e custo, não.
+- Estrutura nova com efeito novo precisa de código (`GranjaRegras`); estrutura só com níveis e custo, não. Sem arte em
+  `granja/ArteGranja`, ela aparece só com a etiqueta.
+- Posições e âncoras da granja e nomes dos retratos espelham os `manifesto.json` da arte (teste confere).
+- Galo da granja parado não avança o clipe: cada quadro novo custa um render do modelo.
 - `Dados.granja` é um dicionário cru: toda mudança passa por `GranjaRegras`, que devolve um estado novo.
 - O save antigo (sem os blocos) abre com campanha zerada e granja inicial; nada é perdido.

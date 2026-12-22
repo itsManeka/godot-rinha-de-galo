@@ -74,7 +74,7 @@ func test_C336_nenhum_menus_gd_usa_percent_2f() -> void:
 		nome = dir.get_next()
 	dir.list_dir_end()
 	assert_gt(arquivos.size(), 0, "achou os .gd de menus")
-	assert_true("res://menus/Apostas.gd" in arquivos, "Apostas.gd esta na varredura")
+	assert_true("res://menus/LutaConcluida.gd" in arquivos, "LutaConcluida.gd esta na varredura")
 	var achados: Array[String] = []
 	for arq in arquivos:
 		if FileAccess.get_file_as_string(arq).find("%.2f") >= 0:

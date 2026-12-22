@@ -11,7 +11,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
-| `campanha.smoke.json` | menu -> `Campanha` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha) |
+| `campanha.smoke.json` | menu -> `Campanha` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha; seta a direita segurada + toques no botao de ataque, `?toque=1`) -> resultado (`ganhou`, `dinheiro` > 160) -> `Continuar` -> dialogo -> `Pular` -> granja |
 | `tela-granja.smoke.json`, `tela-campanha.smoke.json` | entrada direta `?tela=granja` (granja aberta, R$ 600 e fama 12) e `?tela=campanha` (primeira luta): `fase` granja e campanha |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
@@ -22,7 +22,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
 | `tela-selecao-descricao-longa.smoke.json` | `?tela=selecao_3&racas=e_galo,hell_galo,galo_sem_cabeca`: semeia as 3 racas de descricao mais longa e toca cada item da lista (centros 2x do quadro: x 104, y 82/218/354), com um print do painel por galo |
 
-Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo de `dados/galos/`, ate 12): com `tela=selecao_N`/`aviario_N` os galos semeados sao exatamente essas racas, na ordem; nome desconhecido e descartado; sem `racas` o comportamento nao muda (`TelaDebug.racas_de`).
+Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo de `dados/galos/`, ate 12): com `tela=selecao_N`/`aviario_N`/`granja` os galos semeados sao exatamente essas racas, na ordem; nome desconhecido e descartado; sem `racas` o comportamento nao muda (`TelaDebug.racas_de`).
 
 Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
 nao alteram o save: o do `?tela=` e um temporario (`TelaDebug`); so `tela-selecao-descricao-longa` toca (troca de galo na lista). Validacao estatica: `test_smoke_roteiros.gd` (C383).
@@ -43,7 +43,7 @@ ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120,
 sem deslocamento (deriva de `ControlesToqueConfig.layout_dp` na metrica de referencia, dpr 1 e fator 2, e de `Ringue.regiao_pausa`,
 conferido pelo GUT): o stick (80 dp = 40 px logicos) e o ataque (64 dp = 32 px logicos) ficam a 48 dp (24 px) da borda lateral e a
 24 dp (12 px) acima do limite inferior, que ja descontou a faixa do indicador de Home. `toque-luta` arrasta o stick do centro dele,
-(88, 452), ate (128, 452) e toca o ataque no centro dele, (880, 460), toca a pausa (906, 54) depois dos `touches` (o botao so aparece
+(88, 452), ate (128, 452) e toca o ataque no centro dele, (880, 460), toca a pausa (906, 130), que fica abaixo da placa do rival, depois dos `touches` (o botao so aparece
 com os controles de toque: em dispositivo de toque ou com `?toque=1`, desde a abertura da luta, ADR 0012), confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
 Convencoes: viewport `[960, 540]` nos roteiros de paisagem (quadro 480x270 x 2; o de retrato mantem `[360, 640]`); `?seed=42` no `path`; todo `expect` de
@@ -78,7 +78,9 @@ adversario e fim de luta seguem iguais. Decisor: `Inimigo.ia_parada_por_flag`. `
 `?seed=42&semderrota=1&iaparada=1`: a medicao de 10 rodadas mostrou que so `semderrota` deixava 6/10 e 8/10 (jogador empurrado
 para tras, golpe perdido), sem nenhuma derrota. Os demais roteiros nao a usam.
 
-Rajada de golpes da Rinha (`Space` x6): cada golpe e `down` (150 ms), `up` e `wait` 380 ms. O 1o golpe e repetido
+Rajada de golpes da Rinha (`Space` x6): cada golpe e um toque curto, `down` (60 ms), `up` e `wait` 470 ms. Segurar alem
+de `golpe_preparo` (0,16 s) vira golpe carregado (mais caro e mais lento, nao cabe nos 530 ms do ritmo): o toque fica bem
+abaixo desse limite para o jitter do navegador nao o ultrapassar. O 1o golpe e repetido
 (2 golpes antes do 1o `expect` de `jogador.ataques` `gte` 1, que cobre um 1o golpe perdido); depois cada golpe leva um
 `expect` de `jogador.ataques` com `gte` crescente (2 a 5). A animacao `ataque` dura 0,5 s (`Jogador.tscn`) e o Space so conta com o
 galo em movimento: 530 ms entre dois `down` deixam o golpe seguinte contar. O `expect` confirma o golpe pela ponte, sem

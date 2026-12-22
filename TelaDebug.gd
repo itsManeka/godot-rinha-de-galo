@@ -9,7 +9,7 @@ extends RefCounted
 ## devolve `{}` (sem alvo: nao abre cena nem toca o save).
 ## `granja` (granja aberta, com dinheiro e fama para melhorar), `campanha` (tela da campanha na primeira luta),
 ## `dialogo` (prologo) e `luta_campanha` (primeira luta da campanha, direto no ringue).
-## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario.
+## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
 
 const TIPO_HUD_KO: String = "hud_ko"
@@ -145,7 +145,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	_isolar_save()
 	var quantidade: int = int(alvo.get("galos", 0))
 	var tipo: String = alvo["tipo"]
-	if tipo == TIPO_SELECAO or tipo == TIPO_AVIARIO:
+	if tipo == TIPO_SELECAO or tipo == TIPO_AVIARIO or tipo == TIPO_GRANJA:
 		var pedidas: Array[String] = []
 		if racas == null:
 			pedidas = racas_do_ambiente()
@@ -175,6 +175,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	elif tipo == TIPO_DIALOGO:
 		Global.falas_pendentes = CampanhaDef.padrao().prologo
 		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = CampanhaDef.padrao().fundo_prologo
 	elif tipo == TIPO_LUTA_CAMPANHA:
 		Global.prepara_luta_campanha(CampanhaDef.padrao().bairros[0].lutas[0])
 		Global.set_galo_selecionado(Dados.galos[0])

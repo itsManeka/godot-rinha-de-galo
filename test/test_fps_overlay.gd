@@ -41,15 +41,15 @@ func test_C224_fonte_do_overlay_nao_fica_abaixo_do_piso() -> void:
 	assert_gte(aplicado, FpsOverlay.FONTE_MINIMA, "fonte aplicada no Label abaixo do piso")
 
 
-func test_C224_texto_do_overlay_nao_cobre_o_painel_de_apostas() -> void:
-	# Placa de Apostas da luta em px logicos (hud.yaml, f770): x 24-116, y 4-50
-	var apostas: Rect2 = Rect2(24, 4, 92, 46)
+func test_C224_texto_do_overlay_nao_cobre_a_placa_do_jogador() -> void:
+	# Placa do jogador na HUD da luta, em px logicos: x 4-154, y 4-38
+	var placa: Rect2 = Rect2(4, 4, 150, 34)
 	var pai: Node = Node.new()
 	add_child_autofree(pai)
 	var overlay: FpsOverlay = FpsOverlay.montar_em(pai, true)
 	var rotulo: Label = overlay.rotulo()
 	var caixa: Rect2 = Rect2(rotulo.position, rotulo.get_combined_minimum_size())
-	assert_false(caixa.intersects(apostas), "texto do overlay (%s) cobre o painel de Apostas (%s)" % [caixa, apostas])
+	assert_false(caixa.intersects(placa), "texto do overlay (%s) cobre a placa do jogador (%s)" % [caixa, placa])
 
 
 func test_overlay_liga_a_medicao_ao_entrar_e_desliga_ao_sair() -> void:

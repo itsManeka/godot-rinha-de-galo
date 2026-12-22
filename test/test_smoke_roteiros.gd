@@ -33,7 +33,7 @@ const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 const TAP_VOLTAR_REI: Array[float] = [120.0, 484.0]
 # Pausa da luta: centro de regiao_pausa() na borda direita do quadro; Retomar do overlay: centrado no quadro, no
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)
-const TAP_PAUSA: Array[float] = [906.0, 54.0]
+const TAP_PAUSA: Array[float] = [906.0, 130.0]
 const TAP_RETOMAR: Array[float] = [480.0, 242.0]
 # Stick (centro) e ataque (centro) do `toque-luta`, nas bordas do quadro
 const TOQUE_STICK: Array[float] = [88.0, 452.0]
@@ -66,7 +66,7 @@ const ESCALA_RETRATO_Y: float = 640.0 / 853.0
 const SEGURO_RETRATO_Y: float = 291.0
 # Alvos de toque que nao sao modo do menu (px logicos do quadro), para separar os `tap` de modo dos demais
 const LOGICOS_NAO_MODO: Array[Vector2] = [
-	Vector2(408.0, 236.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0),
+	Vector2(408.0, 236.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 65.0), Vector2(240.0, 121.0),
 	# f857 T8 (corr. 2): Voltar/Lutar do Rei (y 220-264, centro 242)
 	Vector2(60.0, 242.0), Vector2(408.0, 242.0)
 ]
@@ -481,7 +481,7 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 
 
 # C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
-# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
+# trecho de golpes tem teto explicito (6 x (60 + 470) = 3180 ms; teto 3500 ms)
 func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -515,8 +515,9 @@ func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
 
 
-# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (150 +
-# 380) = 3180 ms, <= 3500 ms) e o `path` mantem semderrota=1
+# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (60 +
+# 470) = 3180 ms, <= 3500 ms), cada toque dura no maximo metade de `golpe_preparo` (segurar alem dele vira golpe
+# carregado) e o `path` mantem semderrota=1
 func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -530,6 +531,9 @@ func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> vo
 		var passo: Dictionary = passos[i]
 		if passo.get("down", "") == "Space":
 			golpes += 1
+			var segurado: int = int((passos[i + 1] as Dictionary).get("wait", 0))
+			var teto_toque: int = int(Balanceamento.padrao().golpe_preparo * 1000.0 / 2.0)
+			assert_between(segurado, 1, teto_toque, "C432 steps[%d]: toque curto (golpe leve)" % i)
 		if passo.has("wait"):
 			soma_wait += int(passo["wait"])
 	# teto atual do C251 = 3500 ms; 7 golpes somam 3710 ms e so cabiam no teto antigo de 4000 ms
