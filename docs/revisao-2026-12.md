@@ -181,6 +181,23 @@ de 2026". Resumo:
 - **Campanha:** dados dos bairros, lutas e chefes; diálogos como dado; progresso no save; prólogo jogável.
 - **Granja:** dados das estruturas e níveis; produção em tempo real com teto offline; tela da granja como base.
 
+### 5.1 Segunda passada: a cara do jogo
+
+Depois do primeiro playtest do dono (telas novas com cara de formulário, luta sem explicação), entrou arte da esteira e
+a recomposição de todas as telas. A tabela da seção 4.6 descreve o jogo de antes; o estado depois desta passada:
+
+- **Luta:** placa de cada lutador com retrato, tontura e fôlego por ícone; marca "VOCÊ"; efeitos de golpe, tonto, carga
+  e queda; faixa de K.O.; botões de toque com glifo; primeira luta da campanha guiada por cartões. O painel de apostas
+  saiu da luta.
+- **Granja:** quintal com as construções tocáveis no terreno, galos andando e painel de melhoria.
+- **Campanha:** mapa da cidade com marcadores e cartão da próxima luta com retrato.
+- **Diálogo:** fundo do lugar e retrato de quem fala, com texto letra a letra.
+- **Menus:** tela de título com a campanha como ação principal; seleção e aviário com atributos em barra, jeito de lutar
+  e custo da entrada; loja em cartões; resultado com faixa, resumo, saldo e revanche.
+
+Continua aberto: plateia reagindo, escala galo x torcedor, equilíbrio entre raças, bairros 2 a 5, vendedor da loja
+refeito na esteira, e tudo o que só o dono confere jogando no celular (sensação, leitura, toque).
+
 ## 6. O que ficou para depois
 
 Listado por epic no plano. O que depende do dono está em "Decisões para o dono" do ADR 0013.
