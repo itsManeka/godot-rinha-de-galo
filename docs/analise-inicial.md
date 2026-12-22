@@ -1,4 +1,4 @@
-# Rinha de Galo — análise e projeção
+# Super Galo Fighter Alpha Zero (origem: Rinha de Galo) — análise e projeção
 
 Repositório: `itsManeka/godot-rinha-de-galo` (Godot 3, ~960 linhas de GDScript, um commit de outubro de 2022, feito para a #JamSecreto).
 

@@ -11,7 +11,7 @@ config_version=5
 
 [application]
 
-config/name="Rinha de Galo"
+config/name="Super Galo Fighter Alpha Zero"
 config/features=PackedStringArray("4.7")
 run/main_scene="res://menus/MenuIniciar.tscn"
 config/icon="res://icon.png"
@@ -32,10 +32,10 @@ gdscript/warnings/shadowed_global_identifier=2
 
 [display]
 
-window/size/viewport_width=320
-window/size/viewport_height=180
-window/size/window_width_override=640
-window/size/window_height_override=360
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=960
+window/size/window_height_override=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
@@ -52,6 +52,13 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 [gui]
 
 theme/custom="res://tema.tres"
+
+[importer_defaults]
+
+scene={
+"animation/fps": 1000,
+"meshes/generate_lods": false
+}
 
 [input]
 

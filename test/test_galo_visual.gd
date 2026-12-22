@@ -202,7 +202,8 @@ func test_C272_posicionar_deixa_sprite_inteiro_e_pe_a_1_px_do_ponto() -> void:
 		var galo: GaloVisual = await _galo_espiao({}, porte)
 		var apoio_esperado: float = 1.2 * cos(deg_to_rad(ProjecaoChao.ANGULO_CAMERA_GRAUS)) * 20.0 * porte
 		for plano: Vector2 in pontos:
-			var ponto: Vector2 = ProjecaoChao.plano_para_tela(plano)
+			# f855 T5: a projecao do chao gira em torno do centro vigente do ringue (GeometriaRingue), nao do legado
+			var ponto: Vector2 = GeometriaRingue.plano_para_tela(plano)
 			galo.posicionar(plano)
 			var p: Vector2 = galo.sprite.position
 			assert_eq(p, p.round(), "porte %s, ponto %s: posicao do Sprite2D inteira" % [porte, ponto])

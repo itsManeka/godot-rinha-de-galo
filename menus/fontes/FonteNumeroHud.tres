@@ -1,0 +1,7 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/ArkPixel10-Latin.ttf" id="1_fonte"]
+
+[resource]
+base_font = ExtResource("1_fonte")
+spacing_top = -18

@@ -125,6 +125,30 @@ func test_hud_ko_abre_a_luta_ja_terminada_por_ko_e_publica_luta() -> void:
 	assert_false(TelaDebug.forcar_ko, "o gancho consome a flag")
 
 
+func test_racas_de_filtra_nome_desconhecido_release_e_valor_invalido() -> void:
+	assert_eq(TelaDebug.racas_de("e_galo, asil ,xyz,../x", true), ["e_galo", "asil"] as Array[String], "so nomes da lista, com trim")
+	assert_eq(TelaDebug.racas_de("", true), [] as Array[String], "vazio")
+	assert_eq(TelaDebug.racas_de(null, true), [] as Array[String], "null")
+	assert_eq(TelaDebug.racas_de("e_galo", false), [] as Array[String], "release ignora")
+	assert_eq(TelaDebug.racas_de("asil,".repeat(20), true).size(), TelaDebug.MAX_GALOS, "limite MAX_GALOS")
+	for nome: String in TelaDebug.NOMES_RACAS:
+		assert_not_null(load(TelaDebug.PASTA_RACAS + nome + ".tres"), "%s existe em dados/galos" % nome)
+
+
+func test_selecao_com_racas_semeia_exatamente_essas_racas_na_ordem() -> void:
+	var racas: Array[String] = ["e_galo", "hell_galo", "galo_sem_cabeca"]
+	TelaDebug.aplicar(TelaDebug.decide("selecao_3", true), _trocar, racas)
+	assert_eq(_destino, "res://menus/SelecionarGalo.tscn", "abre a selecao")
+	assert_eq(Dados.get_galos().size(), 3, "3 galos semeados")
+	assert_eq(Dados.get_galos()[0].get_raca(), "e-Galo", "1a raca")
+	assert_eq(Dados.get_galos()[1].get_raca(), "HellGalo", "2a raca")
+	assert_eq(Dados.get_galos()[2].get_raca(), "Galo-sem-cabeça", "3a raca")
+	assert_eq(Dados.caminho_save, TelaDebug.CAMINHO_SAVE_TEMPORARIO, "save temporario")
+	var vazio: Array[String] = []
+	TelaDebug.aplicar(TelaDebug.decide("selecao_2", true), _trocar, vazio)
+	assert_eq(Dados.get_galos().size(), 2, "sem racas o comportamento antigo (N galos da raca inicial)")
+
+
 func test_selecao_n_e_aviario_n_com_5_semeiam_5_galos_e_abrem_a_cena_certa() -> void:
 	_abre("selecao_5")
 	assert_eq(_destino, "res://menus/SelecionarGalo.tscn", "selecao_5 abre SelecionarGalo")

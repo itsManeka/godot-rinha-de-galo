@@ -25,7 +25,7 @@ func _ready() -> void:
 	_atualiza_textos()
 	botao_modo.grab_focus()
 	MovimentoUI.entra_tela(self)
-	GameState.publicar(PonteEstado.FASE_MENU)
+	GameState.publicar(PonteEstado.FASE_MENU, PonteEstado.SUB_OPCOES)
 
 
 func destino_voltar() -> String:

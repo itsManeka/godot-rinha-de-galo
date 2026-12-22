@@ -1,17 +1,18 @@
 {
   "path": "index.html?seed=42",
   "notes": "Nao luta: menu -> Loja -> compra da Racao; nao ha derrota possivel neste roteiro.",
-  "viewport": [640, 360],
+  "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "tap": [252, 148] },
+    { "tap": [408, 296] },
     { "wait": 1500 },
     { "expect": { "fase": "loja", "dinheiro": { "eq": 160 } }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "loja-aberta", "moving": false },
-    { "tap": [452, 216] },
+    { "tap": [656, 276] },
     { "wait": 800 },
-    { "expect": { "fase": "loja", "dinheiro": { "eq": 60 } }, "timeout_ms": 3000 }
+    { "expect": { "fase": "loja", "dinheiro": { "eq": 60 } }, "timeout_ms": 3000 },
+    { "shots": 1, "every": 300, "name": "loja-apos-compra", "moving": false }
   ]
 }

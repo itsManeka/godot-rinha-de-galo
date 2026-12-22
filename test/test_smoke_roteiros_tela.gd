@@ -9,9 +9,14 @@ const RETRATO: String = "tela-safe-area-retrato"
 const ROTEIROS: Array[String] = [PAISAGEM, RETRATO]
 const OPERADORES: Array[String] = ["eq", "ne", "gt", "gte", "lt", "lte"]
 
-# Barra do retrato (360x640, fator 1): quadro 320x180 centrado -> x+20, y+230
-const DESLOCAMENTO_X: float = 20.0
-const DESLOCAMENTO_Y: float = 230.0
+# Retrato 360x640 sob a variante A (padrao, sem barras): o raiz em `expand` com escala fracionaria 360/480 = 0,75 (x) e
+# 640/853 (y; a area visivel tem 480x853 px logicos, o motor trunca). O quadro 480x270 e o retangulo seguro centrado na
+# vertical: origem em y = (853 - 270) / 2 = 291 (piso). Os cliques da rinha de paisagem estao em px do viewport 960x540
+# (escala 2): px logicos do quadro = clique / 2; tela do retrato = (x * 0,75, (y + 291) * 640 / 853).
+const ESCALA_RETRATO_X: float = 0.75
+const ESCALA_RETRATO_Y: float = 640.0 / 853.0
+const SEGURO_RETRATO_Y: float = 291.0
+const VIEWPORT_PAISAGEM: Array[float] = [960.0, 540.0]
 const SAFE_OVERRIDE: Dictionary = {"safe.esq": 24.0, "safe.topo": 0.0, "safe.dir": 24.0, "safe.base": 12.0}
 
 
@@ -75,8 +80,8 @@ func _confere_seed_safe_viewport(nome: String, viewport: Array) -> void:
 	assert_eq(spec.get("viewport", null), viewport, "%s: viewport %s" % [nome, str(viewport)])
 
 
-func test_C215_roteiro_paisagem_tem_seed_42_safe_e_viewport_640x360() -> void:
-	_confere_seed_safe_viewport(PAISAGEM, [640.0, 360.0])
+func test_C215_roteiro_paisagem_tem_seed_42_safe_e_viewport_960x540() -> void:
+	_confere_seed_safe_viewport(PAISAGEM, VIEWPORT_PAISAGEM)
 
 
 func test_C216_roteiro_retrato_tem_seed_42_safe_e_viewport_360x640() -> void:
@@ -114,10 +119,10 @@ func test_C219_cliques_do_retrato_sao_centro_logico_da_rinha_mais_a_barra() -> v
 	for k in mini(mini(retrato.size(), origem.size()), paisagem.size()):
 		var base: Array = origem[k]
 		var ponto: Array = retrato[k]
-		var esperado_x: float = float(base[0]) / 2.0 + DESLOCAMENTO_X
-		var esperado_y: float = float(base[1]) / 2.0 + DESLOCAMENTO_Y
-		assert_eq(float(ponto[0]), esperado_x, "retrato: clique %d com x diferente de centro logico + barra" % k)
-		assert_eq(float(ponto[1]), esperado_y, "retrato: clique %d com y diferente de centro logico + barra" % k)
+		var esperado_x: float = float(base[0]) / 2.0 * ESCALA_RETRATO_X
+		var esperado_y: float = (float(base[1]) / 2.0 + SEGURO_RETRATO_Y) * ESCALA_RETRATO_Y
+		assert_almost_eq(float(ponto[0]), esperado_x, 1.0, "retrato: clique %d com x diferente de centro logico no quadro seguro" % k)
+		assert_almost_eq(float(ponto[1]), esperado_y, 1.0, "retrato: clique %d com y diferente de centro logico no quadro seguro" % k)
 		assert_true(float(ponto[0]) >= 0.0 and float(ponto[0]) < 360.0, "retrato: clique %d com x fora de 360" % k)
 		assert_true(float(ponto[1]) >= 0.0 and float(ponto[1]) < 640.0, "retrato: clique %d com y fora de 640" % k)
 		var par: Array = paisagem[k]

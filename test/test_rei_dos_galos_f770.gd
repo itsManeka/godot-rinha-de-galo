@@ -5,9 +5,10 @@ extends GutTest
 # a cena nao usa mais `personagens.png` (C374).
 
 const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
-const AREA_X_MIN: float = 24.0
-const AREA_X_MAX: float = 296.0
-const AREA_Y_MAX: float = 168.0
+# f854 T7: o Rei esta no quadro 480x270 inteiro (sem a area segura legada x 24-296, y 0-168)
+const AREA_X_MIN: float = 0.0
+const AREA_X_MAX: float = 480.0
+const AREA_Y_MAX: float = 270.0
 const CENTRO_ATLAS: String = "res://assets/composicao/%s_retrato/%s_retrato.png"
 
 var _tipo_luta: Variant = null

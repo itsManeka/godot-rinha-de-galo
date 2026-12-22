@@ -1,17 +1,21 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource path="res://inimigo/Inimigo.tscn" type="PackedScene" id=1]
 [ext_resource path="res://jogador/Jogador.tscn" type="PackedScene" id=2]
 [ext_resource path="res://Ringue.gd" type="Script" id=3]
 [ext_resource path="res://assets/ringue/ringue_padrao.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/ringue/chao_ringue.png" type="Texture2D" id=5]
-[ext_resource path="res://assets/plateia/torcedor_bone.png" type="Texture2D" id=6]
+[ext_resource path="res://assets/luta480/chao_ringue.png" type="Texture2D" id=5]
+[ext_resource path="res://assets/luta480/torcedor_bone.png" type="Texture2D" id=6]
 [ext_resource path="res://assets/ui/botao_hud-normal.png" type="Texture2D" id=7]
 [ext_resource path="res://menus/Apostas.tscn" type="PackedScene" id=8]
 [ext_resource path="res://toque/ControlesToque.tscn" type="PackedScene" id=9]
-[ext_resource path="res://assets/plateia/torcedor_careca.png" type="Texture2D" id=10]
-[ext_resource path="res://assets/plateia/torcedor_chapeu.png" type="Texture2D" id=11]
-[ext_resource path="res://assets/plateia/torcedor_palha.png" type="Texture2D" id=12]
+[ext_resource path="res://assets/luta480/torcedor_careca.png" type="Texture2D" id=10]
+[ext_resource path="res://assets/luta480/torcedor_chapeu.png" type="Texture2D" id=11]
+[ext_resource path="res://assets/luta480/torcedor_palha.png" type="Texture2D" id=12]
+[ext_resource path="res://assets/luta480/faixa_extra_luta.png" type="Texture2D" id=13]
+[ext_resource path="res://GramadoRingue.gd" type="Script" id=14]
+[ext_resource path="res://menus/fontes/FonteNumeroHud.tres" type="FontVariation" id="fonte_numero_hud"]
+[ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
 
 [sub_resource type="CircleShape2D" id=1]
 radius = 80.0
@@ -21,10 +25,14 @@ radius = 64.0
 
 [sub_resource type="StyleBoxTexture" id=3]
 texture = ExtResource( 7 )
-texture_margin_left = 14.0
-texture_margin_top = 14.0
-texture_margin_right = 14.0
-texture_margin_bottom = 16.0
+texture_margin_left = 17.0
+texture_margin_top = 17.0
+texture_margin_right = 17.0
+texture_margin_bottom = 19.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 3.0
 content_margin_left = 2.0
 content_margin_top = 2.0
 content_margin_right = 2.0
@@ -34,288 +42,246 @@ content_margin_bottom = 2.0
 y_sort_enabled = true
 script = ExtResource( 3 )
 
+[node name="Camera" type="Camera2D" parent="."]
+anchor_mode = 0
+
 [node name="Fundo" type="ColorRect" parent="."]
-z_index = -3
-offset_right = 320.0
-offset_bottom = 180.0
+z_index = -5
+offset_right = 480.0
+offset_bottom = 270.0
 mouse_filter = 2
-color = Color( 0.54117647, 0.41568627, 0.28235294, 1 )
+color = Color( 0.43137255, 0.3764706, 0.21960784, 1 )
+
+[node name="Gramado" type="Node2D" parent="."]
+z_index = -5
+script = ExtResource( 14 )
+
+[node name="FaixaExtra" type="Sprite2D" parent="."]
+z_index = -4
+position = Vector2( 0, 0 )
+texture = ExtResource( 13 )
+centered = false
+region_enabled = true
+region_rect = Rect2( 80, 45, 480, 270 )
 
 [node name="Chao" type="Node2D" parent="."]
 z_index = -2
 
 [node name="Ladrilho00" type="Sprite2D" parent="Chao"]
-position = Vector2( 0, -10 )
+position = Vector2( 48, -13 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho01" type="Sprite2D" parent="Chao"]
-position = Vector2( 64, -10 )
+position = Vector2( 144, -13 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
 
 [node name="Ladrilho02" type="Sprite2D" parent="Chao"]
-position = Vector2( 128, -10 )
+position = Vector2( 240, -13 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho03" type="Sprite2D" parent="Chao"]
-position = Vector2( 192, -10 )
+position = Vector2( 336, -13 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
 
 [node name="Ladrilho04" type="Sprite2D" parent="Chao"]
-position = Vector2( 256, -10 )
+position = Vector2( 432, -13 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho10" type="Sprite2D" parent="Chao"]
-position = Vector2( 0, 39 )
+position = Vector2( 48, 60 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
 
 [node name="Ladrilho11" type="Sprite2D" parent="Chao"]
-position = Vector2( 64, 39 )
+position = Vector2( 144, 60 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho12" type="Sprite2D" parent="Chao"]
-position = Vector2( 128, 39 )
+position = Vector2( 240, 60 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
 
 [node name="Ladrilho13" type="Sprite2D" parent="Chao"]
-position = Vector2( 192, 39 )
+position = Vector2( 336, 60 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho14" type="Sprite2D" parent="Chao"]
-position = Vector2( 256, 39 )
+position = Vector2( 432, 60 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
 
 [node name="Ladrilho20" type="Sprite2D" parent="Chao"]
-position = Vector2( 0, 88 )
+position = Vector2( 48, 133 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho21" type="Sprite2D" parent="Chao"]
-position = Vector2( 64, 88 )
+position = Vector2( 144, 133 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
 
 [node name="Ladrilho22" type="Sprite2D" parent="Chao"]
-position = Vector2( 128, 88 )
+position = Vector2( 240, 133 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho23" type="Sprite2D" parent="Chao"]
-position = Vector2( 192, 88 )
+position = Vector2( 336, 133 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
 
 [node name="Ladrilho24" type="Sprite2D" parent="Chao"]
-position = Vector2( 256, 88 )
+position = Vector2( 432, 133 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
 
 [node name="Ladrilho30" type="Sprite2D" parent="Chao"]
-position = Vector2( 0, 137 )
+position = Vector2( 48, 206 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
 
 [node name="Ladrilho31" type="Sprite2D" parent="Chao"]
-position = Vector2( 64, 137 )
+position = Vector2( 144, 206 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho32" type="Sprite2D" parent="Chao"]
-position = Vector2( 128, 137 )
+position = Vector2( 240, 206 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
 
 [node name="Ladrilho33" type="Sprite2D" parent="Chao"]
-position = Vector2( 192, 137 )
+position = Vector2( 336, 206 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_h = true
+flip_v = true
 
 [node name="Ladrilho34" type="Sprite2D" parent="Chao"]
-position = Vector2( 256, 137 )
+position = Vector2( 432, 206 )
 texture = ExtResource( 5 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 8, 15, 64, 50 )
+flip_v = true
+
+[node name="Ladrilho40" type="Sprite2D" parent="Chao"]
+position = Vector2( 48, 279 )
+texture = ExtResource( 5 )
+
+[node name="Ladrilho41" type="Sprite2D" parent="Chao"]
+position = Vector2( 144, 279 )
+texture = ExtResource( 5 )
+flip_h = true
+
+[node name="Ladrilho42" type="Sprite2D" parent="Chao"]
+position = Vector2( 240, 279 )
+texture = ExtResource( 5 )
+
+[node name="Ladrilho43" type="Sprite2D" parent="Chao"]
+position = Vector2( 336, 279 )
+texture = ExtResource( 5 )
+flip_h = true
+
+[node name="Ladrilho44" type="Sprite2D" parent="Chao"]
+position = Vector2( 432, 279 )
+texture = ExtResource( 5 )
 
 [node name="Pessoas" type="Node2D" parent="."]
 
-[node name="Pessoa0" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 72, 152 )
-texture = ExtResource( 6 )
-centered = false
-offset = Vector2( -48, -64 )
-region_enabled = true
-region_rect = Rect2( 0, 288, 96, 96 )
-
-[node name="Pessoa1" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 40, 32 )
-texture = ExtResource( 10 )
-centered = false
-offset = Vector2( -48, -64 )
-region_enabled = true
-region_rect = Rect2( 0, 96, 96, 96 )
-
-[node name="Pessoa2" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 96, 16 )
+[node name="Torcedor1" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 100, 150 )
 texture = ExtResource( 11 )
 centered = false
-offset = Vector2( -48, -64 )
+offset = Vector2( -64, -97 )
 region_enabled = true
-region_rect = Rect2( 0, 96, 96, 96 )
+region_rect = Rect2( 128, 2048, 128, 128 )
 
-[node name="Pessoa3" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 16, 136 )
+[node name="Torcedor2" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 140, 215 )
+texture = ExtResource( 10 )
+centered = false
+offset = Vector2( -64, -97 )
+region_enabled = true
+region_rect = Rect2( 256, 2816, 128, 128 )
+
+[node name="Torcedor3" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 382, 150 )
 texture = ExtResource( 12 )
 centered = false
-offset = Vector2( -48, -64 )
+offset = Vector2( -64, -97 )
+flip_h = true
 region_enabled = true
-region_rect = Rect2( 0, 192, 96, 96 )
+region_rect = Rect2( 384, 128, 128, 128 )
 
-[node name="Pessoa4" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 304, 176 )
+[node name="Torcedor4" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 342, 215 )
 texture = ExtResource( 6 )
 centered = false
-offset = Vector2( -48, -64 )
+offset = Vector2( -64, -97 )
 flip_h = true
 region_enabled = true
-region_rect = Rect2( 0, 288, 96, 96 )
+region_rect = Rect2( 0, 2176, 128, 128 )
 
-[node name="Pessoa5" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 304, 120 )
+[node name="Torcedor5" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 195, 264 )
 texture = ExtResource( 10 )
 centered = false
-offset = Vector2( -48, -64 )
-flip_h = true
+offset = Vector2( -64, -97 )
 region_enabled = true
-region_rect = Rect2( 0, 192, 96, 96 )
+region_rect = Rect2( 0, 512, 128, 128 )
 
-[node name="Pessoa6" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 264, 144 )
-texture = ExtResource( 11 )
-centered = false
-offset = Vector2( -48, -64 )
-flip_h = true
-region_enabled = true
-region_rect = Rect2( 0, 288, 96, 96 )
-
-[node name="Pessoa7" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 216, 176 )
-texture = ExtResource( 12 )
-centered = false
-offset = Vector2( -48, -64 )
-region_enabled = true
-region_rect = Rect2( 0, 384, 96, 96 )
-
-[node name="Pessoa8" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 48, 88 )
+[node name="Torcedor6" type="Sprite2D" parent="Pessoas"]
+position = Vector2( 285, 264 )
 texture = ExtResource( 6 )
 centered = false
-offset = Vector2( -48, -64 )
+offset = Vector2( -64, -97 )
 region_enabled = true
-region_rect = Rect2( 0, 192, 96, 96 )
-
-[node name="Pessoa9" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 272, 88 )
-texture = ExtResource( 10 )
-centered = false
-offset = Vector2( -48, -64 )
-flip_h = true
-region_enabled = true
-region_rect = Rect2( 0, 192, 96, 96 )
-
-[node name="Pessoa10" type="Sprite2D" parent="Pessoas"]
-position = Vector2( 248, 24 )
-texture = ExtResource( 11 )
-centered = false
-offset = Vector2( -48, -64 )
-flip_h = true
-region_enabled = true
-region_rect = Rect2( 0, 96, 96, 96 )
+region_rect = Rect2( 128, 512, 128, 128 )
 
 [node name="Ringue" type="Area2D" parent="."]
 collision_mask = 192
 metadata/_edit_group_ = true
 
 [node name="AreaRingue" type="CollisionShape2D" parent="Ringue"]
-position = Vector2( 160, 88 )
+position = Vector2( 240, 133 )
 shape = SubResource( 1 )
 one_way_collision_margin = 0.0
 
 [node name="RingueSprite" type="Sprite2D" parent="Ringue"]
 z_index = -1
-position = Vector2( 160, 88 )
+position = Vector2( 240, 134 )
 texture = ExtResource( 4 )
 
 [node name="Jogador" parent="." instance=ExtResource( 2 )]
-position = Vector2( 104, 88 )
+position = Vector2( 184, 133 )
 
 [node name="Inimigo" parent="." instance=ExtResource( 1 )]
-position = Vector2( 216, 88 )
+position = Vector2( 296, 133 )
 
 [node name="LimiteIA" type="Area2D" parent="."]
 collision_layer = 32
 collision_mask = 128
 
 [node name="AreaLimiteIA" type="CollisionShape2D" parent="LimiteIA"]
-position = Vector2( 160, 88 )
+position = Vector2( 240, 133 )
 shape = SubResource( 2 )
 
-[node name="ControlesToque" parent="." instance=ExtResource( 9 )]
-z_index = 1000
+[node name="CamadaToque" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="ControlesToque" parent="CamadaToque" instance=ExtResource( 9 )]
 
 [node name="Tempo" type="Label" parent="."]
 z_index = 1000
-offset_left = 196.0
+offset_left = 380.0
 offset_top = 4.0
-offset_right = 240.0
-offset_bottom = 44.0
+offset_right = 426.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource( "fonte_numero_hud" )
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource( 3 )
 text = "60"
@@ -325,12 +291,13 @@ vertical_alignment = 1
 [node name="Fim" type="Label" parent="."]
 visible = false
 z_index = 1000
-offset_left = 126.0
-offset_top = 73.0
-offset_right = 198.0
-offset_bottom = 103.0
+offset_left = 190.0
+offset_top = 86.0
+offset_right = 290.0
+offset_bottom = 116.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource( "fonte_titulo" )
 theme_override_font_sizes/font_size = 20
 text = "K.O!"
 horizontal_alignment = 1
@@ -342,6 +309,10 @@ autostart = true
 
 [node name="Apostas" parent="." instance=ExtResource( 8 )]
 z_index = 1000
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 100.0
+offset_bottom = 62.0
 
 [node name="TimerAposta" type="Timer" parent="."]
 wait_time = 2.0

@@ -217,7 +217,7 @@ func _aplicar_estilo() -> void:
 					push_error("Modelo3D: mais de %d superficies (limite do passo de ids)" % SUPERFICIES_MAX)
 					return
 				var mat_nome: String = mats[s] as String
-				superficies.append({"id": sup_id, "malha": nomes_pecas.find(nome) + 1,
+				superficies.append({"id": sup_id, "malha": nomes_pecas.find(String(info.get("peca", nome))) + 1,
 						"material": nomes_mats.find(mat_nome) + 1, "linha": bool(info.get("linha", false)),
 						"mat_nome": mat_nome})
 				malha.set_surface_override_material(s, _material_ids(sup_id, prio))

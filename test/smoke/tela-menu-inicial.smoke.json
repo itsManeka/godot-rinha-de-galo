@@ -1,0 +1,26 @@
+{
+  "path": "index.html?seed=42",
+  "notes": "Menu inicial no quadro 480x270: abre e fecha o Sobre, abre Opcoes e volta; nao luta: nao ha derrota possivel neste roteiro. Opcoes e Sobre publicam a fase menu, e a subtela vem em menu.sub: '' no menu, 'sobre' com o Sobre aberto, 'opcoes' na cena Opcoes; o toque que abrisse a subtela errada reprova.",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1000 },
+    { "expect": { "fase": "menu", "menu.sub": "" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-inicial", "moving": false },
+    { "tap": [794, 58] },
+    { "wait": 1000 },
+    { "expect": { "fase": "menu", "menu.sub": "sobre" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-sobre", "moving": false },
+    { "tap": [120, 472] },
+    { "wait": 1000 },
+    { "expect": { "fase": "menu", "menu.sub": "" }, "timeout_ms": 5000 },
+    { "tap": [878, 58] },
+    { "wait": 1500 },
+    { "expect": { "fase": "menu", "menu.sub": "opcoes" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-opcoes", "moving": false },
+    { "tap": [120, 472] },
+    { "wait": 1500 },
+    { "expect": { "fase": "menu", "menu.sub": "" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "menu-inicial-volta", "moving": false }
+  ]
+}

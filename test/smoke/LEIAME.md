@@ -8,29 +8,56 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | Roteiro | Fluxo |
 |---|---|
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
-| `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 110 e `jogador.ataques` >= 1 |
+| `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
 | `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
 | `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
-| `tela-safe-area-paisagem.smoke.json` | 640x360, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
-| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico + barra (x+20, y+230); `tela.escala` 1 |
+| `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico do botao de modo no quadro 480x270 + barra (y logico + 291; x * 0,75); `tela.escala` 1 |
+| `tela-menu-inicial.smoke.json` | menu inicial (`fase` menu): toca `Sobre` e `Fechar`, depois `Opções` e `Voltar` (fase `menu` nas quatro telas; `menu.sub` `""`, `sobre`, `""`, `opcoes`, `""`; prints `menu-*`) |
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
+| `tela-selecao-descricao-longa.smoke.json` | `?tela=selecao_3&racas=e_galo,hell_galo,galo_sem_cabeca`: semeia as 3 racas de descricao mais longa e toca cada item da lista (centros 2x do quadro: x 104, y 82/218/354), com um print do painel por galo |
+
+Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo de `dados/galos/`, ate 12): com `tela=selecao_N`/`aviario_N` os galos semeados sao exatamente essas racas, na ordem; nome desconhecido e descartado; sem `racas` o comportamento nao muda (`TelaDebug.racas_de`).
 
 Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
-nao tocam: o save do `?tela=` e um temporario (`TelaDebug`). Validacao estatica: `test_smoke_roteiros.gd` (C383).
+nao alteram o save: o do `?tela=` e um temporario (`TelaDebug`); so `tela-selecao-descricao-longa` toca (troca de galo na lista). Validacao estatica: `test_smoke_roteiros.gd` (C383).
+
+A rajada de `tela-aviario-galos`, `tela-hud-ko`, `tela-rei-*` e `tela-selecao-galos` leva `"still": true` (os prints tem de
+ser identicos): o jogo ja abre na tela pedida, e sem isso o `game-bot` reprova o roteiro por nao sair da tela inicial.
 
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
-`click`). `Opções` nao tem roteiro: a ponte publica a fase `menu` nela, entao nenhum `expect` a distingue do menu.
-Alvo do `tap` = centro do no no layout das `.tscn` (x2; o GUT `test_smoke_roteiros.gd` C379 mede cada um na cena):
-Aviario (116, 148), Loja (252, 148), Rinha (388, 148), Mestre (524, 148), `Batalhar` (520, 292), `Lutar` (536, 292),
-`Voltar` (104, 292), `Ração Especial` (444, 216; a lista cabe sem rolar). Pausa: `toque-luta` toca a pausa (528, 24) depois dos `touches` (o botao so aparece com os controles de toque, no 1o toque), confere `still` e toca `Retomar` (320, 152). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
+`click`). `tela-menu-inicial` toca `Sobre`/`Fechar` (794, 58)/(120, 472) e `Opções`/`Voltar` (878, 58)/(120, 472): a ponte publica a fase `menu` em
+`Opções` e com o Sobre aberto, e a subtela vai em `menu.sub` (`""` no menu e fora dele, `sobre`, `opcoes`; valor fora da lista vira `""`):
+o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem dos prints `menu-*`).
+Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
+64x64 ficam em x 100/172/244/316, y 116 da yaml aprovada; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
+no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
+Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296); a Selecao e o Aviario
+ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos tambem
+(f854 T7), com `Voltar` (120, 484) e `Lutar` (816, 484); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista rola, mas a Ração fica inteira à vista sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
+sem deslocamento (deriva de `ControlesToqueConfig.layout_dp` na metrica de referencia, dpr 1 e fator 2, e de `Ringue.regiao_pausa`,
+conferido pelo GUT): o stick (80 dp = 40 px logicos) e o ataque (64 dp = 32 px logicos) ficam a 48 dp (24 px) da borda lateral e a
+24 dp (12 px) acima do limite inferior, que ja descontou a faixa do indicador de Home. `toque-luta` arrasta o stick do centro dele,
+(88, 452), ate (128, 452) e toca o ataque no centro dele, (880, 460), toca a pausa (906, 54) depois dos `touches` (o botao so aparece
+com os controles de toque: em dispositivo de toque ou com `?toque=1`, desde a abertura da luta, ADR 0012), confere `still` e toca `Retomar` (480, 242). A pausa e so de toque: mouse no desktop nao pausa (decisao Q2).
 
-Convencoes: viewport `[640, 360]` (toque = centro logico do `.tscn` x2); `?seed=42` no `path`; todo `expect` de
+Convencoes: viewport `[960, 540]` nos roteiros de paisagem (quadro 480x270 x 2; o de retrato mantem `[360, 640]`); `?seed=42` no `path`; todo `expect` de
 transicao tem um `wait` imediatamente antes (o bot pula `expect` e os prints precisam cair na mesma tela). A luta da
 Rinha espera `wait` 65000 + `expect fase=resultado` com `timeout_ms` 70000 (60 s do empate + 1,5 s do
 `TimerTerminou`; o `game-smoke` nao tem teto de `timeout_ms`). Seta segurada com `down` e solta com `up` no fim.
+
+Contrato `tela.dpr`: devicePixelRatio em milesimos, inteiro (dpr 2,625 publica 2625; 1,0 publica 1000, tambem no nativo).
+`tela.escala` e o fator inteiro (floor) do quadro na janela. `tela.fator` e o fator efetivo, float: fracionario sob a variante
+A (menor razao janela/quadro, ex. 1601x721 -> 2,670), inteiro sob B e off; os insets de `safe.*` saem dele. Os `expect` de `tela.*`
+leem esses valores.
+
+Chave `mundo` (`?mundo=A|B|off` no web debug, `-- --mundo=A|B|off` no nativo debug; padrao A, valor invalido cai no padrao):
+A = mundo em fator fracionario, sem barras (a janela inteira mostra cenario); B = fator inteiro com barras; off = sem
+container (como antes do mundo em `SubViewport`). Nenhum roteiro a fixa: `toque-luta` e `rinha` rodam no padrao A; para
+checar B ou off, acrescente `&mundo=B` (ou `&mundo=off`) ao `path` do roteiro.
 
 Flag de debug `semderrota` (`?semderrota=1` no web debug, `-- --semderrota` no nativo debug; valor vazio vale;
 release ignora): a saida do **jogador** do ringue nao termina a luta (sem `fase=resultado`/`perdeu`). A saida do

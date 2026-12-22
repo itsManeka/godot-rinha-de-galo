@@ -322,6 +322,30 @@ func _confere_descricao_na_placa(cena: Control, onde: String) -> void:
 	assert_lte(texto.size.x, rolagem.size.x, "%s: a descricao nao vaza na horizontal" % onde)
 
 
+# C2270 (f853 T3): no painel novo (placa 366x194, janela da descricao 336 de largura) a fixture de ~380 caracteres segue
+# MAIOR que a janela (so assim a rolagem e provada); `Rolagem` e a barra ficam dentro da placa. Se a janela crescer a ponto
+# de a fixture caber, a fixture deve crescer junto (o assert de altura abaixo reprova).
+func test_c2270_fixture_longa_segue_maior_que_a_janela_com_rolagem_e_barra_na_placa() -> void:
+	for caminho: String in [CENA_SELECAO, CENA_AVIARIO]:
+		var cena: Control = await _monta(caminho)
+		var painel: Panel = _painel(cena)
+		var galo: Galo = _galo("Shamo")
+		galo.descricao = "Galo de briga muito antigo, criado para o combate corpo a corpo. ".repeat(6)
+		painel.preenche(galo)
+		await wait_process_frames(3)
+		var rolagem: ScrollContainer = painel.get_node("Rolagem") as ScrollContainer
+		var texto: RichTextLabel = painel.get_node("Rolagem/Descricao") as RichTextLabel
+		var onde: String = caminho.get_file()
+		assert_gt(texto.size.y, rolagem.size.y, "C2270 %s: a fixture (%s) e mais alta que a janela (%s)" % [onde, texto.size.y, rolagem.size.y])
+		var barra: ScrollBar = rolagem.get_v_scroll_bar()
+		assert_gt(barra.max_value, rolagem.size.y, "C2270 %s: a barra tem o que rolar" % onde)
+		var placa: Rect2 = painel.get_global_rect()
+		assert_true(placa.encloses(rolagem.get_global_rect()), "C2270 %s: Rolagem %s dentro da placa %s" % [onde, rolagem.get_global_rect(), placa])
+		assert_true(placa.encloses(barra.get_global_rect()), "C2270 %s: barra %s dentro da placa %s" % [onde, barra.get_global_rect(), placa])
+		cena.queue_free()
+		await get_tree().process_frame
+
+
 func test_descricao_longa_dentro_da_placa_na_selecao() -> void:
 	await _confere_descricao_na_placa(await _monta(CENA_SELECAO), "selecao")
 

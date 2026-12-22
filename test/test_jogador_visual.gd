@@ -296,7 +296,7 @@ func test_C279_corpo_fica_no_plano_e_o_visual_na_posicao_projetada() -> void:
 	assert_gt(j.global_position.x, 100.0, "o corpo andou para a direita")
 	assert_eq(j.global_position.y, 40.0, "y do corpo segue no plano (nao vai para a tela)")
 	assert_eq(espiao.pontos.back(), j.global_position, "o visual recebe a posicao do plano e projeta sozinho")
-	var tela: Vector2 = ProjecaoChao.plano_para_tela(j.global_position)
+	var tela: Vector2 = GeometriaRingue.plano_para_tela(j.global_position)
 	assert_ne(tela.y, j.global_position.y, "fixture: a projecao muda o y")
 	assert_eq(espiao.sprite.position, (tela - espiao.apoio()).round(), "Sprite2D na posicao projetada, pe no ponto")
 	assert_eq(espiao.z_index, roundi(tela.y), "profundidade = y projetado")

@@ -11,7 +11,11 @@ class_name Ringue
 @onready var label_fim: Label = $Fim
 @onready var pessoas: Node2D = $Pessoas
 @onready var timer_empate: Timer = $Timer
-@onready var controles: ControlesToque = $ControlesToque
+@onready var controles: ControlesToque = $CamadaToque/ControlesToque
+@onready var camera_legado: Camera2D = $Camera
+@onready var fundo_arena: ColorRect = $Fundo
+@onready var gramado: GramadoRingue = $Gramado
+@onready var faixa_extra: Sprite2D = $FaixaExtra
 
 var tempo: int = 0  # valor real vem do Balanceamento no _ready
 var terminou : bool = false
@@ -22,6 +26,90 @@ var ataques_recebidos_inimigo: int = 0
 
 var is_rei_dos_galos: bool = false
 
+# Move o Ringue (com a camera de centralizacao) para o SubViewport do mundo; CamadaToque e HudPausa (CanvasLayers) vao para
+# o pai do container, fora do mundo (ADR 0006 clausula 7). Os filhos do Ringue nao mudam de caminho. O wrapper e liberado
+# quando o Ringue sai da arvore (troca de cena, teste).
+func _entrar_no_mundo(variante: MundoSubViewport.Variante) -> void:
+	var pai: Node = get_parent()
+	if pai == null or mundo != null or not is_inside_tree():
+		# Sem container o raiz nao fica em `expand`: devolve o uso tomado no `_ready`
+		_devolver_raiz()
+		return
+	var janela: Vector2 = Vector2(SafeAreaFonte.tamanho_janela())
+	var quadro: Vector2 = Vector2(SafeAreaFonte.tamanho_logico())
+	var montagem: MundoSubViewport.Montagem = MundoSubViewport.criar(variante, janela, quadro, Quadro.area_visivel())
+	var indice: int = get_index()
+	# Posse da cena: o remove_child zera `current_scene`; capturar ANTES. Sem repassar a posse a raiz da montagem, a troca de cena
+	# nao libera a luta (ela fica viva no SubViewport). So vale com a montagem filha direta do root.
+	var era_cena_atual: bool = get_tree().current_scene == self
+	_reparentando = true
+	pai.remove_child(self)
+	montagem.mundo.add_child(self)
+	for camada: CanvasLayer in [$CamadaToque as CanvasLayer, camada_pausa]:
+		remove_child(camada)
+		camada.owner = null
+		montagem.raiz.add_child(camada)
+	pai.add_child(montagem.raiz)
+	pai.move_child(montagem.raiz, indice)
+	if era_cena_atual and pai == get_tree().root:
+		get_tree().current_scene = montagem.raiz
+	_reparentando = false
+	mundo = montagem
+	tree_exited.connect(_liberar_mundo)
+
+func _liberar_mundo() -> void:
+	_devolver_raiz()
+	if mundo != null and is_instance_valid(mundo.raiz):
+		mundo.raiz.queue_free()
+	mundo = null
+
+# Devolve o uso do raiz em `expand` (variante A) e desliga o aviso de janela; o ultimo uso restaura o raiz do projeto.
+func _devolver_raiz() -> void:
+	var arvore: SceneTree = Engine.get_main_loop() as SceneTree
+	if arvore == null:
+		return
+	if arvore.root.size_changed.is_connected(_ao_mudar_janela):
+		arvore.root.size_changed.disconnect(_ao_mudar_janela)
+	MundoSubViewport.restaurar_raiz(arvore.root, _usa_raiz)
+	_usa_raiz = false
+
+# Camera, Fundo e Gramado no quadro: a origem do mundo e a do retangulo seguro; a camera mostra a area visivel e o Fundo e o
+# Gramado (ladrilhos do chao) a cobrem.
+func _ajustar_camera_e_fundo() -> void:
+	var visivel: Rect2 = Quadro.area_visivel()
+	var origem_do_quadro: Vector2 = Quadro.retangulo_seguro().position
+	camera_legado.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	camera_legado.position = visivel.position - origem_do_quadro
+	fundo_arena.position = visivel.position - origem_do_quadro
+	fundo_arena.size = visivel.size
+	gramado.definir_area(Rect2(visivel.position - origem_do_quadro, visivel.size))
+
+# A janela mudou de tamanho (rotacao, redimensionar): a area visivel muda, o retangulo seguro acompanha e tudo e refeito.
+func _ao_mudar_janela() -> void:
+	if not is_inside_tree():
+		return
+	if mundo != null:
+		MundoSubViewport.ajustar_tamanho(
+			mundo, mundo.variante, Vector2(SafeAreaFonte.tamanho_logico()), Quadro.area_visivel()
+		)
+	_ajustar_camera_e_fundo()
+	_layout_pausa()
+	# Sem reler a metrica: quem le o ambiente e `_ao_mudar_safe_area` (o `GameState` emite a cada `size_changed`, em qualquer variante)
+	aplicar_safe_area(_insets)
+
+# `GameState.safe_area_mudou` (emitido a cada `size_changed` da janela): le a metrica `{dpr, fator}` do ambiente (1x por mudanca de
+# janela, nunca por frame) e refaz o layout. Os dois caminhos (este e `_ao_mudar_janela`, so na variante A) terminam com a
+# metrica nova em qualquer ordem de chegada: `_ao_mudar_janela` reaplica a guardada e este a atualiza e reaplica.
+func _ao_mudar_safe_area(insets: Dictionary) -> void:
+	_metrica = fonte_metrica.call()
+	# A metrica mudou: Retomar/Inicio (alvo e separacao em dp) seguem a nova, junto do HUD
+	_layout_pausa()
+	aplicar_safe_area(insets)
+
+# Fonte da metrica dos controles (dp -> px logicos); vazia, vale `ControlesToqueConfig.metrica_atual`. Teste injeta uma.
+var fonte_metrica: Callable = Callable()
+var _metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
+
 # Debug `semderrota` (f778): a saida do jogador do ringue nao termina a luta (roteiros de smoke deterministas)
 var sem_derrota: bool = false
 
@@ -31,52 +119,93 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
-# Area da pausa (f681): 24x24 logicos em x 252 (ADR 0007, decisao 6); fixa, nao acompanha o Tempo (f770)
-const PAUSA_LADO: float = 24.0
-const PAUSA_BASE_X: float = 252.0
+# HUD de luta nos cantos da AREA VISIVEL (f855 T7b, decisao do dono no G1 e no portao do HUD, 2026-12-16; excecao registrada no
+# adendo do ADR 0011): Apostas no canto sup. esq., pausa no canto sup. dir. e Tempo a esquerda dela. Pausa e Tempo 46x46, a
+# `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area do HUD (medidos da borda da area visivel, `SafeAreaFonte.insets_hud_para`).
+# A arte da pausa (f856 T6) e desenho: a regiao de toque e o rect do no (T5).
+const HUD_LADO: float = 46.0
+const HUD_MARGEM: float = 4.0
+const HUD_VAO: float = 4.0
 
-# Pausa por toque (f684 T8, ADR 0010): botao plano por codigo (sem arte do kit), na regiao_pausa(); pausado, o overlay
+# Pausa por toque (f684 T8, ADR 0010): botao por codigo com a pastilha do kit e o glifo `icone-pausa.png` (f856 T6), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
 const CENA_INICIO: String = "res://menus/MenuIniciar.tscn"
 const PAUSA_CAMADA: int = 20
 const PAUSA_BOTAO_LARGURA: float = 96.0
 const PAUSA_BOTAO_Y: float = 64.0
-const PAUSA_COR_BOTAO: Color = Color(0.85, 0.85, 0.85)
-const PAUSA_COR_GLIFO: Color = Color(0.1, 0.1, 0.1)
+const PAUSA_TEXTURA_NORMAL: Texture2D = preload("res://assets/ui/botao_hud-normal.png")
+const PAUSA_TEXTURA_APERTADO: Texture2D = preload("res://assets/ui/botao_hud-apertado.png")
+const PAUSA_TEXTURA_GLIFO: Texture2D = preload("res://assets/ui/icone-pausa.png")
 const PAUSA_COR_VEU: Color = Color(0.0, 0.0, 0.0, 0.6)
 const PAUSA_AVISO: String = "Sair perde a entrada."
+# Rotulo da saida da pausa: difere do "Início" da LutaConcluida (f857 T2, decisao D3 do dono)
+const PAUSA_ROTULO_SAIR: String = "Sair"
+# Retomar = acao principal: mesma variacao de tema (cor/estilo) do CTA da LutaConcluida (f857 T2)
+const PAUSA_VARIACAO_CTA: StringName = &"Cta"
+# Glifo da pausa escurecido com a luta pausada (f857 T2, D5): o `||` pausado nao fica igual ao ativo
+const PAUSA_GLIFO_COR_ATIVO: Color = Color(1.0, 1.0, 1.0, 1.0)
+const PAUSA_GLIFO_COR_PAUSADO: Color = Color(0.55, 0.55, 0.55, 1.0)
+# Folga transparente (px) de cada lado de `botao-normal.png`, medida no PNG (conteudo opaco de (3,3) a (43,47) em 46x50)
+const PAUSA_FOLGA_TEXTURA: float = 3.0
 
 # Clipes do kit no fim da luta (f685 T9): quem saiu do ringue perde, o outro comemora; empate = os dois parados
 const CLIPE_DERROTA: String = "lose"
 const CLIPE_VITORIA: String = "powerup"
 const CLIPE_EMPATE: String = "idle"
 
-# Posicao do HUD no .tscn (sem safe area); o deslocamento e sempre calculado sobre ela, nunca acumulado
-var _base_tempo: Vector2 = Vector2.ZERO
-var _base_apostas: Vector2 = Vector2.ZERO
 var _insets: Dictionary = SafeArea.zerados()
 
 # Pausa: nos montados por codigo no _ready. `trocar_cena` e injetavel (teste); vazio, vale `_trocar_cena`.
 var botao_pausa: Panel = null
+var fundo_pausa: StyleBoxTexture = null
+var glifo_pausa: TextureRect = null
 var overlay_pausa: Control = null
 var botao_retomar: Button = null
 var botao_inicio: Button = null
 var aviso_entrada: Label = null
 var trocar_cena: Callable = Callable()
+var camada_pausa: CanvasLayer = null
+var veu_pausa: ColorRect = null
+
+# Mundo em SubViewport (f851 T5): `variante_mundo` < 0 le a chave de debug `mundo`; teste injeta uma variante antes do
+# add_child. `mundo` e a montagem (null sem container). A mudanca de pai roda adiada (o pai ainda esta montando os filhos).
+var variante_mundo: int = -1
+# Padrao da chave unica quando nem a chave nem `variante_mundo` mandam (teste prova o estado "sem container" como padrao)
+var padrao_mundo: int = MundoSubViewport.PADRAO
+var mundo: MundoSubViewport.Montagem = null
+# Uso do raiz em `expand` (variante A) tomado por esta luta; `_reparentando` evita devolve-lo na mudanca de pai do mundo
+var _usa_raiz: bool = false
+var _reparentando: bool = false
 
 func _ready() -> void:
+	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual(padrao_mundo as MundoSubViewport.Variante)
+	if variante_mundo >= 0:
+		variante = variante_mundo as MundoSubViewport.Variante
+	# A: o raiz vai a `expand` ja aqui, para o layout abaixo partir da area visivel real (janela inteira, sem barras)
+	_usa_raiz = MundoSubViewport.aplicar_raiz(get_tree().root, variante)
+	if _usa_raiz:
+		get_tree().root.size_changed.connect(_ao_mudar_janela)
+	if variante != MundoSubViewport.Variante.OFF:
+		_entrar_no_mundo.call_deferred(variante)
+	# Cena desenhada no quadro (f855 T5): a raiz fica em (0,0), o (0,0) do mundo cai na origem do retangulo seguro (camera sem
+	# desvio em janela 16:9) e o Fundo cobre a area visivel inteira
+	_ajustar_camera_e_fundo()
+	FundoWeb.aplicar(true)
 	# Ordem de desenho (f685 T8): torcedor e galo (GaloVisual, z_index = y do pe na tela) dividem a mesma escala de z, entao
 	# quem tem o pe mais abaixo na tela desenha por cima. O Sprite2D do torcedor tem o pe em `position`. O HUD fica em
 	# z 1000 no .tscn, acima de todo y de galo possivel.
 	for pessoa: Node in pessoas.get_children():
 		if pessoa is Node2D:
 			(pessoa as Node2D).z_index = roundi((pessoa as Node2D).position.y)
-	_base_tempo = label_tempo.position
-	_base_apostas = aposta.position
 	if not trocar_cena.is_valid():
 		trocar_cena = _trocar_cena
 	_montar_pausa()
-	GameState.safe_area_mudou.connect(aplicar_safe_area)
+	if not fonte_metrica.is_valid():
+		fonte_metrica = ControlesToqueConfig.metrica_atual
+	_metrica = fonte_metrica.call()
+	# `_montar_pausa` rodou antes da leitura da metrica: o overlay refaz o layout com a metrica lida
+	_layout_pausa()
+	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
 	# Opcoes salvas (modo do stick e canhoto): antes do 1o layout, que parte do canhoto dos controles
 	var opcoes: Dictionary = SaveUsuario.le_opcoes(Dados.caminho_save)
 	var modo_salvo: ControlesToqueConfig.ModoStick = opcoes["modo"]
@@ -96,6 +225,8 @@ func _ready() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		is_rei_dos_galos = true
 		pessoas.visible = false
+		# A faixa extra de arte traz plateia lateral: some junto com as pessoas (sobra o Fundo)
+		faixa_extra.visible = false
 		aposta.visible = false
 		label_tempo.visible = false
 
@@ -126,22 +257,50 @@ func _forcar_ko_debug() -> void:
 	_terminar_por_saida(jogador)
 	timer_terminou.stop()
 
-# Desloca o HUD para dentro da area segura (insets logicos). Apostas: +esq, +topo; Tempo: -dir, +topo. A base nao move.
-func aplicar_safe_area(insets: Dictionary) -> void:
-	_insets = insets
+# Posicoes do HUD (coordenadas do raiz) para uma area visivel e os insets logicos: `apostas` (Vector2, canto sup. esq.), `tempo` e
+# `pausa` (Rect2, 46x46, canto sup. dir.; o Tempo a esquerda da pausa). Funcao pura: o inset soma na borda da area visivel,
+# nunca no retangulo seguro, e a borda direita vem do fim da area visivel (sem arredondar a folga do seguro).
+#
+# f856 T5: a REGIAO DE TOQUE da pausa e `max(HUD_LADO, alvo)` (alvo = 48 dp em px logicos da `metrica`); a placa do Tempo fica 46x46.
+# O vao entre pausa e Tempo continua `HUD_VAO` enquanto a regiao nao cresce e vira a separacao (8 dp) quando ela cresce.
+static func layout_hud(
+	visivel: Rect2, insets: Dictionary, metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
+) -> Dictionary:
 	var esq: float = float(insets.get("esq", 0))
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
-	aposta.position = _base_apostas + Vector2(esq, topo)
-	label_tempo.position = _base_tempo + Vector2(-dir, topo)
-	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior
-	controles.aplicar_layout(insets, controles.canhoto)
+	var y: float = visivel.position.y + topo + HUD_MARGEM
+	var lado: float = lado_pausa(metrica)
+	var vao: float = HUD_VAO if lado <= HUD_LADO else ControlesToqueConfig.separacao_px(metrica)
+	var pausa: Rect2 = Rect2(visivel.end.x - dir - HUD_MARGEM - lado, y, lado, lado)
+	var placa_tempo: Rect2 = Rect2(pausa.position.x - vao - HUD_LADO, y, HUD_LADO, HUD_LADO)
+	return {"apostas": Vector2(visivel.position.x + esq + HUD_MARGEM, y), "tempo": placa_tempo, "pausa": pausa}
+
+# Lado da regiao de toque da pausa: nunca menor que `HUD_LADO` (46) e nunca menor que o alvo de 48 dp convertido.
+static func lado_pausa(metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA) -> float:
+	return maxf(HUD_LADO, ControlesToqueConfig.alvo_px(metrica))
+
+# Leva o HUD aos cantos da area visivel somados aos insets (sempre recalculado, nunca acumulado). O mundo tem a origem no
+# retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
+func aplicar_safe_area(insets: Dictionary) -> void:
+	_insets = insets
+	var insets_hud: Dictionary = insets_do_hud(insets)
+	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_hud, _metrica)
+	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
+	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
+	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
+	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
+	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
+	# e os insets do quadro (folga descontada) a descontariam 2x. Tamanhos pela metrica guardada (dp -> px logicos).
+	controles.definir_metrica(_metrica)
+	controles.aplicar_layout(insets_hud, controles.canhoto)
 	if botao_pausa != null:
 		var regiao: Rect2 = regiao_pausa()
 		botao_pausa.position = regiao.position
 		botao_pausa.size = regiao.size
+		_centrar_glifo_pausa()
 
-# Monta o botao de pausa (forma plana semitransparente, como stick e ataque) e o overlay Retomar/Inicio. A camada fica
+# Monta o botao de pausa (pastilha do kit, opaca como o Tempo) e o overlay Retomar/Inicio. A camada fica
 # em PROCESS_MODE_ALWAYS: a luta pausa, o overlay segue vivo. O botao so aparece quando os controles de toque aparecem.
 func _montar_pausa() -> void:
 	var camada: CanvasLayer = CanvasLayer.new()
@@ -149,24 +308,21 @@ func _montar_pausa() -> void:
 	camada.layer = PAUSA_CAMADA
 	camada.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(camada)
+	camada_pausa = camada
 
 	overlay_pausa = Control.new()
 	overlay_pausa.name = "OverlayPausa"
-	overlay_pausa.size = ControlesToqueConfig.LOGICO
 	overlay_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_pausa.visible = false
 	camada.add_child(overlay_pausa)
-	var veu: ColorRect = ColorRect.new()
-	veu.color = PAUSA_COR_VEU
-	veu.size = ControlesToqueConfig.LOGICO
-	veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay_pausa.add_child(veu)
-	var x: float = (ControlesToqueConfig.LOGICO.x - PAUSA_BOTAO_LARGURA) / 2.0
-	botao_retomar = _botao_overlay("Retomar", Vector2(x, PAUSA_BOTAO_Y))
+	# O veu cobre a area visivel inteira (sem barras); os botoes e o aviso ficam no retangulo seguro (`_layout_pausa`)
+	veu_pausa = ColorRect.new()
+	veu_pausa.color = PAUSA_COR_VEU
+	veu_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_pausa.add_child(veu_pausa)
+	botao_retomar = _botao_overlay("Retomar", Vector2.ZERO, PAUSA_VARIACAO_CTA)
 	botao_retomar.pressed.connect(retomar)
-	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
-	var y_inicio: float = botao_retomar.position.y + botao_retomar.size.y + ControlesToqueConfig.SEPARACAO
-	botao_inicio = _botao_overlay("Início", Vector2(x, y_inicio))
+	botao_inicio = _botao_overlay(PAUSA_ROTULO_SAIR, Vector2.ZERO)
 	botao_inicio.pressed.connect(ir_para_inicio)
 	# Aviso (decisao do dono): desistir perde a entrada ja debitada; nada e devolvido nem pago
 	aviso_entrada = Label.new()
@@ -174,37 +330,101 @@ func _montar_pausa() -> void:
 	aviso_entrada.text = PAUSA_AVISO
 	aviso_entrada.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	aviso_entrada.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	aviso_entrada.size = Vector2(ControlesToqueConfig.LOGICO.x, aviso_entrada.get_minimum_size().y)
-	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
-	aviso_entrada.position = Vector2(0.0, botao_retomar.position.y - aviso_entrada.size.y - ControlesToqueConfig.SEPARACAO)
+	# So a rinha cobra entrada (SelecionarGalo); o tipo da luta nao muda durante ela, entao decide na montagem
+	aviso_entrada.visible = Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA
 	overlay_pausa.add_child(aviso_entrada)
+	_layout_pausa()
 
 	botao_pausa = Panel.new()
 	botao_pausa.name = "BotaoPausa"
 	botao_pausa.mouse_filter = Control.MOUSE_FILTER_STOP
-	botao_pausa.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.OPACIDADE_PADRAO)
-	var fundo: StyleBoxFlat = StyleBoxFlat.new()
-	fundo.bg_color = PAUSA_COR_BOTAO
-	botao_pausa.add_theme_stylebox_override("panel", fundo)
-	for deslocamento: float in [8.0, 14.0]:
-		var barra: ColorRect = ColorRect.new()
-		barra.color = PAUSA_COR_GLIFO
-		barra.position = Vector2(deslocamento, 6.0)
-		barra.size = Vector2(3.0, 12.0)
-		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		botao_pausa.add_child(barra)
+	# Opaca (decisao do dono): a 0,45 do stick e do ataque o roxo se mistura ao fundo e parece botao desligado
+	# Pastilha do kit (mesmas margens e expand do Tempo: margem 17/17/17/19, expand 3 cobre a folga do PNG); a regiao de toque e o
+	# rect do no, o expand e so desenho.
+	fundo_pausa = StyleBoxTexture.new()
+	fundo_pausa.texture = PAUSA_TEXTURA_NORMAL
+	fundo_pausa.texture_margin_left = 17.0
+	fundo_pausa.texture_margin_top = 17.0
+	fundo_pausa.texture_margin_right = 17.0
+	fundo_pausa.texture_margin_bottom = 19.0
+	fundo_pausa.expand_margin_left = 3.0
+	fundo_pausa.expand_margin_top = 3.0
+	fundo_pausa.expand_margin_right = 3.0
+	fundo_pausa.expand_margin_bottom = 3.0
+	botao_pausa.add_theme_stylebox_override("panel", fundo_pausa)
+	glifo_pausa = TextureRect.new()
+	glifo_pausa.name = "Glifo"
+	glifo_pausa.texture = PAUSA_TEXTURA_GLIFO
+	glifo_pausa.stretch_mode = TextureRect.STRETCH_KEEP
+	glifo_pausa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	glifo_pausa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glifo_pausa.size = PAUSA_TEXTURA_GLIFO.get_size()
+	botao_pausa.add_child(glifo_pausa)
 	botao_pausa.gui_input.connect(_ao_tocar_pausa)
+	# Escondido com o dedo em cima: a soltura nao chega, a pastilha volta ao normal
+	botao_pausa.visibility_changed.connect(_soltar_visual_pausa)
 	camada.add_child(botao_pausa)
 	controles.visibility_changed.connect(_sincronizar_botao_pausa)
 	_sincronizar_botao_pausa()
 
-func _botao_overlay(texto: String, posicao: Vector2) -> Button:
+# Posiciona o overlay da pausa sobre a area visivel e os botoes/aviso no retangulo seguro (coordenadas do overlay = raiz menos
+# a origem da area visivel). Retomar/Inicio acompanham o conteudo legado centralizado: x no centro do retangulo seguro, y do
+# desenho antigo + deslocamento.
+func _layout_pausa() -> void:
+	var visivel: Rect2 = Quadro.area_visivel()
+	var seguro: Rect2 = Quadro.retangulo_seguro()
+	var origem: Vector2 = visivel.position
+	overlay_pausa.position = origem
+	overlay_pausa.size = visivel.size
+	veu_pausa.size = visivel.size
+	# f856 T5: altura = alvo (48 dp) e vao = separacao (8 dp) pela metrica guardada; reaplicados a cada layout (a metrica muda)
+	var alvo: float = ControlesToqueConfig.alvo_px(_metrica)
+	var separacao: float = ControlesToqueConfig.separacao_px(_metrica)
+	var largura: float = maxf(PAUSA_BOTAO_LARGURA, alvo)
+	botao_retomar.size = Vector2(largura, alvo)
+	botao_inicio.size = Vector2(largura, alvo)
+	var x: float = seguro.position.x - origem.x + (seguro.size.x - largura) / 2.0
+	# y do Retomar: PAUSA_BOTAO_Y no quadro legado, acompanhando o centro do ringue (mesmo lugar de antes na tela)
+	var y_do_mundo: float = PAUSA_BOTAO_Y + GeometriaRingue.centro().y - GeometriaRingue.CENTRO_LEGADO.y
+	botao_retomar.position = Vector2(x, seguro.position.y + y_do_mundo - origem.y)
+	# O Button cresce ate o minimo do tema (fonte): o Inicio parte do fim real do Retomar
+	botao_inicio.position = Vector2(x, botao_retomar.position.y + botao_retomar.size.y + separacao)
+	aviso_entrada.size = Vector2(seguro.size.x, aviso_entrada.get_minimum_size().y)
+	# Acima do Retomar: abaixo do Inicio o texto passaria do quadro logico (o Button cresce ate o minimo do tema)
+	aviso_entrada.position = Vector2(
+		seguro.position.x - origem.x, botao_retomar.position.y - aviso_entrada.size.y - separacao
+	)
+
+# O glifo fica no tamanho nativo do PNG, centrado em px inteiro na regiao (que cresce com a metrica).
+func _centrar_glifo_pausa() -> void:
+	if glifo_pausa == null:
+		return
+	glifo_pausa.position = ((botao_pausa.size - glifo_pausa.size) / 2.0).floor()
+
+func _soltar_visual_pausa() -> void:
+	if fundo_pausa != null:
+		fundo_pausa.texture = PAUSA_TEXTURA_NORMAL
+
+func _botao_overlay(texto: String, posicao: Vector2, variacao: StringName = &"") -> Button:
 	var botao: Button = Button.new()
 	botao.text = texto
+	# Antes de copiar os estilos: a copia parte da variacao
+	botao.theme_type_variation = variacao
 	botao.focus_mode = Control.FOCUS_NONE
 	botao.position = posicao
-	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.ALVO)
+	botao.size = Vector2(PAUSA_BOTAO_LARGURA, ControlesToqueConfig.alvo_px(_metrica))
 	overlay_pausa.add_child(botao)
+	# A textura do botao tem 3 px de folga transparente por lado: o expand desenha a pastilha no tamanho do alvo tocavel. Copia por
+	# botao: o StyleBox do tema e compartilhado com todos os outros botoes do jogo.
+	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var estilo: StyleBox = botao.get_theme_stylebox(estado, "Button")
+		if estilo is StyleBoxTexture:
+			var copia: StyleBoxTexture = estilo.duplicate() as StyleBoxTexture
+			copia.expand_margin_left = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_top = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_right = PAUSA_FOLGA_TEXTURA
+			copia.expand_margin_bottom = PAUSA_FOLGA_TEXTURA
+			botao.add_theme_stylebox_override(estado, copia)
 	return botao
 
 func _sincronizar_botao_pausa() -> void:
@@ -212,8 +432,14 @@ func _sincronizar_botao_pausa() -> void:
 
 # So o toque (ScreenTouch pressionado) alterna a pausa: o mouse emulado do toque chegaria como segundo evento.
 func _ao_tocar_pausa(evento: InputEvent) -> void:
-	if evento is InputEventScreenTouch and (evento as InputEventScreenTouch).pressed:
+	if not evento is InputEventScreenTouch:
+		return
+	if (evento as InputEventScreenTouch).pressed:
+		fundo_pausa.texture = PAUSA_TEXTURA_APERTADO
 		alternar_pausa()
+	else:
+		# Soltura (ou toque cancelado): chega mesmo com a arvore pausada e o overlay aberto
+		_soltar_visual_pausa()
 
 func alternar_pausa() -> void:
 	if get_tree().paused:
@@ -227,10 +453,12 @@ func pausar() -> void:
 		return
 	get_tree().paused = true
 	overlay_pausa.visible = true
+	glifo_pausa.modulate = PAUSA_GLIFO_COR_PAUSADO
 
 func retomar() -> void:
 	get_tree().paused = false
 	overlay_pausa.visible = false
+	glifo_pausa.modulate = PAUSA_GLIFO_COR_ATIVO
 
 # Saida segura: despausa e volta ao menu sem Global.set_dados_luta, sem pagar e sem gravar resultado.
 func ir_para_inicio() -> void:
@@ -242,15 +470,25 @@ func _trocar_cena(destino: String) -> void:
 
 func _exit_tree() -> void:
 	# Ringue liberado pausado (cena trocada, teste): a arvore nao pode ficar pausada para a proxima cena
+	if _reparentando:
+		# Mudanca de pai para o SubViewport do mundo: a luta segue (inclusive pausada), nada a devolver
+		return
+	FundoWeb.aplicar(false)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
+	_devolver_raiz()
 
-# Regiao livre reservada a pausa: base fixa (x 252, o mesmo ponto de antes da f770), deslocada so pelo inset direito;
-# independe da posicao do Tempo (a placa do Tempo ficou a esquerda, em x 196-240). Vai de topo a topo + 24.
+# Regiao da pausa: `max(HUD_LADO, alvo)` (46 na referencia) no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
+# topo. O Tempo fica a esquerda dela (`layout_hud`).
 func regiao_pausa() -> Rect2:
-	var topo: float = float(_insets.get("topo", 0))
-	var dir: float = float(_insets.get("dir", 0))
-	return Rect2(PAUSA_BASE_X - dir, topo, PAUSA_LADO, PAUSA_LADO)
+	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets), _metrica)["pausa"] as Rect2
+
+# Insets do HUD dentro do dicionario da safe area: o GameState poe os medidos da area visivel na chave `hud` quando diferem dos
+# do quadro (janela mais larga que 16:9 sob A); sem a chave, valem os proprios insets. O HUD e os controles de toque usam estes
+# (`area_segura_em` espera inset medido da borda da janela); os do quadro, de folga ja descontada, ficam para a ponte.
+static func insets_do_hud(insets: Dictionary) -> Dictionary:
+	var hud: Variant = insets.get("hud", null)
+	return hud as Dictionary if hud is Dictionary else insets
 
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()
@@ -352,7 +590,7 @@ func _on_TimerAposta_timeout() -> void:
 		aposta.adiciona_aposta_adv(valor)
 
 func _on_TimerTerminou_timeout() -> void:
-	get_tree().change_scene_to_file(prepara_destino())
+	trocar_cena.call(prepara_destino())
 
 # Decide o destino do fim da luta e aplica os efeitos (dados da luta, avanco do campeao) sem trocar de cena (testavel).
 # Rei dos Galos: vencer o campeao != 4 avanca o campeao aqui, antes de abrir ReiDosGalos.

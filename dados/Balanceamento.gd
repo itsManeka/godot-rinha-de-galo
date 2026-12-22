@@ -46,10 +46,7 @@ static var _padrao: Balanceamento = null
 @export var perambular_max: float = 4.0
 @export var perambular_chegada: float = 3.0
 @export var atacar: float = 0.1
-@export var centro_ringue_x_min: float = 92.0
-@export var centro_ringue_x_max: float = 225.0
-@export var centro_ringue_y_min: float = 50.0
-@export var centro_ringue_y_max: float = 125.0
+# Geometria do ringue (centro, limites de perambular e de retorno ao centro): `GeometriaRingue`, nao mora aqui (f855 T4).
 
 
 # Instancia unica carregada do .tres. Quem precisar alterar valores usa duplicate().

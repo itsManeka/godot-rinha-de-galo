@@ -32,34 +32,36 @@ const RESISTENCIA_ALTA: int = 75
 const ALCANCE_RHODE: Array[int] = [11, 12]
 const ALCANCE_INDIO: Array[int] = [19, 20]
 
-## Ring-out (C257): distancia ao centro (160, 88) [maior que nao sai, menor que sai].
+## Ring-out (C257): distancia ao centro (240, 133) [maior que nao sai, menor que sai].
 const SAIDA_JOGADOR: Array[int] = [90, 91]
 const SAIDA_INIMIGO: Array[int] = [89, 90]
 
 ## IA com seed 42 (C259): a cada 20 ticks [estado, destino.x, destino.y, pos.x, pos.y] logo antes do timeout da troca de estado.
 const IA_SEED: int = 42
+## f855 T5: os mesmos valores do quadro legado com o deslocamento constante (80, 45) nas posicoes e nos destinos (o 1o destino,
+## 0,0, e o inicial: nao e sorteado).
 const IA_CHECKPOINTS: Array = [
-	[2, 0.0, 0.0, 120.0, 88.0],
-	[4, 51.24462890625, 112.213966369629, 99.4326019287109, 95.2433547973633],
-	[3, 51.24462890625, 112.213966369629, 101.195083618164, 98.3994903564453],
-	[3, 51.24462890625, 112.213966369629, 129.37272644043, 95.4337005615234],
-	[3, 51.24462890625, 112.213966369629, 157.550521850586, 92.4679183959961],
-	[3, 51.24462890625, 112.213966369629, 180.64372253418, 90.0465240478516],
-	[4, 211.691436767578, 54.1778945922852, 192.376022338867, 71.0340957641602],
-	[4, 122.905044555664, 55.278621673584, 186.02326965332, 60.8177070617676],
-	[3, 122.905044555664, 55.278621673584, 183.471969604492, 71.7651672363281],
-	[3, 122.905044555664, 55.278621673584, 197.080673217773, 73.3819351196289],
-	[3, 122.905044555664, 55.278621673584, 197.323303222656, 73.3650970458984],
-	[4, 235.787612915039, 29.2342681884766, 211.463241577148, 66.4328765869141],
+	[2, 0.0, 0.0, 200.0, 133.0],
+	[4, 131.244628906, 157.21396637, 179.432601929, 140.243354797],
+	[3, 131.244628906, 157.21396637, 181.195083618, 143.399490356],
+	[3, 131.244628906, 157.21396637, 209.37272644, 140.433700562],
+	[3, 131.244628906, 157.21396637, 237.550521851, 137.467918396],
+	[3, 131.244628906, 157.21396637, 260.643722534, 135.046524048],
+	[4, 291.691436768, 99.177894592, 272.376022339, 116.034095764],
+	[4, 202.905044556, 100.278621674, 266.023269653, 105.817707062],
+	[3, 202.905044556, 100.278621674, 263.471969604, 116.765167236],
+	[3, 202.905044556, 100.278621674, 277.080673218, 118.38193512],
+	[3, 202.905044556, 100.278621674, 277.323303223, 118.365097046],
+	[4, 315.787612915, 74.234268188, 291.463241577, 111.432876587],
 ]
 ## IA fora da area de controle, seed 7: 5 destinos.
 const IA_FORA_SEED: int = 7
 const IA_FORA_DESTINOS: Array[Vector2] = [
-	Vector2(190.0833, 100.2931),
-	Vector2(98.38851, 105.7964),
-	Vector2(199.4067, 82.84325),
-	Vector2(202.5931, 50.44601),
-	Vector2(209.8319, 78.70116),
+	Vector2(270.0833, 145.2931),
+	Vector2(178.38851, 150.7964),
+	Vector2(279.4067, 127.84325),
+	Vector2(282.5931, 95.44601),
+	Vector2(289.8319, 123.70116),
 ]
 
 
@@ -254,11 +256,11 @@ func _ringue() -> Ringue:
 func _saiu(r: Ringue, galo: CharacterBody2D, lado: float, d: int) -> bool:
 	r.terminou = false
 	r.resultado_luta = null
-	galo.global_position = Vector2(160.0, 88.0)
+	galo.global_position = Vector2(240.0, 133.0)
 	await wait_physics_frames(3)
 	r.timer_terminou.stop()
 	r.terminou = false
-	galo.global_position = Vector2(160.0 + lado * d, 88.0)
+	galo.global_position = Vector2(240.0 + lado * d, 133.0)
 	await wait_physics_frames(3)
 	r.timer_terminou.stop()
 	return r.terminou
@@ -315,8 +317,33 @@ func test_C257_geometria_do_ringue_e_do_limite_da_ia() -> void:
 	var limite: Area2D = r.get_node("LimiteIA") as Area2D
 	assert_eq(_forma(ringue).radius, 80.0, "AreaRingue r=80")
 	assert_eq(_forma(limite).radius, 64.0, "LimiteIA r=64")
-	assert_eq(_centro(ringue), Vector2(160.0, 88.0), "centro do ringue")
-	assert_eq(_centro(limite), Vector2(160.0, 88.0), "centro do limite da IA")
+	assert_eq(_centro(ringue), Vector2(240.0, 133.0), "centro do ringue")
+	assert_eq(_centro(limite), Vector2(240.0, 133.0), "centro do limite da IA")
+
+
+func test_C491_baseline_relativo_ao_centro_ring_out_perambular_e_trajetoria() -> void:
+	var centro: Vector2 = GeometriaRingue.centro()
+	assert_eq(centro, Vector2(240.0, 133.0), "C491: centro do ringue do quadro novo")
+	# Ring-out: as mesmas distancias do baseline (90/91 jogador, 89/90 inimigo), agora medidas a partir do centro vigente
+	var r: Ringue = await _ringue()
+	assert_false(await _saiu(r, r.jogador, 1.0, SAIDA_JOGADOR[0]), "C491: a %d px do centro o jogador segue no ringue" % SAIDA_JOGADOR[0])
+	assert_true(await _saiu(r, r.jogador, 1.0, SAIDA_JOGADOR[1]), "C491: a %d px do centro o jogador saiu" % SAIDA_JOGADOR[1])
+	assert_false(await _saiu(r, r.inimigo, -1.0, SAIDA_INIMIGO[0]), "C491: a %d px do centro o inimigo segue no ringue" % SAIDA_INIMIGO[0])
+	assert_true(await _saiu(r, r.inimigo, -1.0, SAIDA_INIMIGO[1]), "C491: a %d px do centro o inimigo saiu" % SAIDA_INIMIGO[1])
+	# Perambular: o retangulo de retorno e a area do baseline legado deslocados por (80, 45)
+	var desloc: Vector2 = Vector2(80.0, 45.0)
+	assert_eq(GeometriaRingue.limites_retorno().position, Vector2(92.0, 50.0) + desloc, "C491: canto min do retorno = legado + (80, 45)")
+	assert_eq(GeometriaRingue.limites_retorno().end, Vector2(225.0, 125.0) + desloc, "C491: canto max do retorno = legado + (80, 45)")
+	assert_eq(GeometriaRingue.limites_perambular().position, desloc, "C491: area de perambular = legado + (80, 45)")
+	# Trajetoria: 30 ticks a direita a partir da entrada do jogador andam a mesma distancia relativa ao centro
+	r.timer_terminou.stop()
+	r.queue_free()
+	await get_tree().process_frame
+	var j: Jogador = _jogador()
+	j.global_position = GeometriaRingue.entrada_jogador()
+	await _andar_a_direita(j, 30)
+	assert_almost_eq(j.global_position.x - centro.x, TRAJ_X - 160.0, TOL, "C491: deslocamento em x apos 30 ticks relativo ao centro")
+	assert_almost_eq(j.global_position.y - centro.y, TRAJ_Y - 88.0, TOL, "C491: y relativo ao centro inalterado")
 
 
 func test_C259_ia_com_seed_mesma_sequencia_de_estados_e_destinos() -> void:
@@ -324,8 +351,8 @@ func test_C259_ia_com_seed_mesma_sequencia_de_estados_e_destinos() -> void:
 	var j: Jogador = par[0]
 	var e: Inimigo = par[1]
 	j.terminou = true
-	j.global_position = Vector2(200.0, 88.0)
-	e.global_position = Vector2(120.0, 88.0)
+	j.global_position = Vector2(280.0, 133.0)
+	e.global_position = Vector2(200.0, 133.0)
 	e.dentro_da_area = true
 	seed(IA_SEED)
 	e.troca_estado([Inimigo.BUSCAR, Inimigo.PARADO, Inimigo.PERAMBULAR])
@@ -355,14 +382,14 @@ func test_C259_destino_fora_da_area_cai_no_retangulo_do_balanceamento() -> void:
 	var e: Inimigo = par[1]
 	e.dentro_da_area = false
 	seed(IA_FORA_SEED)
-	var bal: Balanceamento = Balanceamento.padrao()
+	var retorno: Rect2 = GeometriaRingue.limites_retorno()
 	var sorteados: Array[Vector2] = []
 	for i: int in range(5):
 		e.atualiza_perambular()
 		_parar_timers(e)
 		sorteados.append(e.destino_perambular)
-		assert_between(e.destino_perambular.x, bal.centro_ringue_x_min, bal.centro_ringue_x_max, "x do destino %d dentro do retangulo do balanceamento.tres" % i)
-		assert_between(e.destino_perambular.y, bal.centro_ringue_y_min, bal.centro_ringue_y_max, "y do destino %d dentro do retangulo do balanceamento.tres" % i)
+		assert_between(e.destino_perambular.x, retorno.position.x, retorno.end.x, "x do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
+		assert_between(e.destino_perambular.y, retorno.position.y, retorno.end.y, "y do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
 		if i < IA_FORA_DESTINOS.size():
 			assert_almost_eq(e.destino_perambular.x, IA_FORA_DESTINOS[i].x, TOL, "x do destino %d com seed" % i)
 			assert_almost_eq(e.destino_perambular.y, IA_FORA_DESTINOS[i].y, TOL, "y do destino %d com seed" % i)

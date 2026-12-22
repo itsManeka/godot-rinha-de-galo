@@ -1,6 +1,6 @@
 # 0007 — Esquema de toque da luta: stick flutuante ou fixo, ataque a direita, espelho para canhoto
 
-- **Status:** aceito
+- **Status:** aceito; decisao 9 superada pelo [0012](0012-controles-de-toque-visiveis-desde-a-abertura-da-luta.md)
 - **Data:** 2026-12-01
 - **Decisores:** itsManeka + Claude
 
@@ -44,7 +44,12 @@ A lista de telas que consome este esquema esta em [entrada-f682-f683.md](../desi
 4. **Esquiva (futuro): configuravel nas opcoes entre dois formatos:**
    - **slot** de 24x24 px logicos acima e a esquerda do ataque, a 6 px logicos de distancia; ou
    - **gesto**.
+
    A area do slot fica reservada no layout nos dois casos, para que nenhuma outra UI ocupe esse espaco.
+
+   Nota (2026-12-20): no quadro 480x270 o slot e de 48 dp, deslocado 16 dp para dentro do ataque e 8 dp acima dele; o
+   numero de 24x24 px e 6 px deste trecho vale so para 320x180. Enquanto a esquiva nao existe, o slot fica reservado e
+   invisivel: um circulo sem funcao na tela vira ruido. Ver o adendo de 2026-12-20 do ADR 0011.
 5. **Canhoto: opcao salva, liga/desliga.** Quando ligada, espelha o layout: stick a direita, ataque e esquiva a esquerda.
    **A pausa nao espelha**: ela continua no topo, no mesmo lugar, porque na esquerda cairia sobre o HUD de apostas.
 6. **Pausa: no topo, a esquerda do contador `Tempo`**, com area tocavel de **24x24 px logicos (48 dp)** a pelo menos
@@ -115,6 +120,13 @@ de visibilidade so-toque do no nao e usado, pois o motor o mostra com mouse emul
 
 Modo do stick, canhoto e opacidade existem so como mecanismo; a opcao salva e o botao de pausa ainda nao existem (a
 regiao da pausa segue reservada). A luta da Rinha e a do Rei dos Galos usam os mesmos controles.
+
+## Adendo (2026-12-15): quadro de 480x270
+
+O [ADR 0011](0011-resolucao-logica-480x270-e-mundo-em-subviewport.md) muda o quadro para 480x270. O comportamento (decisoes
+1 a 9) nao muda; mudam as medidas: alvo de toque por teto em runtime (`ceil(48 dp * dpr / fator)`), stick partindo de ~80
+dp (ajuste no playtest), margens de 48 dp (lateral) e 24 dp (base) somadas a safe area do sistema, e separacao de 8 dp
+entre botoes vizinhos. Os valores em px logicos deste ADR e da nota abaixo valem para 320x180.
 
 ## Nota (2026-12-15): margem da borda
 

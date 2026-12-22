@@ -74,9 +74,9 @@ texture_margin_bottom = 19.0
 [sub_resource type="StyleBoxTexture" id="BotaoPressionado"]
 texture = ExtResource("TexBotaoApertado")
 content_margin_left = 8.0
-content_margin_top = 4.0
+content_margin_top = 7.0
 content_margin_right = 8.0
-content_margin_bottom = 5.0
+content_margin_bottom = 2.0
 texture_margin_left = 17.0
 texture_margin_top = 17.0
 texture_margin_right = 17.0

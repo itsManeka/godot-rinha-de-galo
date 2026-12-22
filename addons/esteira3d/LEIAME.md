@@ -110,7 +110,9 @@ Godot_console --path <projeto> -- --modelo=res://galo.glb --clipe=idle --tempo=0
     --centro=0,1.2,0 --px=20 --tamanho=96x96 --saida=<abs>.png
 ```
 
-Sai com 0 se todos os quadros foram gravados.
+Sai com 0 se todos os quadros foram gravados, 1 se algum falhou e 2 se o lote é inválido (chave `modelo`, `jobs`,
+`tamanho`, `centro`, `px` ou `saida` ausente ou de tipo errado): o lote é validado inteiro antes do 1º quadro, então
+nenhum PNG é gravado, e a mensagem cita a chave e o índice do job.
 
 ## Oráculo (compara com o spritekiln na mesma câmera)
 
@@ -176,3 +178,11 @@ troca para a paleta; refazer a medição do topdown e do gecko com o kit novo es
 - Oclusão ambiente (AO) não existe no shader: o tom de faixas fica um pouco mais claro nos cantos.
 - Sombra: usa o shadow map da Godot, não o raio do motor (a forma muda pouco).
 - Linha de pintura (`paint`) com borda marcada não é reproduzida (a regra do motor de `paint.edge`).
+
+## Import do .glb: `animation/fps` = 1000
+
+O import do glTF no Godot reamostra os clipes em 30 fps por padrão, e as chaves do `.glb` (`frame_ms` em ms inteiros,
+ex.: 80, 180) saem da grade e o quadro cai numa pose interpolada entre amostras (medido no `lose_ne_1`: 0,05 de erro nas
+matrizes de osso; com 1000 o erro é ≤ 2,6e-7). O `project.godot.modelo` já traz `[importer_defaults] scene={"animation/fps": 1000}`.
+**O jogo que importa o `.glb` precisa da mesma opção** (nas opções de import da cena ou no `project.godot` do jogo), senão
+o clipe toca com as poses da grade de 30 fps.

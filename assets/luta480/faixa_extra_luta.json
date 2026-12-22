@@ -1,0 +1,34 @@
+{
+ "arquivo": "faixa_extra_luta.png",
+ "tamanho": [
+  640,
+  360
+ ],
+ "quadro": {
+  "x": 80,
+  "y": 45,
+  "w": 480,
+  "h": 270
+ },
+ "nota": "canvas = quadro + (80,45); centrado no quadro; so cenario (chao + plateia lateral); o jogo desenha o quadro por cima, sem escala (1 px = 1 px)",
+ "cobertura": {
+  "4:3": [
+   80,
+   0,
+   480,
+   360
+  ],
+  "20:9": [
+   20,
+   45,
+   600,
+   270
+  ],
+  "2.37:1": [
+   0,
+   45,
+   640,
+   270
+  ]
+ }
+}

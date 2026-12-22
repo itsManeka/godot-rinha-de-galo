@@ -9,6 +9,14 @@ const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const SALDO_INICIAL: float = 160.0
 const SALDO_APOS_RACAO: float = 60.0
 const SALDO_RICO: float = 1000.0
+# f854 T5: Loja no quadro 480x270 da yaml aprovada (esteira-sprites/jogos/rinha-de-galo/telas/loja.yaml). Literais da yaml/da T1.
+const QUADRO: Vector2 = Vector2(480, 270)
+const FOLGA_PRECO_BORDA_MIN: float = 8.0
+const LADO_ICONE_RACAO: float = 32.0
+# Piso WCAG AA para texto normal (decisao 4); fundo do campo = pixel de campo-normal.png medido na T1 (#fffaec).
+const CONTRASTE_MIN: float = 4.5
+const FUNDO_CAMPO_HTML: String = "fffaec"
+const EPS: float = 0.001
 
 var _dinheiro: float = 0.0
 var _racao: int = 0
@@ -31,7 +39,7 @@ func after_each() -> void:
 
 func _loja_em_viewport() -> Dictionary:
 	var vp: SubViewport = SubViewport.new()
-	vp.size = Vector2i(320, 180)
+	vp.size = Vector2i(QUADRO)
 	add_child_autofree(vp)
 	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
 	vp.add_child(loja)
@@ -196,7 +204,7 @@ func test_C363_lista_rola_por_arraste_arraste_nao_compra_e_toque_curto_compra() 
 	var racao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
 	var galos_antes: int = Dados.galos.size()
 	assert_eq(rolagem.scroll_vertical, 0, "C363: lista abre no topo")
-	# Arraste curto: o dedo solta ainda sobre o Galo (30 px de altura), entao so o `_arrastou` impede a compra.
+	# Arraste curto: o dedo solta ainda sobre o Galo (40 px de altura), entao so o `_arrastou` impede a compra.
 	await _arrasta(vp, galo.get_global_rect().get_center(), -14.0)
 	var barra: VScrollBar = rolagem.get_v_scroll_bar()
 	assert_gt(rolagem.scroll_vertical, 0, "C363: arraste muda scroll_vertical (max %s page %s rolagem %s)" % [barra.max_value, barra.page, rolagem.size])
@@ -255,3 +263,121 @@ func test_C364_campo_cheat_mais_ok_aplica_o_cheat_com_saldo_em_virgula() -> void
 	assert_eq(Dados.get_dinheiro(), SALDO_INICIAL + 500.0, "C364: o cheat soma 500 ao saldo")
 	assert_eq((loja.get_node("SeuDinheiro") as Label).text, "660,00", "C364: saldo exibido com virgula")
 	assert_eq((loja.get_node("Mensagem") as Label).text, "Adicionou R$ 500,00.", "C364: mensagem do cheat com virgula")
+
+
+func _linear(canal: float) -> float:
+	return canal / 12.92 if canal <= 0.03928 else pow((canal + 0.055) / 1.055, 2.4)
+
+
+func _luminancia(cor: Color) -> float:
+	return 0.2126 * _linear(cor.r) + 0.7152 * _linear(cor.g) + 0.0722 * _linear(cor.b)
+
+
+func _contraste(a: Color, b: Color) -> float:
+	var clara: float = maxf(_luminancia(a), _luminancia(b))
+	var escura: float = minf(_luminancia(a), _luminancia(b))
+	return (clara + 0.05) / (escura + 0.05)
+
+
+# C2281 [mutacao]: o texto de CheatCodes (cor do tema do campo na cena instanciada) sobre o fundo de campo-normal.png
+# passa o piso WCAG AA de 4,5:1. O fundo e o pixel medido na T1, nao a cor da cena; Color(0.5,0.5,0.5) da ~3,8 e reprova.
+func test_C2281_texto_do_cheat_codes_tem_contraste_minimo_de_4_5_sobre_o_fundo_do_campo() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var campo: LineEdit = loja.get_node_or_null("CheatCodes") as LineEdit
+	assert_not_null(campo, "C2281: CheatCodes existe no build debug")
+	if campo == null:
+		return
+	var fundo: Color = Color.html(FUNDO_CAMPO_HTML)
+	var textura: Image = (load("res://assets/ui/campo-normal.png") as Texture2D).get_image()
+	assert_eq(textura.get_pixel(textura.get_width() / 2, textura.get_height() / 2).to_html(false), FUNDO_CAMPO_HTML, "C2281: o miolo de campo-normal.png e o fundo medido na T1")
+	var texto: Color = campo.get_theme_color("font_color")
+	var razao: float = _contraste(texto, fundo)
+	assert_gte(razao, CONTRASTE_MIN, "C2281: contraste do texto de CheatCodes %s sobre o campo >= %s" % [razao, CONTRASTE_MIN])
+	assert_lt(_contraste(Color(0.5, 0.5, 0.5), fundo), CONTRASTE_MIN, "C2281: controle negativo: cinza 0,5 sobre o campo fica abaixo do piso")
+
+
+# C2282 [mutacao]: folga >= 8 px do preco da Racao a borda do botao e o icone de 32x32 inteiro dentro dele.
+func test_C2282_racao_tem_folga_de_8_px_do_preco_a_borda_e_o_icone_cabe_no_botao() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var base: String = "ItemList/Rolagem/VBoxContainer/HBoxContainer3/"
+	var botao: Rect2 = (loja.get_node(base + "Racao") as Control).get_global_rect()
+	var preco: Rect2 = (loja.get_node(base + "Preco") as Control).get_global_rect()
+	var icone: Sprite2D = loja.get_node(base + "IconeRacao") as Sprite2D
+	var area_icone: Rect2 = icone.get_global_transform() * icone.get_rect()
+	var linha: Rect2 = (loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3") as Control).get_global_rect()
+	assert_gte(linha.size.y, botao.size.y - EPS, "C2282: a linha da Racao (%s) comporta o botao (%s) sem estourar" % [linha.size.y, botao.size.y])
+	var folga: float = minf(botao.end.y, linha.end.y) - preco.end.y
+	assert_gte(folga, FOLGA_PRECO_BORDA_MIN - EPS, "C2282: folga do preco a borda inferior do botao Racao %s >= %s" % [folga, FOLGA_PRECO_BORDA_MIN])
+	assert_eq(area_icone.size, Vector2(LADO_ICONE_RACAO, LADO_ICONE_RACAO), "C2282: IconeRacao mede 32x32")
+	assert_true(botao.grow(EPS).encloses(area_icone), "C2282: IconeRacao %s inteiro dentro do botao Racao %s" % [area_icone, botao])
+
+
+# Altura OPACA desenhada de um botao num estado: retangulo do Control acrescido das margens de expansao do StyleBox
+# desse estado, menos a borda transparente da propria textura (bbox de alfa > 0,5, em px da textura = px logicas: a
+# borda de 2 px cai nas quinas de 8 px, sem escala). O Control mede 40 nos 3 botoes; o desenho e que diverge.
+func _altura_opaca_desenhada(botao: Button, estado: String) -> float:
+	var estilo: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
+	assert_not_null(estilo, "C2379: %s tem StyleBoxTexture no estado %s" % [botao.name, estado])
+	if estilo == null:
+		return -1.0
+	var imagem: Image = estilo.texture.get_image()
+	var topo_opaco: int = imagem.get_height()
+	var base_opaca: int = -1
+	for y: int in range(imagem.get_height()):
+		for x: int in range(imagem.get_width()):
+			if imagem.get_pixel(x, y).a > 0.5:
+				topo_opaco = mini(topo_opaco, y)
+				base_opaca = maxi(base_opaca, y)
+	var borda_topo: float = float(topo_opaco)
+	var borda_base: float = float(imagem.get_height() - 1 - base_opaca)
+	var desenhado: Rect2 = botao.get_global_rect().grow_individual(
+		estilo.get_expand_margin(SIDE_LEFT),
+		estilo.get_expand_margin(SIDE_TOP),
+		estilo.get_expand_margin(SIDE_RIGHT),
+		estilo.get_expand_margin(SIDE_BOTTOM)
+	)
+	return desenhado.size.y - borda_topo - borda_base
+
+
+# C2379 [mutacao] (f857 T5, D8): o botao Racao tem a altura dos irmaos Galo e GaloEsp. Compara a altura OPACA desenhada
+# do item focado (StyleBox de foco) com a do irmao normal: o aro do foco nao pode passar do corpo do item.
+func test_C2379_racao_tem_a_mesma_altura_dos_irmaos_da_loja() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	var base: String = "ItemList/Rolagem/VBoxContainer/"
+	var botoes: Dictionary = {
+		"Galo": loja.get_node(base + "HBoxContainer/Galo") as Button,
+		"GaloEsp": loja.get_node(base + "HBoxContainer2/GaloEsp") as Button,
+		"Racao": loja.get_node(base + "HBoxContainer3/Racao") as Button,
+	}
+	var altura_racao_foco: float = _altura_opaca_desenhada(botoes["Racao"] as Button, "focus")
+	for irmao: String in ["Galo", "GaloEsp"]:
+		var altura_irmao: float = _altura_opaca_desenhada(botoes[irmao] as Button, "normal")
+		assert_eq(altura_racao_foco, altura_irmao, "C2379: altura opaca desenhada do Racao (foco) %s igual a do %s (normal) %s" % [altura_racao_foco, irmao, altura_irmao])
+	for nome: String in ["Galo", "GaloEsp", "Racao"]:
+		var normal: float = _altura_opaca_desenhada(botoes[nome] as Button, "normal")
+		var foco: float = _altura_opaca_desenhada(botoes[nome] as Button, "focus")
+		assert_eq(foco, normal, "C2379: %s com foco tem a mesma altura opaca do proprio normal (%s x %s)" % [nome, foco, normal])
+
+
+# C2283 [mutacao]: raiz na origem do retangulo seguro (sem o deslocamento legado 80,45) e nenhum no interativo fora do quadro.
+func test_C2283_loja_no_quadro_novo_raiz_na_origem_e_nenhum_interativo_fora_de_480_por_270() -> void:
+	var cena: Dictionary = await _loja_em_viewport()
+	var loja: Control = cena["loja"] as Control
+	assert_true((loja.get_node("Fundo") as FundoLegado).quadro_novo, "C2283: FundoLegado.quadro_novo ligado")
+	assert_eq(loja.position, Quadro.retangulo_seguro().position, "C2283: raiz na origem do retangulo seguro")
+	assert_ne(loja.position, Vector2(80, 45), "C2283: sem o deslocamento legado (80,45)")
+	assert_eq((loja.get_node("Voltar") as Control).position, Vector2(24, 214), "C2283: Voltar na caixa da yaml aprovada (24,214)")
+	var quadro: Rect2 = Rect2(Vector2.ZERO, QUADRO).grow(EPS)
+	var interativos: Array[Control] = []
+	var pilha: Array[Node] = [loja]
+	while not pilha.is_empty():
+		var atual: Node = pilha.pop_back()
+		if atual != loja and (atual is BaseButton or atual is LineEdit) and (atual as Control).is_visible_in_tree():
+			interativos.append(atual as Control)
+		pilha.append_array(atual.get_children())
+	assert_gte(interativos.size(), 5, "C2283: Loja tem Galo, GaloEsp, Racao, Voltar e os do cheat (%s)" % interativos.size())
+	for no: Control in interativos:
+		assert_true(quadro.encloses(no.get_global_rect()), "C2283: %s %s dentro de 0-480 x 0-270" % [no.name, no.get_global_rect()])

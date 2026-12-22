@@ -9,7 +9,8 @@ const CENA_REI := "res://menus/ReiDosGalos.tscn"
 const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
 const SALDO_INICIAL: float = 160.0
 const SALDO_APOS_RACAO: float = 60.0
-const AREA_Y_MAX: float = 168.0
+## f854 T5/T6: Loja e LutaConcluida estao no quadro 480x270 inteiro (sem a area segura legada de y 168 nem o deslocamento (80,45)).
+const QUADRO_Y_MAX: float = 270.0
 
 var _dinheiro: float = 0.0
 var _racao: int = 0
@@ -37,7 +38,7 @@ func after_each() -> void:
 
 func _loja_em_viewport() -> Dictionary:
 	var vp: SubViewport = SubViewport.new()
-	vp.size = Vector2i(320, 180)
+	vp.size = Quadro.tamanho()
 	add_child_autofree(vp)
 	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
 	vp.add_child(loja)
@@ -110,7 +111,7 @@ func test_C316_compra_de_racao_por_toque_leva_160_para_60_e_sem_saldo_nao_muda()
 	assert_eq((loja.get_node("Mensagem") as Label).text, "Dinheiro insuficiente.", "C316: mensagem de saldo insuficiente")
 
 
-func test_C317_lista_da_loja_rola_por_arraste_e_nada_interativo_passa_de_168_fora_do_scroll() -> void:
+func test_C317_lista_da_loja_rola_por_arraste_e_nada_interativo_passa_de_270_fora_do_scroll() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
@@ -129,7 +130,7 @@ func test_C317_lista_da_loja_rola_por_arraste_e_nada_interativo_passa_de_168_for
 		if rolagem.is_ancestor_of(no):
 			continue
 		var controle: Control = no as Control
-		assert_lte(controle.get_global_rect().end.y, AREA_Y_MAX, "C317: %s termina em y <= 168 fora do scroll" % controle.name)
+		assert_lte(controle.get_global_rect().end.y, QUADRO_Y_MAX, "C317: %s termina em y <= 270 fora do scroll" % controle.name)
 
 
 func test_C318_rei_dos_galos_resolve_os_5_campeoes_sem_textura_nula() -> void:
@@ -256,4 +257,4 @@ func test_luta_concluida_mostra_so_inicio_com_alvo_minimo() -> void:
 	assert_eq(inicio.name, &"VoltarMenu", "o botao e o Inicio")
 	assert_gte(inicio.size.x, ControlesToqueConfig.ALVO, "Inicio largura >= ALVO")
 	assert_gte(inicio.size.y, ControlesToqueConfig.ALVO, "Inicio altura >= ALVO")
-	assert_lte(inicio.position.y + inicio.size.y, AREA_Y_MAX, "Inicio termina em y <= 168")
+	assert_lte(inicio.position.y + inicio.size.y, QUADRO_Y_MAX, "Inicio termina em y <= 270 (f854 T6: quadro inteiro)")

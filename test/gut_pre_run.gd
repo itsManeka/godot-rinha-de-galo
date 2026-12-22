@@ -9,6 +9,11 @@ const SAVE_TMP: String = "user://gut_save_tmp.json"
 
 
 func run() -> void:
+	# Janela da suite = a do projeto (960x540, 16:9): sob a variante A (padrao, `aspect=expand`) a area visivel e o quadro so em
+	# 16:9; a janela virtual do headless nasce quadrada e alargaria a area visivel de todo teste de layout. Teste de janela
+	# larga/alta muda o tamanho e o restaura.
+	var arvore: SceneTree = Engine.get_main_loop() as SceneTree
+	arvore.root.size = Vector2i(960, 540)
 	for caminho: String in [SAVE_TMP, SAVE_TMP + ".tmp"]:
 		if FileAccess.file_exists(caminho):
 			DirAccess.remove_absolute(caminho)

@@ -39,6 +39,6 @@ func _on_Melhorar_button_down() -> void:
 
 func atualiza_quantidade_racao() -> void:
 	var racao: int = Dados.get_qtd_racao()
-	quantidade_racao.text = "Quantidade: " + str(racao)
+	quantidade_racao.text = str(racao)
 	# Sem racao: `cta` desligado (estilo `disabled` da variacao) e sem toque
 	usar_racao.disabled = racao <= 0

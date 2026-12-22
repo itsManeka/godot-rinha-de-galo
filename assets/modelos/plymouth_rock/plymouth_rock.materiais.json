@@ -46,6 +46,23 @@
    "cor_contorno": "#26100c",
    "linha_tom": "#26100c"
   },
+  "linha": {
+   "ramp": [
+    "#26100c",
+    "#8a94a8",
+    "#c4ccd8",
+    "#f2f4f6"
+   ],
+   "meio": "#c4ccd8",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 0,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#8a94a8"
+  },
   "bico": {
    "ramp": [
     "#26100c",
@@ -149,23 +166,6 @@
    "outline": false,
    "cor_contorno": "#26100c",
    "linha_tom": "#26100c"
-  },
-  "linha": {
-   "ramp": [
-    "#26100c",
-    "#8a94a8",
-    "#c4ccd8",
-    "#f2f4f6"
-   ],
-   "meio": "#c4ccd8",
-   "bands": null,
-   "thresholds": null,
-   "gamma": 1.05,
-   "emissive": true,
-   "band": 0,
-   "outline": false,
-   "cor_contorno": "#26100c",
-   "linha_tom": "#8a94a8"
   },
   "barra": {
    "ramp": [
@@ -295,6 +295,26 @@
    "when": "g_cabeca_on > 0.5 and g_caixa_cab < 0.5",
    "repouso": true,
    "linha": true
+  },
+  "cranio__pv1": {
+   "materiais": [
+    "linha"
+   ],
+   "prioridade": 1.0,
+   "when": "paint:canal",
+   "repouso": false,
+   "linha": true,
+   "peca": "cranio"
+  },
+  "cranio__comum": {
+   "materiais": [
+    "corpo"
+   ],
+   "prioridade": 1.0,
+   "when": "g_cabeca_on > 0.5 and g_caixa_cab < 0.5",
+   "repouso": true,
+   "linha": true,
+   "peca": "cranio"
   },
   "bico": {
    "materiais": [
@@ -1088,6 +1108,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -1552,6 +1592,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -1832,6 +1892,18 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -2020,6 +2092,14 @@
     "fofo_cauda_R": [
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0
     ]
    }
   },
@@ -2206,6 +2286,14 @@
      0
     ],
     "fofo_cauda_R": [
+     0,
+     0
+    ],
+    "cranio__comum": [
+     1,
+     1
+    ],
+    "cranio__pv1": [
      0,
      0
     ]
@@ -2484,6 +2572,18 @@
      0
     ],
     "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
      0,
      0,
      0,
@@ -2952,6 +3052,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -3232,6 +3352,18 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -3248,14 +3380,14 @@
    ],
    "visibilidade": {
     "cranio": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "bico": [
      1,
@@ -3696,6 +3828,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ]
    }
   },
@@ -4160,6 +4312,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -4526,6 +4698,22 @@
      0
     ],
     "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
      0,
      0,
      0,
@@ -4996,6 +5184,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -5368,6 +5576,22 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ]
    }
   },
@@ -5384,14 +5608,14 @@
    ],
    "visibilidade": {
     "cranio": [
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
     ],
     "bico": [
      1,
@@ -5832,6 +6056,26 @@
      0,
      0,
      0
+    ],
+    "cranio__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cranio__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
     ]
    }
   }

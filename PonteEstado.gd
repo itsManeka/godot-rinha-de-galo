@@ -9,8 +9,10 @@ extends RefCounted
 # `campeao_nome` (String, "" sem campeao), `galo` (raca do galo selecionado, "" sem), `jogador.{x,y,ataques}` e
 # `inimigo.{x,y}` (int; x/y arredondados, 0 fora da luta), `resultado` ("" ou ganhou|perdeu|empate|rei) e
 # `tipo_luta` (rinha|rei|""), `tela.{largura,altura,logica_largura,logica_altura,escala}` (int; janela em px, quadro
-# logico, fator inteiro) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
-# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao).
+# logico, `escala` = fator inteiro (floor); `fator` = fator efetivo do quadro na janela, float (fracionario sob A);
+# `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
+# quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao)
+# e `menu.sub` ("" | sobre | opcoes; "" fora da fase menu e no menu sem subtela aberta).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
@@ -29,9 +31,17 @@ const RESULTADO_REI := "rei"
 const TIPO_LUTA_RINHA := "rinha"
 const TIPO_LUTA_REI := "rei"
 
+# Subtela do menu inicial (`menu.sub`): "" = menu sem subtela; so existe com fase menu
+const SUB_SOBRE := "sobre"
+const SUB_OPCOES := "opcoes"
+const SUBS_MENU: Array[String] = [SUB_SOBRE, SUB_OPCOES]
+
 const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO]
 const RESULTADOS: Array[String] = [RESULTADO_GANHOU, RESULTADO_PERDEU, RESULTADO_EMPATE, RESULTADO_REI]
 const TIPOS_LUTA: Array[String] = [TIPO_LUTA_RINHA, TIPO_LUTA_REI]
+
+# `tela.dpr` e o devicePixelRatio em milesimos, inteiro (2,625 -> 2625; 1000 = dpr 1,0)
+const DPR_MILESIMOS: float = 1000.0
 
 # Chaves (caminho com ponto) que a ponte publica e que um `expect` de roteiro de smoke pode ler: fonte unica do
 # validador dos roteiros; `build` tem de publicar cada uma delas
@@ -53,12 +63,15 @@ const CHAVES_PUBLICADAS: Array[String] = [
 	"tela.logica_largura",
 	"tela.logica_altura",
 	"tela.escala",
+	"tela.fator",
+	"tela.dpr",
 	"safe.esq",
 	"safe.topo",
 	"safe.dir",
 	"safe.base",
 	"fps.atual",
 	"fps.minimo",
+	"menu.sub",
 ]
 
 # Quantas vezes `publish` chegou ao `JavaScriptBridge.eval` (so os testes leem: prova que headless nao chama a ponte)
@@ -79,18 +92,25 @@ static func build(
 	inimigo_y: float = 0.0,
 	resultado_luta: String = "",
 	tipo_luta_atual: String = "",
-	tela_largura: int = 320,
-	tela_altura: int = 180,
-	logica_largura: int = 320,
-	logica_altura: int = 180,
+	tela_largura: int = Quadro.tamanho().x,
+	tela_altura: int = Quadro.tamanho().y,
+	logica_largura: int = Quadro.tamanho().x,
+	logica_altura: int = Quadro.tamanho().y,
 	escala: int = 1,
 	safe_esq: int = 0,
 	safe_topo: int = 0,
 	safe_dir: int = 0,
 	safe_base: int = 0,
 	fps_atual: int = 0,
-	fps_minimo: int = 0
+	fps_minimo: int = 0,
+	dpr: float = 1.0,
+	fator: float = 1.0,
+	menu_sub_atual: Variant = ""
 ) -> Dictionary:
+	# `menu.sub`: so com fase menu e valor da lista (SUBS_MENU); qualquer outro (inclusive tipo errado) vira ""
+	var sub_publicado: String = ""
+	if fase_atual == FASE_MENU and typeof(menu_sub_atual) == TYPE_STRING and SUBS_MENU.has(str(menu_sub_atual)):
+		sub_publicado = str(menu_sub_atual)
 	return {
 		"fase": fase_atual if FASES.has(fase_atual) else "",
 		"dinheiro": dinheiro_atual,
@@ -108,9 +128,12 @@ static func build(
 			"logica_largura": logica_largura,
 			"logica_altura": logica_altura,
 			"escala": escala,
+			"fator": fator,
+			"dpr": roundi(dpr * DPR_MILESIMOS),
 		},
 		"safe": {"esq": safe_esq, "topo": safe_topo, "dir": safe_dir, "base": safe_base},
 		"fps": {"atual": fps_atual, "minimo": fps_minimo},
+		"menu": {"sub": sub_publicado},
 	}
 
 

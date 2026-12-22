@@ -10,7 +10,7 @@ extends CanvasLayer
 
 # Camada acima da cena da luta
 const CAMADA: int = 100
-# Tamanho da fonte (px logicos do viewport 320x180, ampliados pelo stretch) e o piso que o teste confere
+# Tamanho da fonte (px logicos do quadro do projeto, ampliados pelo stretch) e o piso que o teste confere
 const FONTE_TAMANHO: int = 10
 const FONTE_MINIMA: int = 8
 # Distancia do canto (px logicos): fora de notch/barra do navegador na ampliacao do celular
@@ -33,7 +33,9 @@ func _init() -> void:
 	add_child(_label)
 
 
-func _ready() -> void:
+## Liga a medicao a cada entrada na arvore: o `Ringue` se reparenta para o SubViewport do mundo (sai e volta a arvore),
+## e o `_ready` nao roda de novo nessa volta.
+func _enter_tree() -> void:
 	GameState.medir_fps(true)
 
 

@@ -12,6 +12,10 @@ const CENA_RESULTADO := "res://menus/LutaConcluida.tscn"
 
 const AREA_X_MIN: float = 24.0
 const AREA_Y_MAX: float = 168.0
+# f853 T3: Selecao e Aviario estao no quadro 480x270 inteiro (sem a area segura legada de y 168).
+const QUADRO_Y_MAX: float = 270.0
+# f854 T5: a Loja tambem (Voltar e cheats ate y 258 no quadro de 270)
+const CENAS_QUADRO_NOVO: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn", "res://menus/Loja.tscn", "res://menus/ReiDosGalos.tscn"]
 
 var _tipo_luta: Variant = null
 var _campeao: int = -1
@@ -61,9 +65,10 @@ func _confere_voltar_inferior_esquerdo(caminho: String) -> void:
 		return
 	var centro: Vector2 = voltar.position + voltar.size / 2.0
 	assert_gte(voltar.position.x, AREA_X_MIN, "%s: Voltar.position.x >= 24 (area segura)" % caminho)
-	assert_lte(voltar.position.y + voltar.size.y, AREA_Y_MAX, "%s: Voltar termina em y <= 168" % caminho)
-	assert_lt(centro.x, ControlesToqueConfig.LOGICO.x / 2.0, "%s: centro do Voltar na metade esquerda" % caminho)
-	assert_gt(centro.y, ControlesToqueConfig.LOGICO.y / 2.0, "%s: centro do Voltar na metade inferior" % caminho)
+	var y_max: float = QUADRO_Y_MAX if CENAS_QUADRO_NOVO.has(caminho) else AREA_Y_MAX
+	assert_lte(voltar.position.y + voltar.size.y, y_max, "%s: Voltar termina em y <= %s" % [caminho, y_max])
+	assert_lt(centro.x, ControlesToqueConfig.logico().x / 2.0, "%s: centro do Voltar na metade esquerda" % caminho)
+	assert_gt(centro.y, ControlesToqueConfig.logico().y / 2.0, "%s: centro do Voltar na metade inferior" % caminho)
 
 
 func test_C300_voltar_fica_no_canto_inferior_esquerdo_nas_cenas_com_voltar() -> void:
@@ -173,8 +178,8 @@ func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
 		assert_gte(no.size.x, ControlesToqueConfig.ALVO, "C303: %s largura >= ALVO" % nome_no)
 		assert_gte(no.size.y, ControlesToqueConfig.ALVO, "C303: %s altura >= ALVO" % nome_no)
 		assert_gte(no.position.x, AREA_X_MIN, "C303: %s dentro da area segura (x)" % nome_no)
-		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.LOGICO.x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
-		assert_lte(no.position.y + no.size.y, AREA_Y_MAX, "C303: %s dentro da area segura (y)" % nome_no)
+		assert_lte(no.position.x + no.size.x, ControlesToqueConfig.logico().x - AREA_X_MIN, "C303: %s dentro da area segura (x max)" % nome_no)
+		assert_lte(no.position.y + no.size.y, QUADRO_Y_MAX, "C303: %s dentro do quadro (y)" % nome_no)
 
 
 # --- f770 T13: cadeia de foco por teclado (cima/baixo/esquerda/direita) ---
@@ -282,3 +287,64 @@ func test_C381_cadeia_de_foco_do_rei_dos_galos_tem_foco_inicial_e_voltar() -> vo
 func test_C381_cadeia_de_foco_da_luta_concluida_tem_foco_inicial_e_saida() -> void:
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
 	await _confere_foco_inicial_e_voltar(CENA_RESULTADO, "VoltarMenu")
+
+
+# f857 T7 / f853b: o contorno do galo selecionado (GaloPanel/Seleciona) e o foco do Voltar sao contornos distintos.
+# Assinatura = tipo do StyleBox + textura (ou cor/largura da borda), lida do no real, nao do .tscn.
+func _assinatura_contorno(sb: StyleBox) -> String:
+	if sb is StyleBoxFlat:
+		var flat: StyleBoxFlat = sb as StyleBoxFlat
+		return "flat:%s:%d" % [flat.border_color, flat.border_width_left]
+	if sb is StyleBoxTexture:
+		var tex: StyleBoxTexture = sb as StyleBoxTexture
+		return "tex:%s" % (tex.texture.resource_path if tex.texture != null else "")
+	return "outro:%s" % sb.get_class()
+
+
+func _acha_galo_panel(raiz: Node) -> Node:
+	for filho: Node in raiz.get_children():
+		if filho.has_method("set_selecionado"):
+			return filho
+		var achado: Node = _acha_galo_panel(filho)
+		if achado != null:
+			return achado
+	return null
+
+
+func _acha_seleciona(raiz: Node) -> Panel:
+	for filho: Node in raiz.get_children():
+		if filho.name == "Seleciona" and filho is Panel:
+			return filho as Panel
+		var achado: Panel = _acha_seleciona(filho)
+		if achado != null:
+			return achado
+	return null
+
+
+func test_C2381_voltar_focado_com_galo_selecionado_tem_contorno_distinto() -> void:
+	var aviario: Control = await _cena(CENA_AVIARIO)
+	var panel: Node = _acha_galo_panel(aviario)
+	assert_not_null(panel, "C2381: a grade do Aviario tem um GaloPanel")
+	if panel == null:
+		return
+	panel.call("set_selecionado", true)
+	var seleciona: Panel = _acha_seleciona(panel)
+	assert_not_null(seleciona, "C2381: GaloPanel tem o contorno Seleciona")
+	if seleciona == null:
+		return
+	assert_true(seleciona.visible, "C2381: galo selecionado mostra o contorno")
+	var voltar: Button = aviario.get_node("Voltar") as Button
+	voltar.grab_focus()
+	await get_tree().process_frame
+	assert_true(voltar.has_focus(), "C2381: o Voltar recebe o foco")
+	var contorno_selecao: String = _assinatura_contorno(seleciona.get_theme_stylebox("panel"))
+	var contorno_foco: String = _assinatura_contorno(voltar.get_theme_stylebox("focus"))
+	assert_ne(contorno_selecao, contorno_foco, "C2381: contorno da selecao e do foco do Voltar sao distintos (%s x %s)" % [contorno_selecao, contorno_foco])
+
+
+func test_C2381_foco_do_voltar_do_aviario_segue_o_das_telas_irmas() -> void:
+	var aviario: Control = await _cena(CENA_AVIARIO)
+	var loja: Control = await _cena(CENA_LOJA)
+	var foco_aviario: String = _assinatura_contorno((aviario.get_node("Voltar") as Button).get_theme_stylebox("focus"))
+	var foco_loja: String = _assinatura_contorno((loja.get_node("Voltar") as Button).get_theme_stylebox("focus"))
+	assert_eq(foco_aviario, foco_loja, "C2381: foco do Voltar do Aviario igual ao da Loja")

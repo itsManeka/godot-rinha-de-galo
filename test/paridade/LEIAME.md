@@ -73,7 +73,7 @@ porque o print precisa de renderizacao. `<repo>` = raiz deste repo, `<copia>` = 
    nada. O `--save` vale so em build debug nativo (o Godot lancado pela linha de comando e debug) e so aceita caminho
    `user://` (sem `..` nem `\`); outro caminho e ignorado e a captura recusa rodar. A captura reinicia o estado
    (`Dados._estado_inicial()`: R$ 160,00, 1 Rhode Island Red, 0 racao) mesmo que o arquivo exista de uma rodada
-   anterior; o arquivo `captura_ref.json` fica em `%APPDATA%/Godot/app_userdata/Rinha de Galo/` e pode ser apagado depois.
+   anterior; o arquivo `captura_ref.json` fica em `%APPDATA%/Godot/app_userdata/Super Galo Fighter Alpha Zero/` e pode ser apagado depois.
 
    Cada execucao fecha sozinha com exit 0. A saida fica em `<saida>/<WxH>/` (15 PNGs e `medidas.json`). `--out` deve
    ser caminho absoluto. Sem `--out` a autoload nao captura nada.

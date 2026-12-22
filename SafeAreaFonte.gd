@@ -17,6 +17,7 @@ const JS_CSS_INSETS: String = (
 	+ "var r=[s.paddingLeft,s.paddingTop,s.paddingRight,s.paddingBottom,window.devicePixelRatio].join(',');"
 	+ "document.body.removeChild(d);return r;})()"
 )
+const JS_DPR: String = "window.devicePixelRatio"
 const MAX_DIGITOS: int = 3
 
 # Cache do `?safe` do web: a query string nao muda sem recarregar a pagina (o `env()` muda e segue lido a cada recalculo)
@@ -74,7 +75,8 @@ static func parse_css(raw: Variant) -> Variant:
 	}
 
 
-## Fator de escala inteiro (>= 1) do quadro logico dentro da janela.
+## Fator de escala inteiro (>= 1) do quadro logico dentro da janela (publicado em `tela.escala`). Nao e o fator efetivo: sob B/off
+## com janela menor que o quadro o efetivo (`MundoSubViewport.fator`, `tela.fator`) e a razao fracionaria, e este segue 1 (f862 T2).
 static func fator_escala(janela: Vector2, logico: Vector2) -> float:
 	if logico.x <= 0.0 or logico.y <= 0.0:
 		return 1.0
@@ -86,12 +88,77 @@ static func tamanho_janela() -> Vector2i:
 	return DisplayServer.window_get_size()
 
 
-## Tamanho do quadro logico (viewport do projeto; padrao 320x180).
+## Tamanho do quadro logico (viewport do projeto, pela fonte unica `Quadro`).
 static func tamanho_logico() -> Vector2i:
-	return Vector2i(
-		int(ProjectSettings.get_setting("display/window/size/viewport_width", 320)),
-		int(ProjectSettings.get_setting("display/window/size/viewport_height", 180))
-	)
+	return Quadro.tamanho()
+
+
+## Area visivel (janela inteira na variante A, px logicos do raiz) e retangulo seguro (o quadro centrado nela), pela fonte `Quadro`.
+static func area_visivel() -> Rect2:
+	return Quadro.area_visivel()
+
+
+static func retangulo_seguro() -> Rect2:
+	return Quadro.retangulo_seguro()
+
+
+## Fator de escala inteiro real agora (janela x quadro logico), o mesmo publicado em `tela.escala`.
+static func fator_atual() -> int:
+	return int(fator_escala(Vector2(tamanho_janela()), Vector2(tamanho_logico())))
+
+
+## Fator de escala efetivo do quadro na janela, o mesmo de `MundoSubViewport.fator`: A (padrao) = menor razao janela/quadro,
+## fracionaria; B e OFF = fator inteiro de `fator_escala` quando a razao e >= 1, a propria razao fracionaria quando e < 1.
+## E o publicado em `tela.fator` e o que converte os insets.
+static func fator_efetivo(variante: MundoSubViewport.Variante, janela: Vector2, logico: Vector2) -> float:
+	return MundoSubViewport.fator(variante, janela, logico)
+
+
+## Fator efetivo agora (variante escolhida pela chave de debug `mundo`, janela e quadro reais).
+static func fator_efetivo_atual() -> float:
+	return fator_efetivo(MundoSubViewport.variante_atual(), Vector2(tamanho_janela()), Vector2(tamanho_logico()))
+
+
+## Insets logicos `{esq, topo, dir, base}` (int) para o retangulo seguro `seguro` (px da janela) pelo fator efetivo da
+## variante: sob A a margem sai em px logicos pelo fator fracionario (nao pelo `floor`); sob B e OFF, como antes.
+static func insets_para(
+	variante: MundoSubViewport.Variante, janela: Vector2, seguro: Rect2, logico: Vector2
+) -> Dictionary:
+	return SafeArea.insets_logicos(janela, seguro, logico, fator_efetivo(variante, janela, logico))
+
+
+## devicePixelRatio real: web le `window.devicePixelRatio` por `leitor` (Callable sem argumentos; padrao = JS);
+## nativo/desktop/headless = 1,0. Leitura invalida (nao numerica, <= 0) = 1,0.
+static func dpr_de(is_web: bool, leitor: Callable) -> float:
+	if not is_web:
+		return 1.0
+	var lido: Variant = leitor.call()
+	if not (lido is float or lido is int):
+		return 1.0
+	var dpr: float = float(lido)
+	return dpr if dpr > 0.0 else 1.0
+
+
+## dpr real agora (leitura fina do ambiente).
+static func dpr_atual() -> float:
+	return dpr_de(OS.has_feature("web"), Callable(SafeAreaFonte, "_ler_dpr_js"))
+
+
+## dpr para a ponte de estado: so le (`leitor`, Callable sem argumentos que devolve float) quando a ponte publica; sem
+## publicar (release, nativo) devolve o padrao 1,0 sem chamar o leitor (o dpr so serve ao build debug).
+static func dpr_se_publica(publica: bool, leitor: Callable) -> float:
+	if not publica:
+		return 1.0
+	return float(leitor.call())
+
+
+## dpr da ponte de estado a partir do ambiente (`is_web`, `is_debug`): so web de debug le o `leitor`.
+static func dpr_para_ponte(is_web: bool, is_debug: bool, leitor: Callable) -> float:
+	return dpr_se_publica(PonteEstado.deve_publicar(is_web, is_debug), leitor)
+
+
+static func _ler_dpr_js() -> Variant:
+	return JavaScriptBridge.eval(JS_DPR, true)
 
 
 ## `?safe` lido 1x por `leitor` (Callable sem argumentos) e guardado; as chamadas seguintes devolvem o valor guardado.
@@ -114,6 +181,28 @@ static func _ler_query_js() -> Variant:
 
 ## Insets logicos da safe area agora (leitura fina do ambiente; headless/desktop sem override = zerados).
 static func insets_atuais() -> Dictionary:
+	return _insets_do_ambiente(false)
+
+
+## Insets do HUD da luta agora: medidos da borda da AREA VISIVEL (f855 T7b, o HUD ancora nela), nao da borda do quadro. Sob A em
+## janela mais larga que 16:9 o quadro fica centrado e a faixa extra engole o inset quadro-relativo; aqui ela conta. Sob B/OFF e
+## com override de debug (ja em px logicos) sai igual a `insets_atuais`.
+static func insets_hud_atuais() -> Dictionary:
+	return _insets_do_ambiente(true)
+
+
+## Insets do HUD para o retangulo seguro `seguro` (px da janela): a area visivel (so a variante A a alarga alem do quadro) e o
+## retangulo medido; sob B e OFF a area visivel e o proprio quadro, entao o resultado e o de `insets_para`.
+static func insets_hud_para(
+	variante: MundoSubViewport.Variante, janela: Vector2, seguro: Rect2, logico: Vector2
+) -> Dictionary:
+	var visivel: Vector2 = logico
+	if variante == MundoSubViewport.Variante.A:
+		visivel = Quadro.area_visivel_de(janela, logico).size
+	return SafeArea.insets_logicos(janela, seguro, visivel, fator_efetivo(variante, janela, logico))
+
+
+static func _insets_do_ambiente(para_hud: bool) -> Dictionary:
 	var is_web: bool = OS.has_feature("web")
 	var is_debug: bool = OS.is_debug_build()
 	var query: Variant = null
@@ -124,14 +213,19 @@ static func insets_atuais() -> Dictionary:
 		return sobrescrito
 	var janela_px: Vector2 = Vector2(tamanho_janela())
 	var logico: Vector2 = Vector2(tamanho_logico())
-	var fator: float = fator_escala(janela_px, logico)
+	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual()
 	if is_web:
 		var css: Variant = parse_css(JavaScriptBridge.eval(JS_CSS_INSETS, true))
 		if css == null:
 			return SafeArea.zerados()
 		var px: Dictionary = SafeArea.css_para_px(css["insets"], css["dpr"])
-		return SafeArea.insets_logicos(janela_px, SafeArea.seguro_de_insets_px(janela_px, px), logico, fator)
+		var seguro_web: Rect2 = SafeArea.seguro_de_insets_px(janela_px, px)
+		if para_hud:
+			return insets_hud_para(variante, janela_px, seguro_web, logico)
+		return insets_para(variante, janela_px, seguro_web, logico)
 	if OS.has_feature("android") or OS.has_feature("ios"):
 		var seguro: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-		return SafeArea.insets_logicos(janela_px, seguro, logico, fator)
+		if para_hud:
+			return insets_hud_para(variante, janela_px, seguro, logico)
+		return insets_para(variante, janela_px, seguro, logico)
 	return SafeArea.zerados()

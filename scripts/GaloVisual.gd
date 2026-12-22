@@ -15,6 +15,11 @@ const CLIPES_EM_LACO: PackedStringArray = ["idle", "walk"]
 const YAW_INICIAL_GRAUS: float = 90.0
 ## Giro (graus) minimo desde o ultimo render para renderizar de novo dentro do mesmo quadro do clipe (< 1 px no porte 1).
 const YAW_MIN_RENDER: float = 0.5
+## Clipe da vitoria: o galo gira em direcao a camera (yaw 0) e volta ao yaw do jogo no ultimo quadro.
+const CLIPE_VITORIA: String = "powerup"
+## Giro (graus) por quadro do `powerup`, absoluto por quadro (nunca somado ao anterior): o yaw enviado ao kit e
+## `move_toward(_yaw, 0, GIRO_VITORIA[indice])`. O ultimo quadro (0.0) devolve o yaw do jogo.
+const GIRO_VITORIA: Array[float] = [43.0, 57.3, 63.0, 65.9, 65.9, 57.3, 45.8, 0.0]
 
 ## Caminho (res://) do .glb da raca (Galo.modelo).
 @export var modelo: String = ""
@@ -152,8 +157,18 @@ func avancar(dt: float) -> void:
 		tempo_clipe = minf(tempo_clipe, maxf(_duracao - 0.001, 0.0))
 	if _viewports.is_empty():
 		quadro.tocar(clipe_atual, tempo_clipe)
+		if clipe_atual == CLIPE_VITORIA:
+			quadro.girar(_yaw_enviado(indice_do_quadro(_frame_ms, tempo_clipe)))
 		return
 	_sincronizar_quadro()
+
+
+## Yaw que vai ao kit: `_yaw` do jogo, exceto no `powerup`, onde o giro do quadro `indice` o aproxima de 0 sem passar
+## dele. `_yaw` nunca recebe o giro (o jogo segue girando o galo pela direcao).
+func _yaw_enviado(indice: int) -> float:
+	if clipe_atual != CLIPE_VITORIA or indice < 0 or indice >= GIRO_VITORIA.size():
+		return _yaw
+	return move_toward(_yaw, 0.0, GIRO_VITORIA[indice])
 
 
 ## Yaw continuo em graus (0 = frente para a camera). Vai ao kit como esta: sem passo de 45 graus.
@@ -162,7 +177,7 @@ func girar(yaw_graus: float) -> void:
 		return
 	_yaw = yaw_graus
 	if _viewports.is_empty():
-		quadro.girar(yaw_graus)
+		quadro.girar(_yaw_enviado(indice_do_quadro(_frame_ms, tempo_clipe)))
 		return
 	_sincronizar_quadro()
 
@@ -198,11 +213,12 @@ func _sincronizar_quadro() -> void:
 	if clipe_atual == "":
 		return
 	var indice: int = indice_do_quadro(_frame_ms, tempo_clipe)
-	if not precisa_renderizar(_ultimo_render, clipe_atual, indice, tempo_clipe, _yaw):
+	var yaw: float = _yaw_enviado(indice)
+	if not precisa_renderizar(_ultimo_render, clipe_atual, indice, tempo_clipe, yaw):
 		return
-	_ultimo_render = {"clipe": clipe_atual, "indice": indice, "tempo": tempo_clipe, "yaw": _yaw}
+	_ultimo_render = {"clipe": clipe_atual, "indice": indice, "tempo": tempo_clipe, "yaw": yaw}
 	quadro.tocar(clipe_atual, tempo_clipe)
-	quadro.girar(_yaw)
+	quadro.girar(yaw)
 	for v: SubViewport in _viewports:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
 
@@ -240,6 +256,6 @@ func apoio() -> Vector2:
 func posicionar(ponto_plano: Vector2) -> void:
 	if sprite == null:
 		return
-	var ponto: Vector2 = ProjecaoChao.plano_para_tela(ponto_plano)
+	var ponto: Vector2 = GeometriaRingue.plano_para_tela(ponto_plano)
 	sprite.position = (ponto - apoio()).round()
 	z_index = roundi(ponto.y)

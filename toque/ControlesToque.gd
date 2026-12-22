@@ -5,8 +5,8 @@ extends Control
 ## O VirtualJoystick e o TouchScreenButton nativos rastreiam o dedo, o multitoque e o modo do stick, mas escrevem so
 ## nas acoes PRIVADAS `toque_*` (fora das `ui_*`). Este script le o vetor delas, quantiza em 8 setores com histerese
 ## (`StickDirecao`) e so pressiona/solta `ui_*` e `ataque` quando o teclado ou o controle fisico nao as seguram (d7).
-## Visibilidade: toque real visto em `_input`, dispositivo de toque ou flag de debug; nunca `TOUCHSCREEN_ONLY`
-## (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
+## Visibilidade (ADR 0012): dispositivo de toque ou flag de debug mostram desde a abertura da luta; o toque real visto em `_input`
+## segue valendo para o aparelho que nao se declara de toque; nunca `TOUCHSCREEN_ONLY` (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
 
 const ACAO_ESQUERDA: String = "toque_esquerda"
 const ACAO_DIREITA: String = "toque_direita"
@@ -31,9 +31,12 @@ const DESLOCAMENTO_INICIAL_STICK: Vector2 = Vector2(0.5, 0.5)
 ## Um toque real visto numa luta vale para as seguintes da mesma sessao (cada luta instancia a cena de novo).
 static var _toque_real_na_sessao: bool = false
 
-## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `nenhum_dispositivo_declarado`.
+## Fontes injetaveis (teste): `func() -> bool`. Vazias, valem `ler_flag_debug` e `dispositivo_de_toque`.
 var fonte_flag_debug: Callable = Callable()
 var fonte_dispositivo_toque: Callable = Callable()
+## Fonte da metrica `{dpr, fator}` lida no `_ready`; vazia, vale `ControlesToqueConfig.metrica_atual`. Depois do `_ready` quem
+## manda a metrica e quem chama `aplicar_layout` (o Ringue le o ambiente 1x por mudanca de janela, nunca por frame).
+var fonte_metrica: Callable = Callable()
 
 var canhoto: bool = ControlesToqueConfig.CANHOTO_PADRAO
 var modo: ControlesToqueConfig.ModoStick = ControlesToqueConfig.MODO_PADRAO
@@ -45,6 +48,7 @@ var opacidade: float = ControlesToqueAparencia.OPACIDADE_PADRAO:
 		_aplicar_opacidade()
 
 var _insets: Dictionary = SafeArea.zerados()
+var _metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
 var _ativo: bool = true
 var _setor: int = StickDirecao.PARADO
 ## Acoes pressionadas por esta camada (e nao pelo teclado): so essas ela solta.
@@ -56,6 +60,16 @@ var _ataque_pendente: bool = false
 @onready var botao_ataque: TouchScreenButton = $Ataque
 @onready var fundo_ataque: Panel = $AtaqueFundo
 @onready var slot_e3: Panel = $SlotE3
+
+
+## Pontos de toque que o navegador declara (`navigator.maxTouchPoints`). O `JavaScriptBridge.eval` devolve `int`/`float` (ou
+## `bool`), e comparar Variant numerico com `== true` e erro de runtime no GDScript: decide-se por tipo. Null/outro tipo = false.
+static func decide_toque_web(bruto: Variant) -> bool:
+	if bruto is bool:
+		return bruto
+	if bruto is int or bruto is float:
+		return float(bruto) > 0.0
+	return false
 
 
 ## Valor bruto do parametro de debug vira bool: ausente, vazio de build debug ou release -> false; `0` -> false.
@@ -78,10 +92,14 @@ static func ler_flag_debug() -> bool:
 	return decide_flag(bruto, is_debug)
 
 
-## Sem toque real visto, o dispositivo nao mostra os controles (ADR 0007 d9): celular com controle fisico nao os ganha.
-## `is_touchscreen_available` do motor nao serve (e true com o mouse emulado); quem quiser outra fonte injeta a sua.
-static func nenhum_dispositivo_declarado() -> bool:
-	return false
+## Dispositivo com tela de toque (ADR 0012, supera o §9 do ADR 0007): os controles e a pausa aparecem desde a abertura da luta.
+## `DisplayServer.is_touchscreen_available` sozinho nao serve: e true com o mouse emulado (`emulate_touch_from_mouse`), entao o
+## desktop o ganharia. Web: o navegador declara os pontos de toque (`navigator.maxTouchPoints`); nativo: so mobile com tela de
+## toque. Teclado e controle fisico em desktop seguem sem controles. Quem quiser outra fonte injeta a sua.
+static func dispositivo_de_toque() -> bool:
+	if OS.has_feature("web"):
+		return decide_toque_web(JavaScriptBridge.eval("navigator.maxTouchPoints || 0", true))
+	return OS.has_feature("mobile") and DisplayServer.is_touchscreen_available()
 
 
 ## Esquece o toque real visto na sessao (teste).
@@ -91,11 +109,14 @@ static func esquecer_toque_real() -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = ControlesToqueConfig.LOGICO
+	size = ControlesToqueConfig.logico()
 	if not fonte_flag_debug.is_valid():
 		fonte_flag_debug = ler_flag_debug
 	if not fonte_dispositivo_toque.is_valid():
-		fonte_dispositivo_toque = nenhum_dispositivo_declarado
+		fonte_dispositivo_toque = dispositivo_de_toque
+	if not fonte_metrica.is_valid():
+		fonte_metrica = ControlesToqueConfig.metrica_atual
+	_metrica = fonte_metrica.call()
 	ControlesToqueAparencia.pre_aquecer()
 	for fundo: Panel in [fundo_ataque, slot_e3]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -103,6 +124,8 @@ func _ready() -> void:
 	slot_e3.add_theme_stylebox_override(
 		"panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(ControlesToqueAparencia.Peca.SLOT))
 	)
+	# Slot do E3 escondido ate o golpe existir (decisao do dono, 2026-12-20): o rect segue reservado no layout e em `rects()`
+	slot_e3.visible = false
 	_aplicar_opacidade()
 	_mostrar_ataque(false)
 	_configurar_stick()
@@ -116,9 +139,7 @@ func _configurar_stick() -> void:
 	stick.joystick_mode = (
 		VirtualJoystick.JOYSTICK_FIXED if modo == ControlesToqueConfig.ModoStick.FIXO else VirtualJoystick.JOYSTICK_DYNAMIC
 	)
-	stick.joystick_size = ControlesToqueConfig.JOYSTICK_SIZE
-	stick.tip_size = ControlesToqueConfig.TIP_SIZE
-	stick.clampzone_ratio = ControlesToqueConfig.CLAMPZONE_SIZE / ControlesToqueConfig.JOYSTICK_SIZE
+	_medidas_stick()
 	stick.deadzone_ratio = ControlesToqueConfig.DEADZONE_RATIO
 	stick.initial_offset_ratio = DESLOCAMENTO_INICIAL_STICK
 	stick.visibility_mode = VirtualJoystick.VISIBILITY_ALWAYS
@@ -138,6 +159,14 @@ func _configurar_stick() -> void:
 		stick.add_theme_stylebox_override(estilo, ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
 
 
+## Tamanho do stick, da ponta e da zona de clamp pela metrica corrente (em dp; refeito a cada `aplicar_layout`).
+func _medidas_stick() -> void:
+	var lado: float = ControlesToqueConfig.stick_px(_metrica)
+	stick.joystick_size = lado
+	stick.tip_size = ControlesToqueConfig.tip_px(_metrica)
+	stick.clampzone_ratio = ControlesToqueConfig.clamp_px(_metrica) / lado
+
+
 func _configurar_ataque() -> void:
 	botao_ataque.action = ACAO_ATAQUE_TOQUE
 	botao_ataque.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
@@ -145,7 +174,8 @@ func _configurar_ataque() -> void:
 	botao_ataque.shape_visible = false
 	botao_ataque.shape_centered = true
 	var forma: RectangleShape2D = RectangleShape2D.new()
-	forma.size = Vector2(ControlesToqueConfig.ALVO, ControlesToqueConfig.ALVO)
+	var lado: float = ControlesToqueConfig.ataque_px(_metrica)
+	forma.size = Vector2(lado, lado)
 	botao_ataque.shape = forma
 	botao_ataque.pressed.connect(_ao_apertar_ataque)
 	botao_ataque.released.connect(_mostrar_ataque.bind(false))
@@ -178,14 +208,24 @@ func _aplicar_opacidade() -> void:
 		no.modulate = Color(1.0, 1.0, 1.0, opacidade)
 
 
-## Posiciona stick, ataque e slot a partir da area segura (insets logicos) e do canhoto. Recalcula sobre a base: idempotente.
+## Guarda a metrica `{dpr, fator}` (dp -> px logicos) que o proximo `aplicar_layout` usa; quem le o ambiente (o Ringue, 1x por
+## mudanca de janela) a entrega aqui. Sem chamada, vale a lida no `_ready`.
+func definir_metrica(metrica: Dictionary) -> void:
+	_metrica = metrica
+
+
+## Posiciona stick, ataque e slot a partir da area segura (insets logicos medidos da borda da JANELA, ver
+## `Ringue.insets_do_hud`), do canhoto e da metrica guardada. Tamanhos em dp: o stick, a forma tocavel do ataque e o slot sao
+## refeitos a cada chamada. Recalcula sobre a base: idempotente.
 func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
 	_insets = insets
 	canhoto = canhoto_ligado
-	var pecas: Dictionary = ControlesToqueConfig.layout(insets, canhoto)
+	var pecas: Dictionary = ControlesToqueConfig.layout_dp(insets, canhoto, _metrica)
 	var r_stick: Rect2 = pecas["stick"]
 	var r_ataque: Rect2 = pecas["ataque"]
 	var r_slot: Rect2 = pecas["slot"]
+	_medidas_stick()
+	(botao_ataque.shape as RectangleShape2D).size = r_ataque.size
 	stick.position = r_stick.position
 	stick.size = r_stick.size
 	fundo_ataque.position = r_ataque.position

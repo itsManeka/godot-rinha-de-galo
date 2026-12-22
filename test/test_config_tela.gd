@@ -16,8 +16,8 @@ func test_c173_project_godot_escala_integer_e_inalterados() -> void:
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/scale_mode", ""), "integer", "scale_mode deve ser integer")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/mode", ""), "canvas_items", "mode deve seguir canvas_items")
 	assert_eq(ProjectSettings.get_setting("display/window/stretch/aspect", ""), "keep", "aspect deve seguir keep")
-	assert_eq(ProjectSettings.get_setting("display/window/size/viewport_width", 0), 320, "viewport largura 320")
-	assert_eq(ProjectSettings.get_setting("display/window/size/viewport_height", 0), 180, "viewport altura 180")
+	assert_eq(ProjectSettings.get_setting("display/window/size/viewport_width", 0), 480, "viewport largura 480")
+	assert_eq(ProjectSettings.get_setting("display/window/size/viewport_height", 0), 270, "viewport altura 270")
 	assert_eq(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", -1), 0, "filtro Nearest (0) inalterado")
 
 

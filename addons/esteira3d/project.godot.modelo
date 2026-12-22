@@ -19,3 +19,14 @@ window/stretch/mode="disabled"
 
 renderer/rendering_method="forward_plus"
 anti_aliasing/quality/msaa_3d=0
+
+[importer_defaults]
+
+; O import do glTF reamostra os clipes em 30 fps por padrao: chave em 80 ms vira amostra em 66,7 e 100 ms e o quadro sai
+; em outra pose (R281 T9: lose_ne_1). frame_ms e inteiro em ms, entao 1000 mantem as chaves do .glb onde estao.
+; generate_lods false: o LOD que o import gera simplifica a malha por peca e muda a silhueta em ate ~2% dos pixels
+; opacos (dividir uma peca em duas malhas, como `__comum`, ja refaz o LOD); a captura compara a malha de verdade.
+scene={
+"animation/fps": 1000,
+"meshes/generate_lods": false
+}

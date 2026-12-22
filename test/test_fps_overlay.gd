@@ -62,6 +62,29 @@ func test_overlay_liga_a_medicao_ao_entrar_e_desliga_ao_sair() -> void:
 	overlay.free()
 
 
+func test_overlay_segue_ligado_apos_reparentar_o_pai() -> void:
+	# Ringue se reparenta para o SubViewport do mundo: o overlay sai e volta a arvore sem novo _ready
+	var pai: Node = Node.new()
+	add_child_autofree(pai)
+	var overlay: FpsOverlay = FpsOverlay.montar_em(pai, true)
+	assert_not_null(overlay, "debug instancia")
+	remove_child(pai)
+	assert_false(GameState.is_processing(), "medicao desligada enquanto o pai esta fora da arvore")
+	add_child(pai)
+	assert_true(GameState.is_processing(), "medicao religada ao voltar a arvore (sem _ready novo)")
+
+
+func test_overlay_desliga_ao_sair_de_vez_apos_reparentar() -> void:
+	var pai: Node = Node.new()
+	add_child_autofree(pai)
+	var overlay: FpsOverlay = FpsOverlay.montar_em(pai, true)
+	remove_child(pai)
+	add_child(pai)
+	pai.remove_child(overlay)
+	assert_false(GameState.is_processing(), "sair de vez continua desligando a medicao")
+	overlay.free()
+
+
 func test_texto_sem_janela_e_com_janela() -> void:
 	assert_eq(FpsOverlay.texto_para(0, 0), "FPS --", "sem janela fechada")
 	assert_eq(FpsOverlay.texto_para(58, 31), "FPS 58  min 31", "com janela fechada")

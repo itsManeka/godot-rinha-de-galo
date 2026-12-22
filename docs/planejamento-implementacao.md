@@ -1,4 +1,4 @@
-# Plano de Implementacao — Rinha de Galo
+# Plano de Implementacao — Super Galo Fighter Alpha Zero
 
 > **Fonte de verdade** do projeto. Chats limpos (`/feature`, `/epic` em contexto zerado) leem este arquivo antes de
 > tocar codigo. Analise de origem: [`analise-inicial.md`](analise-inicial.md). Decisoes com justificativa:
@@ -6,7 +6,7 @@
 
 ## Contexto
 
-Rinha de Galo (nome provisorio, [ADR 0002](adr/0002-nome-provisorio-e-risco-de-loja.md)) e uma luta sumo de galos
+Super Galo Fighter Alpha Zero (antes Rinha de Galo; nome final, [ADR 0002](adr/0002-nome-provisorio-e-risco-de-loja.md)) e uma luta sumo de galos
 vista de cima: quem sai do ringue perde. Nasceu na #JamSecreto (2022) em Godot 3 (~970 linhas de GDScript, 1 commit).
 Objetivo: **jogo completo de longa retencao para web (itch.io) e Android**, com eventos frequentes por atualizacao e
 online assincrono.
@@ -23,7 +23,7 @@ online assincrono.
 - **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes so em build debug
   (em release o campo e o botao de cheat nem aparecem).
 - **Conteudo:** 12 racas (7 normais, 5 especiais) como `.tres` em `dados/galos/`, carregados pelo autoload `GaloManager`.
-- **Lacunas:** sem audio; toque so na luta, menus ainda sem toque. Viewport 320x180 paisagem.
+- **Lacunas:** sem audio; toque so na luta, menus ainda sem toque. Viewport 480x270 paisagem (quadro da UI; mundo em `SubViewport`, ADR 0011).
 
 ### Restricoes que guiam as decisoes
 
@@ -85,8 +85,8 @@ env `GODOT_PATH`.
 | E5. Conteudo como dados + sistema de eventos | Catalogos `.tres` (racas, ringues/mapas, itens, campeoes, habilidades), cada entrada apontando para o asset da esteira; `EventoDef` (datas, tema visual, exclusivos, regras, loja, recompensas, luta do evento); ativacao por data com gancho para calendario do servidor; evento piloto ponta a ponta; guia `docs/como-criar-um-evento.md` + GUT de validacao do pacote. Arte: kit de tema de evento (o que um evento pode trocar: paleta do ringue, faixa, galo, item) e a arte do evento piloto | Pedido do dono; nasce cedo para todo conteudo seguinte vir no formato | planejado |
 | E6. Galo unico, granja e criacao | Galo com ID, nome, genes, cicatrizes, historico e linhagem; granja (alimentar, treinar com minijogos, descanso em tempo real, melhorias); cruzamento com heranca. Arte: variacao por individuo como dado (cor de pena por gene, cicatriz, acessorio sobre a mesma spec da raca), fundo e itens da granja, ovo e ninho | Apego e ciclo de meses | planejado |
 | E7. Modo carreira | Historia pelas divisoes, rivais, dialogos; os 5 campeoes viram chefes com ringue proprio e habilidade unica. Arte: retratos dos campeoes e rivais, 5 ringues, obstaculos, efeito da habilidade de cada galo especial | Amarra E3 a E6 numa progressao com historia | planejado |
-| E8. Audio e acabamento final | SFX e musica com licenca registrada; passada final de arte sobre o jogo completo (ressalvas anotadas das racas, movimento de interface, consistencia entre telas); logo com o nome final, icone do app e capa | O som e do dono para o fim; a arte ja veio com cada epic, aqui so se fecha o que sobrou | planejado |
-| E9. Publicacao | Nome final (prazo do ADR 0002); itch.io web/desktop; Android (AAB, Play Store), com FPS e tamanho do pacote medidos em aparelho fraco; revisao de politicas de loja; capturas de loja | Lanca o jogo completo single-player | planejado |
+| E8. Audio e acabamento final | SFX e musica com licenca registrada; passada final de arte sobre o jogo completo (ressalvas anotadas das racas, movimento de interface, consistencia entre telas); logo com o nome final (ja decidido: "Super Galo Fighter Alpha Zero"), icone do app e capa | O som e do dono para o fim; a arte ja veio com cada epic, aqui so se fecha o que sobrou | planejado |
+| E9. Publicacao | Nome final ja decidido: "Super Galo Fighter Alpha Zero" ([ADR 0002](adr/0002-nome-provisorio-e-risco-de-loja.md), adendo); itch.io web/desktop; Android (AAB, Play Store), com FPS e tamanho do pacote medidos em aparelho fraco; revisao de politicas de loja; capturas de loja | Lanca o jogo completo single-player | planejado |
 | E10. Online — conta e rotina | Via ChumGames: login, save na nuvem, ranking, desafio diario, calendario de eventos pelo servidor, validacao de economia | Rotina diaria; depende de epic no ChumGames | planejado |
 | E11. Online — competicao | PvP assincrono (galo defende pela IA de temperamento), temporadas, apostas sociais na luta do dia | Competicao sem tempo real | planejado |
 | E12. Versus local | 2 jogadores no mesmo teclado/controle; tela dividida de toque no celular | Barato depois do `Controlador` do E3; pode subir na ordem | planejado |
@@ -113,6 +113,14 @@ controles de toque foram afastados da borda (lateral 24 px logicos da borda fisi
 e reconferidos pelo dono no celular. Fica aberto o ritmo da luta, levado ao E3. Detalhes em
 [`qa-e2-celular.md`](qa-e2-celular.md).
 
+**Resolucao logica maior (2026-12-22, entre o E2 e o E3):** quadro logico de 320x180 para 480x270, com a luta num
+`SubViewport` proprio e cenario continuando alem do quadro ([ADR 0011](adr/0011-resolucao-logica-480x270-e-mundo-em-subviewport.md));
+menus, HUD, ringue e plateia recompostos na esteira; controles de toque em dp, visiveis desde a abertura da luta
+([ADR 0012](adr/0012-controles-de-toque-visiveis-desde-a-abertura-da-luta.md)); nome final e logo novo; malha 3D mais leve
+nos galos. Engrenagem de Opcoes na posicao definitiva, no topo ao lado do `?`. A mecanica da luta nao mudou. A conferencia
+no S23 nao aconteceu e segue pendente; os achados do QA foram para o E5 (#34), o E8 (#25 a #27) e o E9 (#23, #24, #28 a #33
+e #35 a #39). Detalhes em [`design/resolucao-logica/07-qa-final.md`](design/resolucao-logica/07-qa-final.md).
+
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
 dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.
 
@@ -135,3 +143,33 @@ dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de ev
 5. Sem `print` de debug esquecido; cheats e atalhos so em build debug.
 6. Arte so pela esteira (secao "Arte"): nada desenhado ou editado neste repo; sprite antigo de `assets/` nao e
    medida nem estilo.
+
+## Fator de escala sob as variantes B e off (nota do C511)
+
+- Razao = menor `janela / quadro` entre os eixos. Razao >= 1: B e off usam o fator inteiro (`floor`), como no C511.
+- Razao < 1 (janela menor que o quadro em algum eixo): o fator efetivo (`MundoSubViewport.fator`, `tela.fator`, base dos
+  insets e de `tamanho_na_tela`) e a propria razao fracionaria, sem o piso 1 (C2257); a inset fisica da safe area escala com
+  ele (50 px a 0,8333 = 60 px logicos). O raiz vai a `fractional` + `keep` em runtime (barras, sem recorte) e o container fica
+  na escala 1.
+- `SafeAreaFonte.fator_escala` (inteiro, piso 1, publicado em `tela.escala`) nao muda. A variante A (padrao) nao muda.
+
+## Regra de texto por papel (alinhamento vertical)
+
+O alinhamento vertical do texto sobre a tela da esteira vem de uma `FontVariation` (`spacing_top`) por **papel**, nunca por
+tela nem por conta. Todas usam a mesma fonte base (`assets/ui/ArkPixel10-Latin.ttf`) e ficam em `menus/fontes/`. O no de
+texto aplica a variation em `theme_override_fonts/font`; o `font_size` continua no no (o `spacing_top` e em px e nao muda
+com o tamanho, nem quando o codigo troca o `font_size`).
+
+| Papel | Variation | `spacing_top` | Onde |
+|---|---|---|---|
+| Titulo de placa / numero grande de placa (`font_size` 20) | `FonteTituloPlaca.tres` | -5 | nome da raca, ganhos, titulo do resultado, `K.O!` |
+| Texto de placa e texto sobre o fundo (10 px) | `FonteTextoPlaca.tres` | -2 | rotulos e valores, linhas de compra, apostas, dinheiro, mensagem |
+| Rotulo de botao (normal e `Cta`) | `FonteRotuloBotao.tres` | -6 | todo `Button` com texto |
+| Numero do tempo do HUD (`font_size` 30, rotulo em caixa de 46 px) | `FonteNumeroHud.tres` | -18 | `Tempo` do Ringue |
+
+- O valor e **medido**: render do Godot com janela (sem `--headless`) contra o PNG da tela da esteira, comparando a linha
+  do topo da tinta do texto (cor do texto, no retangulo do no); a meta e delta de no maximo 1 px logico. Nao derive o valor
+  por conta (metrica da fonte serve so de conferencia).
+- Papel novo (outro tamanho ou caixa): crie a `FonteXxx.tres` com o valor medido e acrescente a linha na tabela; nao
+  ajuste o `spacing_top` de uma variation existente para uma tela so (as telas dos menus iniciais usam as tres primeiras).
+- O teste `test_texto_papel_f862.gd` trava o papel de cada no citado e o valor literal de cada variation.

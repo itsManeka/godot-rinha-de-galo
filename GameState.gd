@@ -9,12 +9,17 @@ signal safe_area_mudou(insets: Dictionary)
 
 var fase: String = ""
 var raca_selecionada: String = ""
+# Subtela aberta do menu inicial (`PonteEstado.SUBS_MENU`); "" = nenhuma. Publicada so com a fase menu.
+var sub_menu: String = ""
 var ultimo_estado: Dictionary = {}
 var ringue: Ringue = null
 # Insets logicos `{esq, topo, dir, base}` (int) da safe area (ADR 0006); 0 em desktop/headless sem override.
 var safe_insets: Dictionary = SafeArea.zerados()
 # Fonte dos insets; vazia = `SafeAreaFonte.insets_atuais` (os testes injetam um `Callable` sem argumentos)
 var fonte_safe_insets: Callable = Callable()
+# Fonte dos insets do HUD da luta (medidos da area visivel); vazia = `SafeAreaFonte.insets_hud_atuais`, ou os de
+# `fonte_safe_insets` quando so esta foi injetada
+var fonte_safe_insets_hud: Callable = Callable()
 
 var _chave_luta: Array[int] = []
 # Medicao de FPS: desligada por padrao (a ponte publica `fps = 0` e nao republica por tempo)
@@ -48,10 +53,19 @@ func medir_fps(ligar: bool) -> void:
 # Relê a fonte, guarda os insets novos e avisa os consumidores com o valor novo
 func recalcular_safe_area() -> void:
 	var novos: Dictionary = SafeArea.zerados()
+	var hud: Dictionary = SafeArea.zerados()
 	if fonte_safe_insets.is_valid():
 		novos = fonte_safe_insets.call()
+		# Fonte de controles injetada sem a do HUD: o HUD usa os mesmos insets
+		hud = fonte_safe_insets_hud.call() if fonte_safe_insets_hud.is_valid() else novos
 	else:
 		novos = SafeAreaFonte.insets_atuais()
+		hud = fonte_safe_insets_hud.call() if fonte_safe_insets_hud.is_valid() else SafeAreaFonte.insets_hud_atuais()
+	# O HUD e os controles de toque ancoram na area visivel (f855 T7b; `area_segura_em` espera inset medido da borda da janela) e
+	# usam os insets da chave `hud`, so quando diferem dos do quadro (sem ela, usam o proprio dicionario); os do quadro (folga ja
+	# descontada) ficam no nivel de cima, para a ponte de estado
+	if hud != novos:
+		novos = novos.merged({"hud": hud})
 	safe_insets = novos
 	safe_area_mudou.emit(safe_insets)
 	# Republica (janela redimensionada ou safe area nova); antes da 1a fase nao ha o que publicar
@@ -60,11 +74,19 @@ func recalcular_safe_area() -> void:
 
 
 # Publica a fase `fase_nova`. Menu zera a raca da selecao (voltou ao comeco do fluxo).
-func publicar(fase_nova: String) -> void:
+func publicar(fase_nova: String, sub_menu_novo: String = "") -> void:
 	fase = fase_nova
+	sub_menu = sub_menu_novo
 	if fase == PonteEstado.FASE_MENU:
 		raca_selecionada = ""
 	_publicar_atual()
+
+
+# Subtela do menu inicial mudou (Sobre aberto/fechado); "" = sem subtela. Republica so na fase menu.
+func publicar_sub_menu(sub_menu_novo: String) -> void:
+	sub_menu = sub_menu_novo
+	if fase == PonteEstado.FASE_MENU:
+		_publicar_atual()
 
 
 # A selecao de galo mudou (inclusive o galo pre-selecionado no `_ready` de `SelecionarGalo`)
@@ -131,6 +153,11 @@ func montar() -> Dictionary:
 	var janela: Vector2i = SafeAreaFonte.tamanho_janela()
 	var logico: Vector2i = SafeAreaFonte.tamanho_logico()
 	var escala: int = int(SafeAreaFonte.fator_escala(Vector2(janela), Vector2(logico)))
+	var fator_efetivo: float = SafeAreaFonte.fator_efetivo_atual()
+	# O dpr so serve a ponte de debug: sem publicar, fica no padrao 1,0 e o `JavaScriptBridge` nao e chamado
+	var dpr_ponte: float = SafeAreaFonte.dpr_para_ponte(
+		OS.has_feature("web"), OS.is_debug_build(), Callable(SafeAreaFonte, "dpr_atual")
+	)
 
 	return PonteEstado.build(
 		fase,
@@ -155,7 +182,10 @@ func montar() -> Dictionary:
 		int(safe_insets.get("dir", 0)),
 		int(safe_insets.get("base", 0)),
 		_fps_medidor.atual if _medindo_fps else 0,
-		_fps_medidor.minimo if _medindo_fps else 0
+		_fps_medidor.minimo if _medindo_fps else 0,
+		dpr_ponte,
+		fator_efetivo,
+		sub_menu
 	)
 
 
