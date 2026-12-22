@@ -113,6 +113,14 @@ controles de toque foram afastados da borda (lateral 24 px logicos da borda fisi
 e reconferidos pelo dono no celular. Fica aberto o ritmo da luta, levado ao E3. Detalhes em
 [`qa-e2-celular.md`](qa-e2-celular.md).
 
+**Resolucao logica maior (2026-12-22, entre o E2 e o E3):** quadro logico de 320x180 para 480x270, com a luta num
+`SubViewport` proprio e cenario continuando alem do quadro ([ADR 0011](adr/0011-resolucao-logica-480x270-e-mundo-em-subviewport.md));
+menus, HUD, ringue e plateia recompostos na esteira; controles de toque em dp, visiveis desde a abertura da luta
+([ADR 0012](adr/0012-controles-de-toque-visiveis-desde-a-abertura-da-luta.md)); nome final e logo novo; malha 3D mais leve
+nos galos. Engrenagem de Opcoes na posicao definitiva, no topo ao lado do `?`. A mecanica da luta nao mudou. A conferencia
+no S23 nao aconteceu e segue pendente; os achados do QA foram para o E5 (#34), o E8 (#25 a #27) e o E9 (#23, #24, #28 a #33
+e #35 a #39). Detalhes em [`design/resolucao-logica/07-qa-final.md`](design/resolucao-logica/07-qa-final.md).
+
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
 dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.
 
