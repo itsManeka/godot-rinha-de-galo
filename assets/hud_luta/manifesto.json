@@ -1,0 +1,640 @@
+{
+ "escala_de_referencia": [
+  480,
+  270
+ ],
+ "pecas": [
+  {
+   "arquivo": "placa_lutador_e.png",
+   "tamanho": [
+    150,
+    34
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "layout": {
+    "retrato": [
+     3,
+     3,
+     28,
+     28
+    ],
+    "nome": [
+     50,
+     3,
+     98,
+     10
+    ],
+    "ic_tontura_12": [
+     35,
+     10
+    ],
+    "tontura": [
+     49,
+     14,
+     72,
+     8
+    ],
+    "numero_tontura": [
+     123,
+     11,
+     25,
+     12
+    ],
+    "ic_folego_12": [
+     35,
+     21
+    ],
+    "folego": [
+     49,
+     24,
+     72,
+     6
+    ]
+   }
+  },
+  {
+   "arquivo": "placa_lutador_d.png",
+   "tamanho": [
+    150,
+    34
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    150,
+    0
+   ],
+   "margens_9slice": null,
+   "layout": {
+    "retrato": [
+     119,
+     3,
+     28,
+     28
+    ],
+    "nome": [
+     2,
+     3,
+     98,
+     10
+    ],
+    "ic_tontura_12": [
+     103,
+     10
+    ],
+    "tontura": [
+     29,
+     14,
+     72,
+     8
+    ],
+    "numero_tontura": [
+     2,
+     11,
+     25,
+     12
+    ],
+    "ic_folego_12": [
+     103,
+     21
+    ],
+    "folego": [
+     29,
+     24,
+     72,
+     6
+    ]
+   },
+   "nota": "nome alinhado a direita; as barras desta placa enchem da direita para a esquerda"
+  },
+  {
+   "arquivo": "tontura_trilho.png",
+   "tamanho": [
+    16,
+    8
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   }
+  },
+  {
+   "arquivo": "tontura_cheio.png",
+   "tamanho": [
+    16,
+    8
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   },
+   "nota": "cinza claro: tingir por codigo (verde #6cc850, amarelo #ffd23a, vermelho #e5482f)"
+  },
+  {
+   "arquivo": "folego_trilho.png",
+   "tamanho": [
+    16,
+    6
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   }
+  },
+  {
+   "arquivo": "folego_cheio.png",
+   "tamanho": [
+    16,
+    6
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   }
+  },
+  {
+   "arquivo": "ic_tontura_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_tontura_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_folego_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_folego_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_milho_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_milho_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_fama_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_fama_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_moeda_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_moeda_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_cadeado_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_cadeado_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_trofeu_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_trofeu_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "marca_seu_galo.png",
+   "tamanho": [
+    30,
+    24
+   ],
+   "quadros": 2,
+   "fps": 4,
+   "laco": true,
+   "ancora": [
+    15,
+    23
+   ],
+   "margens_9slice": null,
+   "nota": "ancora = ponta da seta: por 2 px acima da cabeca do galo do jogador"
+  },
+  {
+   "arquivo": "faixa_ko.png",
+   "tamanho": [
+    300,
+    80
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    150,
+    40
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "faixa_vitoria.png",
+   "tamanho": [
+    220,
+    40
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    110,
+    20
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "faixa_derrota.png",
+   "tamanho": [
+    220,
+    40
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    110,
+    20
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "toque_ataque.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null,
+   "estado": "normal"
+  },
+  {
+   "arquivo": "toque_ataque_apertado.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null,
+   "estado": "apertado"
+  },
+  {
+   "arquivo": "toque_esquiva.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null,
+   "estado": "normal"
+  },
+  {
+   "arquivo": "toque_esquiva_apertado.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null,
+   "estado": "apertado"
+  },
+  {
+   "arquivo": "tut_golpe.png",
+   "tamanho": [
+    200,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "area_texto": [
+    108,
+    6,
+    88,
+    52
+   ]
+  },
+  {
+   "arquivo": "tut_carregado.png",
+   "tamanho": [
+    200,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "area_texto": [
+    108,
+    6,
+    88,
+    52
+   ]
+  },
+  {
+   "arquivo": "tut_esquiva.png",
+   "tamanho": [
+    200,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "area_texto": [
+    108,
+    6,
+    88,
+    52
+   ]
+  },
+  {
+   "arquivo": "tut_tontura.png",
+   "tamanho": [
+    200,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "area_texto": [
+    108,
+    6,
+    88,
+    52
+   ]
+  },
+  {
+   "arquivo": "tut_folego.png",
+   "tamanho": [
+    200,
+    64
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": null,
+   "area_texto": [
+    108,
+    6,
+    88,
+    52
+   ]
+  }
+ ]
+}
