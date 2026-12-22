@@ -6,6 +6,6 @@
   "steps": [
     { "wait": 2500 },
     { "expect": { "fase": "luta", "tipo_luta": "rinha" }, "timeout_ms": 5000 },
-    { "shots": 2, "every": 300, "name": "luta-hud-ko", "moving": false }
+    { "shots": 2, "every": 300, "name": "luta-hud-ko", "moving": false, "still": true }
   ]
 }

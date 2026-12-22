@@ -58,7 +58,7 @@ Todos os comandos abaixo rodam na raiz do repo.
 5. Configure a página no painel do itch.io:
    - Em **Kind of project**, escolha **HTML** (a doc oficial chama de *HTML Game*).
    - No upload do zip (canal `html5`), mantenha marcada a caixa **This file will be played in the browser**.
-   - Em **Embed in page**, use **dimensions of the viewport** de **960x540** (escala inteira de 320x180) e marque
+   - Em **Embed in page**, use **dimensions of the viewport** de **960x540** (escala inteira 2x de 480x270) e marque
      **Mobile Friendly** e **Fullscreen Button**. Para o celular, escolha o modo de lançamento **Click to launch in
      fullscreen**.
    - Visibilidade: **Draft** (recomendado): acessível só por quem edita o projeto e por quem tem o link secreto. Como

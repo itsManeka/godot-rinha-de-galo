@@ -2,9 +2,17 @@ extends GutTest
 
 # f862 T6: o rotulo do botao apertado desce `rotulo_desce` (ui.json, peca `botao`) px logicos. O Button centraliza o
 # conteudo na caixa de content_margin do estado: top +3 sem baixar o bottom desceria so 1,5 px, entao a soma vertical
-# de margens do pressed tem de ser igual a do normal (tema e overrides locais de MenuIniciar/Opcoes).
+# de margens do pressed tem de ser igual a do normal (tema e overrides locais de MenuIniciar/Opcoes/Loja).
+# Na Loja so `Cheat` e `Voltar` sao peca `botao`; as linhas de compra sao peca `linha` e nao descem.
 # O render (C2255) exige GPU/janela: no GUT headless marca `pending`.
 
+const CENA_LOJA: String = "res://menus/Loja.tscn"
+const BOTOES_LOJA: Array[String] = ["Cheat", "Voltar"]
+const LINHAS_LOJA: Array[String] = [
+	"ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo",
+	"ItemList/Rolagem/VBoxContainer/HBoxContainer2/GaloEsp",
+	"ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao",
+]
 const UI_JSON: String = "res://assets/ui/ui.json"
 const TEMA: String = "res://tema.tres"
 const CENAS_COM_OVERRIDE: Array[String] = ["res://menus/MenuIniciar.tscn", "res://menus/Opcoes.tscn"]
@@ -81,6 +89,24 @@ func test_C2240_botoes_de_menu_e_opcoes_tem_delta_efetivo_3_e_botao_sem_override
 	add_child_autofree(herdeiro)
 	var d: float = herdeiro.get_theme_stylebox("pressed").get_content_margin(SIDE_TOP) - herdeiro.get_theme_stylebox("normal").get_content_margin(SIDE_TOP)
 	assert_eq(d, 3.0, "C2240: botao sem override herda delta 3 do tema")
+
+
+func test_C2407_loja_ok_e_voltar_descem_3_px_e_linhas_de_compra_nao_descem() -> void:
+	var raiz: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
+	add_child_autofree(raiz)
+	await get_tree().process_frame
+	for caminho: String in BOTOES_LOJA:
+		var botao: Button = raiz.get_node(caminho) as Button
+		var normal: StyleBox = botao.get_theme_stylebox("normal")
+		var pressed: StyleBox = botao.get_theme_stylebox("pressed")
+		var delta: float = pressed.get_content_margin(SIDE_TOP) - normal.get_content_margin(SIDE_TOP)
+		assert_eq(delta, float(_rotulo_desce()), "C2407: %s delta efetivo do pressed = 3, lido %s" % [caminho, delta])
+		assert_eq(_soma_vertical(pressed), _soma_vertical(normal), "C2407: %s soma vertical igual" % caminho)
+		assert_eq(botao.size.y, botao.offset_bottom - botao.offset_top, "C2407: %s altura = a da cena" % caminho)
+	for caminho: String in LINHAS_LOJA:
+		var linha: Button = raiz.get_node(caminho) as Button
+		var delta_linha: float = linha.get_theme_stylebox("pressed").get_content_margin(SIDE_TOP) - linha.get_theme_stylebox("normal").get_content_margin(SIDE_TOP)
+		assert_eq(delta_linha, 0.0, "C2407: %s e peca linha (rotulo_desce 0), lido %s" % [caminho, delta_linha])
 
 
 ## Primeira e ultima linha (y) dos pixels magenta dentro do retangulo; {} se nao ha nenhum.

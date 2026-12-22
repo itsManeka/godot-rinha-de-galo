@@ -6,6 +6,6 @@
   "steps": [
     { "wait": 2500 },
     { "expect": { "fase": "rei", "campeao": { "eq": 3 } }, "timeout_ms": 5000 },
-    { "shots": 2, "every": 300, "name": "rei-maneka", "moving": false }
+    { "shots": 2, "every": 300, "name": "rei-maneka", "moving": false, "still": true }
   ]
 }

@@ -6,6 +6,6 @@
   "steps": [
     { "wait": 2500 },
     { "expect": { "fase": "aviario" }, "timeout_ms": 5000 },
-    { "shots": 2, "every": 300, "name": "aviario-3-galos", "moving": false }
+    { "shots": 2, "every": 300, "name": "aviario-3-galos", "moving": false, "still": true }
   ]
 }

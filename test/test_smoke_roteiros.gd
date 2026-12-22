@@ -658,7 +658,7 @@ func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
 	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")
 
 
-# C455: os 14 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
+# C455: os 15 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
 func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	var dir: DirAccess = DirAccess.open(PASTA)
 	assert_not_null(dir, "C455: a pasta de roteiros abre")

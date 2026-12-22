@@ -25,8 +25,11 @@ Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo 
 Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
 nao alteram o save: o do `?tela=` e um temporario (`TelaDebug`); so `tela-selecao-descricao-longa` toca (troca de galo na lista). Validacao estatica: `test_smoke_roteiros.gd` (C383).
 
+A rajada de `tela-aviario-galos`, `tela-hud-ko`, `tela-rei-*` e `tela-selecao-galos` leva `"still": true` (os prints tem de
+ser identicos): o jogo ja abre na tela pedida, e sem isso o `game-bot` reprova o roteiro por nao sair da tela inicial.
+
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
-`click`). `tela-menu-inicial` toca `Sobre`/`Fechar` (794, 58)/(862, 114) e `Opções`/`Voltar` (878, 58)/(280, 426): a ponte publica a fase `menu` em
+`click`). `tela-menu-inicial` toca `Sobre`/`Fechar` (794, 58)/(120, 472) e `Opções`/`Voltar` (878, 58)/(120, 472): a ponte publica a fase `menu` em
 `Opções` e com o Sobre aberto, e a subtela vai em `menu.sub` (`""` no menu e fora dele, `sobre`, `opcoes`; valor fora da lista vira `""`):
 o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem dos prints `menu-*`).
 Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
@@ -34,7 +37,7 @@ Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o 
 no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
 Aviario (264, 296), Loja (408, 296), Rinha (552, 296), Mestre (696, 296); a Selecao e o Aviario
 ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos tambem
-(f854 T7), com `Voltar` na caixa da Selecao (120, 472) e `Lutar` na do `Batalhar` (816, 472); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista rola, mas a Ração fica inteira à vista sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
+(f854 T7), com `Voltar` (120, 484) e `Lutar` (816, 484); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista rola, mas a Ração fica inteira à vista sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
 sem deslocamento (deriva de `ControlesToqueConfig.layout_dp` na metrica de referencia, dpr 1 e fator 2, e de `Ringue.regiao_pausa`,
 conferido pelo GUT): o stick (80 dp = 40 px logicos) e o ataque (64 dp = 32 px logicos) ficam a 48 dp (24 px) da borda lateral e a
 24 dp (12 px) acima do limite inferior, que ja descontou a faixa do indicador de Home. `toque-luta` arrasta o stick do centro dele,
