@@ -23,6 +23,8 @@ var nivel: NivelIA = null
 var rng: RandomNumberGenerator = null
 ## Flag de debug `iaparada`: nao inicia nada (nem anda, nem ataca, nem esquiva).
 var parada: bool = false
+## Multiplica o intervalo entre golpes do nível (o tutorial deixa a IA lenta).
+var fator_intervalo: float = 1.0
 ## Centro e raio do ringue; vazio usa `GeometriaRingue`.
 var centro_do_ringue: Variant = null
 
@@ -121,7 +123,7 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 		var custo: float = bal.custo_pesado if _quer_pesado else bal.custo_leve
 		if eu.pode_pagar(custo):
 			_quer_atacar = false
-			_proximo_ataque = _relogio + nivel.intervalo_ataque
+			_proximo_ataque = _relogio + nivel.intervalo_ataque * fator_intervalo
 			if _quer_pesado:
 				_soltar_em = _relogio + bal.golpe_preparo + rng.randf_range(0.35, 1.0) * bal.carga_max
 			cmd.atacar = true

@@ -5,10 +5,9 @@ class_name Ringue
 @onready var jogador: Jogador = $Jogador
 @onready var inimigo: Inimigo = $Inimigo
 @onready var label_tempo: Label = $Tempo
-@onready var aposta: Control = $Apostas
 @onready var timer_aposta: Timer = $TimerAposta
 @onready var timer_terminou: Timer = $TimerTerminou
-@onready var label_fim: Label = $Fim
+@onready var faixa_fim: TextureRect = $Fim
 @onready var pessoas: Node2D = $Pessoas
 @onready var timer_empate: Timer = $Timer
 @onready var controles: ControlesToque = $CamadaToque/ControlesToque
@@ -28,6 +27,13 @@ var is_rei_dos_galos: bool = false
 
 # Sensacao do golpe (hitstop e tremida) e feitos de estilo da luta (gorjeta da torcida). Valores no Balanceamento.
 var hud_luta: HudLuta = null
+var efeitos: EfeitosDaLuta = null
+var marca: MarcaJogador = null
+## Primeira luta guiada; null fora dela.
+var tutorial: TutorialLuta = null
+var _ia_parada_por_flag: bool = false
+## Pote da plateia: não aparece na luta, só vira gorjeta no resultado.
+var pote: PoteTorcida = PoteTorcida.new()
 var duracao_luta: float = 0.0
 ## O jogador chegou a ficar bem mais tonto que o adversario (vencer assim e virada).
 var jogador_esteve_atras: bool = false
@@ -130,13 +136,21 @@ var balanceamento: Balanceamento = null
 # Sorteio do lado da aposta da plateia (f642). Teste injeta um rng com seed fixa antes de entrar na arvore.
 var rng: RandomNumberGenerator = null
 
-# HUD de luta nos cantos da AREA VISIVEL (f855 T7b, decisao do dono no G1 e no portao do HUD, 2026-12-16; excecao registrada no
-# adendo do ADR 0011): Apostas no canto sup. esq., pausa no canto sup. dir. e Tempo a esquerda dela. Pausa e Tempo 46x46, a
-# `HUD_MARGEM` da borda e do topo, `HUD_VAO` entre eles; tudo somado aos insets da safe area do HUD (medidos da borda da area visivel, `SafeAreaFonte.insets_hud_para`).
-# A arte da pausa (f856 T6) e desenho: a regiao de toque e o rect do no (T5).
+# HUD de luta nos cantos da AREA VISIVEL (excecao registrada no adendo do ADR 0011): placa do jogador no canto sup. esq.,
+# placa do rival no sup. dir., relogio pequeno no centro do topo e pausa abaixo da placa do rival. Tudo a `HUD_MARGEM` da
+# borda, somado aos insets da safe area do HUD (medidos da borda da area visivel, `SafeAreaFonte.insets_hud_para`).
+# A arte da pausa e desenho: a regiao de toque e o rect do no.
 const HUD_LADO: float = 46.0
 const HUD_MARGEM: float = 4.0
 const HUD_VAO: float = 4.0
+const RELOGIO_TAMANHO: Vector2 = Vector2(28.0, 20.0)
+const RELOGIO_Y: float = 2.0
+const CARTAO_TAMANHO: Vector2 = Vector2(200.0, 64.0)
+# Entrada da faixa de K.O.: escala inicial, duracao e balanco (graus) que se apaga
+const KO_ESCALA_INICIAL: float = 1.8
+const KO_ENTRADA: float = 0.18
+const KO_BALANCO: float = 4.0
+const KO_BALANCO_PASSO: float = 0.05
 
 # Pausa por toque (f684 T8, ADR 0010): botao por codigo com a pastilha do kit e o glifo `icone-pausa.png` (f856 T6), na regiao_pausa(); pausado, o overlay
 # oferece Retomar e Inicio. So toque: nenhuma tecla (teclado inalterado).
@@ -214,6 +228,10 @@ func _ready() -> void:
 	if not fonte_metrica.is_valid():
 		fonte_metrica = ControlesToqueConfig.metrica_atual
 	_metrica = fonte_metrica.call()
+	hud_luta = HudLuta.new()
+	# Acima do Tempo (z 1000): z igual deixaria a ordem entre os dois depender do y-sort da raiz
+	hud_luta.z_index = 1001
+	add_child(hud_luta)
 	# `_montar_pausa` rodou antes da leitura da metrica: o overlay refaz o layout com a metrica lida
 	_layout_pausa()
 	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
@@ -238,20 +256,31 @@ func _ready() -> void:
 		pessoas.visible = false
 		# A faixa extra de arte traz plateia lateral: some junto com as pessoas (sobra o Fundo)
 		faixa_extra.visible = false
-		aposta.visible = false
 		label_tempo.visible = false
 
-	label_fim.visible = false
+	faixa_fim.visible = false
 	label_tempo.text = ("%02d" % tempo)
 	jogador.inicia(self)
 	inimigo.inicia(self)
 	jogador.golpe_acertou.connect(_ao_acertar_golpe)
 	inimigo.golpe_acertou.connect(_ao_acertar_golpe)
-	hud_luta = HudLuta.new()
-	hud_luta.z_index = 1000
-	add_child(hud_luta)
-	hud_luta.ligar(jogador, inimigo)
-	_posicionar_hud_luta()
+	hud_luta.ligar(
+		jogador,
+		inimigo,
+		HudLuta.nome_do_adversario(
+			Global.get_tipo_luta_iniciado(), Global.luta_campanha, Global.get_nome_campeao(), inimigo.dados_galo
+		)
+	)
+	efeitos = EfeitosDaLuta.new()
+	efeitos.name = "Efeitos"
+	add_child(efeitos)
+	efeitos.ligar(jogador, inimigo)
+	if not Lutador.sem_visual:
+		marca = MarcaJogador.new()
+		marca.name = "Marca"
+		add_child(marca)
+		marca.ligar(jogador)
+	_iniciar_tutorial()
 
 	GameState.iniciar_luta(self)
 	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
@@ -275,39 +304,56 @@ func _forcar_ko_debug() -> void:
 	_terminar_por_saida(jogador)
 	timer_terminou.stop()
 
-# Posicoes do HUD (coordenadas do raiz) para uma area visivel e os insets logicos: `apostas` (Vector2, canto sup. esq.), `tempo` e
-# `pausa` (Rect2, 46x46, canto sup. dir.; o Tempo a esquerda da pausa). Funcao pura: o inset soma na borda da area visivel,
-# nunca no retangulo seguro, e a borda direita vem do fim da area visivel (sem arredondar a folga do seguro).
+# Posicoes do HUD (coordenadas do raiz) para uma area visivel e os insets logicos: `placa_jogador` e `placa_rival` (Vector2,
+# cantos sup. esq. e dir.), `tempo` (Rect2 centrado entre os insets), `pausa` (Rect2 abaixo da placa do rival) e `cartao`
+# (Rect2 do tutorial, embaixo no centro). Funcao pura: o inset soma na borda da area visivel, nunca no retangulo seguro,
+# e a borda direita vem do fim da area visivel (sem arredondar a folga do seguro).
 #
-# f856 T5: a REGIAO DE TOQUE da pausa e `max(HUD_LADO, alvo)` (alvo = 48 dp em px logicos da `metrica`); a placa do Tempo fica 46x46.
-# O vao entre pausa e Tempo continua `HUD_VAO` enquanto a regiao nao cresce e vira a separacao (8 dp) quando ela cresce.
+# A REGIAO DE TOQUE da pausa e `max(HUD_LADO, alvo)` (alvo = 48 dp em px logicos da `metrica`). O vao entre a placa e a pausa
+# e `HUD_VAO` enquanto a regiao nao cresce e vira a separacao (8 dp) quando ela cresce.
 static func layout_hud(
 	visivel: Rect2, insets: Dictionary, metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA
 ) -> Dictionary:
 	var esq: float = float(insets.get("esq", 0))
 	var topo: float = float(insets.get("topo", 0))
 	var dir: float = float(insets.get("dir", 0))
+	var base: float = float(insets.get("base", 0))
 	var y: float = visivel.position.y + topo + HUD_MARGEM
+	var borda_esq: float = visivel.position.x + esq
+	var borda_dir: float = visivel.end.x - dir
+	var centro_x: float = floorf((borda_esq + borda_dir) / 2.0)
 	var lado: float = lado_pausa(metrica)
 	var vao: float = HUD_VAO if lado <= HUD_LADO else ControlesToqueConfig.separacao_px(metrica)
-	var pausa: Rect2 = Rect2(visivel.end.x - dir - HUD_MARGEM - lado, y, lado, lado)
-	var placa_tempo: Rect2 = Rect2(pausa.position.x - vao - HUD_LADO, y, HUD_LADO, HUD_LADO)
-	return {"apostas": Vector2(visivel.position.x + esq + HUD_MARGEM, y), "tempo": placa_tempo, "pausa": pausa}
+	var pausa: Rect2 = Rect2(borda_dir - HUD_MARGEM - lado, y + PlacaLutador.ALTURA + vao, lado, lado)
+	return {
+		"placa_jogador": Vector2(borda_esq + HUD_MARGEM, y),
+		"placa_rival": Vector2(borda_dir - HUD_MARGEM - PlacaLutador.LARGURA, y),
+		"tempo": Rect2(Vector2(centro_x - RELOGIO_TAMANHO.x / 2.0, y + RELOGIO_Y), RELOGIO_TAMANHO),
+		"pausa": pausa,
+		"cartao": Rect2(
+			Vector2(centro_x - CARTAO_TAMANHO.x / 2.0, visivel.end.y - base - HUD_MARGEM - CARTAO_TAMANHO.y),
+			CARTAO_TAMANHO
+		),
+	}
 
 # Lado da regiao de toque da pausa: nunca menor que `HUD_LADO` (46) e nunca menor que o alvo de 48 dp convertido.
 static func lado_pausa(metrica: Dictionary = ControlesToqueConfig.METRICA_REFERENCIA) -> float:
 	return maxf(HUD_LADO, ControlesToqueConfig.alvo_px(metrica))
 
 # Leva o HUD aos cantos da area visivel somados aos insets (sempre recalculado, nunca acumulado). O mundo tem a origem no
-# retangulo seguro, entao Apostas e Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
+# retangulo seguro, entao as placas e o Tempo (filhos do mundo) descontam essa origem; a pausa vive na camada do raiz.
 func aplicar_safe_area(insets: Dictionary) -> void:
 	_insets = insets
 	var insets_hud: Dictionary = insets_do_hud(insets)
 	var hud: Dictionary = layout_hud(Quadro.area_visivel(), insets_hud, _metrica)
 	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
-	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
 	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
-	_posicionar_hud_luta()
+	if hud_luta != null:
+		hud_luta.posicionar(
+			(hud["placa_jogador"] as Vector2) - origem_do_mundo,
+			(hud["placa_rival"] as Vector2) - origem_do_mundo,
+			(hud["cartao"] as Rect2).position - origem_do_mundo
+		)
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
 	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
 	# e os insets do quadro (folga descontada) a descontariam 2x. Tamanhos pela metrica guardada (dp -> px logicos).
@@ -503,8 +549,8 @@ func _exit_tree() -> void:
 		get_tree().paused = false
 	_devolver_raiz()
 
-# Regiao da pausa: `max(HUD_LADO, alvo)` (46 na referencia) no canto sup. dir. da area visivel, a `HUD_MARGEM` da borda e do topo, somada aos insets direito e de
-# topo. O Tempo fica a esquerda dela (`layout_hud`).
+# Regiao da pausa: `max(HUD_LADO, alvo)` (46 na referencia) junto da borda direita da area visivel, abaixo da placa do
+# rival, somada aos insets direito e de topo (`layout_hud`).
 func regiao_pausa() -> Rect2:
 	return layout_hud(Quadro.area_visivel(), insets_do_hud(_insets), _metrica)["pausa"] as Rect2
 
@@ -521,6 +567,8 @@ func _physics_process(_delta: float) -> void:
 # Relogio da luta, pausa de impacto e tremida. Roda em tempo real (o hitstop para os galos, nao o relogio).
 func _process(delta: float) -> void:
 	if not terminou:
+		if tutorial != null:
+			tutorial.passar(delta)
 		duracao_luta += delta
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
@@ -555,12 +603,37 @@ func feitos() -> Dictionary:
 		"esquivas": jogador.esquivas_boas,
 	}
 
-# HUD de tontura e folego: topo do quadro, centrado no retangulo seguro (o mundo tem a origem nele).
-func _posicionar_hud_luta() -> void:
-	if hud_luta == null:
+## Primeira luta guiada: liga os cartoes, o que o jogador faz e o ritmo da IA.
+func _iniciar_tutorial() -> void:
+	if not TutorialLuta.deve_ensinar(Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas):
 		return
-	var seguro: Rect2 = Quadro.retangulo_seguro()
-	hud_luta.position = Vector2((seguro.size.x - HudLuta.LARGURA) / 2.0, HUD_MARGEM)
+	tutorial = TutorialLuta.new()
+	_ia_parada_por_flag = inimigo.ia_parada()
+	jogador.golpe_acertou.connect(_tutorial_golpe)
+	jogador.esquiva_iniciada.connect(tutorial.esquivou)
+	tutorial.passo_mudou.connect(_aplicar_passo_do_tutorial)
+	_aplicar_passo_do_tutorial(tutorial.passo)
+
+func _tutorial_golpe(_alvo: Lutador, pesado: bool, _empurrao: float) -> void:
+	tutorial.golpe_acertado(pesado)
+
+func _aplicar_passo_do_tutorial(passo: TutorialLuta.Passo) -> void:
+	hud_luta.cartao.mostrar(passo)
+	var ia: ControladorIA = inimigo.controlador as ControladorIA
+	if ia != null:
+		# A flag de debug `iaparada` continua valendo depois do tutorial
+		ia.parada = _ia_parada_por_flag or tutorial.ia_parada()
+		ia.fator_intervalo = tutorial.fator_intervalo_ia()
+
+# Entrada da faixa de K.O.: cai grande, assenta e balanca.
+func _animar_faixa_fim() -> void:
+	faixa_fim.visible = true
+	faixa_fim.scale = Vector2.ONE * KO_ESCALA_INICIAL
+	faixa_fim.rotation = 0.0
+	var entrada: Tween = faixa_fim.create_tween()
+	entrada.tween_property(faixa_fim, "scale", Vector2.ONE, KO_ENTRADA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	for graus: float in [KO_BALANCO, -KO_BALANCO / 2.0, KO_BALANCO / 4.0, 0.0]:
+		entrada.tween_property(faixa_fim, "rotation", deg_to_rad(graus), KO_BALANCO_PASSO)
 
 func _on_saiu_do_ringue(area: Area2D) -> void:
 	# Ringue sendo liberado na troca de cena: area_exited dispara com o Timer ja fora da arvore
@@ -569,6 +642,8 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 
 	# Debug `semderrota` (f778): a saida do jogador nao termina a luta; a do adversario e o tempo seguem como sempre
 	var galo: Node = area.get_parent()
+	if galo == jogador and marca != null:
+		marca.mostrar()
 	if sem_derrota and galo == jogador:
 		return
 	if galo in [jogador, inimigo]:
@@ -593,11 +668,11 @@ func _terminar_por_saida(quem_saiu: Node) -> void:
 		jogador.fim_de_luta(CLIPE_VITORIA)
 		inimigo.fim_de_luta(CLIPE_DERROTA)
 
-	label_fim.visible = true
+	efeitos.saiu(quem_saiu as Lutador)
+	_animar_faixa_fim()
+	# Fim por K.O.: so a faixa; placas, cartao do tutorial e Tempo saem
 	if hud_luta != null:
 		hud_luta.visible = false
-	# hud_ko (f770): so o letreiro no fim por K.O.; placa de Apostas e Tempo saem
-	aposta.visible = false
 	label_tempo.visible = false
 	timer_terminou.start(balanceamento.tempo_ko)
 
@@ -656,9 +731,9 @@ func _on_TimerAposta_timeout() -> void:
 	# Intervalo e valor seguem na RNG global; so o lado da aposta usa `rng` (reproduzivel pela rng da plateia)
 	var valor: float = randf_range(b.aposta_plateia_min, b.aposta_plateia_max)
 	if ApostaPlateia.lado(ataques_recebidos_jogador, ataques_recebidos_inimigo, rng) == ApostaPlateia.Lado.GALO:
-		aposta.adiciona_aposta_galo(valor)
+		pote.adiciona_aposta_galo(valor)
 	else:
-		aposta.adiciona_aposta_adv(valor)
+		pote.adiciona_aposta_adv(valor)
 
 func _on_TimerTerminou_timeout() -> void:
 	trocar_cena.call(prepara_destino())
@@ -668,11 +743,11 @@ func _on_TimerTerminou_timeout() -> void:
 func prepara_destino() -> String:
 	const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
-		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
+		Global.set_dados_luta(resultado_luta, pote.get_total_aposta())
 		Global.feitos_luta = feitos()
 		return CENA_RESULTADO
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
-		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
+		Global.set_dados_luta(resultado_luta, pote.get_total_aposta())
 		Global.feitos_luta = feitos()
 		return CENA_RESULTADO
 	if resultado_luta == Global.resultado.PERDEU:

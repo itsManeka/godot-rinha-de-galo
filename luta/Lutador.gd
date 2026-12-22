@@ -21,6 +21,10 @@ signal ataque_acabou
 signal golpe_acertou(alvo: Lutador, pesado: bool, empurrao: float)
 signal golpe_errou(pesado: bool)
 signal esquivou_de_golpe
+## A esquiva começou (com ou sem golpe para evitar).
+signal esquiva_iniciada
+## O comando pedia golpe ou esquiva e não havia fôlego (repete enquanto o pedido dura).
+signal faltou_folego
 
 enum Estado { LIVRE, PREPARANDO, CARREGANDO, ATIVO, RECUPERANDO, ESQUIVANDO, ATORDOADO }
 
@@ -295,6 +299,7 @@ func _iniciar_esquiva(direcao_pedida: Vector2) -> void:
 		# Sem direcao: para tras, afastando do adversario
 		_direcao_esquiva = -Vector2.from_angle(rotation)
 	_trocar(Estado.ESQUIVANDO)
+	esquiva_iniciada.emit()
 
 
 func _tentar_acertar() -> void:
@@ -324,6 +329,7 @@ func _trocar(novo: Estado) -> void:
 
 func _gastar(custo: float) -> bool:
 	if folego < custo:
+		faltou_folego.emit()
 		return false
 	folego -= custo
 	_pausa_folego = bal.folego_pausa

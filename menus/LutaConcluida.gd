@@ -51,9 +51,35 @@ func _ready() -> void:
 			placa.visible = false
 			titulo.text = "Derrota! Volte quando estiver mais forte."
 
+	_mostrar_faixa()
 	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final
 	GameState.publicar(PonteEstado.FASE_RESULTADO)
 	_foca_principal.call_deferred()
+
+
+# Vitória e derrota das lutas pagas usam a faixa da esteira no lugar do título (o texto segue no nó, escondido).
+# Empate e o Rei dos Galos continuam com o título escrito.
+func _mostrar_faixa() -> void:
+	var tipo: Variant = Global.get_tipo_luta_iniciado()
+	if tipo != Global.tipo_luta.RINHA and tipo != Global.tipo_luta.CAMPANHA:
+		return
+	var arquivo: String = ""
+	if Global.get_resultado_luta() == Global.resultado.GANHOU:
+		arquivo = "faixa_vitoria.png"
+	elif Global.get_resultado_luta() == Global.resultado.PERDEU:
+		arquivo = "faixa_derrota.png"
+	if arquivo == "":
+		return
+	var faixa: TextureRect = TextureRect.new()
+	faixa.name = "Faixa"
+	faixa.texture = ManifestoArte.textura(ManifestoArte.HUD, arquivo)
+	faixa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	faixa.size = faixa.texture.get_size()
+	faixa.position = (titulo.position + (titulo.size - faixa.size) / 2.0).floor()
+	add_child(faixa)
+	titulo.visible = false
+	MovimentoUI.entra_tela(faixa)
 
 
 # Fim de uma luta da campanha: vitoria paga o cache da luta e a gorjeta da torcida, registra o progresso (fama e
@@ -77,8 +103,13 @@ func _conclui_campanha() -> void:
 	var era_a_primeira: bool = Dados.lutas_vencidas.is_empty()
 	Dados.soma_dinheiro(total)
 	if Dados.registra_vitoria_campanha(luta) and luta.fama > 0:
-		detalhe.text += "\nFama +%d" % luta.fama
-	destino = Global.cena_com_falas(falas_apos_vitoria(luta, era_a_primeira), Global.CENA_GRANJA)
+		# Na linha do cache: a caixa do detalhe so comporta duas linhas antes do botao
+		var linhas: PackedStringArray = detalhe.text.split("\n")
+		linhas[0] += "   Fama +%d" % luta.fama
+		detalhe.text = "\n".join(linhas)
+	destino = Global.cena_com_falas(
+		falas_apos_vitoria(luta, era_a_primeira), Global.CENA_GRANJA, CampanhaDef.padrao().fundo_granja
+	)
 
 
 ## Cache da luta da campanha mais a gorjeta da torcida: {cache, gorjeta, total}.

@@ -18,6 +18,8 @@ extends Resource
 @export var fama: int = 0
 ## Chefe do bairro: vence-lo abre o bairro seguinte.
 @export var chefe: bool = false
+## Primeira luta guiada: enquanto não for vencida, mostra os cartões do tutorial (`TutorialLuta`).
+@export var tutorial: bool = false
 ## Raca entregue ao jogador na primeira vitoria (vazio = nenhuma).
 @export var premio_raca: String = ""
 ## Dica de como lutar, mostrada antes da luta (vazio = sem dica).

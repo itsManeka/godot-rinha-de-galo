@@ -240,8 +240,10 @@ func _mostrar_esquiva(apertado: bool) -> void:
 func _aplicar_opacidade() -> void:
 	if stick == null:
 		return
-	for no: CanvasItem in [stick, botao_ataque, fundo_ataque, botao_esquiva, fundo_esquiva]:
-		no.modulate = Color(1.0, 1.0, 1.0, opacidade)
+	stick.modulate = Color(1.0, 1.0, 1.0, opacidade)
+	# Os botões são arte opaca da esteira: acompanham a opacidade na mesma proporção, a partir de um padrão mais alto
+	for no: CanvasItem in [botao_ataque, fundo_ataque, botao_esquiva, fundo_esquiva]:
+		no.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.alfa_dos_botoes(opacidade))
 
 
 ## Guarda a metrica `{dpr, fator}` (dp -> px logicos) que o proximo `aplicar_layout` usa; quem le o ambiente (o Ringue, 1x por

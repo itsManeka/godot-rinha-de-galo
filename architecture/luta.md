@@ -53,9 +53,32 @@ dirigido por um `Controlador` (`luta/Controlador.gd`): `ControladorHumano` (tecl
 - O jogador nunca aposta (ADR 0013). Vitória na luta de rua paga `cache_vitoria` mais a gorjeta: fração do pote da
   plateia por feito de estilo (`RegrasLuta.fracao_gorjeta`: vitória rápida, virada, golpes carregados, esquivas).
 
+## HUD, efeitos e tutorial
+
+A arte vem da esteira (`assets/hud_luta/` e `assets/fx/`, cada pasta com `manifesto.json`); posições, quadros, fps,
+laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetidos no código.
+
+- `HudLuta` mostra uma placa por galo (`PlacaLutador`): jogador à esquerda, rival à direita, com retrato, nome, barra
+  de tontura com o número e barra de fôlego. A tontura fica verde abaixo de 50, amarela até `tontura_perigo` e vermelha
+  daí em diante; a barra enche em 150 (o número segue subindo). Tentar agir sem fôlego faz a barra piscar e tremer
+  (`Lutador.faltou_folego`). O nome do rival é o do dono do galo na campanha, o do campeão no Rei dos Galos e a raça na
+  rua.
+- O relógio fica no centro do topo e a pausa abaixo da placa do rival (`Ringue.layout_hud`, sobre a área visível somada
+  aos insets). O pote da torcida (`PoteTorcida`) não aparece na luta: só entra no pagamento.
+- A marca "VOCÊ" (`MarcaJogador`) fica sobre o galo do jogador no começo, some depois de alguns segundos e volta quando
+  ele se recupera de um golpe ou sai do ringue.
+- `EfeitosDaLuta` cria os efeitos (`EfeitoLuta`) a partir do que acontece com os galos: impacto no acerto (forte e com
+  penas no carregado), poeira na esquiva e na saída, carga enquanto segura o golpe e estrelas no atordoado ou acima da
+  tontura de perigo. Com `Lutador.sem_visual` nada é criado.
+- Fim por saída do ringue: faixa de K.O. no lugar da HUD. A tela de resultado usa as faixas de vitória e derrota.
+- Tutorial: só a luta com `tutorial` na `LutaDef` e ainda não vencida. `TutorialLuta` (lógica pura) avança um cartão
+  por vez (golpe, golpe carregado, esquiva; tontura e fôlego saem sozinhos) e `CartaoTutorial` desenha. A IA fica parada
+  até o cartão de esquiva e ataca mais devagar até o fim (`ControladorIA.fator_intervalo`). O relógio da luta continua
+  correndo durante o tutorial.
+
 ## Integração
 
-- `Ringue` liga os dois lutadores, o `HudLuta` (tontura % dos dois, fôlego do jogador) e publica `feitos()` em
+- `Ringue` liga os dois lutadores à HUD, aos efeitos, à marca e ao tutorial, e publica `feitos()` em
   `Global.feitos_luta` para a tela de resultado.
 - Clipes do modelo: `attack`, `charge`, `heavy`, `dodge`, `hurt`, `dizzy` (parado com tontura acima de
   `tontura_perigo`), `idle`, `walk`. Os de um tiro só são encaixados na janela do estado (`Lutador.janela_do_clipe`).

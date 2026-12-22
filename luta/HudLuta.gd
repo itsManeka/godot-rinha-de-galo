@@ -1,66 +1,76 @@
 class_name HudLuta
 extends Control
 
-## HUD da luta: tontura % dos dois galos e folego do jogador. Montado por codigo com o tema do jogo (fonte e barra do
-## kit de interface). O que o jogador precisa ler durante a luta: quao perto cada galo esta de voar e se ele pode agir.
-## A cor da tontura sobe em degraus (texto claro, amarelo, vermelho); a barra de folego pisca quando falta para o golpe.
+## HUD da luta: a placa de cada galo (jogador à esquerda, rival à direita) e o cartão do tutorial. O que o jogador
+## precisa ler durante a luta: quão perto cada galo está de voar (tontura) e se ele pode agir (fôlego). A cor da
+## tontura sobe em degraus (verde, amarelo, vermelho).
 
-const LARGURA: float = 220.0
-const ALTURA: float = 38.0
-const LARGURA_LADO: float = 84.0
-const ALTURA_BARRA: float = 8.0
 const ROTULO_JOGADOR: String = "VOCÊ"
 const ROTULO_ADVERSARIO: String = "RIVAL"
-const COR_CALMA: Color = Color("fffdf5")
-const COR_ALERTA: Color = Color("f2b632")
+const COR_CALMA: Color = Color("6cc850")
+const COR_ALERTA: Color = Color("ffd23a")
 const COR_PERIGO: Color = Color("e5482f")
-const COR_CONTORNO: Color = Color("26100c")
-const COR_SEM_FOLEGO: Color = Color(1.0, 0.45, 0.4, 1.0)
 const TONTURA_ALERTA: float = 50.0
+## Tontura que enche a barra inteira (o número segue subindo).
+const TONTURA_BARRA_CHEIA: float = 150.0
 
 var jogador: Lutador = null
 var adversario: Lutador = null
 
-var tontura_jogador: Label = null
-var tontura_adversario: Label = null
-var barra_folego: ProgressBar = null
+var placa_jogador: PlacaLutador = null
+var placa_rival: PlacaLutador = null
+var cartao: CartaoTutorial = null
 
 
 func _init() -> void:
-	size = Vector2(LARGURA, ALTURA)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rotulo(ROTULO_JOGADOR, 0.0, HORIZONTAL_ALIGNMENT_LEFT)
-	_rotulo(ROTULO_ADVERSARIO, LARGURA - LARGURA_LADO, HORIZONTAL_ALIGNMENT_RIGHT)
-	tontura_jogador = _numero(0.0, HORIZONTAL_ALIGNMENT_LEFT)
-	tontura_adversario = _numero(LARGURA - LARGURA_LADO, HORIZONTAL_ALIGNMENT_RIGHT)
-	barra_folego = ProgressBar.new()
-	barra_folego.name = "Folego"
-	barra_folego.show_percentage = false
-	barra_folego.position = Vector2(0.0, ALTURA - ALTURA_BARRA)
-	barra_folego.size = Vector2(LARGURA_LADO, ALTURA_BARRA)
-	barra_folego.custom_minimum_size = Vector2(LARGURA_LADO, ALTURA_BARRA)
-	barra_folego.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(barra_folego)
+	placa_jogador = PlacaLutador.new(false)
+	placa_jogador.name = "PlacaJogador"
+	add_child(placa_jogador)
+	placa_rival = PlacaLutador.new(true)
+	placa_rival.name = "PlacaRival"
+	add_child(placa_rival)
+	cartao = CartaoTutorial.new()
+	cartao.name = "CartaoTutorial"
+	add_child(cartao)
 
 
-func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
+func ligar(galo_jogador: Lutador, galo_adversario: Lutador, nome_adversario: String = ROTULO_ADVERSARIO) -> void:
 	jogador = galo_jogador
 	adversario = galo_adversario
+	placa_jogador.apresentar(ROTULO_JOGADOR, jogador.dados_galo)
+	placa_rival.apresentar(nome_adversario, adversario.dados_galo)
+	if not jogador.faltou_folego.is_connected(placa_jogador.avisar):
+		jogador.faltou_folego.connect(placa_jogador.avisar)
 	atualizar()
 
 
-func _process(_delta: float) -> void:
+## Posições (no espaço deste nó) das duas placas e do cartão.
+func posicionar(do_jogador: Vector2, do_rival: Vector2, do_cartao: Vector2) -> void:
+	placa_jogador.position = do_jogador
+	placa_rival.position = do_rival
+	cartao.position = do_cartao
+
+
+## Nome na placa do rival: o dono do galo na campanha, o campeão no Rei dos Galos, a raça na rua.
+static func nome_do_adversario(tipo: Variant, luta: LutaDef, campeao: Variant, galo: Galo) -> String:
+	if tipo == Global.tipo_luta.CAMPANHA and luta != null:
+		return luta.adversario
+	if tipo == Global.tipo_luta.REI_DOS_GALOS and campeao != null:
+		return str(campeao)
+	return galo.raca if galo != null else ROTULO_ADVERSARIO
+
+
+func _process(delta: float) -> void:
 	atualizar()
+	placa_jogador.passar(delta)
 
 
 func atualizar() -> void:
 	if jogador == null or adversario == null:
 		return
-	_pintar(tontura_jogador, jogador.tontura, jogador.bal.tontura_perigo)
-	_pintar(tontura_adversario, adversario.tontura, adversario.bal.tontura_perigo)
-	barra_folego.max_value = jogador.bal.folego_max
-	barra_folego.value = jogador.folego
-	barra_folego.modulate = COR_SEM_FOLEGO if jogador.folego < jogador.bal.custo_leve else Color.WHITE
+	_mostrar(placa_jogador, jogador)
+	_mostrar(placa_rival, adversario)
 
 
 ## Texto da tontura: inteiro com `%`.
@@ -77,32 +87,12 @@ static func cor_tontura(tontura: float, perigo: float) -> Color:
 	return COR_CALMA
 
 
-func _pintar(rotulo: Label, tontura: float, perigo: float) -> void:
-	rotulo.text = texto_tontura(tontura)
-	rotulo.add_theme_color_override("font_color", cor_tontura(tontura, perigo))
+static func fracao_tontura(tontura: float) -> float:
+	return clampf(tontura / TONTURA_BARRA_CHEIA, 0.0, 1.0)
 
 
-func _rotulo(texto: String, x: float, alinhamento: HorizontalAlignment) -> Label:
-	var rotulo: Label = _label(x, 0.0, 10, alinhamento)
-	rotulo.text = texto
-	return rotulo
-
-
-func _numero(x: float, alinhamento: HorizontalAlignment) -> Label:
-	var rotulo: Label = _label(x, 8.0, 20, alinhamento)
-	rotulo.text = texto_tontura(0.0)
-	return rotulo
-
-
-func _label(x: float, y: float, tamanho_fonte: int, alinhamento: HorizontalAlignment) -> Label:
-	var rotulo: Label = Label.new()
-	rotulo.position = Vector2(x, y)
-	rotulo.size = Vector2(LARGURA_LADO, float(tamanho_fonte) + 4.0)
-	rotulo.horizontal_alignment = alinhamento
-	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rotulo.add_theme_font_size_override("font_size", tamanho_fonte)
-	rotulo.add_theme_color_override("font_color", COR_CALMA)
-	rotulo.add_theme_color_override("font_outline_color", COR_CONTORNO)
-	rotulo.add_theme_constant_override("outline_size", 2)
-	add_child(rotulo)
-	return rotulo
+func _mostrar(placa: PlacaLutador, galo: Lutador) -> void:
+	placa.mostrar_tontura(
+		galo.tontura, fracao_tontura(galo.tontura), cor_tontura(galo.tontura, galo.bal.tontura_perigo)
+	)
+	placa.mostrar_folego(galo.folego / maxf(galo.bal.folego_max, 0.001), galo.folego < galo.bal.custo_leve)
