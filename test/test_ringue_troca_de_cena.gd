@@ -113,9 +113,6 @@ func _iniciar_luta(variante: MundoSubViewport.Variante, com_cena_fixture: bool =
 	ringue.jogador.set_physics_process(false)
 	ringue.inimigo.set_physics_process(false)
 	ringue.inimigo.set_process(false)
-	ringue.inimigo.timer_atacar.stop()
-	ringue.inimigo.timer_troca_estado.stop()
-	ringue.inimigo.timer_perambular.stop()
 	return weakref(ringue)
 
 

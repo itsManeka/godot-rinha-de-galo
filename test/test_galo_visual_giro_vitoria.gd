@@ -223,9 +223,6 @@ func _ringue_montado() -> Ringue:
 	ringue.jogador.set_physics_process(false)
 	ringue.inimigo.set_physics_process(false)
 	ringue.inimigo.set_process(false)
-	ringue.inimigo.timer_atacar.stop()
-	ringue.inimigo.timer_troca_estado.stop()
-	ringue.inimigo.timer_perambular.stop()
 	ringue.inimigo.rotation = 0.0
 	return ringue
 
@@ -246,12 +243,12 @@ func _luta_ate_o_quadro_1(jogador_vence: bool) -> Array[EspiaoRingue]:
 	var qi: EspiaoRingue = _espiar_ringue(ringue.inimigo.visual)
 	ringue.jogador.visual.girar(90.0)
 	ringue.inimigo.visual.girar(90.0)
-	var perdedor: Area2D = ringue.inimigo.get_node("AreaColisao") as Area2D if jogador_vence else ringue.jogador.area_colisao
+	var perdedor: Area2D = ringue.inimigo.area_limite if jogador_vence else ringue.jogador.area_limite
 	ringue._on_saiu_do_ringue(perdedor)
 	qj.giros.clear()
 	qi.giros.clear()
 	ringue.jogador._physics_process(PASSO)
-	ringue.inimigo._process(PASSO)
+	ringue.inimigo._physics_process(PASSO)
 	Global.set_galo_selecionado(_galo_anterior)
 	Global.set_tipo_luta_iniciado(null)
 	return [qj, qi]
@@ -263,9 +260,9 @@ func test_C2401_jogador_vencedor_gira_e_o_inimigo_perdedor_nao() -> void:
 	assert_eq(quadros[1].clipes.back(), "lose", "inimigo perdedor toca lose")
 	assert_gt(quadros[0].giros.size(), 0, "o kit do jogador recebeu yaw")
 	assert_almost_eq(quadros[0].giros.back(), 32.7, TOL, "jogador vencedor: quadro 1 do powerup = 90 - 57.3")
-	assert_gt(quadros[1].giros.size(), 0, "o kit do inimigo recebeu yaw")
-	for g: float in quadros[1].giros:
-		assert_eq(g, 90.0, "inimigo perdedor (lose) nao gira")
+	# Depois do fim o perdedor so avanca o clipe: nenhum yaw diferente do que tinha chega ao kit
+	var girados: Array = quadros[1].giros.filter(func(g: float) -> bool: return g != 90.0)
+	assert_eq(girados, [], "inimigo perdedor (lose) nao gira")
 
 
 func test_C2401_inimigo_vencedor_gira_e_o_jogador_perdedor_nao() -> void:

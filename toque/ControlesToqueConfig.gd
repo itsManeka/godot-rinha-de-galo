@@ -115,7 +115,7 @@ static func distancia_entre(a: Rect2, b: Rect2) -> float:
 const STICK_DP: float = 80.0
 ## Botao de ataque (decisao do dono no G1).
 const ATAQUE_DP: float = 64.0
-## Slot reservado do E3: nao muda com o ataque.
+## Botao de esquiva (chave `slot` do layout): 48 dp, o alvo minimo; nao muda com o ataque.
 const SLOT_DP: float = 48.0
 ## Ponta e clamp do stick: metade da zona (proporcional, como `ALVO / 2` de hoje).
 const TIP_DP: float = STICK_DP / 2.0
@@ -229,7 +229,7 @@ static func rect_ataque_dp(insets: Dictionary, metrica: Dictionary = METRICA_REF
 	return Rect2(_x_direito_dp(insets, metrica, lado), _y_base_dp(insets, metrica, lado), lado, lado)
 
 
-## Slot destro do E3: `SEPARACAO_DP` acima do ataque e `DESLOCAMENTO_SLOT_DP` para a esquerda dele.
+## Esquiva (slot) destro: `SEPARACAO_DP` acima do ataque e `DESLOCAMENTO_SLOT_DP` para a esquerda dele.
 static func rect_slot_e3_dp(insets: Dictionary, metrica: Dictionary = METRICA_REFERENCIA) -> Rect2:
 	var ataque: Rect2 = rect_ataque_dp(insets, metrica)
 	var lado: float = slot_px(metrica)

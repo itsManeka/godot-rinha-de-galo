@@ -7,7 +7,7 @@ const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
 const CENA_APOSTAS := "res://menus/Apostas.tscn"
 const CENA_LOJA := "res://menus/Loja.tscn"
-const TEXTO_RINHA := "Aposte R$20,00 e lute uma rinha com um galo aleatório. Ganhe 25% das apostas se vencer e 10% se terminar em empate."
+const TEXTO_RINHA := "Entrada de R$20,00. Vença para levar o cachê de R$30,00 e a gorjeta da torcida: quanto mais estilo, mais ela paga."
 
 var _dinheiro: float = 0.0
 var _racao: int = 0

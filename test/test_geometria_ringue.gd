@@ -73,20 +73,18 @@ func test_C488_fonte_unica_anel_ringue_e_limites_do_inimigo_seguem_o_mesmo_centr
 	GeometriaRingue.definir_centro(CENTRO_TESTE)
 	assert_eq(ControlesToqueConfig.anel_centro(), CENTRO_TESTE, "C488: anel_centro() = centro do dado")
 	assert_eq(ControlesToqueConfig.anel_raio(), GeometriaRingue.raio_colisao(), "C488: anel_raio() = raio de colisao")
-	var inimigo: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
-	inimigo.timer_perambular.stop()
-	inimigo.dentro_da_area = false
-	var retorno: Rect2 = GeometriaRingue.limites_retorno()
-	var area: Rect2 = GeometriaRingue.limites_perambular()
-	seed(5)
-	for i: int in range(30):
-		inimigo.dentro_da_area = false
-		inimigo.atualiza_perambular()
-		assert_true(retorno.has_point(inimigo.destino_perambular), "C488: destino de retorno %s dentro do retangulo do centro de teste" % inimigo.destino_perambular)
-		inimigo.dentro_da_area = true
-		inimigo.atualiza_perambular()
-		assert_true(area.has_point(inimigo.destino_perambular), "C488: destino de perambular %s dentro da area do centro de teste" % inimigo.destino_perambular)
-	inimigo.timer_perambular.stop()
+	var galo: Galo = GaloManager.catalogo[0]
+	var eu: Lutador = autofree(Lutador.new()) as Lutador
+	var outro: Lutador = autofree(Lutador.new()) as Lutador
+	eu.configurar(galo, Controlador.new())
+	outro.configurar(galo, Controlador.new())
+	var ia: ControladorIA = ControladorIA.new()
+	for passo: int in range(12):
+		var fora: Vector2 = Vector2.from_angle(TAU * passo / 12.0)
+		eu.position = CENTRO_TESTE + fora * GeometriaRingue.raio_colisao() * 0.9
+		outro.position = CENTRO_TESTE
+		var direcao: Vector2 = ia.comando(eu, outro, 1.0 / 60.0).direcao
+		assert_gt(direcao.dot(-fora), 0.8, "C488: na borda a IA volta para o centro de teste (%s)" % direcao)
 	var regex: RegEx = RegEx.create_from_string("\\b(320|180)\\b")
 	for caminho: String in ["res://inimigo/Inimigo.gd", "res://toque/ControlesToqueConfig.gd", "res://GeometriaRingue.gd"]:
 		for linha: String in FileAccess.get_file_as_string(caminho).split("\n"):

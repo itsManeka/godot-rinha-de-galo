@@ -21,8 +21,9 @@ func test_C74_economia_exata_do_tres() -> void:
 	assert_eq(b.preco_galo, 200.0, "preco do galo")
 	assert_eq(b.preco_galo_especial, 500.0, "preco do galo especial")
 	assert_eq(b.preco_racao, 100.0, "preco da racao")
-	assert_eq(b.fator_vitoria, 0.25, "fator de vitoria")
-	assert_eq(b.fator_empate, 0.1, "fator de empate")
+	assert_eq(b.cache_vitoria, 30.0, "cache da vitoria")
+	assert_eq(b.cache_empate, 10.0, "cache do empate")
+	assert_eq(b.gorjeta_base, 0.1, "gorjeta base (fracao do pote)")
 	assert_eq(b.premio_rei_dos_galos, 5000.0, "premio do Rei dos Galos")
 	assert_eq(b.fator_racao, 0.1, "fator da racao")
 
@@ -43,9 +44,9 @@ func test_C75_luta_movimento_e_ia_exatos_do_tres() -> void:
 	assert_eq(b.intervalo_aposta_max, 3.5, "intervalo de aposta max")
 	assert_eq(b.tempo_rinha, 60, "tempo de rinha")
 	assert_eq(b.tempo_ko, 1.5, "tempo do K.O.")
-	assert_eq(b.aceleracao, 500.0, "aceleracao")
-	assert_eq(b.friccao, 500.0, "friccao")
-	assert_eq(b.freio_ao_ser_atacado, 200.0, "freio ao ser atacado")
+	assert_eq(b.aceleracao, 900.0, "aceleracao")
+	assert_eq(b.friccao, 900.0, "friccao")
+	assert_eq(b.freio_ao_ser_atacado, 400.0, "freio ao ser atacado")
 	assert_eq(b.troca_de_estado_min, 0.2, "troca de estado min")
 	assert_eq(b.troca_de_estado_max, 0.7, "troca de estado max")
 	assert_eq(b.perambular_min, 0.5, "perambular min")
@@ -63,9 +64,9 @@ func test_C489_movimento_sem_diff_e_geometria_fora_do_balanceamento() -> void:
 	assert_not_null(b, "padrao() carregou o .tres")
 	if b == null:
 		return
-	assert_eq(b.aceleracao, 500.0, "C489: aceleracao inalterada")
-	assert_eq(b.friccao, 500.0, "C489: friccao inalterada")
-	assert_eq(b.freio_ao_ser_atacado, 200.0, "C489: freio ao ser atacado inalterado")
+	assert_eq(b.aceleracao, 900.0, "C489: aceleracao do recurso")
+	assert_eq(b.friccao, 900.0, "C489: friccao do recurso")
+	assert_eq(b.freio_ao_ser_atacado, 400.0, "C489: freio ao ser atacado do recurso")
 	var nomes: Array[String] = []
 	for prop: Dictionary in b.get_property_list():
 		nomes.append(str(prop["name"]))

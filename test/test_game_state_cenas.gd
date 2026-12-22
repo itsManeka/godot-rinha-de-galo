@@ -170,11 +170,14 @@ func test_C16_dinheiro_e_o_saldo_corrente_de_dados() -> void:
 	Dados.dinheiro = 333.0
 	_cena(CENA_SELECAO)
 	assert_eq(_estado()["dinheiro"], 333.0, "C16: selecao publica o saldo corrente de Dados")
-	# (c) resultado: o saldo ja inclui o ganho (25% da aposta de 100 = 25, nem 0 nem os 20 do Batalhar)
+	# (c) resultado: o saldo ja inclui o ganho (cache 30 + 10% do pote de 100 = 40, nem 0 nem os 20 do Batalhar)
 	Dados.dinheiro = 160.0
+	var feitos_antes: Dictionary = Global.feitos_luta
+	Global.feitos_luta = {}
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
 	_cena(CENA_RESULTADO)
-	assert_eq(_estado()["dinheiro"], 185.0, "C16: resultado publica o saldo com o ganho somado (160 + 25)")
+	Global.feitos_luta = feitos_antes
+	assert_eq(_estado()["dinheiro"], 200.0, "C16: resultado publica o saldo com o ganho somado (160 + 40)")
 
 
 func test_C17_campeao_e_nome_por_fase() -> void:
@@ -235,7 +238,7 @@ func test_C20_ataques_so_incrementa_quando_ataque_dispara() -> void:
 	assert_eq((GameState.montar()["jogador"] as Dictionary)["ataques"], 1, "C20: ataque injetado conta 1")
 	Input.action_release("ataque")
 	await wait_process_frames(2)
-	jogador.estado = Jogador.MOVIMENTO
+	jogador.estado = Lutador.Estado.LIVRE
 	jogador._physics_process(0.016)
 	assert_eq((GameState.montar()["jogador"] as Dictionary)["ataques"], 1, "C20: tick sem input depois do ataque nao conta")
 

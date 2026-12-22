@@ -5,8 +5,10 @@ extends GutTest
 # Input.parse_input_event a Control. Teclado e simulado com Input.action_press / _input direto no no.
 
 const CENA: PackedScene = preload("res://toque/ControlesToque.tscn")
-const ACOES_JOGO: Array[String] = ["ui_left", "ui_right", "ui_up", "ui_down", "ataque"]
-const PRIVADAS: Array[String] = ["toque_esquerda", "toque_direita", "toque_cima", "toque_baixo", "toque_ataque"]
+const ACOES_JOGO: Array[String] = ["ui_left", "ui_right", "ui_up", "ui_down", "ataque", "esquiva"]
+const PRIVADAS: Array[String] = [
+	"toque_esquerda", "toque_direita", "toque_cima", "toque_baixo", "toque_ataque", "toque_esquiva"
+]
 const QUADROS: int = 3
 ## Deslocamento do dedo que satura o stick (raio de clamp 6 px com a config atual).
 const PUXAO: float = 8.0
@@ -102,6 +104,22 @@ func _tecla(tecla: Key, apertada: bool) -> InputEventKey:
 	ev.physical_keycode = tecla
 	ev.pressed = apertada
 	return ev
+
+
+## Conta os ticks em que `esquiva` acabou de ser pressionada (o que o `ControladorHumano` le).
+class SondaEsquiva:
+	extends Node
+	var vistos: int = 0
+
+	func _physics_process(_delta: float) -> void:
+		if Input.is_action_just_pressed("esquiva"):
+			vistos += 1
+
+
+func _centro_esquiva() -> Vector2:
+	var pecas: Dictionary = _cena.rects()
+	var r: Rect2 = pecas["slot"]
+	return r.get_center()
 
 
 ## Stick (dedo 0) puxado para a direita e ataque (dedo 1) apertado.
@@ -263,7 +281,7 @@ func test_C239_flag_de_debug_mostra_os_controles_sem_toque_so_em_build_debug() -
 	assert_false(ControlesToque.ler_flag_debug(), "o GUT roda sem o argumento -- --toque")
 
 
-func test_C240_perda_de_foco_solta_as_cinco_acoes() -> void:
+func test_C240_perda_de_foco_solta_as_acoes() -> void:
 	_monta()
 	await _espera()
 	await _aperta_stick_e_ataque()
@@ -283,7 +301,7 @@ func test_C240_perda_de_foco_solta_as_cinco_acoes() -> void:
 		assert_false(Input.is_action_pressed(acao), "WM_WINDOW_FOCUS_OUT solta %s" % acao)
 
 
-func test_C241_fim_da_luta_e_pausa_soltam_as_cinco_acoes() -> void:
+func test_C241_fim_da_luta_e_pausa_soltam_as_acoes() -> void:
 	_monta()
 	var ringue: FakeRingue = FakeRingue.new()
 	ringue.controles = _cena
@@ -307,7 +325,7 @@ func test_C241_fim_da_luta_e_pausa_soltam_as_cinco_acoes() -> void:
 	get_tree().paused = true
 	var apos_pausa: Array[String] = _pressionadas()
 	get_tree().paused = false
-	assert_eq(apos_pausa.size(), 0, "pausar a arvore solta as 5 acoes")
+	assert_eq(apos_pausa.size(), 0, "pausar a arvore solta as acoes")
 
 
 func test_C242_stick_e_ataque_juntos_e_terceiro_dedo_na_zona_ocupada_ignorado() -> void:
@@ -377,25 +395,86 @@ func test_C243_acao_segurada_pelo_teclado_nao_e_solta_pela_camada_de_toque() -> 
 	assert_false(Input.is_action_pressed("ui_down"), "sem teclado, soltar o stick solta ui_down")
 
 
-func test_C244_slot_do_e3_existe_vazio_e_no_rect_da_t1() -> void:
+func test_C244_botao_de_esquiva_ocupa_o_slot_e_pressiona_so_esquiva() -> void:
 	_monta()
 	await _espera()
-	var no_slot: Node = _cena.get_node_or_null("SlotE3")
-	assert_not_null(no_slot, "slot do E3 existe")
-	assert_false(no_slot is TouchScreenButton, "slot nao e botao")
-	var slot: Control = no_slot as Control
-	var botoes: int = 0
+	var botoes: Array[String] = []
 	for filho: Node in _cena.get_children():
 		if filho is TouchScreenButton:
-			botoes += 1
-			assert_eq((filho as TouchScreenButton).action, ControlesToque.ACAO_ATAQUE_TOQUE, "o unico botao e o de ataque")
-	assert_eq(botoes, 1, "sem acao ligada ao slot: so o botao de ataque existe")
+			botoes.append(String((filho as TouchScreenButton).action))
+	botoes.sort()
+	assert_eq(botoes, ["toque_ataque", "toque_esquiva"] as Array[String], "dois botoes: ataque e esquiva")
 	var pecas: Dictionary = ControlesToqueConfig.layout_dp(SafeArea.zerados())
 	var esperado: Rect2 = pecas["slot"]
-	assert_eq(Rect2(slot.position, slot.size), esperado, "slot no rect de ControlesToqueConfig")
+	var fundo: Panel = _cena.fundo_esquiva
+	assert_eq(Rect2(fundo.position, fundo.size), esperado, "arte da esquiva no rect do slot")
+	assert_eq(_cena.botao_esquiva.position, esperado.get_center(), "forma tocavel centrada no rect do slot")
 	_toque(0, esperado.get_center(), true)
 	await _espera()
-	assert_eq(_pressionadas().size(), 0, "tocar o slot nao aciona nenhuma acao")
+	assert_eq(_pressionadas(), ["esquiva"] as Array[String], "tocar a esquiva pressiona so a esquiva")
+	_toque(0, esperado.get_center(), false)
+	await _espera()
+	assert_eq(_pressionadas().size(), 0, "soltar o botao solta a esquiva")
+
+
+func test_toque_curto_na_esquiva_dentro_de_um_tick_e_visto_uma_vez() -> void:
+	_monta()
+	await _espera()
+	var sonda: SondaEsquiva = SondaEsquiva.new()
+	_sub.add_child(sonda)
+	_sub.move_child(sonda, 0)
+	await _espera()
+	assert_eq(sonda.vistos, 0, "sem toque nenhuma esquiva")
+	_toque(1, _centro_esquiva(), true)
+	_toque(1, _centro_esquiva(), false)
+	await _espera()
+	assert_eq(sonda.vistos, 1, "toque mais curto que 1 tick ainda vira 1 esquiva")
+	assert_false(Input.is_action_pressed("esquiva"), "depois do toque curto a esquiva esta solta")
+	await _espera()
+	assert_eq(sonda.vistos, 1, "o toque curto nao se repete")
+
+
+func test_segurar_o_ataque_no_toque_mantem_ataque_pressionado_e_chega_ao_controlador() -> void:
+	_monta()
+	await _espera()
+	_toque(1, _centro_ataque(), true)
+	await _espera()
+	var controlador: ControladorHumano = ControladorHumano.new()
+	for i: int in range(60):
+		await get_tree().physics_frame
+		assert_true(Input.is_action_pressed("ataque"), "tick %d segurando: ataque segue pressionado" % i)
+		assert_true(controlador.comando(null, null, 1.0 / 60.0).atacar, "tick %d: o controlador humano pede ataque" % i)
+	_toque(1, _centro_ataque(), false)
+	await _espera()
+	assert_false(controlador.comando(null, null, 1.0 / 60.0).atacar, "soltar o dedo solta o ataque (dispara o carregado)")
+
+
+func test_esquiva_do_toque_e_solta_por_perda_de_foco_e_fim_da_luta() -> void:
+	_monta()
+	await _espera()
+	_toque(1, _centro_esquiva(), true)
+	await _espera()
+	assert_true(Input.is_action_pressed("esquiva"), "antes da perda de foco: esquiva ativa")
+	_cena.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_false(Input.is_action_pressed("esquiva"), "perda de foco solta a esquiva")
+	_toque(1, _centro_esquiva(), false)
+	await _espera()
+	_toque(1, _centro_esquiva(), true)
+	await _espera()
+	assert_true(Input.is_action_pressed("esquiva"), "novo toque volta a pressionar")
+	_cena.set_terminou(true)
+	assert_false(Input.is_action_pressed("esquiva"), "fim da luta solta a esquiva")
+
+
+func test_esquiva_segurada_pelo_teclado_nao_e_solta_pela_camada_de_toque() -> void:
+	_monta()
+	await _espera()
+	Input.action_press("esquiva")
+	_toque(1, _centro_esquiva(), true)
+	await _espera()
+	_toque(1, _centro_esquiva(), false)
+	await _espera()
+	assert_true(Input.is_action_pressed("esquiva"), "soltar o botao nao solta a esquiva do teclado (ADR 0007 d7)")
 
 
 func test_toque_curto_no_ataque_dentro_de_um_tick_e_visto_pelo_jogador() -> void:
@@ -463,6 +542,7 @@ func test_acoes_privadas_ficam_no_input_map_sem_tecla_e_fora_das_ui() -> void:
 	assert_eq(_cena.stick.action_up, "toque_cima", "stick aponta para acao privada")
 	assert_eq(_cena.stick.action_down, "toque_baixo", "stick aponta para acao privada")
 	assert_eq(String(_cena.botao_ataque.action), "toque_ataque", "ataque aponta para acao privada")
+	assert_eq(String(_cena.botao_esquiva.action), "toque_esquiva", "esquiva aponta para acao privada")
 
 
 func test_stick_quantiza_em_oito_setores_com_histerese_pela_cena() -> void:
@@ -532,6 +612,8 @@ func _confere_tamanhos(metrica: Dictionary, rotulo: String) -> void:
 	var forma: RectangleShape2D = _cena.botao_ataque.shape as RectangleShape2D
 	assert_eq(forma.size, (pecas["ataque"] as Rect2).size, "%s: a forma tocavel acompanha o rect do ataque" % rotulo)
 	assert_eq((pecas["slot"] as Rect2).size, Vector2(slot_lado, slot_lado), "%s: rect do slot" % rotulo)
+	var forma_esquiva: RectangleShape2D = _cena.botao_esquiva.shape as RectangleShape2D
+	assert_eq(forma_esquiva.size, (pecas["slot"] as Rect2).size, "%s: a forma tocavel da esquiva acompanha o rect" % rotulo)
 
 
 func test_C2324_depois_do_ready_stick_ataque_e_slot_tem_o_tamanho_do_layout_dp() -> void:
@@ -544,15 +626,16 @@ func test_C2324_depois_do_ready_stick_ataque_e_slot_tem_o_tamanho_do_layout_dp()
 	assert_eq(_cena.rects(), ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, metrica), "posicoes = layout_dp")
 
 
-func test_slot_do_e3_fica_invisivel_com_os_controles_visiveis_e_o_rect_segue_reservado() -> void:
+func test_botao_de_esquiva_fica_visivel_com_os_controles_no_rect_do_layout() -> void:
 	var metrica: Dictionary = {"dpr": 3.0, "fator": 2.0}
 	_monta_com_metrica(metrica)
 	await _espera()
 	assert_true(_cena.visible, "fixture: os controles estao visiveis (flag de debug)")
-	assert_false(_cena.slot_e3.visible, "slot do E3 escondido ate o golpe existir")
+	assert_true(_cena.fundo_esquiva.is_visible_in_tree(), "arte da esquiva visivel")
+	assert_true(_cena.botao_esquiva.is_visible_in_tree(), "botao de esquiva ativo")
 	var esperado: Rect2 = ControlesToqueConfig.layout_dp(SafeArea.zerados(), false, metrica)["slot"]
 	assert_gt(esperado.size.x, 0.0, "fixture: o rect do slot no layout nao e zero")
-	assert_eq(_cena.rects()["slot"], esperado, "o rect do slot segue reservado no layout")
+	assert_eq(_cena.rects()["slot"], esperado, "a esquiva fica no rect do slot")
 
 
 func test_C2325_novo_fator_e_novo_dpr_refazem_stick_forma_do_ataque_e_slot() -> void:

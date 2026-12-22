@@ -94,9 +94,6 @@ func _ringue(variante: MundoSubViewport.Variante) -> Ringue:
 	await wait_physics_frames(3)
 	r.jogador.terminou = true
 	r.inimigo.terminou = true
-	r.inimigo.timer_atacar.stop()
-	r.inimigo.timer_troca_estado.stop()
-	r.inimigo.timer_perambular.stop()
 	r.timer_terminou.stop()
 	return r
 

@@ -14,7 +14,8 @@ enum Peca {
 	PONTA_PRESSIONADA,
 	ATAQUE_NORMAL,
 	ATAQUE_PRESSIONADO,
-	SLOT,
+	ESQUIVA_NORMAL,
+	ESQUIVA_PRESSIONADA,
 }
 
 ## Opacidade padrao dos controles: semitransparente, para o jogador ver onde ficam sem atrapalhar a tela.
@@ -33,7 +34,6 @@ const ESPESSURA_ANEL: float = 4.0
 const ESPESSURA_SIMBOLO: float = 4.0
 ## Preenchimento translucido do estado pressionado (o normal fica so no contorno).
 const ALFA_PREENCHIDO: float = 0.5
-const TRACOS_DO_SLOT: int = 12
 
 static var _cache: Dictionary = {}
 
@@ -99,8 +99,13 @@ static func _pixel(peca: Peca, p: Vector2) -> Color:
 			cor = _preenche(cor, _disco(p, RAIO), ALFA_PREENCHIDO)
 			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
 			cor = _forma(cor, _xis(p), 1.0)
-		Peca.SLOT:
-			cor = _forma(cor, _anel_tracejado(p), 1.0)
+		Peca.ESQUIVA_NORMAL:
+			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
+			cor = _forma(cor, _setas(p), 1.0)
+		Peca.ESQUIVA_PRESSIONADA:
+			cor = _preenche(cor, _disco(p, RAIO), ALFA_PREENCHIDO)
+			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
+			cor = _forma(cor, _setas(p), 1.0)
 	return cor
 
 
@@ -113,13 +118,15 @@ static func _anel(p: Vector2, raio: float, espessura: float) -> float:
 	return absf(p.length() - raio) - espessura / 2.0
 
 
-## Anel fino interrompido em `TRACOS_DO_SLOT` tracos: o slot reservado e vazio do E3.
-static func _anel_tracejado(p: Vector2) -> float:
-	var distancia: float = _anel(p, RAIO, ESPESSURA_ANEL / 2.0)
-	var fase: float = fposmod(p.angle(), TAU) / TAU * float(TRACOS_DO_SLOT * 2)
-	if int(fase) % 2 == 1:
-		return 1000.0
-	return distancia
+## Simbolo da esquiva: duas pontas de seta (>>), o passo rapido para o lado.
+static func _setas(p: Vector2) -> float:
+	var alcance: float = RAIO * 0.4
+	var menor: float = INF
+	for x: float in [-alcance * 0.6, alcance * 0.6]:
+		var ponta: Vector2 = Vector2(x + alcance * 0.4, 0.0)
+		menor = minf(menor, _segmento(p, Vector2(x - alcance * 0.4, -alcance), ponta))
+		menor = minf(menor, _segmento(p, ponta, Vector2(x - alcance * 0.4, alcance)))
+	return menor - ESPESSURA_SIMBOLO / 2.0
 
 
 ## Simbolo do ataque: um X (duas diagonais) dentro do disco.

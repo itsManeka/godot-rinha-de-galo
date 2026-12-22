@@ -60,10 +60,6 @@ func _ringue() -> Ringue:
 	add_child_autofree(ringue)
 	ringue.jogador.set_physics_process(false)
 	ringue.inimigo.set_physics_process(false)
-	ringue.inimigo.set_process(false)
-	ringue.inimigo.timer_atacar.stop()
-	ringue.inimigo.timer_troca_estado.stop()
-	ringue.inimigo.timer_perambular.stop()
 	return ringue
 
 
@@ -72,17 +68,17 @@ func _quadro_do(ringue: Ringue, jogador: bool) -> EspiaoQuadro:
 	return _espiao(visual)
 
 
-## Um quadro de jogo depois do fim: o jogador avanca na fisica, o inimigo no _process.
+## Um quadro de jogo depois do fim: os dois lutadores avancam na fisica.
 func _avancar(ringue: Ringue, dt: float) -> void:
 	ringue.jogador._physics_process(dt)
-	ringue.inimigo._process(dt)
+	ringue.inimigo._physics_process(dt)
 
 
 func test_C291_jogador_fora_do_ringue_perde_e_o_inimigo_comemora() -> void:
 	var ringue: Ringue = _ringue()
 	var qj: EspiaoQuadro = _quadro_do(ringue, true)
 	var qi: EspiaoQuadro = _quadro_do(ringue, false)
-	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	ringue._on_saiu_do_ringue(ringue.jogador.area_limite)
 	_avancar(ringue, DELTA)
 	assert_eq(ringue.resultado_luta, Global.resultado.PERDEU, "jogador fora = PERDEU")
 	assert_eq(qj.clipes.back(), "lose", "jogador fora toca lose")
@@ -95,7 +91,7 @@ func test_C291_inimigo_fora_do_ringue_perde_e_o_jogador_comemora() -> void:
 	var ringue: Ringue = _ringue()
 	var qj: EspiaoQuadro = _quadro_do(ringue, true)
 	var qi: EspiaoQuadro = _quadro_do(ringue, false)
-	ringue._on_saiu_do_ringue(ringue.inimigo.get_node("AreaColisao") as Area2D)
+	ringue._on_saiu_do_ringue(ringue.inimigo.area_limite)
 	_avancar(ringue, DELTA)
 	assert_eq(ringue.resultado_luta, Global.resultado.GANHOU, "inimigo fora = GANHOU")
 	assert_eq(qj.clipes.back(), "powerup", "jogador toca powerup")
@@ -119,7 +115,7 @@ func test_C426_decisor_semderrota_release_com_flag_desliga() -> void:
 func test_C427_semderrota_saida_do_jogador_nao_termina_a_luta() -> void:
 	var ringue: Ringue = _ringue()
 	ringue.sem_derrota = true
-	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	ringue._on_saiu_do_ringue(ringue.jogador.area_limite)
 	assert_false(ringue.terminou, "C427: com a flag a saida do jogador nao termina a luta")
 	assert_null(ringue.resultado_luta, "C427: com a flag resultado_luta segue null")
 
@@ -127,7 +123,7 @@ func test_C427_semderrota_saida_do_jogador_nao_termina_a_luta() -> void:
 func test_C428_sem_a_flag_saida_do_jogador_da_perdeu() -> void:
 	var ringue: Ringue = _ringue()
 	assert_false(ringue.sem_derrota, "C428: sem flag no debug do teste")
-	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	ringue._on_saiu_do_ringue(ringue.jogador.area_limite)
 	assert_true(ringue.terminou, "C428: sem a flag a luta termina")
 	assert_eq(ringue.resultado_luta, Global.resultado.PERDEU, "C428: sem a flag o jogador fora = PERDEU")
 
@@ -135,7 +131,7 @@ func test_C428_sem_a_flag_saida_do_jogador_da_perdeu() -> void:
 func test_C429_semderrota_saida_do_inimigo_ainda_da_ganhou() -> void:
 	var ringue: Ringue = _ringue()
 	ringue.sem_derrota = true
-	ringue._on_saiu_do_ringue(ringue.inimigo.get_node("AreaColisao") as Area2D)
+	ringue._on_saiu_do_ringue(ringue.inimigo.area_limite)
 	assert_true(ringue.terminou, "C429: a saida do inimigo termina a luta mesmo com a flag")
 	assert_eq(ringue.resultado_luta, Global.resultado.GANHOU, "C429: inimigo fora com a flag = GANHOU")
 
@@ -144,14 +140,14 @@ func test_C292_tempo_esgotado_empata_com_os_dois_em_idle_e_destino_inalterado() 
 	var ringue: Ringue = _ringue()
 	var qj: EspiaoQuadro = _quadro_do(ringue, true)
 	var qi: EspiaoQuadro = _quadro_do(ringue, false)
-	ringue.inimigo.estado = Inimigo.BUSCAR
+	ringue.inimigo.velocidade = Vector2(60.0, 0.0)
 	ringue.tempo = 1
 	ringue._on_timeout()
 	_avancar(ringue, DELTA)
 	assert_true(ringue.terminou, "tempo esgotado termina a luta")
 	assert_eq(ringue.resultado_luta, Global.resultado.EMPATE, "resultado = EMPATE")
 	assert_eq(qj.clipes.back(), "idle", "jogador em idle no empate")
-	assert_eq(qi.clipes.back(), "idle", "inimigo em idle no empate (nao walk do BUSCAR)")
+	assert_eq(qi.clipes.back(), "idle", "inimigo em idle no empate (nao walk, mesmo com velocidade sobrando)")
 	assert_eq(ringue.prepara_destino(), CENA_RESULTADO, "destino da rinha inalterado")
 
 
@@ -159,15 +155,15 @@ func test_C293_clipe_de_fim_fica_no_ultimo_quadro_durante_o_tempo_ko() -> void:
 	var ringue: Ringue = _ringue()
 	var qj: EspiaoQuadro = _quadro_do(ringue, true)
 	var qi: EspiaoQuadro = _quadro_do(ringue, false)
-	ringue.inimigo.estado = Inimigo.BUSCAR
-	ringue._on_saiu_do_ringue(ringue.jogador.area_colisao)
+	ringue.inimigo.velocidade = Vector2(60.0, 0.0)
+	ringue._on_saiu_do_ringue(ringue.jogador.area_limite)
 	for i: int in range(15):
 		_avancar(ringue, DELTA)
 	var ultimo: float = DURACAO - 0.001
 	assert_almost_eq(qj.tempos.back(), ultimo, 0.0005, "lose segura o ultimo quadro")
 	assert_almost_eq(qi.tempos.back(), ultimo, 0.0005, "powerup segura o ultimo quadro")
 	assert_eq(qj.clipes.count("lose"), qj.clipes.size(), "jogador so toca lose (nao volta a idle)")
-	assert_eq(qi.clipes.count("powerup"), qi.clipes.size(), "inimigo so toca powerup (BUSCAR nao sobrescreve)")
+	assert_eq(qi.clipes.count("powerup"), qi.clipes.size(), "inimigo so toca powerup (o estado nao sobrescreve o clipe de fim)")
 	for k: int in range(1, qj.tempos.size()):
 		assert_true(qj.tempos[k] >= qj.tempos[k - 1], "lose do jogador nao reinicia (quadro %d)" % k)
 	for k: int in range(1, qi.tempos.size()):

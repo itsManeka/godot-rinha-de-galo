@@ -90,13 +90,13 @@ func test_C377_ko_visivel_so_apos_luta_terminada_por_ko() -> void:
 	empate.timer_terminou.stop()
 
 	var derrota: Ringue = _ringue()
-	derrota._on_saiu_do_ringue(derrota.jogador.area_colisao)
+	derrota._on_saiu_do_ringue(derrota.jogador.area_limite)
 	assert_eq(derrota.resultado_luta, Global.resultado.PERDEU, "C377 fixture: jogador fora do ringue perde")
 	assert_true(derrota.label_fim.visible, "C377 derrota por K.O. mostra K.O!")
 	derrota.timer_terminou.stop()
 
 	var vitoria: Ringue = _ringue()
-	vitoria._on_saiu_do_ringue(vitoria.inimigo.get_node("AreaColisao") as Area2D)
+	vitoria._on_saiu_do_ringue(vitoria.inimigo.area_limite)
 	assert_eq(vitoria.resultado_luta, Global.resultado.GANHOU, "C377 fixture: inimigo fora do ringue perde")
 	assert_true(vitoria.label_fim.visible, "C377 vitoria por K.O. mostra K.O!")
 	vitoria.timer_terminou.stop()
@@ -116,14 +116,14 @@ func test_ko_esconde_placa_de_apostas_e_tempo_so_no_fim_por_ko() -> void:
 	empate.timer_terminou.stop()
 
 	var derrota: Ringue = _ringue()
-	derrota._on_saiu_do_ringue(derrota.jogador.area_colisao)
+	derrota._on_saiu_do_ringue(derrota.jogador.area_limite)
 	assert_true(derrota.label_fim.visible, "A6 fixture: derrota por K.O. mostra K.O!")
 	assert_false(derrota.aposta.visible, "A6 derrota por K.O. esconde a placa de Apostas")
 	assert_false(derrota.label_tempo.visible, "A6 derrota por K.O. esconde o Tempo")
 	derrota.timer_terminou.stop()
 
 	var vitoria: Ringue = _ringue()
-	vitoria._on_saiu_do_ringue(vitoria.inimigo.get_node("AreaColisao") as Area2D)
+	vitoria._on_saiu_do_ringue(vitoria.inimigo.area_limite)
 	assert_false(vitoria.aposta.visible, "A6 vitoria por K.O. esconde a placa de Apostas")
 	assert_false(vitoria.label_tempo.visible, "A6 vitoria por K.O. esconde o Tempo")
 	vitoria.timer_terminou.stop()

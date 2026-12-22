@@ -46,6 +46,12 @@ func ia_parada() -> bool:
 	return controlador is ControladorIA and (controlador as ControladorIA).parada
 
 
+## O `Ringue` ainda avisa a entrada e a saida do `LimiteIA`; a IA mede a borda sozinha (`ControladorIA.BORDA_PERIGO`),
+## entao o aviso nao muda nada.
+func set_dentro_area_controle(_dentro: bool) -> void:
+	pass
+
+
 func inicia(ringue_da_luta: Ringue) -> void:
 	super.inicia(ringue_da_luta)
 	oponente = ringue_da_luta.get_jogador()
