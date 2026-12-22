@@ -16,3 +16,4 @@ Uma decisao por arquivo (`NNNN-titulo.md`), com contexto, decisao, consequencias
 | [0010](0010-direcao-visual-toon-pixel-da-esteira.md) | Jogo inteiro em pixel art de traco limpo; galos da luta = modelo 3D da esteira de sprites desenhado como sprite; toda arte nasce de spec | aceito |
 | [0011](0011-resolucao-logica-480x270-e-mundo-em-subviewport.md) | Resolucao logica 480x270, mundo 3D em `SubViewport` e UI em fator inteiro; plateia refeita; alvos, margens e separacao em runtime | aceito |
 | [0012](0012-controles-de-toque-visiveis-desde-a-abertura-da-luta.md) | Controles de toque e pausa visiveis desde a abertura da luta em dispositivo de toque; filtro NEAREST; supera a decisao 9 do 0007 | aceito |
+| [0013](0013-campanha-como-espinha-e-granja-como-base.md) | Campanha como modo principal e granja como base; o jogador nunca aposta; fantasia de esporte | proposto |
