@@ -78,7 +78,8 @@ func test_C248_insets_laterais_mantem_os_controles_na_area_segura_e_longe_do_hud
 	for r: Rect2 in rects:
 		assert_true(seguro.encloses(r), "C248 %s dentro da area segura %s" % [r, seguro])
 		assert_false(ControlesToqueConfig.intersecta_anel(r), "C248 %s nao toca o anel" % r)
-		assert_false(r.intersects(ringue.aposta.get_rect()), "C248 %s nao toca Apostas" % r)
+		assert_false(r.intersects(ringue.hud_luta.placa_jogador.get_rect()), "C248 %s nao toca a placa do jogador" % r)
+		assert_false(r.intersects(ringue.hud_luta.placa_rival.get_rect()), "C248 %s nao toca a placa do rival" % r)
 		assert_false(r.intersects(ringue.label_tempo.get_rect()), "C248 %s nao toca o Tempo" % r)
 		assert_false(r.intersects(regiao), "C248 %s nao toca a regiao da pausa" % r)
 
@@ -213,7 +214,8 @@ func test_C2327_stick_ataque_e_slot_nao_se_sobrepoem_ao_anel_nem_ao_hud_destro_c
 				for i: int in rects.size():
 					var r: Rect2 = rects[i]
 					assert_false(ControlesToqueConfig.intersecta_anel(r), "C2327 %s: %s toca o anel (%s)" % [i, r, rotulo])
-					assert_false(r.intersects(ringue.aposta.get_rect()), "C2327 %s: toca Apostas (%s)" % [i, rotulo])
+					assert_false(r.intersects(ringue.hud_luta.placa_jogador.get_rect()), "C2327 %s: toca a placa do jogador (%s)" % [i, rotulo])
+					assert_false(r.intersects(ringue.hud_luta.placa_rival.get_rect()), "C2327 %s: toca a placa do rival (%s)" % [i, rotulo])
 					assert_false(r.intersects(ringue.label_tempo.get_rect()), "C2327 %s: toca o Tempo (%s)" % [i, rotulo])
 					assert_false(r.intersects(regiao), "C2327 %s: toca a regiao da pausa (%s)" % [i, rotulo])
 					for j: int in range(i + 1, rects.size()):

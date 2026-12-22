@@ -5,9 +5,8 @@ extends GutTest
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
 const CENA_SELECAO := "res://menus/SelecionarGalo.tscn"
-const CENA_APOSTAS := "res://menus/Apostas.tscn"
 const CENA_LOJA := "res://menus/Loja.tscn"
-const TEXTO_RINHA := "Aposte R$20,00 e lute uma rinha com um galo aleatório. Ganhe 25% das apostas se vencer e 10% se terminar em empate."
+const TEXTO_RINHA := "Entrada de R$20,00. Vença: cachê de R$30,00 e gorjeta da torcida."
 
 var _dinheiro: float = 0.0
 var _racao: int = 0
@@ -40,7 +39,7 @@ func _cena(caminho: String) -> Node:
 
 func test_C83_texto_do_menu_iniciar_montado_e_identico_ao_original() -> void:
 	var menu: Control = _cena(CENA_MENU) as Control
-	menu.call("_on_Rinha_mouse_entered")
+	menu.call("selecionar", "Rinha")
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_eq(descricao.text, TEXTO_RINHA, "C83: texto da Rinha montado do recurso igual ao literal original")
 
@@ -76,10 +75,10 @@ func test_C86_selecionar_galo_recusa_com_19_99_e_aceita_com_20_deduzindo_20() ->
 
 
 func test_C86_apostas_inicia_com_pote_20_mais_20() -> void:
-	var apostas: Control = _cena(CENA_APOSTAS) as Control
-	assert_eq(apostas.get("aposta_galo"), 20.0, "C86: pote do galo inicia em 20")
-	assert_eq(apostas.get("aposta_adv"), 20.0, "C86: pote do adversario inicia em 20")
-	assert_eq(apostas.call("get_total_aposta"), 40.0, "C86: total inicial do pote 40")
+	var pote: PoteTorcida = PoteTorcida.new()
+	assert_eq(pote.aposta_galo, 20.0, "C86: pote do galo inicia em 20")
+	assert_eq(pote.aposta_adv, 20.0, "C86: pote do adversario inicia em 20")
+	assert_eq(pote.get_total_aposta(), 40.0, "C86: total inicial do pote 40")
 
 
 func test_C87_loja_compra_galo_por_200() -> void:

@@ -46,6 +46,34 @@ O mesmo arquivo guarda as opcoes da tela Opcoes, sem subir a versao:
 - O autosave do estado (`SaveUsuario.grava`) preserva as opcoes que ja estao no arquivo.
 - A luta (`Ringue`) le as opcoes de `Dados.caminho_save` ao abrir e as aplica aos controles de toque.
 
+### Racoes por galo (campo opcional)
+
+Cada galo pode trazer `"racoes": <int>`: quantas racoes ja recebeu (teto em `Balanceamento.racao_teto`). Ausente ou
+invalido = 0; o save antigo continua valido.
+
+### Campanha e granja (blocos opcionais)
+
+O mesmo arquivo guarda o progresso da campanha e o estado da granja, sem subir a versao:
+
+```json
+{
+  "versao": 1, "dinheiro": 123.45, "racao": 4, "galos": [],
+  "campanha": { "vencidas": ["vila_seu_ze"], "fama": 2, "prologo_visto": true },
+  "granja": {
+    "niveis": { "poleiro": 1, "milharal": 1, "paiol": 1, "banca": 1 },
+    "milho": 12.5, "coletado_em": 1798000000, "trabalhando": 1
+  }
+}
+```
+
+- `campanha.vencidas`: `id` das lutas vencidas (`LutaDef.id`); `id` desconhecido e descartado. `fama` negativa vira 0.
+- `granja.niveis`: nivel por `id` de estrutura, ajustado ao intervalo do catalogo (nunca abaixo do nivel inicial).
+  `milho` e limitado a capacidade do paiol; `coletado_em` (segundos unix) nunca fica no futuro; `trabalhando` e
+  limitado as vagas do milharal.
+- Bloco ausente ou invalido = campanha zerada e granja inicial; nunca invalida o save.
+- `Dados.salva` grava os dois blocos junto com o resto. Validacao: `Campanha.progresso_de_dicionario` e
+  `GranjaRegras.de_dicionario`.
+
 ## Leitura e validacao
 
 - Arquivo ausente, vazio, JSON invalido, raiz que nao e objeto ou `versao` diferente de `1` = estado inicial. Nao ha

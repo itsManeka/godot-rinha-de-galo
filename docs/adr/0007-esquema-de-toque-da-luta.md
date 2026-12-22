@@ -141,3 +141,18 @@ inferior ficou boa e a lateral pediu mais folga. Decisao final (2026-12-15):
 Vale em retrato, paisagem e canhoto (o canhoto troca o lado de stick e ataque, cada um pela regra do seu lado). A separacao
 minima entre alvos segue 4 px logicos (decisao 3 e 4 acima); a regiao da pausa nao muda (decisao 6). O slot do E3 segue
 a 6 px do ataque, relativo a ele.
+
+## Adendo (2026-12-22): o slot reservado virou o botao de esquiva
+
+A esquiva existe (ver [luta.md](../../architecture/luta.md)) e ocupa o slot reservado: botao visivel, desenhado por
+codigo como os demais, no mesmo retangulo (48 dp, acima do ataque, espelhado no canhoto). Vale o formato "slot" da
+decisao 4; o gesto nao foi feito. A camada de toque passa a pressionar tambem a acao `esquiva`, com a mesma regra da
+decisao 7 e a mesma trava para toque mais curto que um tick. O golpe carregado segue a decisao 3: segurar o botao de
+ataque mantem `ataque` pressionada.
+
+## Adendo (2026-12-22): glifo da esteira nos botoes e lugar da pausa
+
+Ataque e esquiva passam a usar o glifo da esteira (`assets/hud_luta/`, com o estado apertado), quase opacos; o stick
+continua desenhado por codigo e semitransparente. Posicao e area tocavel nao mudam. A pausa sai do lado do relogio
+(decisao 6) e fica logo abaixo da placa do rival, no canto superior direito: as placas dos lutadores ocupam o topo e o
+relogio vai para o centro.

@@ -12,6 +12,10 @@ class_name Galo
 @export var raca: String = ""
 @export_multiline var descricao: String = ""
 @export var especial: bool = false
+## Jeito de lutar quando a IA dirige: id de `dados/temperamentos/` (vazio = padrao).
+@export var temperamento: String = ""
+## Racoes ja dadas a este galo (teto em `Balanceamento.racao_teto`).
+@export var racoes: int = 0
 
 func get_sprite() -> Texture2D:
 	return sprite
@@ -38,6 +42,7 @@ func is_especial() -> bool:
 	return especial
 
 func aplica_racao() -> void:
+	racoes += 1
 	var fator: float = Balanceamento.padrao().fator_racao
 	velocidade_maxima += int(velocidade_maxima * fator)
 	forca += int(forca * fator)

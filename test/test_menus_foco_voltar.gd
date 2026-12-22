@@ -132,7 +132,7 @@ func test_C301_luta_concluida_so_tem_inicio_sem_voltar() -> void:
 	var concluida: Control = await _cena(CENA_RESULTADO)
 	assert_null(concluida.get_node_or_null("Voltar"), "C301: LutaConcluida nao tem Voltar")
 	assert_not_null(concluida.get_node_or_null("VoltarMenu") as Button, "C301: LutaConcluida tem o botao Inicio")
-	assert_eq((concluida.get_node("VoltarMenu") as Button).text, "Início", "C301: o botao de saida e Inicio")
+	assert_eq((concluida.get_node("VoltarMenu") as Button).text, "Continuar", "C301: o botao de saida e Continuar")
 
 
 func test_C302_teclado_inalterado_no_menu_iniciar() -> void:
@@ -156,16 +156,13 @@ func test_C302_teclado_inalterado_no_menu_iniciar() -> void:
 	assert_true((menu.get_node("Infos") as Control).visible, "C302: ui_accept (Enter) aciona o botao com foco")
 
 
-func test_C302_texture_buttons_do_menu_tem_foco_e_pressionado_desenhados() -> void:
+func test_C302_botoes_de_modo_do_menu_tem_icone_e_foco_e_pressionado_desenhados() -> void:
 	var menu: Control = await _cena(CENA_MENU)
-	for botao: TextureButton in menu.call("botoes_modo"):
-		assert_not_null(botao.texture_normal, "%s: normal" % botao.name)
-		assert_not_null(botao.texture_focused, "%s: foco desenhado (D6)" % botao.name)
-		assert_not_null(botao.texture_pressed, "%s: pressionado desenhado (D6)" % botao.name)
-		botao.grab_focus()
-		assert_ne(botao.self_modulate, Color.WHITE, "%s: foco muda o brilho" % botao.name)
-		botao.release_focus()
-		assert_eq(botao.self_modulate, Color.WHITE, "%s: sem foco volta ao normal" % botao.name)
+	for botao: Button in menu.call("botoes_modo"):
+		assert_not_null(botao.icon, "%s: icone" % botao.name)
+		var normal: StyleBox = botao.get_theme_stylebox("normal")
+		assert_ne(botao.get_theme_stylebox("focus"), normal, "%s: foco desenhado (D6)" % botao.name)
+		assert_ne(botao.get_theme_stylebox("pressed"), normal, "%s: pressionado desenhado (D6)" % botao.name)
 
 
 func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
@@ -252,13 +249,16 @@ func _confere_foco_inicial_e_voltar(caminho: String, voltar: String) -> void:
 		assert_true(_alcancaveis(dono, conjunto).has(no_voltar), "%s: %s alcancavel a partir do foco inicial" % [caminho, voltar])
 
 
-# C380 (f770 T13): MenuIniciar = 4 modos + `?` (Sobre) + engrenagem (Opcoes)
+# C380 (f770 T13): MenuIniciar = 4 modos + `?` (Sobre) + engrenagem (Opcoes) + o botao principal; a Granja so depois de aberta
 func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_sobre_e_engrenagem() -> void:
+	var vencidas: PackedStringArray = Dados.lutas_vencidas
+	Dados.lutas_vencidas = PackedStringArray()
 	var menu: Control = await _cena(CENA_MENU)
 	var conjunto: Array[Control] = _confere_cadeia(
-		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes"]
+		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes", "Campanha"]
 	)
-	assert_eq(conjunto.size(), 6, "C380: 4 modos + Sobre + Opcoes sao os unicos focaveis com o Infos fechado")
+	assert_eq(conjunto.size(), 7, "C380: 4 modos + Sobre + Opcoes + Campanha sao os unicos focaveis com o Infos fechado")
+	Dados.lutas_vencidas = vencidas
 
 
 func test_C381_cadeia_de_foco_do_selecionar_galo_tem_foco_inicial_e_voltar() -> void:

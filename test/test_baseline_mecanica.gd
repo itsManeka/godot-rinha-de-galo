@@ -1,8 +1,8 @@
 extends GutTest
-## Baseline de mecanica do E1 (f685 T1): numeros do HEAD antes de o galo virar GaloVisual (T6/T7). Os esperados sao
-## constantes medidas no codigo atual; o teste nao toca em sprite nem em GPU. Fisica por tick: um no auxiliar chama o
-## `_physics_process` do galo dentro de um quadro de fisica (fora dele o `move_and_slide` usa o delta do quadro de
-## processo, que muda com `--fixed-fps`).
+## Baseline de mecanica do `Lutador` nas cenas reais: trajetoria, empurrao, alcance, ring-out e IA com seed. Os
+## esperados sao contas escritas a mao com os numeros do balanceamento; o teste nao toca em sprite nem em GPU. Fisica por
+## tick: um no auxiliar chama o `_physics_process` do galo dentro de um quadro de fisica (fora dele o `move_and_slide` usa
+## o delta do quadro de processo, que muda com `--fixed-fps`).
 
 const CENA_JOGADOR: String = "res://jogador/Jogador.tscn"
 const CENA_INIMIGO: String = "res://inimigo/Inimigo.tscn"
@@ -13,56 +13,24 @@ const GALO_INDIO: String = "res://dados/galos/indio_gigante.tres"
 const DELTA: float = 1.0 / 60.0
 const TOL: float = 0.001
 
-## Trajetoria (C260): jogador em (104, 88) segurando a direita por 30 ticks, sem adversario.
-const TRAJ_X: float = 138.25
+## Trajetoria (C260): jogador em (104, 88) segurando a direita por 30 ticks. Aceleracao 900 px/s2 = 15 px/s por tick:
+## 15+30+45+60+75 nos 5 primeiros e 80 (maxima do galo) nos 25 seguintes = 2225/60 px.
+const TRAJ_X: float = 104.0 + 2225.0 / 60.0
 const TRAJ_Y: float = 88.0
 const TRAJ_VEL: Vector2 = Vector2(80.0, 0.0)
-## Trajetoria com adversario em (200, 40): o `look_at` gira o galo.
-const TRAJ_OLHAR_X: float = 138.25
-const TRAJ_OLHAR_Y: float = 88.0
-const TRAJ_OLHAR_ROT: float = -0.65043967962265
 
-## Empurrao (C256): jogador (rhode, resistencia 20) x inimigo (plymouth, forca 60) e o inverso.
-const PUSH_J_VEL: Vector2 = Vector2(-40.0, 0.0)
-const PUSH_E_VEL: Vector2 = Vector2(80.0, 0.0)
-const PUSH_INVERTIDO_VEL: Vector2 = Vector2(15.0, 0.0)
 const RESISTENCIA_ALTA: int = 75
 
-## Alcance (C258): distancia em x entre o jogador (em 100) e o inimigo; [maior distancia que entra, menor que nao entra].
-const ALCANCE_RHODE: Array[int] = [11, 12]
-const ALCANCE_INDIO: Array[int] = [19, 20]
+## Alcance (C258), sem o passo a frente: (tamanho atacante + tamanho alvo) x 13 + 14 x tamanho do atacante.
+## Rhode (0,8) x Rhode = 32 px; Indio (1,3) x Rhode = 45,5 px. [distancia que acerta, distancia que erra].
+const ALCANCE_RHODE: Array[float] = [31.9, 32.1]
+const ALCANCE_INDIO: Array[float] = [45.4, 45.6]
 
 ## Ring-out (C257): distancia ao centro (240, 133) [maior que nao sai, menor que sai].
 const SAIDA_JOGADOR: Array[int] = [90, 91]
 const SAIDA_INIMIGO: Array[int] = [89, 90]
 
-## IA com seed 42 (C259): a cada 20 ticks [estado, destino.x, destino.y, pos.x, pos.y] logo antes do timeout da troca de estado.
 const IA_SEED: int = 42
-## f855 T5: os mesmos valores do quadro legado com o deslocamento constante (80, 45) nas posicoes e nos destinos (o 1o destino,
-## 0,0, e o inicial: nao e sorteado).
-const IA_CHECKPOINTS: Array = [
-	[2, 0.0, 0.0, 200.0, 133.0],
-	[4, 131.244628906, 157.21396637, 179.432601929, 140.243354797],
-	[3, 131.244628906, 157.21396637, 181.195083618, 143.399490356],
-	[3, 131.244628906, 157.21396637, 209.37272644, 140.433700562],
-	[3, 131.244628906, 157.21396637, 237.550521851, 137.467918396],
-	[3, 131.244628906, 157.21396637, 260.643722534, 135.046524048],
-	[4, 291.691436768, 99.177894592, 272.376022339, 116.034095764],
-	[4, 202.905044556, 100.278621674, 266.023269653, 105.817707062],
-	[3, 202.905044556, 100.278621674, 263.471969604, 116.765167236],
-	[3, 202.905044556, 100.278621674, 277.080673218, 118.38193512],
-	[3, 202.905044556, 100.278621674, 277.323303223, 118.365097046],
-	[4, 315.787612915, 74.234268188, 291.463241577, 111.432876587],
-]
-## IA fora da area de controle, seed 7: 5 destinos.
-const IA_FORA_SEED: int = 7
-const IA_FORA_DESTINOS: Array[Vector2] = [
-	Vector2(270.0833, 145.2931),
-	Vector2(178.38851, 150.7964),
-	Vector2(279.4067, 127.84325),
-	Vector2(282.5931, 95.44601),
-	Vector2(289.8319, 123.70116),
-]
 
 
 class Ticker:
@@ -113,15 +81,9 @@ func _inimigo() -> Inimigo:
 func _par() -> Array:
 	var j: Jogador = _jogador()
 	var e: Inimigo = _inimigo()
-	j.inimigo = e
-	e.jogador = j
+	j.oponente = e
+	e.oponente = j
 	return [j, e]
-
-
-func _parar_timers(e: Inimigo) -> void:
-	e.timer_atacar.stop()
-	e.timer_troca_estado.stop()
-	e.timer_perambular.stop()
 
 
 func _rodar(ticks: int, passo: Callable) -> void:
@@ -138,30 +100,30 @@ func _andar_a_direita(j: Jogador, ticks: int) -> void:
 	Input.action_release("ui_right")
 
 
-func test_C260_trajetoria_andando_a_direita_igual_ao_head() -> void:
+func test_C260_trajetoria_andando_a_direita() -> void:
 	var j: Jogador = _jogador()
 	j.global_position = Vector2(104.0, 88.0)
 	await _andar_a_direita(j, 30)
-	gut.p("MED traj x=%s y=%s vel=%s" % [str(j.global_position.x), str(j.global_position.y), str(j.velocidade)])
 	assert_almost_eq(j.global_position.x, TRAJ_X, TOL, "x apos 30 ticks andando a direita")
 	assert_eq(j.global_position.y, TRAJ_Y, "y inalterado")
 	assert_eq(j.velocidade, TRAJ_VEL, "velocidade no fim = velocidade maxima do galo")
-	assert_eq(j.VELOCIDADE_MAXIMA, load(GALO_RHODE).get_velocidade_maxima(), "velocidade maxima vem do .tres")
-	assert_eq(j.ACELERACAO, Balanceamento.padrao().aceleracao, "aceleracao vem do balanceamento.tres")
+	assert_eq(j.velocidade_maxima, float(load(GALO_RHODE).get_velocidade_maxima()), "velocidade maxima vem do .tres")
+	assert_eq(j.bal.aceleracao, 900.0, "aceleracao vem do balanceamento.tres")
 
 
-func test_C260_trajetoria_com_adversario_gira_o_galo_igual_ao_head() -> void:
+func test_C260_trajetoria_com_adversario_gira_o_galo() -> void:
 	var j: Jogador = _jogador()
 	var e: Inimigo = _inimigo()
-	j.inimigo = e
+	j.oponente = e
 	e.terminou = true
 	e.global_position = Vector2(200.0, 40.0)
 	j.global_position = Vector2(104.0, 88.0)
 	await _andar_a_direita(j, 30)
-	gut.p("MED traj_olhar x=%s y=%s rot=%s" % [str(j.global_position.x), str(j.global_position.y), str(j.rotation)])
-	assert_almost_eq(j.global_position.x, TRAJ_OLHAR_X, TOL, "x com adversario")
-	assert_almost_eq(j.global_position.y, TRAJ_OLHAR_Y, TOL, "y com adversario")
-	assert_almost_eq(j.rotation, TRAJ_OLHAR_ROT, TOL, "look_at no inimigo (rotation do corpo)")
+	assert_almost_eq(j.global_position.x, TRAJ_X, TOL, "x com adversario")
+	assert_almost_eq(j.global_position.y, TRAJ_Y, TOL, "y com adversario")
+	# O galo encara o adversario no comeco do tick: a posicao antes do ultimo passo (80 px/s)
+	var antes_do_passo: Vector2 = Vector2(TRAJ_X - 80.0 * DELTA, TRAJ_Y)
+	assert_almost_eq(j.rotation, (e.global_position - antes_do_passo).angle(), TOL, "rotacao aponta para o adversario")
 
 
 func test_C261_trajetoria_nao_depende_de_sprite_nem_de_gpu() -> void:
@@ -174,72 +136,72 @@ func test_C261_trajetoria_nao_depende_de_sprite_nem_de_gpu() -> void:
 	assert_eq(j.global_position.y, TRAJ_Y, "y igual sem sprite")
 
 
-func test_C256_empurrao_velocidade_e_modulo_forca_menos_resistencia() -> void:
+func test_C256_empurrao_para_longe_do_atacante_com_forca_resistencia_e_tontura() -> void:
 	var par: Array = _par()
 	var j: Jogador = par[0]
 	var e: Inimigo = par[1]
 	j.global_position = Vector2(100.0, 88.0)
 	e.global_position = Vector2(140.0, 88.0)
-	var galo_j: Galo = load(GALO_RHODE) as Galo
-	var galo_e: Galo = load(GALO_PLYMOUTH) as Galo
-	assert_gt(galo_e.get_forca(), galo_j.get_resistencia(), "fixture: forca do atacante > resistencia do alvo")
-	j.recebeu_ataque()
-	e.recebeu_ataque()
-	assert_eq(j.velocidade, PUSH_J_VEL, "jogador empurrado para longe do inimigo (x negativo)")
-	assert_eq(e.velocidade, PUSH_E_VEL, "inimigo empurrado para longe do jogador (x positivo)")
-	assert_eq(j.velocidade.length(), float(galo_e.get_forca() - galo_j.get_resistencia()), "modulo = forca do inimigo - resistencia do jogador (.tres)")
-	assert_eq(e.velocidade.length(), float(galo_j.get_forca() - galo_e.get_resistencia()), "modulo = forca do jogador - resistencia do inimigo (.tres)")
-	assert_eq(j.estado, Jogador.ATACADO, "jogador em ATACADO")
-	assert_eq(e.estado, Inimigo.ATACADO, "inimigo em ATACADO")
+	assert_eq([j.forca, j.resistencia, e.forca], [load(GALO_RHODE).get_forca(), 20, 60], "fixture: atributos dos .tres")
+	assert_true(j.receber_golpe(e, 1.0, 11.0), "jogador leva o golpe")
+	assert_true(e.receber_golpe(j, 1.0, 11.0), "inimigo leva o golpe")
+	# tontura = 11 x 50 / (50 + resistencia); empurrao = (45 + 0,25 x (forca - resistencia)) x (1 + tontura/100)
+	var tontura_j: float = 11.0 * 50.0 / 70.0
+	var empurrao_j: float = (45.0 + 0.25 * 40.0) * (1.0 + tontura_j / 100.0)
+	var tontura_e: float = 11.0 * 50.0 / (50.0 + float(e.resistencia))
+	var empurrao_e: float = (45.0 + 0.25 * float(j.forca - e.resistencia)) * (1.0 + tontura_e / 100.0)
+	assert_almost_eq(j.velocidade.x, -empurrao_j, TOL, "jogador empurrado para longe do inimigo (x negativo)")
+	assert_almost_eq(e.velocidade.x, empurrao_e, TOL, "inimigo empurrado para longe do jogador (x positivo)")
+	assert_eq([j.velocidade.y, e.velocidade.y], [0.0, 0.0], "empurrao na linha entre os dois")
+	assert_almost_eq(j.tontura, tontura_j, TOL, "tontura do jogador subiu")
+	assert_eq(j.estado, Lutador.Estado.ATORDOADO, "jogador atordoado")
+	assert_eq(e.estado, Lutador.Estado.ATORDOADO, "inimigo atordoado")
 
 
-func test_C256_empurrao_com_forca_menor_que_resistencia_mantem_o_modulo() -> void:
+func test_C256_forca_menor_que_resistencia_nao_inverte_o_empurrao() -> void:
 	var par: Array = _par()
 	var j: Jogador = par[0]
 	var e: Inimigo = par[1]
 	j.global_position = Vector2(100.0, 88.0)
 	e.global_position = Vector2(140.0, 88.0)
 	j.resistencia = RESISTENCIA_ALTA
-	assert_lt(e.get_forca(), j.resistencia, "fixture: forca < resistencia (ordem invertida)")
-	j.recebeu_ataque()
-	assert_eq(j.velocidade, PUSH_INVERTIDO_VEL, "HEAD: forca menor que resistencia inverte o sentido, modulo = |forca - resistencia|")
-	assert_eq(j.velocidade.length(), float(absi(e.get_forca() - j.resistencia)), "modulo = |forca - resistencia|")
+	assert_lt(e.get_forca(), j.resistencia, "fixture: forca < resistencia")
+	j.receber_golpe(e, 1.0, 11.0)
+	var esperado: float = (45.0 + 0.25 * -15.0) * (1.0 + 11.0 * 50.0 / 125.0 / 100.0)
+	assert_almost_eq(j.velocidade.x, -esperado, TOL, "empurrao menor, sempre para longe do atacante")
 
 
-## Devolve se o jogador (galo `galo_j`, em x=100) registrou o inimigo (rhode) dentro da AreaColisao a `d` px em x,
-## chegando de longe (a area precisa entrar).
-func _entrou_area(j: Jogador, e: Inimigo, d: int) -> bool:
-	e.global_position = Vector2(300.0, 88.0)
-	await wait_physics_frames(3)
-	_parar_timers(e)
-	e.global_position = Vector2(100.0 + d, 88.0)
-	await wait_physics_frames(3)
-	_parar_timers(e)
-	return j.entrou_area_inimigo
-
-
-func _alcance(galo_j: String, limites: Array[int]) -> void:
+## Golpe leve do jogador em x=100 virado para a direita, inimigo a `d` px, sem o passo a frente: acertou?
+func _acerta_a(d: float, galo_j: String) -> bool:
 	Global.set_galo_selecionado(load(galo_j) as Galo)
 	Global.set_galo_inimigo(load(GALO_RHODE) as Galo)
-	var par: Array = _par()
-	var j: Jogador = par[0]
-	var e: Inimigo = par[1]
-	j.terminou = true
-	e.terminou = true
+	var j: Jogador = _jogador()
+	var e: Inimigo = _inimigo()
+	var bal: Balanceamento = Balanceamento.padrao().duplicate() as Balanceamento
+	bal.golpe_avanco = 0.0
+	j.bal = bal
+	j.fisica_manual = true
+	j.oponente = e
 	j.global_position = Vector2(100.0, 88.0)
-	var dentro: bool = await _entrou_area(j, e, limites[0])
-	var fora: bool = await _entrou_area(j, e, limites[1])
-	assert_true(dentro, "a %d px o inimigo entra na AreaColisao" % limites[0])
-	assert_false(fora, "a %d px o inimigo fica fora da AreaColisao" % limites[1])
+	e.global_position = Vector2(100.0 + d, 88.0)
+	var ataca: Comando = Comando.new()
+	ataca.atacar = true
+	j.passo(ataca, DELTA)
+	for i: int in range(40):
+		j.passo(Comando.new(), DELTA)
+	assert_eq(j.golpes_acertados + j.golpes_errados, 1, "o golpe aconteceu e foi decidido")
+	return j.golpes_acertados == 1
 
 
-func test_C258_alcance_do_ataque_tamanho_08() -> void:
-	await _alcance(GALO_RHODE, ALCANCE_RHODE)
+func test_C258_alcance_do_golpe_tamanho_08() -> void:
+	assert_true(_acerta_a(ALCANCE_RHODE[0], GALO_RHODE), "a %s px acerta" % ALCANCE_RHODE[0])
+	assert_false(_acerta_a(ALCANCE_RHODE[1], GALO_RHODE), "a %s px erra" % ALCANCE_RHODE[1])
 
 
-func test_C258_alcance_do_ataque_tamanho_13() -> void:
+func test_C258_alcance_do_golpe_tamanho_13() -> void:
 	assert_eq((load(GALO_INDIO) as Galo).get_tamanho(), 1.3, "fixture: tamanho 1.3 no .tres")
-	await _alcance(GALO_INDIO, ALCANCE_INDIO)
+	assert_true(_acerta_a(ALCANCE_INDIO[0], GALO_INDIO), "a %s px acerta" % ALCANCE_INDIO[0])
+	assert_false(_acerta_a(ALCANCE_INDIO[1], GALO_INDIO), "a %s px erra" % ALCANCE_INDIO[1])
 
 
 func _ringue() -> Ringue:
@@ -247,7 +209,6 @@ func _ringue() -> Ringue:
 	await wait_physics_frames(3)
 	r.jogador.terminou = true
 	r.inimigo.terminou = true
-	_parar_timers(r.inimigo)
 	r.timer_terminou.stop()
 	return r
 
@@ -273,7 +234,7 @@ func test_C257_ring_out_do_jogador_perde() -> void:
 	var fora: bool = await _saiu(r, r.jogador, 1.0, SAIDA_JOGADOR[1])
 	assert_true(fora, "a %d px do centro o jogador saiu" % SAIDA_JOGADOR[1])
 	assert_eq(r.resultado_luta, Global.resultado.PERDEU, "jogador fora -> PERDEU")
-	assert_true(r.label_fim.visible, "K.O! visivel")
+	assert_true(r.faixa_fim.visible, "K.O! visivel")
 
 
 func test_C257_ring_out_do_inimigo_ganha() -> void:
@@ -287,12 +248,12 @@ func test_C257_ring_out_do_inimigo_ganha() -> void:
 
 func test_C257_ring_out_pelo_handler_decide_o_resultado_pelo_lado() -> void:
 	var r: Ringue = await _ringue()
-	r._on_saiu_do_ringue(r.inimigo.get_node("AreaLimite") as Area2D)
+	r._on_saiu_do_ringue(r.inimigo.area_limite)
 	r.timer_terminou.stop()
 	assert_eq(r.resultado_luta, Global.resultado.GANHOU, "area do inimigo saindo -> GANHOU")
 	assert_true(r.terminou, "luta terminou")
 	var r2: Ringue = await _ringue()
-	r2._on_saiu_do_ringue(r2.jogador.get_node("AreaLimite") as Area2D)
+	r2._on_saiu_do_ringue(r2.jogador.area_limite)
 	r2.timer_terminou.stop()
 	assert_eq(r2.resultado_luta, Global.resultado.PERDEU, "area do jogador saindo -> PERDEU")
 
@@ -321,7 +282,7 @@ func test_C257_geometria_do_ringue_e_do_limite_da_ia() -> void:
 	assert_eq(_centro(limite), Vector2(240.0, 133.0), "centro do limite da IA")
 
 
-func test_C491_baseline_relativo_ao_centro_ring_out_perambular_e_trajetoria() -> void:
+func test_C491_baseline_relativo_ao_centro_ring_out_retangulos_e_trajetoria() -> void:
 	var centro: Vector2 = GeometriaRingue.centro()
 	assert_eq(centro, Vector2(240.0, 133.0), "C491: centro do ringue do quadro novo")
 	# Ring-out: as mesmas distancias do baseline (90/91 jogador, 89/90 inimigo), agora medidas a partir do centro vigente
@@ -330,7 +291,7 @@ func test_C491_baseline_relativo_ao_centro_ring_out_perambular_e_trajetoria() ->
 	assert_true(await _saiu(r, r.jogador, 1.0, SAIDA_JOGADOR[1]), "C491: a %d px do centro o jogador saiu" % SAIDA_JOGADOR[1])
 	assert_false(await _saiu(r, r.inimigo, -1.0, SAIDA_INIMIGO[0]), "C491: a %d px do centro o inimigo segue no ringue" % SAIDA_INIMIGO[0])
 	assert_true(await _saiu(r, r.inimigo, -1.0, SAIDA_INIMIGO[1]), "C491: a %d px do centro o inimigo saiu" % SAIDA_INIMIGO[1])
-	# Perambular: o retangulo de retorno e a area do baseline legado deslocados por (80, 45)
+	# Os retangulos derivados do centro sao a area do baseline legado deslocada por (80, 45)
 	var desloc: Vector2 = Vector2(80.0, 45.0)
 	assert_eq(GeometriaRingue.limites_retorno().position, Vector2(92.0, 50.0) + desloc, "C491: canto min do retorno = legado + (80, 45)")
 	assert_eq(GeometriaRingue.limites_retorno().end, Vector2(225.0, 125.0) + desloc, "C491: canto max do retorno = legado + (80, 45)")
@@ -342,56 +303,56 @@ func test_C491_baseline_relativo_ao_centro_ring_out_perambular_e_trajetoria() ->
 	var j: Jogador = _jogador()
 	j.global_position = GeometriaRingue.entrada_jogador()
 	await _andar_a_direita(j, 30)
-	assert_almost_eq(j.global_position.x - centro.x, TRAJ_X - 160.0, TOL, "C491: deslocamento em x apos 30 ticks relativo ao centro")
-	assert_almost_eq(j.global_position.y - centro.y, TRAJ_Y - 88.0, TOL, "C491: y relativo ao centro inalterado")
+	assert_almost_eq(j.global_position.x - centro.x, GeometriaRingue.entrada_jogador().x - centro.x + TRAJ_X - 104.0, TOL, "C491: 30 ticks andam a mesma distancia")
+	assert_almost_eq(j.global_position.y - centro.y, GeometriaRingue.entrada_jogador().y - centro.y, TOL, "C491: y relativo ao centro inalterado")
 
 
-func test_C259_ia_com_seed_mesma_sequencia_de_estados_e_destinos() -> void:
+## Roda 240 ticks da IA (seed dada) contra um jogador parado e devolve [posicao, estado] a cada 20 ticks.
+func _roda_ia(semente: int) -> Array:
 	var par: Array = _par()
 	var j: Jogador = par[0]
 	var e: Inimigo = par[1]
 	j.terminou = true
+	var sorteio: RandomNumberGenerator = RandomNumberGenerator.new()
+	sorteio.seed = semente
+	e.controlador = ControladorIA.new(Temperamento.por_id("agressivo"), NivelIA.por_numero(3), sorteio)
 	j.global_position = Vector2(280.0, 133.0)
 	e.global_position = Vector2(200.0, 133.0)
-	e.dentro_da_area = true
-	seed(IA_SEED)
-	e.troca_estado([Inimigo.BUSCAR, Inimigo.PARADO, Inimigo.PERAMBULAR])
 	var registro: Array = []
 	var contador: Array[int] = [0]
+	seed(1)
+	var esperado_global: int = randi()
+	seed(1)
 	await _rodar(240, func() -> void:
-		_parar_timers(e)
 		e._physics_process(DELTA)
-		var i: int = contador[0]
-		contador[0] = i + 1
-		if i % 20 == 19:
-			registro.append([e.estado, e.destino_perambular.x, e.destino_perambular.y, e.global_position.x, e.global_position.y])
-			e._on_TimerTrocaEstado_timeout()
+		contador[0] += 1
+		if contador[0] % 20 == 0:
+			registro.append([e.global_position, e.estado, e.ataques_iniciados])
 	)
-	gut.p("MED ia %s" % str(registro))
-	assert_eq(registro.size(), IA_CHECKPOINTS.size(), "mesmo numero de checkpoints")
-	for k: int in range(mini(registro.size(), IA_CHECKPOINTS.size())):
-		var obtido: Array = registro[k]
-		var esperado: Array = IA_CHECKPOINTS[k]
-		assert_eq(obtido[0], esperado[0], "estado no checkpoint %d" % k)
-		for c: int in range(1, 5):
-			assert_almost_eq(float(obtido[c]), float(esperado[c]), TOL, "campo %d do checkpoint %d" % [c, k])
+	assert_eq(randi(), esperado_global, "a IA sorteia so na propria RNG")
+	j.queue_free()
+	e.queue_free()
+	await get_tree().process_frame
+	return registro
 
 
-func test_C259_destino_fora_da_area_cai_no_retangulo_do_balanceamento() -> void:
+func test_C259_ia_com_seed_repete_posicoes_estados_e_golpes_sem_a_rng_global() -> void:
+	var primeira: Array = await _roda_ia(IA_SEED)
+	var segunda: Array = await _roda_ia(IA_SEED)
+	var outra: Array = await _roda_ia(IA_SEED + 1)
+	assert_eq(primeira.size(), 12, "12 checkpoints")
+	assert_eq(segunda, primeira, "mesma seed, mesma luta")
+	assert_ne(outra, primeira, "outra seed, outra luta")
+	assert_gt(int((primeira.back() as Array)[2]), 0, "a IA golpeou nos 4 s")
+
+
+func test_C259_ia_na_borda_volta_para_o_centro() -> void:
 	var par: Array = _par()
+	var j: Jogador = par[0]
 	var e: Inimigo = par[1]
-	e.dentro_da_area = false
-	seed(IA_FORA_SEED)
-	var retorno: Rect2 = GeometriaRingue.limites_retorno()
-	var sorteados: Array[Vector2] = []
-	for i: int in range(5):
-		e.atualiza_perambular()
-		_parar_timers(e)
-		sorteados.append(e.destino_perambular)
-		assert_between(e.destino_perambular.x, retorno.position.x, retorno.end.x, "x do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
-		assert_between(e.destino_perambular.y, retorno.position.y, retorno.end.y, "y do destino %d dentro do retangulo de retorno da GeometriaRingue" % i)
-		if i < IA_FORA_DESTINOS.size():
-			assert_almost_eq(e.destino_perambular.x, IA_FORA_DESTINOS[i].x, TOL, "x do destino %d com seed" % i)
-			assert_almost_eq(e.destino_perambular.y, IA_FORA_DESTINOS[i].y, TOL, "y do destino %d com seed" % i)
-	gut.p("MED ia_fora %s" % str(sorteados))
-	assert_eq(IA_FORA_DESTINOS.size(), 5, "5 destinos do HEAD gravados")
+	j.terminou = true
+	var centro: Vector2 = GeometriaRingue.centro()
+	j.global_position = centro
+	e.global_position = centro + Vector2(72.0, 0.0)
+	await _rodar(20, func() -> void: e._physics_process(DELTA))
+	assert_lt(e.global_position.distance_to(centro), 66.0, "a IA saiu da borda na direcao do centro")

@@ -68,16 +68,6 @@ func test_C2245_rei_dos_galos_nos_de_texto_usam_a_fontvariation_do_papel() -> vo
 	_confere("res://menus/ReiDosGalos.tscn", {"Nome": TEXTO, "Voltar": ROTULO, "Lutar": ROTULO})
 
 
-func test_C2246_apostas_nos_de_texto_usam_a_fontvariation_do_papel() -> void:
-	_confere("res://menus/Apostas.tscn", {
-		"Panel/Apostas": TEXTO,
-		"Panel/SeuGalo": TEXTO,
-		"Panel/ApostaSeuGalo": TEXTO,
-		"Panel/GaloAdv": TEXTO,
-		"Panel/ApostaGaloAdv": TEXTO,
-	})
-
-
 func test_C2247_selecionar_galo_nos_de_texto_usam_a_fontvariation_do_papel() -> void:
 	_confere("res://menus/SelecionarGalo.tscn", {
 		"DinheiroLabel": TEXTO,
@@ -110,11 +100,10 @@ func test_C2249_painel_galo_nos_de_texto_usam_a_fontvariation_do_papel() -> void
 	assert_eq(_propriedade("res://menus/PainelGalo.tscn", "Raca", PROP_TAMANHO), 20, "C2249: Raca segue com font_size 20")
 
 
-func test_C2250_hud_tempo_30_e_fim_20_usam_a_fontvariation_do_papel() -> void:
-	_confere("res://Ringue.tscn", {"Tempo": NUMERO_HUD, "Fim": TITULO})
-	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", PROP_TAMANHO), 20, "C2250: Tempo com font_size 20 (f857 T1: cabe na placa)")
-	assert_eq(_propriedade("res://Ringue.tscn", "Fim", PROP_TAMANHO), 20, "C2250: Fim segue com font_size 20")
-	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", &"theme_override_constants/outline_size"), 2, "C2250: contorno do Tempo inalterado")
+func test_C2250_relogio_da_hud_usa_a_fontvariation_do_numero() -> void:
+	_confere("res://Ringue.tscn", {"Tempo": NUMERO_HUD})
+	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", PROP_TAMANHO), 10, "C2250: relogio pequeno, font_size 10")
+	assert_eq(_propriedade("res://Ringue.tscn", "Tempo", &"theme_override_constants/outline_size"), 1, "C2250: contorno 1 no relogio")
 
 
 func test_C2251_as_tres_fontes_da_f852_mantem_o_spacing_top_do_head() -> void:
@@ -127,4 +116,4 @@ func test_C2256_spacing_top_por_papel_e_o_valor_medido_contra_a_esteira() -> voi
 	assert_eq(_spacing_top(TITULO), -5, "C2256: titulo de placa (20 px) = -5 medido")
 	assert_eq(_spacing_top(TEXTO), -2, "C2256: texto de placa e sobre o fundo (10 px) = -2 medido")
 	assert_eq(_spacing_top(ROTULO), -6, "C2256: rotulo de botao = -6 medido")
-	assert_eq(_spacing_top(NUMERO_HUD), -18, "C2256: numero do HUD (30 px, rotulo em caixa de 46) = -18 medido")
+	assert_eq(_spacing_top(NUMERO_HUD), -2, "C2256: numero do HUD (relogio de 10 px) = -2, como o texto de placa")

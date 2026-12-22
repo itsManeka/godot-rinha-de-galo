@@ -7,13 +7,37 @@ extends RefCounted
 ## Alvos (exatos, minusculos): `hud_ko` (luta ja terminada por K.O.), `rei_laerte|maneka|viniboy|wilk`,
 ## `selecao_<N>` e `aviario_<N>` (N galos semeados, 1..MAX_GALOS). Qualquer outro valor, vazio, null ou release
 ## devolve `{}` (sem alvo: nao abre cena nem toca o save).
-## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario.
+## `granja` (granja aberta, com dinheiro e fama para melhorar), `campanha` (tela da campanha na primeira luta),
+## `dialogo` (prologo) e `luta_campanha` (primeira luta da campanha, direto no ringue).
+## `resultado_vitoria|derrota|empate` (tela de resultado de uma luta de rua, com feitos semeados).
+## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
 
 const TIPO_HUD_KO: String = "hud_ko"
 const TIPO_REI: String = "rei"
 const TIPO_SELECAO: String = "selecao"
 const TIPO_AVIARIO: String = "aviario"
+const TIPO_GRANJA: String = "granja"
+const TIPO_CAMPANHA: String = "campanha"
+const TIPO_DIALOGO: String = "dialogo"
+const TIPO_LUTA_CAMPANHA: String = "luta_campanha"
+## Tela de resultado de uma luta de rua ja terminada.
+const TIPO_RESULTADO_VITORIA: String = "resultado_vitoria"
+const TIPO_RESULTADO_DERROTA: String = "resultado_derrota"
+const TIPO_RESULTADO_EMPATE: String = "resultado_empate"
+const TIPOS_DE_RESULTADO: Array[String] = [TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE]
+const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
+## Feitos e pote semeados pelas telas de resultado.
+const RESULTADO_FEITOS: Dictionary = {"duracao": 17.0, "virada": true, "pesados": 3, "esquivas": 2}
+const RESULTADO_POTE: float = 80.0
+## Alvos sem parametro, alem do `hud_ko`.
+const TIPOS_SIMPLES: Array[String] = [
+	TIPO_GRANJA, TIPO_CAMPANHA, TIPO_DIALOGO, TIPO_LUTA_CAMPANHA,
+	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE
+]
+## Estado semeado pelo alvo `granja`: o bastante para subir estruturas ao nivel 2.
+const GRANJA_DINHEIRO: float = 600.0
+const GRANJA_FAMA: int = 12
 
 const CENA_RINGUE: String = "res://Ringue.tscn"
 const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
@@ -48,6 +72,8 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 	var texto: String = raw
 	if texto == TIPO_HUD_KO:
 		return _alvo(TIPO_HUD_KO, -1, 0)
+	if TIPOS_SIMPLES.has(texto):
+		return _alvo(texto, -1, 0)
 	if texto.begins_with(PREFIXO_REI):
 		var nome: String = texto.substr(PREFIXO_REI.length())
 		if CAMPEOES.has(nome):
@@ -88,6 +114,16 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_SELECAO
 		TIPO_AVIARIO:
 			return CENA_AVIARIO
+		TIPO_GRANJA:
+			return Global.CENA_GRANJA
+		TIPO_CAMPANHA:
+			return Global.CENA_CAMPANHA
+		TIPO_DIALOGO:
+			return Global.CENA_DIALOGO
+		TIPO_LUTA_CAMPANHA:
+			return CENA_RINGUE
+		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE:
+			return CENA_RESULTADO
 	return ""
 
 
@@ -124,7 +160,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	_isolar_save()
 	var quantidade: int = int(alvo.get("galos", 0))
 	var tipo: String = alvo["tipo"]
-	if tipo == TIPO_SELECAO or tipo == TIPO_AVIARIO:
+	if tipo == TIPO_SELECAO or tipo == TIPO_AVIARIO or tipo == TIPO_GRANJA:
 		var pedidas: Array[String] = []
 		if racas == null:
 			pedidas = racas_do_ambiente()
@@ -139,12 +175,36 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			for galo: Galo in semeados:
 				Dados.adiciona_galo(galo)
 	forcar_ko = false
+	if tipo == TIPO_SELECAO:
+		Global.prepara_luta_de_rua()
 	if tipo == TIPO_HUD_KO:
 		forcar_ko = true
 		_prepara_luta(Global.tipo_luta.RINHA)
 	elif tipo == TIPO_REI:
 		Global.campeao = int(alvo["campeao"])
 		_prepara_luta(Global.tipo_luta.REI_DOS_GALOS)
+	elif tipo == TIPO_GRANJA:
+		var campanha: CampanhaDef = CampanhaDef.padrao()
+		Dados.prologo_visto = true
+		Dados.lutas_vencidas = PackedStringArray([campanha.bairros[0].lutas[0].id])
+		Dados.fama = GRANJA_FAMA
+		Dados.dinheiro = GRANJA_DINHEIRO
+	elif tipo == TIPO_DIALOGO:
+		Global.falas_pendentes = CampanhaDef.padrao().prologo
+		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = CampanhaDef.padrao().fundo_prologo
+	elif tipo == TIPO_LUTA_CAMPANHA:
+		Global.prepara_luta_campanha(CampanhaDef.padrao().bairros[0].lutas[0])
+		Global.set_galo_selecionado(Dados.galos[0])
+	elif TIPOS_DE_RESULTADO.has(tipo):
+		_prepara_luta(Global.tipo_luta.RINHA)
+		var resultados: Dictionary = {
+			TIPO_RESULTADO_VITORIA: Global.resultado.GANHOU,
+			TIPO_RESULTADO_DERROTA: Global.resultado.PERDEU,
+			TIPO_RESULTADO_EMPATE: Global.resultado.EMPATE,
+		}
+		Global.set_dados_luta(resultados[tipo], RESULTADO_POTE)
+		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
 	trocar.call(cena)
 
 

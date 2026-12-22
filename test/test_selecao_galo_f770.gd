@@ -223,7 +223,9 @@ func test_cadeia_de_foco_voltar_e_batalhar_sem_passar_pela_lista() -> void:
 	assert_eq(voltar.find_next_valid_focus(), batalhar, "Tab/baixo do Voltar vai ao Batalhar")
 	assert_eq(voltar.find_valid_focus_neighbor(SIDE_RIGHT), batalhar, "direita do Voltar e o Batalhar")
 	assert_eq(batalhar.find_valid_focus_neighbor(SIDE_LEFT), voltar, "esquerda do Batalhar e o Voltar")
-	assert_eq(batalhar.find_next_valid_focus(), voltar, "depois do Batalhar o foco fecha o ciclo no Voltar")
+	var mais: Button = selecao.get_node("PainelGalo/Mais") as Button
+	assert_eq(batalhar.find_next_valid_focus(), mais, "depois do Batalhar o foco vai ao 'mais' da ficha")
+	assert_eq(mais.find_next_valid_focus(), voltar, "do 'mais' o foco fecha o ciclo no Voltar")
 
 
 func test_C357_batalhar_em_cta_e_voltar_tocavel_sem_cobertura() -> void:

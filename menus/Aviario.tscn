@@ -43,18 +43,20 @@ theme_override_fonts/font = ExtResource("fonte_rotulo")
 text = "Voltar"
 
 [node name="QuantidadeLabel" type="Label" parent="."]
-offset_left = 168.0
-offset_top = 230.0
-offset_right = 242.0
-offset_bottom = 242.0
+offset_left = 120.0
+offset_top = 238.0
+offset_right = 254.0
+offset_bottom = 252.0
+theme_override_colors/font_color = Color(1, 0.992157, 0.960784, 1)
 theme_override_fonts/font = ExtResource("fonte_texto")
-text = "Quantidade:"
+text = "Rações que você tem:"
+horizontal_alignment = 2
 
 [node name="Quantidade" type="Label" parent="."]
-offset_left = 246.0
-offset_top = 230.0
-offset_right = 294.0
-offset_bottom = 242.0
+offset_left = 260.0
+offset_top = 238.0
+offset_right = 308.0
+offset_bottom = 252.0
 theme_override_colors/font_color = Color(0.301961, 0.835294, 0.14902, 1)
 theme_override_fonts/font = ExtResource("fonte_texto")
 text = "0"

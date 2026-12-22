@@ -1,0 +1,141 @@
+{
+  "referencia_marcadores": "quadro visivel 480x270 (x do PNG = x + 120); o ponto e a ancora do marcador",
+  "arquivos": {
+    "mapa_cidade.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "marcadores": [
+        {
+          "bairro": "Vila Pintinho",
+          "x": 55,
+          "y": 190
+        },
+        {
+          "bairro": "Centrão",
+          "x": 145,
+          "y": 140
+        },
+        {
+          "bairro": "Estrada Velha",
+          "x": 240,
+          "y": 202
+        },
+        {
+          "bairro": "Baixada do Metal",
+          "x": 335,
+          "y": 157
+        },
+        {
+          "bairro": "Arena Alpha Zero",
+          "x": 428,
+          "y": 143
+        }
+      ]
+    },
+    "fundo_tigrinho.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_rua_noite.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_quintal.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_boteco.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "marcador_atual.png": {
+      "tamanho": [
+        48,
+        28
+      ],
+      "quadro": [
+        24,
+        28
+      ],
+      "quadros": 2,
+      "ancora": [
+        12,
+        27
+      ],
+      "ms": [
+        260,
+        180
+      ]
+    },
+    "marcador_vencido.png": {
+      "tamanho": [
+        24,
+        28
+      ],
+      "quadro": [
+        24,
+        28
+      ],
+      "quadros": 1,
+      "ancora": [
+        12,
+        27
+      ]
+    },
+    "marcador_trancado.png": {
+      "tamanho": [
+        24,
+        28
+      ],
+      "quadro": [
+        24,
+        28
+      ],
+      "quadros": 1,
+      "ancora": [
+        12,
+        27
+      ]
+    }
+  }
+}

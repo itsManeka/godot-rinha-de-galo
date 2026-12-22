@@ -1,0 +1,28 @@
+class_name LutaDef
+extends Resource
+
+## Uma luta da campanha (dado puro; fica dentro de um `BairroDef`).
+## Fala: `Quem: texto`; sem `Quem:` e narracao. Cada fala cabe em duas linhas da caixa (ate 80 caracteres).
+
+## Identificador estavel: vai para o save. Nunca renomear depois de publicado.
+@export var id: String = ""
+## Nome do dono do galo adversario (quem aparece na tela).
+@export var adversario: String = ""
+## Raca do galo adversario (`Galo.raca`).
+@export var raca: String = ""
+## Nivel da IA (1 a 5).
+@export_range(1, 5) var nivel_ia: int = 1
+## Cache pago na vitoria (a gorjeta da torcida soma por cima).
+@export var cache: float = 0.0
+## Fama ganha na primeira vitoria.
+@export var fama: int = 0
+## Chefe do bairro: vence-lo abre o bairro seguinte.
+@export var chefe: bool = false
+## Primeira luta guiada: enquanto não for vencida, mostra os cartões do tutorial (`TutorialLuta`).
+@export var tutorial: bool = false
+## Raca entregue ao jogador na primeira vitoria (vazio = nenhuma).
+@export var premio_raca: String = ""
+## Dica de como lutar, mostrada antes da luta (vazio = sem dica).
+@export_multiline var dica: String = ""
+@export var falas_antes: PackedStringArray = []
+@export var falas_depois: PackedStringArray = []

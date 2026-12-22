@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "vila_seu_ze"
+adversario = "Seu Zé do Boteco"
+raca = "Plymouth Rock"
+nivel_ia = 1
+cache = 20.0
+fama = 2
+chefe = false
+tutorial = true
+premio_raca = ""
+dica = "Chegue perto e bata: sair do círculo perde. Rival tonto voa mais longe."
+falas_antes = PackedStringArray("SEU ZÉ: Meu galo nunca saiu desse risco. Nem para ciscar.", "NARRADOR: NOVO DESAFIANTE!")
+falas_depois = PackedStringArray("SEU ZÉ: Vou botar na sua conta. Quer dizer, na minha.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "vila_tonhao"
+adversario = "Tonhão do Gás"
+raca = "Brahma"
+nivel_ia = 1
+cache = 40.0
+fama = 3
+chefe = false
+premio_raca = ""
+dica = "Segure o ataque e solte perto. O golpe carregado empurra muito; errar deixa aberto."
+falas_antes = PackedStringArray("TONHÃO: Ele é igual botijão: pesado e ninguém tira do lugar.")
+falas_depois = PackedStringArray("TONHÃO: Tá. Mas o gás você continua comprando comigo.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "vila_kelly"
+adversario = "Kelly da Feira"
+raca = "American Game"
+nivel_ia = 2
+cache = 55.0
+fama = 4
+chefe = false
+premio_raca = ""
+dica = "Esquive quando ele armar o golpe e revide. Tudo gasta fôlego: não aperte à toa."
+falas_antes = PackedStringArray("KELLY: Pisca que ele já te deu três.")
+falas_depois = PackedStringArray("KELLY: Ele é rápido. Você foi mais. Odiei.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "vila_wendel"
+adversario = "Wendel"
+raca = "Galo 16 Bits"
+nivel_ia = 3
+cache = 200.0
+fama = 6
+chefe = true
+premio_raca = "Galo 16 Bits"
+dica = "Chefe do bairro. Ele bate e sai. Espere o golpe dele passar e responda."
+falas_antes = PackedStringArray("WENDEL: Vinte anos de fliperama. Nunca perdi uma ficha.", "WENDEL: Insert coin, novato.", "NARRADOR: CHEFE DA VILA PINTINHO!")
+falas_depois = PackedStringArray("WENDEL: GAME OVER... para mim?", "WENDEL: Leva ele. Ele gosta de quem ganha.", "O Galo 16 Bits agora é do seu plantel.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "vila_pintinho"
+nome = "Vila Pintinho"
+descricao = "Quintais, boteco e feira. Onde todo galo fighter começa."
+fundo = "boteco"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3")])

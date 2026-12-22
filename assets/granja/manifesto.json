@@ -1,0 +1,245 @@
+{
+  "fonte": "esteira-sprites/jogos/rinha-de-galo (specs/props/granja_*, arenas/granja_terreno.yaml)",
+  "uso": "ancora = pixel do PNG (centro da base) que vai na posicao_480x270; canto = posicao - ancora. O terreno tem 720x270: o quadro 480x270 comeca em x 120 (desenhar em x -120).",
+  "desenho": "terreno primeiro; construcoes e galos ordenados pelo y da base",
+  "arquivos": {
+    "granja_terreno.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "ancora": [
+        360,
+        135
+      ],
+      "posicao_480x270": [
+        240,
+        135
+      ],
+      "quadro_480x270_no_png": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "poleiro_1.png": {
+      "tamanho": [
+        78,
+        75
+      ],
+      "ancora": [
+        35,
+        49
+      ],
+      "posicao_480x270": [
+        150,
+        116
+      ],
+      "estagio": 1,
+      "niveis": "1-2"
+    },
+    "poleiro_2.png": {
+      "tamanho": [
+        100,
+        103
+      ],
+      "ancora": [
+        45,
+        70
+      ],
+      "posicao_480x270": [
+        150,
+        116
+      ],
+      "estagio": 2,
+      "niveis": "3-4"
+    },
+    "poleiro_3.png": {
+      "tamanho": [
+        122,
+        114
+      ],
+      "ancora": [
+        61,
+        84
+      ],
+      "posicao_480x270": [
+        150,
+        116
+      ],
+      "estagio": 3,
+      "niveis": "5"
+    },
+    "milharal_0.png": {
+      "tamanho": [
+        124,
+        80
+      ],
+      "ancora": [
+        62,
+        45
+      ],
+      "posicao_480x270": [
+        392,
+        172
+      ],
+      "estagio": 0,
+      "niveis": "sem milharal"
+    },
+    "milharal_1.png": {
+      "tamanho": [
+        124,
+        80
+      ],
+      "ancora": [
+        62,
+        45
+      ],
+      "posicao_480x270": [
+        392,
+        172
+      ],
+      "estagio": 1,
+      "niveis": "1-2"
+    },
+    "milharal_2.png": {
+      "tamanho": [
+        124,
+        81
+      ],
+      "ancora": [
+        62,
+        46
+      ],
+      "posicao_480x270": [
+        392,
+        172
+      ],
+      "estagio": 2,
+      "niveis": "3-4"
+    },
+    "milharal_3.png": {
+      "tamanho": [
+        124,
+        84
+      ],
+      "ancora": [
+        62,
+        49
+      ],
+      "posicao_480x270": [
+        392,
+        172
+      ],
+      "estagio": 3,
+      "niveis": "5"
+    },
+    "paiol_1.png": {
+      "tamanho": [
+        74,
+        54
+      ],
+      "ancora": [
+        34,
+        29
+      ],
+      "posicao_480x270": [
+        272,
+        106
+      ],
+      "estagio": 1,
+      "niveis": "1-2"
+    },
+    "paiol_2.png": {
+      "tamanho": [
+        96,
+        82
+      ],
+      "ancora": [
+        45,
+        56
+      ],
+      "posicao_480x270": [
+        272,
+        106
+      ],
+      "estagio": 2,
+      "niveis": "3-4"
+    },
+    "paiol_3.png": {
+      "tamanho": [
+        117,
+        92
+      ],
+      "ancora": [
+        59,
+        68
+      ],
+      "posicao_480x270": [
+        272,
+        106
+      ],
+      "estagio": 3,
+      "niveis": "5"
+    },
+    "banca_1.png": {
+      "tamanho": [
+        60,
+        80
+      ],
+      "ancora": [
+        30,
+        63
+      ],
+      "posicao_480x270": [
+        90,
+        190
+      ],
+      "estagio": 1,
+      "niveis": "1-2"
+    },
+    "banca_2.png": {
+      "tamanho": [
+        82,
+        67
+      ],
+      "ancora": [
+        41,
+        49
+      ],
+      "posicao_480x270": [
+        90,
+        190
+      ],
+      "estagio": 2,
+      "niveis": "3-4"
+    },
+    "banca_3.png": {
+      "tamanho": [
+        122,
+        89
+      ],
+      "ancora": [
+        61,
+        65
+      ],
+      "posicao_480x270": [
+        90,
+        190
+      ],
+      "estagio": 3,
+      "niveis": "5"
+    },
+    "granja_painel.png": {
+      "tamanho": [
+        48,
+        48
+      ],
+      "ancora": [
+        24,
+        33
+      ]
+    }
+  }
+}

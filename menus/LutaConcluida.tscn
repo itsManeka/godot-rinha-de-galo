@@ -41,9 +41,9 @@ text = "20,00"
 vertical_alignment = 1
 [node name="Titulo" type="Label" parent="."]
 offset_left = 24.0
-offset_top = 28.0
+offset_top = -4.0
 offset_right = 456.0
-offset_bottom = 100.0
+offset_bottom = 68.0
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource( "fonte_titulo" )
@@ -53,11 +53,22 @@ e agora é o Rei dos Galos!"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+[node name="Detalhe" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 164.0
+offset_right = 456.0
+offset_bottom = 198.0
+theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
+theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+
 [node name="VoltarMenu" type="Button" parent="."]
 offset_left = 168.0
-offset_top = 184.0
+offset_top = 214.0
 offset_right = 312.0
-offset_bottom = 232.0
+offset_bottom = 258.0
 theme_type_variation = &"Cta"
 theme_override_fonts/font = ExtResource( "fonte_rotulo" )
-text = "Início"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]
+text = "Continuar"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]

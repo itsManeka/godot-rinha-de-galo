@@ -129,8 +129,10 @@ func test_C408_escala_tempo_ataque_cabe_o_clipe_na_janela() -> void:
 	for duracao_clipe: float in [0.25, 0.5, 0.8, 1.0, 2.0]:
 		assert_almost_eq(GaloVisual.escala_tempo_ataque(duracao_clipe, 0.5), duracao_clipe / 0.5, TOL, "clipe de %s s na janela de 0,5 s" % str(duracao_clipe))
 	assert_almost_eq(GaloVisual.escala_tempo_ataque(0.6, 0.3), 2.0, TOL, "a janela e argumento, nao constante")
-	assert_eq(Inimigo.DURACAO_ATAQUE, 0.5, "janela do Inimigo = 0,5 s")
-	assert_eq(Jogador.ATAQUE_DURACAO, 0.5, "janela do Jogador = 0,5 s")
+	for classe: GDScript in [Inimigo, Jogador]:
+		var lutador: Lutador = autofree(classe.new()) as Lutador
+		lutador.bal = Balanceamento.padrao()
+		assert_almost_eq(lutador.janela_do_clipe("attack"), 0.46, TOL, "janela do golpe leve = preparo + ativo + recuperacao")
 
 
 func test_C270_doze_racas_tem_duracao_nos_cinco_clipes() -> void:

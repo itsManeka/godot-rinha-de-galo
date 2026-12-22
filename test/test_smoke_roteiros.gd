@@ -14,14 +14,14 @@ const ACOES_RUNNER: Array[String] = [
 # Quadro 480x270 (ADR 0011), viewport do roteiro 960x540 (fator 2). As cenas legadas (320x180) ficam centralizadas no
 # quadro, deslocadas de (80,45) logicos = (160,90) no viewport: cada TAP_* e o centro do no alvo (coordenada de antes
 # do quadro novo + (160,90)); o C482 mede cada um em `get_global_rect()` da cena. MenuIniciar (f852 T5): ocupa o quadro
-# sem deslocamento; botoes de modo 64x64 em x 100/172/244/316, y 116 (yaml aprovada `menu_inicial.yaml:16-22`), centro
-# logico x 132/204/276/348, y 148, x2 = TAP_AVIARIO/LOJA/RINHA/MESTRE;
+# sem deslocamento; fileira de botoes de modo 88x69 (granja fechada) em x 52/148/244/340, y 170, centro logico
+# x 96/192/288/384, y 204,5, x2 = TAP_RINHA/MESTRE/AVIARIO/LOJA;
 # SelecionarGalo/Aviario/ReiDosGalos `Voltar` e `Batalhar`/`Lutar`; `Racao` da Loja: 3a linha da lista, visivel sem
 # rolar, depois da animacao de entrada. Stick, ataque e pausa NAO deslocam: ficam nas bordas do quadro (C456).
-const TAP_AVIARIO: Array[float] = [264.0, 296.0]
-const TAP_LOJA: Array[float] = [408.0, 296.0]
-const TAP_RINHA: Array[float] = [552.0, 296.0]
-const TAP_MESTRE: Array[float] = [696.0, 296.0]
+const TAP_AVIARIO: Array[float] = [576.0, 409.0]
+const TAP_LOJA: Array[float] = [768.0, 409.0]
+const TAP_RINHA: Array[float] = [192.0, 409.0]
+const TAP_MESTRE: Array[float] = [384.0, 409.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [816.0, 484.0]
 # Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
@@ -33,7 +33,7 @@ const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 const TAP_VOLTAR_REI: Array[float] = [120.0, 484.0]
 # Pausa da luta: centro de regiao_pausa() na borda direita do quadro; Retomar do overlay: centrado no quadro, no
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)
-const TAP_PAUSA: Array[float] = [906.0, 54.0]
+const TAP_PAUSA: Array[float] = [906.0, 130.0]
 const TAP_RETOMAR: Array[float] = [480.0, 242.0]
 # Stick (centro) e ataque (centro) do `toque-luta`, nas bordas do quadro
 const TOQUE_STICK: Array[float] = [88.0, 452.0]
@@ -45,10 +45,10 @@ const VIEWPORT_RETRATO: Array[float] = [360.0, 640.0]
 const DESLOCAMENTO_LEGADO: Vector2 = Vector2(160.0, 90.0)
 
 # Botoes de modo do menu inicial na yaml aprovada (esteira-sprites/jogos/rinha-de-galo/telas/menu_inicial.yaml:16-22),
-# em px logicos do quadro 480x270: x de cada modo, y 116, 64x64. Literais da yaml, nunca lidos da cena (C2229/C2230)
-const YAML_MODOS_X: Dictionary = {"aviario": 100.0, "loja": 172.0, "rinha": 244.0, "mestre": 316.0}
-const YAML_MODOS_Y: float = 116.0
-const YAML_MODOS_LADO: float = 64.0
+# em px logicos do quadro 480x270: x de cada modo, y 170, 88x69. Literais do layout, nunca lidos da cena (C2229/C2230)
+const YAML_MODOS_X: Dictionary = {"aviario": 244.0, "loja": 340.0, "rinha": 52.0, "mestre": 148.0}
+const YAML_MODOS_Y: float = 170.0
+const YAML_MODOS_TAMANHO: Vector2 = Vector2(88.0, 69.0)
 # Roteiro -> modos que ele toca no menu, na ordem (o `rei-dos-galos` volta ao menu e toca o Mestre de novo)
 const MODOS_POR_ROTEIRO: Dictionary = {
 	"aviario": ["aviario"],
@@ -66,7 +66,7 @@ const ESCALA_RETRATO_Y: float = 640.0 / 853.0
 const SEGURO_RETRATO_Y: float = 291.0
 # Alvos de toque que nao sao modo do menu (px logicos do quadro), para separar os `tap` de modo dos demais
 const LOGICOS_NAO_MODO: Array[Vector2] = [
-	Vector2(408.0, 236.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 27.0), Vector2(240.0, 121.0),
+	Vector2(408.0, 236.0), Vector2(60.0, 236.0), Vector2(328.0, 138.0), Vector2(453.0, 65.0), Vector2(240.0, 121.0),
 	# f857 T8 (corr. 2): Voltar/Lutar do Rei (y 220-264, centro 242)
 	Vector2(60.0, 242.0), Vector2(408.0, 242.0)
 ]
@@ -481,7 +481,7 @@ func test_C34_rinha_afirma_ataque_depois_de_space_e_movimento_depois_da_seta() -
 
 
 # C251: o 1o golpe e repetido antes do 1o expect de ataques, os gte seguintes sao monotonicos e a soma dos wait do
-# trecho de golpes tem teto explicito (6 x (150 + 380) = 3180 ms; teto 3500 ms)
+# trecho de golpes tem teto explicito (6 x (60 + 470) = 3180 ms; teto 3500 ms)
 func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -515,8 +515,9 @@ func test_C251_primeiro_golpe_repetido_gte_monotonico_e_teto_de_wait() -> void:
 	assert_gte(ultimo_gte, 5.0, "C251: a rajada termina afirmando gte 5")
 
 
-# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (150 +
-# 380) = 3180 ms, <= 3500 ms) e o `path` mantem semderrota=1
+# C432 (f778 T9) [mutacao]: numero de golpes e teto mudam juntos (7 golpes -> soma <= 4000 ms; 6 golpes -> 6 x (60 +
+# 470) = 3180 ms, <= 3500 ms), cada toque dura no maximo metade de `golpe_preparo` (segurar alem dele vira golpe
+# carregado) e o `path` mantem semderrota=1
 func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> void:
 	var nome: String = "rinha"
 	var passos: Array = _passos(nome)
@@ -530,6 +531,9 @@ func test_C432_golpes_do_rinha_coerentes_com_o_teto_de_wait_e_semderrota() -> vo
 		var passo: Dictionary = passos[i]
 		if passo.get("down", "") == "Space":
 			golpes += 1
+			var segurado: int = int((passos[i + 1] as Dictionary).get("wait", 0))
+			var teto_toque: int = int(Balanceamento.padrao().golpe_preparo * 1000.0 / 2.0)
+			assert_between(segurado, 1, teto_toque, "C432 steps[%d]: toque curto (golpe leve)" % i)
 		if passo.has("wait"):
 			soma_wait += int(passo["wait"])
 	# teto atual do C251 = 3500 ms; 7 golpes somam 3710 ms e so cabiam no teto antigo de 4000 ms
@@ -666,7 +670,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 16, "C455: 16 roteiros (15 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 19, "C455: 19 roteiros (18 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -675,7 +679,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 15, "C455: 15 roteiros de paisagem")
+	assert_eq(paisagem, 18, "C455: 18 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:
@@ -904,7 +908,7 @@ func test_C2280_tap_fora_do_centro_de_algum_no_medido_reprova() -> void:
 
 # Retangulo logico do botao de modo na yaml aprovada (`menu_inicial.yaml:16-22`)
 func _rect_modo_yaml(modo: String) -> Rect2:
-	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), Vector2(YAML_MODOS_LADO, YAML_MODOS_LADO))
+	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), YAML_MODOS_TAMANHO)
 
 
 # Ponto do `tap` em px logicos do quadro 480x270: paisagem = viewport / 2; retrato = inverso da formula do LEIAME.md

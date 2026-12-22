@@ -50,7 +50,7 @@ func _cena(caminho: String) -> Control:
 func test_C313_fase_aviario_e_valida_na_ponte() -> void:
 	assert_eq(PonteEstado.FASE_AVIARIO, "aviario", "C313: a constante da fase e aviario")
 	assert_true(PonteEstado.FASES.has("aviario"), "C313: FASES contem aviario")
-	assert_eq(PonteEstado.FASES.size(), 7, "C313: 7 fases na ponte")
+	assert_eq(PonteEstado.FASES.size(), 10, "C313: 10 fases na ponte")
 	assert_eq(PonteEstado.build("aviario")["fase"], "aviario", "C313: build mantem fase == aviario")
 	assert_eq(PonteEstado.build("aviarioo")["fase"], "", "C313: fase parecida vira vazio")
 	assert_true(PonteEstado.deve_publicar(true, true), "C313: web debug publica a fase")

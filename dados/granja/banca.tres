@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EstruturaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/granja/EstruturaDef.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = "banca"
+nome = "Banca"
+descricao = "A loja da granja. Nível alto baixa o preço de tudo."
+unidade = "% de desconto"
+nivel_inicial = 1
+custos_dinheiro = PackedFloat32Array(0, 250, 600, 1300, 2800)
+custos_milho = PackedFloat32Array(0, 0, 40, 100, 250)
+famas_minimas = PackedInt32Array(0, 5, 15, 30, 50)
+valores = PackedFloat32Array(0, 5, 10, 15, 20)
+vagas = PackedInt32Array(0, 0, 0, 0, 0)

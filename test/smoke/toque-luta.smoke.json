@@ -6,7 +6,7 @@
     { "wait": 1000 },
     { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "toque-menu", "moving": false },
-    { "tap": [552, 296] },
+    { "tap": [192, 409] },
     { "wait": 1500 },
     {
       "expect": {
@@ -37,7 +37,7 @@
       "timeout_ms": 3000
     },
     { "shots": 2, "every": 300, "name": "luta-toque-arraste", "moving": false },
-    { "tap": [906, 54] },
+    { "tap": [906, 130] },
     { "wait": 700 },
     { "expect": { "fase": "luta" }, "timeout_ms": 5000 },
     { "shots": 4, "every": 400, "name": "luta-toque-pausa-aberta", "still": true },

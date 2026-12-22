@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource path="res://inimigo/Inimigo.tscn" type="PackedScene" id=1]
 [ext_resource path="res://jogador/Jogador.tscn" type="PackedScene" id=2]
@@ -6,8 +6,7 @@
 [ext_resource path="res://assets/ringue/ringue_padrao.png" type="Texture2D" id=4]
 [ext_resource path="res://assets/luta480/chao_ringue.png" type="Texture2D" id=5]
 [ext_resource path="res://assets/luta480/torcedor_bone.png" type="Texture2D" id=6]
-[ext_resource path="res://assets/ui/botao_hud-normal.png" type="Texture2D" id=7]
-[ext_resource path="res://menus/Apostas.tscn" type="PackedScene" id=8]
+[ext_resource path="res://assets/hud_luta/faixa_ko.png" type="Texture2D" id=8]
 [ext_resource path="res://toque/ControlesToque.tscn" type="PackedScene" id=9]
 [ext_resource path="res://assets/luta480/torcedor_careca.png" type="Texture2D" id=10]
 [ext_resource path="res://assets/luta480/torcedor_chapeu.png" type="Texture2D" id=11]
@@ -15,7 +14,6 @@
 [ext_resource path="res://assets/luta480/faixa_extra_luta.png" type="Texture2D" id=13]
 [ext_resource path="res://GramadoRingue.gd" type="Script" id=14]
 [ext_resource path="res://menus/fontes/FonteNumeroHud.tres" type="FontVariation" id="fonte_numero_hud"]
-[ext_resource path="res://menus/fontes/FonteTituloPlaca.tres" type="FontVariation" id="fonte_titulo"]
 
 [sub_resource type="CircleShape2D" id=1]
 radius = 80.0
@@ -23,20 +21,18 @@ radius = 80.0
 [sub_resource type="CircleShape2D" id=2]
 radius = 64.0
 
-[sub_resource type="StyleBoxTexture" id=3]
-texture = ExtResource( 7 )
-texture_margin_left = 17.0
-texture_margin_top = 17.0
-texture_margin_right = 17.0
-texture_margin_bottom = 19.0
-expand_margin_left = 3.0
-expand_margin_top = 3.0
-expand_margin_right = 3.0
-expand_margin_bottom = 3.0
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+[sub_resource type="StyleBoxFlat" id=3]
+bg_color = Color( 0.384314, 0.0745098, 0.290196, 1 )
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color( 0.231373, 0.0431373, 0.172549, 1 )
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+anti_aliasing = false
 
 [node name="Ringue" type="Node2D"]
 y_sort_enabled = true
@@ -274,45 +270,35 @@ layer = 10
 
 [node name="Tempo" type="Label" parent="."]
 z_index = 1000
-offset_left = 380.0
-offset_top = 4.0
-offset_right = 426.0
-offset_bottom = 50.0
+offset_left = 226.0
+offset_top = 6.0
+offset_right = 254.0
+offset_bottom = 26.0
 theme_override_colors/font_color = Color( 1, 0.992157, 0.960784, 1 )
 theme_override_colors/font_outline_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
-theme_override_constants/outline_size = 2
+theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource( "fonte_numero_hud" )
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 10
 theme_override_styles/normal = SubResource( 3 )
 text = "60"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Fim" type="Label" parent="."]
+[node name="Fim" type="TextureRect" parent="."]
 visible = false
 z_index = 1000
-offset_left = 190.0
-offset_top = 86.0
-offset_right = 290.0
-offset_bottom = 116.0
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource( "fonte_titulo" )
-theme_override_font_sizes/font_size = 20
-text = "K.O!"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture_filter = 1
+offset_left = 90.0
+offset_top = 44.0
+offset_right = 390.0
+offset_bottom = 124.0
+pivot_offset = Vector2( 150, 40 )
+mouse_filter = 2
+texture = ExtResource( 8 )
 
 
 [node name="Timer" type="Timer" parent="."]
 autostart = true
-
-[node name="Apostas" parent="." instance=ExtResource( 8 )]
-z_index = 1000
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 100.0
-offset_bottom = 62.0
 
 [node name="TimerAposta" type="Timer" parent="."]
 wait_time = 2.0

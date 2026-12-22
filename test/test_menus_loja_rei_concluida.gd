@@ -245,16 +245,18 @@ func test_rei_painel_do_galo_nao_sobrepoe_wendel() -> void:
 	assert_false(wendel.intersects(painel), "Rei: painel do galo %s nao sobrepoe Wendel %s" % [painel, wendel])
 
 
-func test_luta_concluida_mostra_so_inicio_com_alvo_minimo() -> void:
+func test_luta_concluida_de_rua_mostra_revanche_e_continuar_com_alvo_minimo() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	Global.set_dados_luta(Global.resultado.GANHOU, 100.0)
 	var concluida: Control = (load(CENA_RESULTADO) as PackedScene).instantiate() as Control
 	add_child_autofree(concluida)
 	await get_tree().process_frame
 	var botoes: Array[Node] = concluida.find_children("*", "BaseButton", true, false)
-	assert_eq(botoes.size(), 1, "LutaConcluida tem um unico botao")
-	var inicio: Button = botoes[0] as Button
-	assert_eq(inicio.name, &"VoltarMenu", "o botao e o Inicio")
-	assert_gte(inicio.size.x, ControlesToqueConfig.ALVO, "Inicio largura >= ALVO")
-	assert_gte(inicio.size.y, ControlesToqueConfig.ALVO, "Inicio altura >= ALVO")
-	assert_lte(inicio.position.y + inicio.size.y, QUADRO_Y_MAX, "Inicio termina em y <= 270 (f854 T6: quadro inteiro)")
+	assert_eq(botoes.size(), 2, "luta de rua: Revanche e Continuar")
+	for no: Node in botoes:
+		var botao: Button = no as Button
+		assert_gte(botao.size.x, ControlesToqueConfig.ALVO, "%s largura >= ALVO" % botao.name)
+		assert_gte(botao.size.y, ControlesToqueConfig.ALVO, "%s altura >= ALVO" % botao.name)
+		assert_lte(botao.position.y + botao.size.y, QUADRO_Y_MAX, "%s termina em y <= 270" % botao.name)
+	assert_not_null(concluida.get_node_or_null("VoltarMenu"), "Continuar presente")
+	assert_not_null(concluida.get_node_or_null("Revanche"), "Revanche presente")

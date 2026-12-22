@@ -49,17 +49,17 @@ func test_C335_exibir_saldo_nao_muda_dinheiro_nem_save() -> void:
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	Global.set_dados_luta(Global.resultado.EMPATE, 0.0)
 	var concluida: Control = _instancia(CENA_CONCLUIDA)
-	assert_eq((concluida.get_node("GanhosValor") as Label).text, "0,00", "C335: ganhos exibidos com virgula")
+	assert_eq((concluida.get_node("GanhosValor") as Label).text, "10,00", "C335: ganhos exibidos com virgula")
 	assert_eq(typeof(Dados.dinheiro), TYPE_FLOAT, "C335: Dados.dinheiro segue float")
-	assert_eq(Dados.dinheiro, 160.0, "C335: Dados.dinheiro igual ao inicial")
+	assert_eq(Dados.dinheiro, 170.0, "C335: saldo inicial mais o cache do empate")
 	Dados.salva()
 	var texto: String = FileAccess.get_file_as_string(Dados.caminho_save)
-	assert_eq(texto.find("160,00"), -1, "C335: save sem virgula")
+	assert_eq(texto.find("170,00"), -1, "C335: save sem virgula")
 	var lido: Variant = JSON.parse_string(texto)
 	assert_eq(typeof(lido), TYPE_DICTIONARY, "C335: save e JSON de objeto")
 	var estado: Dictionary = lido
 	assert_eq(typeof(estado["dinheiro"]), TYPE_FLOAT, "C335: dinheiro salvo e numero")
-	assert_eq(estado["dinheiro"], 160.0, "C335: JSON salvo tem 160.0")
+	assert_eq(estado["dinheiro"], 170.0, "C335: JSON salvo tem 170.0")
 
 
 func test_C336_nenhum_menus_gd_usa_percent_2f() -> void:
@@ -74,7 +74,7 @@ func test_C336_nenhum_menus_gd_usa_percent_2f() -> void:
 		nome = dir.get_next()
 	dir.list_dir_end()
 	assert_gt(arquivos.size(), 0, "achou os .gd de menus")
-	assert_true("res://menus/Apostas.gd" in arquivos, "Apostas.gd esta na varredura")
+	assert_true("res://menus/LutaConcluida.gd" in arquivos, "LutaConcluida.gd esta na varredura")
 	var achados: Array[String] = []
 	for arq in arquivos:
 		if FileAccess.get_file_as_string(arq).find("%.2f") >= 0:

@@ -29,19 +29,23 @@ func _linhas() -> Array:
 	var ringue: Node = _instancia(RINGUE)
 	return [
 		["Inimigo corpo", inimigo, 4, 2],
-		["Inimigo AreaColisao", inimigo.get_node("AreaColisao"), 16, 8],
 		["Inimigo AreaLimite", inimigo.get_node("AreaLimite"), 128, 1],
 		["Jogador corpo", jogador, 2, 4],
-		["Jogador AreaColisao", jogador.get_node("AreaColisao"), 8, 16],
 		["Jogador AreaLimite", jogador.get_node("AreaLimite"), 64, 1],
 		["Ringue", ringue.get_node("Ringue"), 1, 192],
 		["Ringue LimiteIA", ringue.get_node("LimiteIA"), 32, 128],
 	]
 
 
-func test_tabela_colisao_8_linhas() -> void:
+## O golpe e resolvido por distancia e cone (`RegrasLuta.acerta`): os galos nao tem mais area de golpe.
+func test_lutadores_nao_tem_area_de_golpe() -> void:
+	assert_null(_instancia(INIMIGO).get_node_or_null("AreaColisao"), "Inimigo sem AreaColisao")
+	assert_null(_instancia(JOGADOR).get_node_or_null("AreaColisao"), "Jogador sem AreaColisao")
+
+
+func test_tabela_colisao_6_linhas() -> void:
 	var linhas: Array = _linhas()
-	assert_eq(linhas.size(), 8, "tabela com 8 linhas")
+	assert_eq(linhas.size(), 6, "tabela com 6 linhas")
 	for linha: Array in linhas:
 		var rotulo: String = linha[0]
 		var no: CollisionObject2D = linha[1]

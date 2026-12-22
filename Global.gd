@@ -9,8 +9,16 @@ enum resultado {
 
 enum tipo_luta {
 	RINHA,
-	REI_DOS_GALOS
+	REI_DOS_GALOS,
+	CAMPANHA
 }
+
+const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
+const CENA_GRANJA: String = "res://granja/Granja.tscn"
+const CENA_CAMPANHA: String = "res://campanha/CampanhaTela.tscn"
+const CENA_DIALOGO: String = "res://campanha/Dialogo.tscn"
+const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
+const CENA_RINGUE: String = "res://Ringue.tscn"
 
 var resultado_luta: Variant = null
 var valor_aposta : float = 0.00
@@ -18,6 +26,17 @@ var galo_selecionado : Galo = null
 var galo_inimigo: Galo = null
 var tipo_luta_iniciado: Variant = null
 var campeao: int = -1
+## Nivel da IA do adversario da proxima luta (1 a 5; `dados/ia/`). Quem abre a luta define.
+var nivel_ia: int = NivelIA.PADRAO
+## Feitos de estilo da ultima luta (`Ringue.feitos`), lidos pela tela de resultado para a gorjeta da torcida.
+var feitos_luta: Dictionary = {}
+## Luta da campanha em curso (tipo CAMPANHA); null fora dela.
+var luta_campanha: LutaDef = null
+## Falas que a cena de dialogo mostra e a cena que abre depois da ultima.
+var falas_pendentes: PackedStringArray = []
+var cena_apos_falas: String = CENA_MENU
+## Fundo em que as falas pendentes comecam.
+var fundo_falas: String = ""
 
 # Seed efetiva do boot (decidida ou sorteada).
 var semente_rng: int = 0
@@ -111,3 +130,34 @@ func get_galo_campeao() -> Galo:
 		4:
 			return GaloManager.get_galo_por_raca("Galo 3D")
 	return null
+
+
+## Abre a cena de dialogo com as falas dadas e segue para `destino` depois da ultima. Sem falas, devolve o destino
+## direto. `fundo` e o lugar em que as falas comecam (`assets/campanha/fundo_<id>.png`; vazio = sem imagem).
+## Quem chama troca de cena para o caminho devolvido.
+func cena_com_falas(falas: PackedStringArray, destino: String, fundo: String = "") -> String:
+	if falas.is_empty():
+		return destino
+	falas_pendentes = falas
+	fundo_falas = fundo
+	cena_apos_falas = destino
+	return CENA_DIALOGO
+
+## Prepara a luta da campanha: adversario, nivel da IA e tipo. O galo do jogador e escolhido na selecao.
+func prepara_luta_campanha(luta: LutaDef) -> void:
+	luta_campanha = luta
+	tipo_luta_iniciado = tipo_luta.CAMPANHA
+	galo_inimigo = GaloManager.get_galo_por_raca(luta.raca)
+	nivel_ia = luta.nivel_ia
+
+## Prepara a luta de rua avulsa (adversario sorteado, nivel padrao).
+func prepara_luta_de_rua() -> void:
+	luta_campanha = null
+	tipo_luta_iniciado = tipo_luta.RINHA
+	galo_inimigo = null
+	nivel_ia = NivelIA.PADRAO
+
+## Base do jogador: para onde "Voltar" e o fim de luta levam. O menu ate a granja abrir (primeira vitoria da
+## campanha); a granja depois.
+func cena_base() -> String:
+	return CENA_GRANJA if not Dados.lutas_vencidas.is_empty() else CENA_MENU

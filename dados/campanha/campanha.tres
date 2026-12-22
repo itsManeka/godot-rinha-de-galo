@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CampanhaDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="2_bairro"]
+[ext_resource type="Resource" path="res://dados/campanha/bairros/vila_pintinho.tres" id="3_vila"]
+
+[resource]
+script = ExtResource("1_campanha")
+prologo = PackedStringArray("TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO!", "Saldo: R$ 0,00.", "Era o dinheiro do aluguel.", "@fundo:rua_noite", "Você volta para casa a pé. Pelo terreno baldio, para ninguém ver.", "No meio do mato tem um ovo. Quente.", "Você leva o ovo. Não tem mais nada para levar mesmo.", "@fundo:quintal", "De madrugada, o ovo racha.", "GALO: CÓ.", "Ele olha o quarto vazio. Olha você. Dá uma bicada na sua canela.", "DONA NEIDE: Isso aí não é pinto de granja, não. Isso é galo fighter.", "DONA NEIDE: O Seu Zé do boteco paga vinte reais para quem tirar o galo dele do risco.", "DONA NEIDE: Ninguém se machuca. Saiu do círculo, perdeu. Vai lá.")
+apos_primeira_vitoria = PackedStringArray("DONA NEIDE: Vinte reais. Mais do que você tinha ontem.", "DONA NEIDE: O terreno baldio é meu. Limpa aquilo e cria esse bicho direito.", "A granja agora é sua base.")
+fim_por_enquanto = PackedStringArray("DONA NEIDE: A Vila é sua. Agora o Centrão já sabe o seu nome.", "O próximo bairro chega numa atualização.")
+bairros = Array[ExtResource("2_bairro")]([ExtResource("3_vila")])
+fundo_prologo = "tigrinho"
+fundo_granja = "quintal"
+mapa_nomes = PackedStringArray("Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero")
+mapa_pontos = PackedVector2Array(55, 190, 145, 140, 240, 202, 335, 157, 428, 143)

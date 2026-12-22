@@ -103,7 +103,7 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 	await get_tree().process_frame
 	assert_true(infos.visible, "C352: painel aberto")
 	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
-		var modo: TextureButton = menu.get_node("GridContainer/%s" % nome_modo) as TextureButton
+		var modo: Button = menu.get_node("GridContainer/%s" % nome_modo) as Button
 		await _gesto(modo.get_global_rect().get_center())
 		assert_eq(_destinos.size(), 0, "C352: tocar o modo %s por baixo do painel nao troca de cena" % nome_modo)
 		assert_eq(modo.focus_mode, Control.FOCUS_NONE, "C352: o modo %s nao recebe foco com o painel aberto" % nome_modo)
@@ -116,7 +116,7 @@ func test_C352_com_o_painel_aberto_o_menu_por_baixo_nao_recebe_toque_nem_foco() 
 	await _gesto(_centro_fechar())
 	assert_false(infos.visible, "C352: o Fechar fecha")
 	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
-		var modo: TextureButton = menu.get_node("GridContainer/%s" % nome_modo) as TextureButton
+		var modo: Button = menu.get_node("GridContainer/%s" % nome_modo) as Button
 		assert_eq(modo.focus_mode, Control.FOCUS_ALL, "C352: o modo %s volta a receber foco" % nome_modo)
 	assert_true((menu.get_node("Opcoes") as Control).visible, "C352: Opcoes volta depois de fechar")
 
@@ -218,32 +218,25 @@ func test_C2221_corr2_topo_das_maiusculas_do_titulo_textos_e_links_na_faixa_da_t
 	assert_eq(titulo.get_global_rect().position - _origem(), TITULO_YAML.position, "C2221 corr2: a caixa do titulo segue na posicao da yaml")
 
 
-## f852 corr3: mesmo criterio da corr2 no menu inicial (menu_inicial.yaml; tela-2x.png): rotulos dos modos (caixa h12 em y191)
-## e "Dinheiro (R$):"/valor (caixa h12 em y252) com o topo das maiusculas a 2 px da caixa; texto da placa de descricao
-## (caixa h28, linha centrada) com o topo das maiusculas a 10 px da caixa.
-func test_C2221_corr3_topo_das_maiusculas_dos_rotulos_dos_modos_descricao_e_dinheiro_na_faixa_da_tela_aprovada() -> void:
+## f852 corr3 no menu de titulo: os 4 modos usam a mesma fonte de botao, a linha de base do saldo fica dentro da ficha e o
+## texto da placa de descricao (caixa h22, linha centrada) tem o topo das maiusculas a 7 px da caixa.
+func test_C2221_corr3_fonte_dos_modos_linha_de_base_do_saldo_e_topo_da_descricao() -> void:
 	var menu: Control = await _menu_na_camada()
-	var origem: Vector2 = _origem()
-	for nome_rotulo: String in ["Aviario_", "Comprar_", "Rinha_", "Mestre_"]:
-		var rotulo: Label = menu.get_node("GridContainer/%s" % nome_rotulo) as Label
-		var fonte: Font = rotulo.get_theme_font("font")
-		assert_eq(fonte.get_ascent(rotulo.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: %s com topo das maiusculas a 2 px da caixa" % nome_rotulo)
-		assert_eq(rotulo.get_global_rect().position.y - origem.y, 191.0, "C2221 corr3: caixa de %s em y191 (menu_inicial.yaml)" % nome_rotulo)
-	var rotulo_saldo: Label = menu.get_node("LabelDinheiro") as Label
-	var fonte_rotulo: Font = rotulo_saldo.get_theme_font("font")
-	assert_eq(fonte_rotulo.get_ascent(rotulo_saldo.get_theme_font_size("font_size")) - 7.0, 2.0, "C2221 corr3: LabelDinheiro com topo das maiusculas a 2 px da caixa")
-	assert_eq(rotulo_saldo.get_global_rect().position.y - origem.y, 252.0, "C2221 corr3: caixa de LabelDinheiro em y252 (menu_inicial.yaml)")
-	# Dinheiro (fonte 15, decisao D4 do dono) divide a linha de base do rotulo ao lado, nao a regra de topo de fonte 10
+	var referencia: Button = menu.get_node("GridContainer/Rinha") as Button
+	for nome_modo: String in ["Aviario", "Comprar", "Mestre"]:
+		var modo: Button = menu.get_node("GridContainer/%s" % nome_modo) as Button
+		assert_eq(modo.get_theme_font("font"), referencia.get_theme_font("font"), "C2221 corr3: %s com a fonte dos modos" % nome_modo)
+		assert_eq(modo.get_theme_font_size("font_size"), referencia.get_theme_font_size("font_size"), "C2221 corr3: %s no mesmo tamanho" % nome_modo)
+	var ficha: Rect2 = (menu.get_node("FichaSaldo") as Control).get_global_rect()
 	var valor_saldo: Label = menu.get_node("Dinheiro") as Label
 	var fonte_valor: Font = valor_saldo.get_theme_font("font")
-	var base_rotulo: float = rotulo_saldo.get_global_rect().position.y + fonte_rotulo.get_ascent(rotulo_saldo.get_theme_font_size("font_size"))
 	var base_valor: float = valor_saldo.get_global_rect().position.y + fonte_valor.get_ascent(valor_saldo.get_theme_font_size("font_size"))
-	assert_eq(base_valor, base_rotulo, "C2221 corr3: linha de base do Dinheiro = a do LabelDinheiro (%s)" % base_rotulo)
+	assert_between(base_valor, ficha.position.y + 8.0, ficha.end.y - 2.0, "C2221 corr3: linha de base do saldo dentro da ficha")
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	var fonte_descricao: Font = descricao.get_theme_font("font")
 	var tamanho: int = descricao.get_theme_font_size("font_size")
-	var topo: float = (28.0 - fonte_descricao.get_height(tamanho)) / 2.0 + fonte_descricao.get_ascent(tamanho) - 7.0
-	assert_eq(topo, 10.0, "C2221 corr3: texto da descricao com topo das maiusculas a 10 px da placa de 28")
+	var topo: float = (22.0 - fonte_descricao.get_height(tamanho)) / 2.0 + fonte_descricao.get_ascent(tamanho) - 7.0
+	assert_eq(topo, 7.0, "C2221 corr3: texto da descricao com topo das maiusculas a 7 px da placa de 22")
 
 
 func test_C2221_fechar_e_links_com_34_de_lado_gap_8_e_tudo_dentro_do_quadro() -> void:

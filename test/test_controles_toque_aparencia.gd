@@ -7,8 +7,10 @@ const CENA: PackedScene = preload("res://toque/ControlesToque.tscn")
 const Peca = ControlesToqueAparencia.Peca
 const QUADROS: int = 3
 const PUXAO: float = 8.0
-const ACOES_JOGO: Array[String] = ["ui_left", "ui_right", "ui_up", "ui_down", "ataque"]
-const PRIVADAS: Array[String] = ["toque_esquerda", "toque_direita", "toque_cima", "toque_baixo", "toque_ataque"]
+const ACOES_JOGO: Array[String] = ["ui_left", "ui_right", "ui_up", "ui_down", "ataque", "esquiva"]
+const PRIVADAS: Array[String] = [
+	"toque_esquerda", "toque_direita", "toque_cima", "toque_baixo", "toque_ataque", "toque_esquiva"
+]
 
 var _cena: ControlesToque = null
 var _sub: SubViewport = null
@@ -89,7 +91,15 @@ func test_C246_cada_estado_do_no_tem_textura_nao_vazia() -> void:
 	_cena.botao_ataque.pressed.emit()
 	_confere_textura(_textura_do_painel(_cena.fundo_ataque), "ataque pressed")
 	_cena.botao_ataque.released.emit()
-	_confere_textura(_textura_do_painel(_cena.slot_e3), "slot do E3")
+	_confere_textura(_textura_do_painel(_cena.fundo_esquiva), "esquiva normal")
+	_cena.botao_esquiva.pressed.emit()
+	assert_eq(
+		_textura_do_painel(_cena.fundo_esquiva), ControlesToqueAparencia.textura(Peca.ESQUIVA_PRESSIONADA), "apertada: textura pressed"
+	)
+	_cena.botao_esquiva.released.emit()
+	assert_eq(
+		_textura_do_painel(_cena.fundo_esquiva), ControlesToqueAparencia.textura(Peca.ESQUIVA_NORMAL), "solta: textura normal"
+	)
 
 
 func test_ready_dos_controles_gera_todas_as_pecas_antes_do_primeiro_aperto() -> void:
@@ -121,12 +131,15 @@ func test_pressed_difere_do_normal_nos_tres_pares_e_a_textura_e_guardada() -> vo
 		[Peca.BASE_NORMAL, Peca.BASE_PRESSIONADA, "base"],
 		[Peca.PONTA_NORMAL, Peca.PONTA_PRESSIONADA, "ponta"],
 		[Peca.ATAQUE_NORMAL, Peca.ATAQUE_PRESSIONADO, "ataque"],
+		[Peca.ESQUIVA_NORMAL, Peca.ESQUIVA_PRESSIONADA, "esquiva"],
 	]
 	for par: Array in pares:
-		var normal: ImageTexture = ControlesToqueAparencia.textura(par[0])
-		var apertada: ImageTexture = ControlesToqueAparencia.textura(par[1])
+		var normal: Texture2D = ControlesToqueAparencia.textura(par[0])
+		var apertada: Texture2D = ControlesToqueAparencia.textura(par[1])
 		assert_ne(normal.get_image().get_data(), apertada.get_image().get_data(), "pixels de %s mudam no pressed" % par[2])
-	assert_same(ControlesToqueAparencia.textura(Peca.SLOT), ControlesToqueAparencia.textura(Peca.SLOT), "gerada uma vez")
+	assert_same(
+		ControlesToqueAparencia.textura(Peca.ESQUIVA_NORMAL), ControlesToqueAparencia.textura(Peca.ESQUIVA_NORMAL), "gerada uma vez"
+	)
 
 
 func test_a_textura_e_opaca_o_que_deixa_translucido_e_o_modulate() -> void:
@@ -135,8 +148,9 @@ func test_a_textura_e_opaca_o_que_deixa_translucido_e_o_modulate() -> void:
 	assert_gt(ControlesToqueAparencia.OPACIDADE_PADRAO, 0.0, "opacidade padrao acima de 0")
 	assert_lt(ControlesToqueAparencia.OPACIDADE_PADRAO, 1.0, "opacidade padrao abaixo de 1")
 	assert_eq(_cena.opacidade, ControlesToqueAparencia.OPACIDADE_PADRAO, "a cena nasce com a opacidade padrao")
-	for no: CanvasItem in [_cena.stick, _cena.botao_ataque, _cena.fundo_ataque, _cena.slot_e3]:
-		assert_almost_eq(no.modulate.a, ControlesToqueAparencia.OPACIDADE_PADRAO, 0.0001, "%s: modulate.a = opacidade" % no.name)
+	assert_almost_eq(_cena.stick.modulate.a, ControlesToqueAparencia.OPACIDADE_PADRAO, 0.0001, "stick: modulate.a = opacidade")
+	for no: CanvasItem in [_cena.botao_ataque, _cena.fundo_ataque, _cena.botao_esquiva, _cena.fundo_esquiva]:
+		assert_almost_eq(no.modulate.a, ControlesToqueAparencia.ALFA_BOTOES_PADRAO, 0.0001, "%s: botao quase opaco" % no.name)
 	_cena.opacidade = 0.8
 	assert_almost_eq(_cena.stick.modulate.a, 0.8, 0.0001, "mudar a opacidade em uso reaplica o modulate")
 	_cena.opacidade = 3.0
@@ -185,4 +199,4 @@ func test_C2374_filtro_dos_controles_e_o_escolhido_na_comparacao_a_60_px() -> vo
 	assert_eq(ControlesToqueAparencia.FILTRO, CanvasItem.TEXTURE_FILTER_NEAREST, "constante = NEAREST (arte pixel)")
 	assert_eq(_cena.stick.texture_filter, ControlesToqueAparencia.FILTRO, "stick usa o filtro escolhido")
 	assert_eq(_cena.fundo_ataque.texture_filter, ControlesToqueAparencia.FILTRO, "ataque usa o filtro escolhido")
-	assert_eq(_cena.slot_e3.texture_filter, ControlesToqueAparencia.FILTRO, "slot usa o filtro escolhido")
+	assert_eq(_cena.fundo_esquiva.texture_filter, ControlesToqueAparencia.FILTRO, "esquiva usa o filtro escolhido")

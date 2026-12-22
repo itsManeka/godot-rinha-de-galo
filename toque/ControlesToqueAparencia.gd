@@ -1,11 +1,11 @@
 class_name ControlesToqueAparencia
 extends RefCounted
 
-## Aparencia dos controles de toque (ADR 0008, correcao do dono: nada de 3D). Formas planas desenhadas por codigo em
-## texturas geradas em runtime (sem PNG versionado): circulo/anel e contorno fino, cor clara neutra, sem sombreado.
+## Aparencia dos controles de toque. O stick e formas planas desenhadas por codigo (ADR 0008: nada de 3D), em texturas
+## geradas em runtime; ataque e esquiva usam o glifo da esteira (`assets/hud_luta/`, adendo do ADR 0007).
 ## A transparencia NAO vem da textura: e o `modulate` dos nos (`ControlesToque.opacidade`), que aceita 0.0 = invisivel
 ## com o toque funcionando. O tamanho da textura nao decide o alvo: o `StyleBoxTexture` sem margens estica a imagem ao
-## retangulo do no, entao o alvo segue `ControlesToqueConfig.ALVO` (24 px logicos).
+## retangulo do no, entao o alvo segue `ControlesToqueConfig` (dp).
 
 enum Peca {
 	BASE_NORMAL,
@@ -14,11 +14,22 @@ enum Peca {
 	PONTA_PRESSIONADA,
 	ATAQUE_NORMAL,
 	ATAQUE_PRESSIONADO,
-	SLOT,
+	ESQUIVA_NORMAL,
+	ESQUIVA_PRESSIONADA,
 }
 
-## Opacidade padrao dos controles: semitransparente, para o jogador ver onde ficam sem atrapalhar a tela.
+## Pecas que vem prontas da esteira.
+const ARQUIVOS: Dictionary = {
+	Peca.ATAQUE_NORMAL: "toque_ataque.png",
+	Peca.ATAQUE_PRESSIONADO: "toque_ataque_apertado.png",
+	Peca.ESQUIVA_NORMAL: "toque_esquiva.png",
+	Peca.ESQUIVA_PRESSIONADA: "toque_esquiva_apertado.png",
+}
+
+## Opacidade padrao dos controles: stick semitransparente, para o jogador ver onde fica sem atrapalhar a tela.
 const OPACIDADE_PADRAO: float = 0.45
+## Alfa dos botoes de ataque e esquiva na opacidade padrao.
+const ALFA_BOTOES_PADRAO: float = 0.9
 
 ## Lado da textura gerada (px). f857 T3 (f856i): comparacao `LINEAR_WITH_MIPMAPS` x `NEAREST` a ~60 px; escolhido `NEAREST` (arte
 ## pixel do projeto, mesmo filtro do resto da UI; prints da comparacao a cargo do orchestrator, medida no aparelho = f858).
@@ -30,22 +41,25 @@ const CONTORNO: Color = Color(0.25, 0.25, 0.25, 1.0)
 const LARGURA_CONTORNO: float = 1.5
 const RAIO: float = 29.0
 const ESPESSURA_ANEL: float = 4.0
-const ESPESSURA_SIMBOLO: float = 4.0
 ## Preenchimento translucido do estado pressionado (o normal fica so no contorno).
 const ALFA_PREENCHIDO: float = 0.5
-const TRACOS_DO_SLOT: int = 12
 
 static var _cache: Dictionary = {}
 
 
-## Textura (gerada uma vez e guardada) da peca.
-static func textura(peca: Peca) -> ImageTexture:
+## Textura (gerada ou carregada uma vez e guardada) da peca.
+static func textura(peca: Peca) -> Texture2D:
 	if not _cache.has(peca):
-		_cache[peca] = _gerar(peca)
+		_cache[peca] = _criar(peca)
 	return _cache[peca]
 
 
-## Gera e guarda TODAS as pecas do enum (idempotente): nenhuma textura e gerada no meio da luta (o 1o aperto do ataque
+## Alfa dos botoes para a opacidade dos controles: proporcional a ela e limitado a 1.
+static func alfa_dos_botoes(opacidade: float) -> float:
+	return clampf(opacidade * ALFA_BOTOES_PADRAO / OPACIDADE_PADRAO, 0.0, 1.0)
+
+
+## Prepara e guarda TODAS as pecas do enum (idempotente): nenhuma textura e gerada no meio da luta (o 1o aperto do ataque
 ## custava ~25 ms). Chamada no `_ready` dos controles.
 static func pre_aquecer() -> void:
 	for peca: Peca in Peca.values():
@@ -67,6 +81,12 @@ static func caixa(tex: Texture2D) -> StyleBoxTexture:
 	var estilo: StyleBoxTexture = StyleBoxTexture.new()
 	estilo.texture = tex
 	return estilo
+
+
+static func _criar(peca: Peca) -> Texture2D:
+	if ARQUIVOS.has(peca):
+		return ManifestoArte.textura(ManifestoArte.HUD, str(ARQUIVOS[peca]))
+	return _gerar(peca)
 
 
 static func _gerar(peca: Peca) -> ImageTexture:
@@ -92,15 +112,6 @@ static func _pixel(peca: Peca, p: Vector2) -> Color:
 			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
 		Peca.PONTA_PRESSIONADA:
 			cor = _forma(cor, _disco(p, RAIO), 1.0)
-		Peca.ATAQUE_NORMAL:
-			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
-			cor = _forma(cor, _xis(p), 1.0)
-		Peca.ATAQUE_PRESSIONADO:
-			cor = _preenche(cor, _disco(p, RAIO), ALFA_PREENCHIDO)
-			cor = _forma(cor, _anel(p, RAIO, ESPESSURA_ANEL), 1.0)
-			cor = _forma(cor, _xis(p), 1.0)
-		Peca.SLOT:
-			cor = _forma(cor, _anel_tracejado(p), 1.0)
 	return cor
 
 
@@ -111,29 +122,6 @@ static func _disco(p: Vector2, raio: float) -> float:
 
 static func _anel(p: Vector2, raio: float, espessura: float) -> float:
 	return absf(p.length() - raio) - espessura / 2.0
-
-
-## Anel fino interrompido em `TRACOS_DO_SLOT` tracos: o slot reservado e vazio do E3.
-static func _anel_tracejado(p: Vector2) -> float:
-	var distancia: float = _anel(p, RAIO, ESPESSURA_ANEL / 2.0)
-	var fase: float = fposmod(p.angle(), TAU) / TAU * float(TRACOS_DO_SLOT * 2)
-	if int(fase) % 2 == 1:
-		return 1000.0
-	return distancia
-
-
-## Simbolo do ataque: um X (duas diagonais) dentro do disco.
-static func _xis(p: Vector2) -> float:
-	var alcance: float = RAIO * 0.5
-	var d1: float = _segmento(p, Vector2(-alcance, -alcance), Vector2(alcance, alcance))
-	var d2: float = _segmento(p, Vector2(-alcance, alcance), Vector2(alcance, -alcance))
-	return minf(d1, d2) - ESPESSURA_SIMBOLO / 2.0
-
-
-static func _segmento(p: Vector2, a: Vector2, b: Vector2) -> float:
-	var ab: Vector2 = b - a
-	var t: float = clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
-	return p.distance_to(a + ab * t)
 
 
 static func _cobertura(distancia: float) -> float:

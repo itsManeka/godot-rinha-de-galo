@@ -1,0 +1,308 @@
+extends Control
+
+## A granja: base do jogador (ADR 0013), desenhada como lugar. O terreno cobre a janela, cada estrutura e uma
+## construcao no estagio do nivel atual (tocavel e focavel; abre o `PainelEstrutura`), os galos do plantel andam pelo
+## quintal (`Quintal`), os recursos ficam na barra de cima e os destinos na de baixo. O Poleiro leva ao aviario e a
+## Banca a loja pelo painel da propria construcao. Ao abrir, guarda o milho produzido desde a ultima visita.
+
+const COR_TERRENO: Color = Color("646b32")
+const AREA_BARRA: Rect2 = Rect2(6.0, 4.0, 468.0, 20.0)
+const AREA_AVISO: Rect2 = Rect2(80.0, 27.0, 320.0, 15.0)
+const AVISO_SEGUNDOS: float = 3.5
+const PAINEL_Y: float = 45.0
+const PAINEL_MARGEM: float = 8.0
+## Botoes da base: [nome do no, rotulo, x, largura].
+const DESTINOS: Array[Array] = [
+	["Menu", "Menu", 8.0, 76.0],
+	["LutaDeRua", "Luta de rua", 252.0, 108.0],
+	["Campanha", "Campanha", 366.0, 108.0],
+]
+const DESTINO_Y: float = 222.0
+const DESTINO_ALTURA: float = 44.0
+const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
+const CENA_LOJA: String = "res://menus/Loja.tscn"
+
+var rotulo_saldo: Label = null
+var rotulo_milho: Label = null
+var rotulo_fama: Label = null
+var rotulo_plantel: Label = null
+## Aviso curto que some (milho colhido, obra feita, vaga no milharal).
+var rotulo_mensagem: Label = null
+var quintal: Quintal = null
+var painel: PainelEstrutura = null
+## Por id de estrutura: {def, no: Node2D, sprite: Sprite2D, alvo: Button, etiqueta: Label}.
+var construcoes: Dictionary = {}
+## Injetavel no teste; vazio troca a cena de verdade.
+var trocar_cena: Callable = Callable()
+
+var _veu: Button = null
+var _destinos: Array[Button] = []
+var _tween_aviso: Tween = null
+
+
+func _ready() -> void:
+	PecasUI.fundo(self, COR_TERRENO)
+	PecasUI.imagem(self, load(ArteGranja.TERRENO) as Texture2D, Vector2(-PecasUI.SOBRA_DO_CENARIO, 0.0))
+	quintal = Quintal.new()
+	add_child(quintal)
+	_monta_construcoes()
+	_monta_barra()
+	_monta_destinos()
+	_veu = PecasUI.alvo(self, Rect2(Vector2.ZERO, PecasUI.QUADRO))
+	_veu.name = "Veu"
+	var escuro: StyleBoxFlat = PecasUI.caixa_escura(Color(0.08, 0.04, 0.02, 0.35))
+	escuro.set_corner_radius_all(0)
+	for estado: String in ["normal", "hover", "pressed", "focus"]:
+		_veu.add_theme_stylebox_override(estado, escuro if estado != "focus" else StyleBoxEmpty.new())
+	_veu.focus_mode = Control.FOCUS_NONE
+	_veu.visible = false
+	_veu.pressed.connect(fechar_painel)
+	rotulo_mensagem = PecasUI.rotulo(self, "", AREA_AVISO, HORIZONTAL_ALIGNMENT_CENTER)
+	rotulo_mensagem.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
+	rotulo_mensagem.visible = false
+	var colhido: float = Dados.coleta_milho()
+	quintal.povoar(Dados.get_galos(), int(Dados.granja["trabalhando"]))
+	atualizar()
+	if colhido >= 1.0:
+		avisar("Seus galos ciscaram %d de milho enquanto você estava fora." % int(colhido))
+	GameState.publicar(PonteEstado.FASE_GRANJA)
+
+
+func _monta_barra() -> void:
+	PecasUI.faixa(self, AREA_BARRA)
+	var titulo: Label = PecasUI.rotulo(self, "Granja", Rect2(14.0, 7.0, 60.0, 14.0))
+	titulo.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
+	PecasUI.icone(self, "moeda", Vector2(86.0, 8.0))
+	rotulo_saldo = PecasUI.rotulo(self, "", Rect2(101.0, 7.0, 90.0, 14.0))
+	rotulo_saldo.add_theme_color_override("font_color", PecasUI.COR_DINHEIRO)
+	PecasUI.icone(self, "milho", Vector2(200.0, 8.0))
+	rotulo_milho = PecasUI.rotulo(self, "", Rect2(215.0, 7.0, 70.0, 14.0))
+	PecasUI.icone(self, "fama", Vector2(300.0, 8.0))
+	rotulo_fama = PecasUI.rotulo(self, "", Rect2(315.0, 7.0, 50.0, 14.0))
+	rotulo_plantel = PecasUI.rotulo(self, "", Rect2(380.0, 7.0, 86.0, 14.0), HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _monta_destinos() -> void:
+	for destino: Array in DESTINOS:
+		var nome_no: String = destino[0]
+		var botao: Button = PecasUI.botao(
+			self, str(destino[1]), Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA), nome_no == "Campanha"
+		)
+		botao.name = nome_no
+		botao.pressed.connect(_ao_escolher_destino.bind(nome_no))
+		_destinos.append(botao)
+		if nome_no == "Campanha":
+			_focar.call_deferred(botao)
+
+
+# Foco adiado: ate o fim do quadro o botao pode ter saido da tela ou ficado sem foco (painel aberto).
+func _focar(botao: Variant) -> void:
+	if not is_instance_valid(botao):
+		return
+	var alvo: Button = botao
+	if alvo.is_inside_tree() and alvo.focus_mode != Control.FOCUS_NONE:
+		alvo.grab_focus()
+
+
+# Construcoes de tras para a frente (y da base): o alvo da frente fica por cima onde dois se cruzam.
+func _monta_construcoes() -> void:
+	var ordem: Array[EstruturaDef] = EstruturaDef.catalogo().duplicate()
+	ordem.sort_custom(func(a: EstruturaDef, b: EstruturaDef) -> bool: return ArteGranja.posicao(a.id).y < ArteGranja.posicao(b.id).y)
+	for def: EstruturaDef in ordem:
+		var no: Node2D = Node2D.new()
+		no.name = "Construcao_" + def.id
+		no.position = ArteGranja.posicao(def.id)
+		quintal.add_child(no)
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		no.add_child(sprite)
+		var alvo: Button = PecasUI.alvo(self, ArteGranja.AREA_SEM_ARTE)
+		alvo.name = "Alvo_" + def.id
+		alvo.pressed.connect(abrir_painel.bind(def.id))
+		construcoes[def.id] = {"def": def, "no": no, "sprite": sprite, "alvo": alvo, "etiqueta": null}
+	# Etiquetas por cima de todos os alvos
+	for def: EstruturaDef in ordem:
+		var etiqueta: Label = PecasUI.rotulo(self, "", Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
+		etiqueta.name = "Etiqueta_" + def.id
+		etiqueta.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
+		construcoes[def.id]["etiqueta"] = etiqueta
+
+
+# Poe o desenho do nivel e acerta o alvo de toque e a etiqueta em volta dele.
+func _vestir(def: EstruturaDef, nivel: int) -> void:
+	var dados: Dictionary = construcoes[def.id]
+	var sprite: Sprite2D = dados["sprite"]
+	var area: Rect2 = ArteGranja.AREA_SEM_ARTE
+	var nome: String = ArteGranja.nome_do_desenho(def.id, nivel)
+	if nome != "":
+		sprite.texture = load(ArteGranja.PASTA + nome + ".png") as Texture2D
+		sprite.position = -(ArteGranja.ANCORAS[nome] as Vector2)
+		area = Rect2(ArteGranja.posicao(def.id) + sprite.position, sprite.texture.get_size())
+	var alvo: Button = dados["alvo"]
+	alvo.position = area.position
+	alvo.size = area.size.max(Vector2(PecasUI.ALVO_MINIMO, PecasUI.ALVO_MINIMO))
+	var etiqueta: Label = dados["etiqueta"]
+	etiqueta.text = "%s: construir" % def.nome if nivel <= 0 else "%s %d" % [def.nome, nivel]
+	var pode: bool = GranjaRegras.motivo_para_nao_melhorar(Dados.granja, def, Dados.get_dinheiro(), Dados.fama) == ""
+	etiqueta.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE if pode else PecasUI.COR_TEXTO)
+	etiqueta.size = Vector2.ZERO
+	etiqueta.size = etiqueta.get_combined_minimum_size()
+	etiqueta.position = Vector2(ArteGranja.posicao(def.id).x - etiqueta.size.x / 2.0, area.end.y - etiqueta.size.y + 2.0).round()
+
+
+## Reescreve os numeros, as construcoes, os galos e o painel aberto a partir de `Dados`.
+func atualizar() -> void:
+	var catalogo: Array[EstruturaDef] = EstruturaDef.catalogo()
+	var estado: Dictionary = Dados.granja
+	rotulo_saldo.text = "R$ " + Formato.dinheiro(Dados.get_dinheiro())
+	rotulo_milho.text = "%d/%d" % [int(float(estado["milho"])), int(GranjaRegras.capacidade_milho(estado, catalogo))]
+	rotulo_fama.text = str(Dados.fama)
+	rotulo_plantel.text = "Galos %d/%d" % [Dados.get_galos().size(), Dados.capacidade_plantel()]
+	for def: EstruturaDef in catalogo:
+		_vestir(def, GranjaRegras.nivel(estado, def.id))
+	quintal.definir_trabalhando(int(estado["trabalhando"]))
+	if painel != null:
+		painel.atualizar(estado, Dados.get_dinheiro(), Dados.fama)
+
+
+func abrir_painel(id: String) -> void:
+	if painel != null or not construcoes.has(id):
+		return
+	painel = PainelEstrutura.new(construcoes[id]["def"])
+	var lado_esquerdo: bool = ArteGranja.posicao(id).x >= PecasUI.QUADRO.x / 2.0
+	painel.position = Vector2(
+		PAINEL_MARGEM if lado_esquerdo else PecasUI.QUADRO.x - PAINEL_MARGEM - PainelEstrutura.TAMANHO.x, PAINEL_Y
+	)
+	_cobrir_janela(_veu)
+	_veu.visible = true
+	_mostrar_destinos(false)
+	_focar_terreno(false)
+	add_child(painel)
+	painel.melhorar_pedido.connect(_ao_melhorar)
+	painel.mudar_trabalhando.connect(_ao_mudar_trabalhando)
+	painel.destino_pedido.connect(_ao_escolher_destino)
+	painel.fechar_pedido.connect(fechar_painel)
+	painel.atualizar(Dados.granja, Dados.get_dinheiro(), Dados.fama)
+	# O aviso fica por cima do painel
+	move_child(rotulo_mensagem, -1)
+	var foco: Button = painel.botao_fechar if painel.botao_melhorar.disabled else painel.botao_melhorar
+	_focar.call_deferred(foco)
+
+
+# Os botoes de destino somem com o painel aberto: ele ocupa a faixa de baixo e os cortaria.
+func _mostrar_destinos(visiveis: bool) -> void:
+	for destino: Array in DESTINOS:
+		var botao: Control = find_child(str(destino[0]), true, false) as Control
+		if botao != null:
+			botao.visible = visiveis
+
+
+func fechar_painel() -> void:
+	if painel == null:
+		return
+	var alvo: Button = construcoes[painel.def.id]["alvo"]
+	remove_child(painel)
+	painel.queue_free()
+	painel = null
+	_veu.visible = false
+	_mostrar_destinos(true)
+	_focar_terreno(true)
+	if alvo.is_inside_tree():
+		alvo.grab_focus()
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if painel != null and evento.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		fechar_painel()
+
+
+# Com o painel aberto o foco do teclado nao passa para o terreno nem para os destinos.
+func _focar_terreno(ligado: bool) -> void:
+	var modo: Control.FocusMode = Control.FOCUS_ALL if ligado else Control.FOCUS_NONE
+	for id: String in construcoes:
+		(construcoes[id]["alvo"] as Button).focus_mode = modo
+	for botao: Button in _destinos:
+		botao.focus_mode = modo
+
+
+func _cobrir_janela(no: Control) -> void:
+	var fundo: Control = get_node("Fundo") as Control
+	no.position = fundo.position
+	no.size = fundo.size
+
+
+func avisar(texto: String) -> void:
+	rotulo_mensagem.text = texto
+	rotulo_mensagem.visible = true
+	rotulo_mensagem.modulate.a = 1.0
+	if _tween_aviso != null:
+		_tween_aviso.kill()
+	_tween_aviso = create_tween()
+	_tween_aviso.tween_interval(AVISO_SEGUNDOS)
+	_tween_aviso.tween_property(rotulo_mensagem, "modulate:a", 0.0, 0.5)
+	_tween_aviso.tween_callback(rotulo_mensagem.hide)
+
+
+func _ao_melhorar() -> void:
+	var def: EstruturaDef = painel.def
+	var antes: int = GranjaRegras.nivel(Dados.granja, def.id)
+	var motivo: String = Dados.melhora_estrutura(def)
+	atualizar()
+	if motivo != "":
+		avisar("%s: %s" % [def.nome, motivo])
+		return
+	avisar("%s construído." % def.nome if antes <= 0 else "%s no nível %d." % [def.nome, antes + 1])
+	_pular(construcoes[def.id]["no"], ArteGranja.posicao(def.id))
+
+
+# A construcao nova "assenta": sobe, cresce um pouco e volta.
+func _pular(no: Node2D, base: Vector2) -> void:
+	var tween: Tween = create_tween()
+	no.scale = Vector2(1.15, 0.85)
+	tween.tween_property(no, "position", base + Vector2(0.0, -10.0), 0.12)
+	tween.parallel().tween_property(no, "scale", Vector2(0.95, 1.1), 0.12)
+	tween.tween_property(no, "position", base, 0.14)
+	tween.parallel().tween_property(no, "scale", Vector2.ONE, 0.14)
+
+
+func _ao_mudar_trabalhando(passo: int) -> void:
+	var antes: int = int(Dados.granja["trabalhando"])
+	Dados.define_trabalhando(antes + passo)
+	var depois: int = int(Dados.granja["trabalhando"])
+	atualizar()
+	if depois == antes and passo > 0:
+		avisar(motivo_sem_vaga())
+	else:
+		avisar("%d galo(s) no milharal." % depois)
+
+
+## Por que nao da para por mais um galo no milharal.
+func motivo_sem_vaga() -> String:
+	var catalogo: Array[EstruturaDef] = EstruturaDef.catalogo()
+	if GranjaRegras.vagas_de_trabalho(Dados.granja, catalogo) <= int(Dados.granja["trabalhando"]):
+		return "Sem vaga no milharal. Construa ou melhore o milharal."
+	return "Um galo sempre fica livre para lutar. Aumente o plantel."
+
+
+func _ao_escolher_destino(nome_no: String) -> void:
+	match nome_no:
+		"Menu":
+			_trocar(Global.CENA_MENU)
+		"Poleiro":
+			_trocar(CENA_AVIARIO)
+		"Banca":
+			_trocar(CENA_LOJA)
+		"LutaDeRua":
+			Global.prepara_luta_de_rua()
+			_trocar(Global.CENA_SELECAO)
+		"Campanha":
+			_trocar(Global.CENA_CAMPANHA)
+
+
+func _trocar(destino: String) -> void:
+	if trocar_cena.is_valid():
+		trocar_cena.call(destino)
+	elif is_inside_tree():
+		get_tree().change_scene_to_file(destino)

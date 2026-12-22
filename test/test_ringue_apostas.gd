@@ -57,9 +57,9 @@ func _ringue_com_rng(rng: RandomNumberGenerator) -> Ringue:
 func _lados(ringue: Ringue, n: int) -> String:
 	var saida: Array[String] = []
 	for i in n:
-		var galo_antes: float = ringue.aposta.aposta_galo
+		var galo_antes: float = ringue.pote.aposta_galo
 		ringue._on_TimerAposta_timeout()
-		saida.append("GALO" if ringue.aposta.aposta_galo > galo_antes else "ADV")
+		saida.append("GALO" if ringue.pote.aposta_galo > galo_antes else "ADV")
 	return ",".join(PackedStringArray(saida))
 
 

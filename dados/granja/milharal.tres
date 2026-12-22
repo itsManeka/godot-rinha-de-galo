@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EstruturaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/granja/EstruturaDef.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = "milharal"
+nome = "Milharal"
+descricao = "Galos livres produzem milho."
+unidade = "milho/h por galo"
+nivel_inicial = 0
+custos_dinheiro = PackedFloat32Array(80, 200, 500, 1100, 2400)
+custos_milho = PackedFloat32Array(0, 0, 30, 80, 200)
+famas_minimas = PackedInt32Array(0, 5, 15, 30, 50)
+valores = PackedFloat32Array(6, 8, 10, 12, 15)
+vagas = PackedInt32Array(1, 2, 3, 4, 5)

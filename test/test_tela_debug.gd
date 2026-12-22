@@ -119,7 +119,7 @@ func test_hud_ko_abre_a_luta_ja_terminada_por_ko_e_publica_luta() -> void:
 	await wait_process_frames(3)
 	assert_true(ringue.terminou, "a luta abre terminada")
 	assert_eq(ringue.resultado_luta, Global.resultado.PERDEU, "K.O.: o jogador saiu do ringue")
-	assert_true(ringue.label_fim.visible, "o letreiro de fim aparece")
+	assert_true(ringue.faixa_fim.visible, "o letreiro de fim aparece")
 	assert_true(ringue.timer_terminou.is_stopped(), "o timer de fim para: a tela nao troca sozinha")
 	assert_eq(GameState.ultimo_estado["fase"], "luta", "fase luta publicada na ponte")
 	assert_false(TelaDebug.forcar_ko, "o gancho consome a flag")
@@ -147,6 +147,24 @@ func test_selecao_com_racas_semeia_exatamente_essas_racas_na_ordem() -> void:
 	var vazio: Array[String] = []
 	TelaDebug.aplicar(TelaDebug.decide("selecao_2", true), _trocar, vazio)
 	assert_eq(Dados.get_galos().size(), 2, "sem racas o comportamento antigo (N galos da raca inicial)")
+
+
+func test_resultado_vitoria_derrota_e_empate_abrem_a_tela_de_resultado_com_o_desfecho_semeado() -> void:
+	var feitos_antes: Dictionary = Global.feitos_luta
+	var casos: Dictionary = {
+		"resultado_vitoria": Global.resultado.GANHOU,
+		"resultado_derrota": Global.resultado.PERDEU,
+		"resultado_empate": Global.resultado.EMPATE,
+	}
+	for alvo: String in casos:
+		_destino = ""
+		_abre(alvo)
+		assert_eq(_destino, "res://menus/LutaConcluida.tscn", "%s abre o resultado" % alvo)
+		assert_eq(Global.get_resultado_luta(), casos[alvo], "%s: desfecho" % alvo)
+		assert_eq(Global.get_tipo_luta_iniciado(), Global.tipo_luta.RINHA, "%s: luta de rua" % alvo)
+		assert_eq(Global.feitos_luta, TelaDebug.RESULTADO_FEITOS, "%s: feitos semeados" % alvo)
+		assert_true(TelaDebug.decide(alvo, false).is_empty(), "release ignora %s" % alvo)
+	Global.feitos_luta = feitos_antes
 
 
 func test_selecao_n_e_aviario_n_com_5_semeiam_5_galos_e_abrem_a_cena_certa() -> void:

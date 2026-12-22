@@ -94,9 +94,6 @@ func _ringue(variante: MundoSubViewport.Variante) -> Ringue:
 	await wait_physics_frames(3)
 	r.jogador.terminou = true
 	r.inimigo.terminou = true
-	r.inimigo.timer_atacar.stop()
-	r.inimigo.timer_troca_estado.stop()
-	r.inimigo.timer_perambular.stop()
 	r.timer_terminou.stop()
 	return r
 
@@ -436,7 +433,7 @@ func test_C466_ring_out_e_geometria_iguais_ao_baseline_nas_3_configuracoes() -> 
 		var fora: bool = await _saiu(r, r.jogador, SAIDA_JOGADOR[1])
 		assert_true(fora, "%s: a %d px do centro o jogador saiu" % [rotulo, SAIDA_JOGADOR[1]])
 		assert_eq(r.resultado_luta, Global.resultado.PERDEU, "%s: jogador fora -> PERDEU" % rotulo)
-		assert_true(r.label_fim.visible, "%s: K.O! visivel" % rotulo)
+		assert_true(r.faixa_fim.visible, "%s: K.O! visivel" % rotulo)
 
 
 # --- T8: variante A padrao, sem barras, quadro = retangulo seguro -------------------------------------------------------
@@ -579,19 +576,20 @@ func test_C486_itens_chave_ficam_dentro_do_retangulo_seguro_na_janela_larga() ->
 		}
 		for nome: String in itens:
 			assert_true(seguro.encloses(itens[nome]), "%s: %s %s dentro do seguro %s" % [rotulo, nome, itens[nome], seguro])
-		# Excecao do HUD de luta (f855 T7b, adendo do ADR 0011): Apostas, Tempo e pausa ficam nos cantos da area visivel
+		# Excecao do HUD de luta (f855 T7b, adendo do ADR 0011): placas, Tempo e pausa ficam na borda da area visivel
 		# (fora do seguro na janela larga), inteiros dentro dela e a 4 px da borda
 		var visivel: Rect2 = Quadro.area_visivel()
 		var hud: Dictionary = {
 			"botao de pausa": r.botao_pausa.get_global_rect(),
-			"HUD Apostas": _na_tela(r.aposta, r.mundo),
+			"HUD placa do jogador": _na_tela(r.hud_luta.placa_jogador, r.mundo),
+			"HUD placa do rival": _na_tela(r.hud_luta.placa_rival, r.mundo),
 			"HUD Tempo": _na_tela(r.label_tempo, r.mundo),
 		}
 		for nome: String in hud:
 			assert_true(visivel.grow(0.51).encloses(hud[nome]), "%s: %s %s dentro da area visivel %s" % [rotulo, nome, hud[nome], visivel])
-		var apostas: Rect2 = hud["HUD Apostas"]
+		var placa: Rect2 = hud["HUD placa do jogador"]
 		var pausa: Rect2 = hud["botao de pausa"]
-		assert_almost_eq(apostas.position.x, visivel.position.x + Ringue.HUD_MARGEM, 0.51, "%s: Apostas a 4 px da borda esquerda da area visivel" % rotulo)
+		assert_almost_eq(placa.position.x, visivel.position.x + Ringue.HUD_MARGEM, 0.51, "%s: placa a 4 px da borda esquerda da area visivel" % rotulo)
 		assert_almost_eq(pausa.end.x, visivel.end.x - Ringue.HUD_MARGEM, 0.51, "%s: pausa a 4 px da borda direita da area visivel" % rotulo)
 		var anel: CollisionShape2D = r.get_node("Ringue/AreaRingue") as CollisionShape2D
 		var centro: Vector2 = anel.get_global_transform_with_canvas().origin + r.mundo.container.position
@@ -602,8 +600,9 @@ func test_C486_itens_chave_ficam_dentro_do_retangulo_seguro_na_janela_larga() ->
 		await get_tree().process_frame
 
 
-# C505/C517 (f855 T7b): HUD montado na variante A, em janela larga e fracionaria, com e sem inset: Apostas na origem da area
-# visivel + inset + 4, pausa a 4 px da borda direita (- inset direito), Tempo a 4 px dela, tudo dentro da area visivel, exato
+# C505/C517 (f855 T7b): HUD montado na variante A, em janela larga e fracionaria, com e sem inset: placa do jogador na origem da
+# area visivel + inset + 4, pausa a 4 px da borda direita (- inset direito) e 4 px abaixo da placa do rival, Tempo no centro do
+# topo, tudo dentro da area visivel, exato
 func test_C517_hud_montado_encosta_nas_bordas_da_area_visivel_sem_folga_na_janela_larga() -> void:
 	var insets_anteriores: Dictionary = GameState.safe_insets
 	var casos: Array[Dictionary] = [SafeArea.zerados(), {"esq": 10, "topo": 6, "dir": 7, "base": 0}]
@@ -618,17 +617,19 @@ func test_C517_hud_montado_encosta_nas_bordas_da_area_visivel_sem_folga_na_janel
 			GameState.safe_area_mudou.emit(insets)
 			var rotulo: String = "janela %s inset %s" % [janela, str(insets)]
 			var visivel: Rect2 = Quadro.area_visivel()
-			var apostas: Rect2 = _na_tela(r.aposta, r.mundo)
+			var placa: Rect2 = _na_tela(r.hud_luta.placa_jogador, r.mundo)
+			var rival: Rect2 = _na_tela(r.hud_luta.placa_rival, r.mundo)
 			var tempo: Rect2 = _na_tela(r.label_tempo, r.mundo)
 			var pausa: Rect2 = r.botao_pausa.get_global_rect()
 			var topo: float = float(insets["topo"])
-			assert_almost_eq(apostas.position.x, visivel.position.x + float(insets["esq"]) + 4.0, 0.001, "%s: Apostas a 4 px da borda esquerda + inset" % rotulo)
-			assert_almost_eq(apostas.position.y, visivel.position.y + topo + 4.0, 0.001, "%s: Apostas a 4 px do topo + inset" % rotulo)
+			assert_almost_eq(placa.position.x, visivel.position.x + float(insets["esq"]) + 4.0, 0.001, "%s: placa a 4 px da borda esquerda + inset" % rotulo)
+			assert_almost_eq(placa.position.y, visivel.position.y + topo + 4.0, 0.001, "%s: placa a 4 px do topo + inset" % rotulo)
 			assert_almost_eq(pausa.end.x, visivel.end.x - float(insets["dir"]) - 4.0, 0.001, "%s: pausa a 4 px da borda direita da area visivel (- inset)" % rotulo)
-			assert_almost_eq(pausa.position.y, visivel.position.y + topo + 4.0, 0.001, "%s: pausa a 4 px do topo + inset" % rotulo)
-			assert_almost_eq(pausa.position.x - tempo.end.x, 4.0, 0.001, "%s: vao de 4 px entre Tempo e pausa" % rotulo)
-			assert_almost_eq(tempo.position.y, pausa.position.y, 0.001, "%s: Tempo no topo da pausa" % rotulo)
-			for caixa: Rect2 in [apostas, tempo, pausa]:
+			assert_almost_eq(pausa.position.y - rival.end.y, 4.0, 0.001, "%s: pausa 4 px abaixo da placa do rival" % rotulo)
+			var centro_x: float = floorf((visivel.position.x + float(insets["esq"]) + visivel.end.x - float(insets["dir"])) / 2.0)
+			assert_almost_eq(tempo.get_center().x, centro_x, 0.001, "%s: Tempo no centro entre os insets" % rotulo)
+			assert_almost_eq(tempo.position.y, placa.position.y + 2.0, 0.001, "%s: Tempo 2 px abaixo do topo das placas" % rotulo)
+			for caixa: Rect2 in [placa, rival, tempo, pausa]:
 				assert_true(visivel.encloses(caixa), "%s: %s inteira na area visivel %s" % [rotulo, caixa, visivel])
 			r.free()
 			await get_tree().process_frame

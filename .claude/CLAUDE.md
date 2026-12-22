@@ -1,13 +1,13 @@
 # Super Galo Fighter Alpha Zero
 
-Luta sumo de galos vista de cima (antes Rinha de Galo): empurre o adversario para fora do ringue. Tem rinha com apostas,
-Rei dos Galos (5 campeoes), aviario e loja. Prototipo da #JamSecreto (2022) rumo a versao final (itch.io + Android),
-com eventos por atualizacao.
+Luta sumo de galos vista de cima (antes Rinha de Galo): empurre o adversario para fora do ringue. Campanha por bairros
+com a granja como base (ADR 0013), luta de rua, Rei dos Galos (5 campeoes), aviario e loja. Prototipo da #JamSecreto
+(2022) rumo a versao final (itch.io + Android), com eventos por atualizacao.
 
 ## Contexto obrigatorio
 
 Antes de tocar codigo: [`docs/planejamento-implementacao.md`](../docs/planejamento-implementacao.md) (roadmap, epic
-atual, regras de trabalho) e [`docs/adr/`](../docs/adr/README.md). Analise de origem: [`docs/analise-inicial.md`](../docs/analise-inicial.md).
+atual, regras de trabalho), [`docs/revisao-2026-12.md`](../docs/revisao-2026-12.md) e [`docs/adr/`](../docs/adr/README.md). Regras: `architecture/luta.md` e `architecture/campanha-e-granja.md`.
 Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue (sintoma, causa, criterio de aceite).
 
 ## Stack
@@ -31,7 +31,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   paridade em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
 - Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
-  selecao, luta, resultado, rei, loja, aviario).
+  selecao, luta, resultado, rei, loja, aviario, granja, campanha, dialogo).
 - Seed do RNG e flags de luta `semderrota`/`iaparada`: so build debug (`?seed=N` web, `-- --seed=N` nativo; release usa `randomize()`); contrato das flags em [`test/smoke/LEIAME.md`](../test/smoke/LEIAME.md).
 
 ## Comandos (Godot 4)

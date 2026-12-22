@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NivelIA" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/NivelIA.gd" id="1_n"]
+
+[resource]
+script = ExtResource("1_n")
+nivel = 4
+tempo_reacao = 0.22
+mult_esquiva = 1.0
+intervalo_ataque = 0.55
+hesitacao = 0.08

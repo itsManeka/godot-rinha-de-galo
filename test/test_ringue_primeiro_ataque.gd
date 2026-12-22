@@ -1,8 +1,8 @@
 extends GutTest
 
 # Primeiro ataque ao entrar na luta (f688 T4): 1 `ataque` (acao unica) logo apos a entrada no Ringue real conta como 1
-# ataque iniciado, no Jogador e na chave `jogador.ataques` da ponte. O Jogador roda a fisica real (gatilho
-# `just_pressed` em MOVIMENTO); so o adversario fica parado, para nenhum golpe dele interferir.
+# ataque iniciado, no Jogador e na chave `jogador.ataques` da ponte. O Jogador roda a fisica real (o `Lutador` detecta
+# o aperto do botao); so o adversario fica parado, para nenhum golpe dele interferir.
 
 const CENA_RINGUE: String = "res://Ringue.tscn"
 
@@ -28,15 +28,12 @@ func after_each() -> void:
 	Global.tipo_luta_iniciado = _tipo_luta
 
 
-## Ringue real recem-entrado: jogador com a fisica ligada, inimigo parado (sem IA nem timers).
+## Ringue real recem-entrado: jogador com a fisica ligada, inimigo parado (sem tick: a IA nao roda).
 func _ringue_recem_entrado() -> Ringue:
 	var ringue: Ringue = (load(CENA_RINGUE) as PackedScene).instantiate() as Ringue
 	add_child_autofree(ringue)
 	ringue.inimigo.set_physics_process(false)
 	ringue.inimigo.set_process(false)
-	ringue.inimigo.timer_atacar.stop()
-	ringue.inimigo.timer_troca_estado.stop()
-	ringue.inimigo.timer_perambular.stop()
 	return ringue
 
 

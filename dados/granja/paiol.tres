@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EstruturaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/granja/EstruturaDef.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = "paiol"
+nome = "Paiol"
+descricao = "Quanto milho cabe guardado."
+unidade = "de milho"
+nivel_inicial = 1
+custos_dinheiro = PackedFloat32Array(0, 100, 300, 700, 1500)
+custos_milho = PackedFloat32Array(0, 0, 0, 0, 0)
+famas_minimas = PackedInt32Array(0, 0, 10, 25, 45)
+valores = PackedFloat32Array(40, 80, 160, 320, 640)
+vagas = PackedInt32Array(0, 0, 0, 0, 0)

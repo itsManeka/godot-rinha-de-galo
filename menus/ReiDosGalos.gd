@@ -14,10 +14,12 @@ var galo_inimigo : Galo = null
 var campeao: int = -1
 
 func _ready() -> void:
+	PecasUI.cenario(self, "fundo_selecao")
 	# So leitura: o avanco do campeao ocorre antes de abrir esta cena (SelecionarGalo e Ringue)
 	campeao = Global.get_campeao()
 	galo_inimigo = Global.get_galo_campeao()
 	Global.set_galo_inimigo(galo_inimigo)
+	Global.nivel_ia = nivel_do_campeao(campeao)
 	painel_galo.preenche(galo_inimigo)
 	var nome_campeao: Variant = Global.get_nome_campeao()
 	nome.text = str(nome_campeao)
@@ -50,3 +52,8 @@ func destino_voltar() -> String:
 
 func _on_Voltar_button_down() -> void:
 	get_tree().change_scene_to_file(destino_voltar())
+
+
+## Nivel da IA de cada campeao: do 3 (primeiro) ao 5 (ultimo).
+static func nivel_do_campeao(indice: int) -> int:
+	return clampi(3 + indice / 2, 3, NivelIA.MAXIMO)

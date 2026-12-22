@@ -1,0 +1,220 @@
+{
+  "referencia": "area_calma no quadro visivel 480x270 (x do PNG = x + 120), [x, y, largura, altura]",
+  "arquivos": {
+    "fundo_menu.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "logo": [
+          24,
+          4,
+          264,
+          100
+        ],
+        "botoes": [
+          0,
+          196,
+          480,
+          74
+        ]
+      }
+    },
+    "fundo_selecao.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "centro": [
+          104,
+          106,
+          272,
+          164
+        ]
+      }
+    },
+    "fundo_aviario.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "centro": [
+          124,
+          36,
+          234,
+          168
+        ]
+      }
+    },
+    "fundo_loja.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "lista": [
+          204,
+          84,
+          228,
+          116
+        ],
+        "vendedor": [
+          48,
+          84,
+          124,
+          130
+        ]
+      },
+      "vendedor_base": [
+        112,
+        200
+      ]
+    },
+    "fundo_resultado_vitoria.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "placa": [
+          136,
+          40,
+          208,
+          156
+        ]
+      }
+    },
+    "fundo_resultado_derrota.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "area_calma": {
+        "placa": [
+          136,
+          44,
+          208,
+          152
+        ]
+      }
+    },
+    "ic_forca.png": {
+      "tamanho": [
+        16,
+        16
+      ]
+    },
+    "ic_resistencia.png": {
+      "tamanho": [
+        16,
+        16
+      ]
+    },
+    "ic_velocidade.png": {
+      "tamanho": [
+        16,
+        16
+      ]
+    },
+    "ic_tamanho.png": {
+      "tamanho": [
+        16,
+        16
+      ]
+    },
+    "modo_campanha.png": {
+      "tamanho": [
+        32,
+        32
+      ]
+    },
+    "modo_granja.png": {
+      "tamanho": [
+        32,
+        32
+      ]
+    },
+    "modo_luta_rua.png": {
+      "tamanho": [
+        32,
+        32
+      ]
+    },
+    "modo_rei.png": {
+      "tamanho": [
+        32,
+        32
+      ]
+    },
+    "modo_loja.png": {
+      "tamanho": [
+        32,
+        32
+      ]
+    },
+    "atributo_trilho.png": {
+      "tamanho": [
+        12,
+        6
+      ],
+      "margens_9slice": {
+        "esquerda": 2,
+        "cima": 2,
+        "direita": 2,
+        "baixo": 2
+      }
+    },
+    "atributo_cheio.png": {
+      "tamanho": [
+        12,
+        6
+      ],
+      "margens_9slice": {
+        "esquerda": 2,
+        "cima": 2,
+        "direita": 2,
+        "baixo": 2
+      },
+      "uso": "mesmo retangulo do trilho (1 px transparente em volta); largura = fracao, minimo 4; tingir com modulate"
+    }
+  }
+}

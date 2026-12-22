@@ -33,6 +33,15 @@ func _filtrar(especial: bool) -> Array[Galo]:
 	return filtrada
 
 
+## Sorteia uma raca (normal ou especial) que nao esteja em `racas_fora`; null quando nao sobra nenhuma.
+func sortear_fora_de(especial: bool, racas_fora: PackedStringArray) -> Galo:
+	var sobra: Array[Galo] = []
+	for galo: Galo in _filtrar(especial):
+		if not racas_fora.has(galo.get_raca()):
+			sobra.append(galo)
+	return _sortear(sobra)
+
+
 func get_galo_aleatorio() -> Galo:
 	return _sortear(catalogo)
 

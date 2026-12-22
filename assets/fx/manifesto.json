@@ -1,0 +1,109 @@
+{
+ "efeitos": [
+  {
+   "arquivo": "fx_impacto.png",
+   "tamanho": [
+    32,
+    32
+   ],
+   "quadros": 6,
+   "fps": 22,
+   "laco": false,
+   "ancora": [
+    16,
+    16
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_impacto_pesado.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 8,
+   "fps": 20,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_poeira.png",
+   "tamanho": [
+    32,
+    32
+   ],
+   "quadros": 6,
+   "fps": 18,
+   "laco": false,
+   "ancora": [
+    16,
+    28
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_penas.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 8,
+   "fps": 14,
+   "laco": false,
+   "ancora": [
+    24,
+    24
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_tonto.png",
+   "tamanho": [
+    32,
+    32
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "laco": true,
+   "ancora": [
+    16,
+    16
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_carga.png",
+   "tamanho": [
+    48,
+    48
+   ],
+   "quadros": 8,
+   "fps": 17,
+   "laco": true,
+   "ancora": [
+    24,
+    34
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_saida.png",
+   "tamanho": [
+    64,
+    48
+   ],
+   "quadros": 8,
+   "fps": 14,
+   "laco": false,
+   "ancora": [
+    32,
+    44
+   ],
+   "margens_9slice": null
+  }
+ ]
+}

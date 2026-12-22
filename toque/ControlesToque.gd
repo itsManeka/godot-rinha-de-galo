@@ -1,10 +1,11 @@
 class_name ControlesToque
 extends Control
 
-## Controles de toque da luta (ADR 0007): stick virtual, botao de ataque e slot vazio do E3.
+## Controles de toque da luta (ADR 0007): stick virtual, botao de ataque (segurar carrega o golpe) e botao de esquiva (no
+## retangulo `slot` de `ControlesToqueConfig`, reservado para ele).
 ## O VirtualJoystick e o TouchScreenButton nativos rastreiam o dedo, o multitoque e o modo do stick, mas escrevem so
 ## nas acoes PRIVADAS `toque_*` (fora das `ui_*`). Este script le o vetor delas, quantiza em 8 setores com histerese
-## (`StickDirecao`) e so pressiona/solta `ui_*` e `ataque` quando o teclado ou o controle fisico nao as seguram (d7).
+## (`StickDirecao`) e so pressiona/solta `ui_*`, `ataque` e `esquiva` quando o teclado ou o controle fisico nao as seguram (d7).
 ## Visibilidade (ADR 0012): dispositivo de toque ou flag de debug mostram desde a abertura da luta; o toque real visto em `_input`
 ## segue valendo para o aparelho que nao se declara de toque; nunca `TOUCHSCREEN_ONLY` (o motor diz "ha tela de toque" com o mouse emulado). Tamanhos e posicoes vem de `ControlesToqueConfig`.
 
@@ -13,15 +14,20 @@ const ACAO_DIREITA: String = "toque_direita"
 const ACAO_CIMA: String = "toque_cima"
 const ACAO_BAIXO: String = "toque_baixo"
 const ACAO_ATAQUE_TOQUE: String = "toque_ataque"
+## Acao privada da esquiva: registrada em runtime (`_registrar_acao_privada`), sem tecla.
+const ACAO_ESQUIVA_TOQUE: String = "toque_esquiva"
 
 const UI_ESQUERDA: String = "ui_left"
 const UI_DIREITA: String = "ui_right"
 const UI_CIMA: String = "ui_up"
 const UI_BAIXO: String = "ui_down"
 const ACAO_ATAQUE: String = "ataque"
-## As 5 acoes que a camada de toque pode pressionar (ADR 0007 d7).
-const ACOES_JOGO: Array[String] = [UI_ESQUERDA, UI_DIREITA, UI_CIMA, UI_BAIXO, ACAO_ATAQUE]
-const ACOES_PRIVADAS: Array[String] = [ACAO_ESQUERDA, ACAO_DIREITA, ACAO_CIMA, ACAO_BAIXO, ACAO_ATAQUE_TOQUE]
+const ACAO_ESQUIVA: String = "esquiva"
+## As 6 acoes que a camada de toque pode pressionar (ADR 0007 d7).
+const ACOES_JOGO: Array[String] = [UI_ESQUERDA, UI_DIREITA, UI_CIMA, UI_BAIXO, ACAO_ATAQUE, ACAO_ESQUIVA]
+const ACOES_PRIVADAS: Array[String] = [
+	ACAO_ESQUERDA, ACAO_DIREITA, ACAO_CIMA, ACAO_BAIXO, ACAO_ATAQUE_TOQUE, ACAO_ESQUIVA_TOQUE
+]
 
 ## Nome do parametro de debug: web `?toque=1`, nativo `-- --toque`. So build debug (ADR 0007 d9).
 const PARAM_DEBUG: String = "toque"
@@ -55,11 +61,14 @@ var _setor: int = StickDirecao.PARADO
 var _nossas: Dictionary = {}
 ## Toque no ataque ainda nao visto por um tick de physics (consumida em `_physics_process`).
 var _ataque_pendente: bool = false
+## Mesma trava para a esquiva.
+var _esquiva_pendente: bool = false
 
 @onready var stick: VirtualJoystick = $Stick
 @onready var botao_ataque: TouchScreenButton = $Ataque
 @onready var fundo_ataque: Panel = $AtaqueFundo
-@onready var slot_e3: Panel = $SlotE3
+@onready var botao_esquiva: TouchScreenButton = $Esquiva
+@onready var fundo_esquiva: Panel = $EsquivaFundo
 
 
 ## Pontos de toque que o navegador declara (`navigator.maxTouchPoints`). O `JavaScriptBridge.eval` devolve `int`/`float` (ou
@@ -118,18 +127,16 @@ func _ready() -> void:
 		fonte_metrica = ControlesToqueConfig.metrica_atual
 	_metrica = fonte_metrica.call()
 	ControlesToqueAparencia.pre_aquecer()
-	for fundo: Panel in [fundo_ataque, slot_e3]:
+	for fundo: Panel in [fundo_ataque, fundo_esquiva]:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fundo.texture_filter = ControlesToqueAparencia.FILTRO
-	slot_e3.add_theme_stylebox_override(
-		"panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(ControlesToqueAparencia.Peca.SLOT))
-	)
-	# Slot do E3 escondido ate o golpe existir (decisao do dono, 2026-12-20): o rect segue reservado no layout e em `rects()`
-	slot_e3.visible = false
+	_registrar_acao_privada(ACAO_ESQUIVA_TOQUE)
 	_aplicar_opacidade()
 	_mostrar_ataque(false)
+	_mostrar_esquiva(false)
 	_configurar_stick()
 	_configurar_ataque()
+	_configurar_esquiva()
 	aplicar_layout(_insets, canhoto)
 	_atualizar_visibilidade()
 
@@ -168,17 +175,31 @@ func _medidas_stick() -> void:
 
 
 func _configurar_ataque() -> void:
-	botao_ataque.action = ACAO_ATAQUE_TOQUE
-	botao_ataque.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
-	botao_ataque.passby_press = false
-	botao_ataque.shape_visible = false
-	botao_ataque.shape_centered = true
-	var forma: RectangleShape2D = RectangleShape2D.new()
-	var lado: float = ControlesToqueConfig.ataque_px(_metrica)
-	forma.size = Vector2(lado, lado)
-	botao_ataque.shape = forma
+	_configurar_botao(botao_ataque, ACAO_ATAQUE_TOQUE, ControlesToqueConfig.ataque_px(_metrica))
 	botao_ataque.pressed.connect(_ao_apertar_ataque)
 	botao_ataque.released.connect(_mostrar_ataque.bind(false))
+
+
+func _configurar_esquiva() -> void:
+	_configurar_botao(botao_esquiva, ACAO_ESQUIVA_TOQUE, ControlesToqueConfig.slot_px(_metrica))
+	botao_esquiva.pressed.connect(_ao_apertar_esquiva)
+	botao_esquiva.released.connect(_mostrar_esquiva.bind(false))
+
+
+func _configurar_botao(botao: TouchScreenButton, acao: String, lado: float) -> void:
+	botao.action = acao
+	botao.visibility_mode = TouchScreenButton.VISIBILITY_ALWAYS
+	botao.passby_press = false
+	botao.shape_visible = false
+	botao.shape_centered = true
+	var forma: RectangleShape2D = RectangleShape2D.new()
+	forma.size = Vector2(lado, lado)
+	botao.shape = forma
+
+
+static func _registrar_acao_privada(acao: String) -> void:
+	if not InputMap.has_action(acao):
+		InputMap.add_action(acao)
 
 
 ## Toque no ataque: marca a trava e mostra o botao apertado. A trava garante que um toque mais curto que 1 tick de
@@ -200,12 +221,29 @@ func _mostrar_ataque(apertado: bool) -> void:
 	fundo_ataque.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
 
 
+func _ao_apertar_esquiva() -> void:
+	if _ativo:
+		_esquiva_pendente = true
+	_mostrar_esquiva(true)
+
+
+func _mostrar_esquiva(apertado: bool) -> void:
+	if fundo_esquiva == null:
+		return
+	var peca: ControlesToqueAparencia.Peca = (
+		ControlesToqueAparencia.Peca.ESQUIVA_PRESSIONADA if apertado else ControlesToqueAparencia.Peca.ESQUIVA_NORMAL
+	)
+	fundo_esquiva.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
+
+
 ## `modulate` (nunca a textura) dos nos que desenham; o `visible` do conjunto segue em `_atualizar_visibilidade`.
 func _aplicar_opacidade() -> void:
 	if stick == null:
 		return
-	for no: CanvasItem in [stick, botao_ataque, fundo_ataque, slot_e3]:
-		no.modulate = Color(1.0, 1.0, 1.0, opacidade)
+	stick.modulate = Color(1.0, 1.0, 1.0, opacidade)
+	# Os botões são arte opaca da esteira: acompanham a opacidade na mesma proporção, a partir de um padrão mais alto
+	for no: CanvasItem in [botao_ataque, fundo_ataque, botao_esquiva, fundo_esquiva]:
+		no.modulate = Color(1.0, 1.0, 1.0, ControlesToqueAparencia.alfa_dos_botoes(opacidade))
 
 
 ## Guarda a metrica `{dpr, fator}` (dp -> px logicos) que o proximo `aplicar_layout` usa; quem le o ambiente (o Ringue, 1x por
@@ -214,7 +252,7 @@ func definir_metrica(metrica: Dictionary) -> void:
 	_metrica = metrica
 
 
-## Posiciona stick, ataque e slot a partir da area segura (insets logicos medidos da borda da JANELA, ver
+## Posiciona stick, ataque e esquiva a partir da area segura (insets logicos medidos da borda da JANELA, ver
 ## `Ringue.insets_do_hud`), do canhoto e da metrica guardada. Tamanhos em dp: o stick, a forma tocavel do ataque e o slot sao
 ## refeitos a cada chamada. Recalcula sobre a base: idempotente.
 func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
@@ -223,16 +261,18 @@ func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
 	var pecas: Dictionary = ControlesToqueConfig.layout_dp(insets, canhoto, _metrica)
 	var r_stick: Rect2 = pecas["stick"]
 	var r_ataque: Rect2 = pecas["ataque"]
-	var r_slot: Rect2 = pecas["slot"]
+	var r_esquiva: Rect2 = pecas["slot"]
 	_medidas_stick()
 	(botao_ataque.shape as RectangleShape2D).size = r_ataque.size
+	(botao_esquiva.shape as RectangleShape2D).size = r_esquiva.size
 	stick.position = r_stick.position
 	stick.size = r_stick.size
 	fundo_ataque.position = r_ataque.position
 	fundo_ataque.size = r_ataque.size
 	botao_ataque.position = r_ataque.get_center()
-	slot_e3.position = r_slot.position
-	slot_e3.size = r_slot.size
+	fundo_esquiva.position = r_esquiva.position
+	fundo_esquiva.size = r_esquiva.size
+	botao_esquiva.position = r_esquiva.get_center()
 
 
 ## Aplica as opcoes salvas (modo do stick e canhoto) depois do `_ready`: reconfigura o stick e refaz o layout sobre os insets atuais.
@@ -247,7 +287,7 @@ func rects() -> Dictionary:
 	return {
 		"stick": Rect2(stick.position, stick.size),
 		"ataque": Rect2(fundo_ataque.position, fundo_ataque.size),
-		"slot": Rect2(slot_e3.position, slot_e3.size),
+		"slot": Rect2(fundo_esquiva.position, fundo_esquiva.size),
 	}
 
 
@@ -289,6 +329,9 @@ func _physics_process(_delta: float) -> void:
 	var quer_ataque: bool = _ataque_pendente or Input.is_action_pressed(ACAO_ATAQUE_TOQUE)
 	_ataque_pendente = false
 	_aplicar(ACAO_ATAQUE, quer_ataque)
+	var quer_esquiva: bool = _esquiva_pendente or Input.is_action_pressed(ACAO_ESQUIVA_TOQUE)
+	_esquiva_pendente = false
+	_aplicar(ACAO_ESQUIVA, quer_esquiva)
 
 
 ## Pressiona so se ninguem a segura; solta so o que esta camada pressionou (ADR 0007 d7).
@@ -303,7 +346,7 @@ func _aplicar(acao: String, quer: bool) -> void:
 		_nossas[acao] = false
 
 
-## Solta as 5 acoes de jogo que esta camada segura e zera o estado do stick (perda de foco, pausa, fim da luta).
+## Solta as 6 acoes de jogo que esta camada segura e zera o estado do stick (perda de foco, pausa, fim da luta).
 ## Acao segurada pelo teclado nao e tocada. Tambem solta as acoes privadas lidas dos nos nativos.
 func soltar_tudo() -> void:
 	for acao: String in ACOES_JOGO:
@@ -313,7 +356,9 @@ func soltar_tudo() -> void:
 	for privada: String in ACOES_PRIVADAS:
 		Input.action_release(privada)
 	_mostrar_ataque(false)
+	_mostrar_esquiva(false)
 	_ataque_pendente = false
+	_esquiva_pendente = false
 	_setor = StickDirecao.PARADO
 
 

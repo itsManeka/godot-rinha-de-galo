@@ -147,35 +147,34 @@ func test_C452_perambular_sorteia_no_limite_do_balanceamento_e_nao_no_quadro() -
 	assert_eq(area.size, Vector2(320, 180), "C452: tamanho da area de perambular = o da calibragem, nao o do quadro")
 	assert_eq(area.position, centro + Vector2(-160, -88), "C452: canto min da area relativo ao centro")
 	assert_eq(area.end, centro + Vector2(160, 92), "C452: canto max da area relativo ao centro")
-	var inimigo: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
-	inimigo.timer_perambular.stop()
-	inimigo.dentro_da_area = true
-	seed(7)
-	var maior: Vector2 = Vector2.ZERO
-	for i: int in range(60):
-		inimigo.atualiza_perambular()
-		maior.x = maxf(maior.x, inimigo.destino_perambular.x)
-		maior.y = maxf(maior.y, inimigo.destino_perambular.y)
-		assert_true(area.has_point(inimigo.destino_perambular), "C452: destino dentro da area relativa ao centro (%s)" % inimigo.destino_perambular)
-	assert_gt(maior.x, centro.x, "C452: o sorteio usa a faixa inteira do limite")
-	inimigo.timer_perambular.stop()
+	# A IA mede a borda a partir do centro do quadro vigente: perto da beira do ringue novo, volta para ele
+	var par: Array[Lutador] = _par_de_lutadores()
+	par[0].position = centro + Vector2(GeometriaRingue.raio_colisao() * 0.9, 0.0)
+	par[1].position = centro
+	var direcao: Vector2 = ControladorIA.new().comando(par[0], par[1], 1.0 / 60.0).direcao
+	assert_lt(direcao.x, -0.8, "C452: na borda a IA volta para o centro do quadro novo (%s)" % direcao)
 
 
-func test_C452_perambular_mantem_o_numero_de_sorteios() -> void:
-	var inimigo: Inimigo = add_child_autofree((load(CENA_INIMIGO) as PackedScene).instantiate()) as Inimigo
-	inimigo.timer_perambular.stop()
-	inimigo.dentro_da_area = true
-	var bal: Balanceamento = Balanceamento.padrao()
-	var area: Rect2 = GeometriaRingue.limites_perambular()
+func test_C452_a_ia_nao_sorteia_na_rng_global_depois_de_criada() -> void:
+	var par: Array[Lutador] = _par_de_lutadores()
+	par[0].position = GeometriaRingue.centro()
+	par[1].position = GeometriaRingue.centro() + Vector2(30.0, 0.0)
+	var ia: ControladorIA = ControladorIA.new()
 	seed(11)
-	inimigo.atualiza_perambular()
-	var depois: float = randf()
+	var esperado: float = randf()
 	seed(11)
-	randf_range(bal.perambular_min, bal.perambular_max)
-	randf_range(area.position.x, area.end.x)
-	randf_range(area.position.y, area.end.y)
-	assert_eq(depois, randf(), "C452: 3 sorteios por chamada (tempo, x, y), como antes")
-	inimigo.timer_perambular.stop()
+	for i: int in range(120):
+		ia.comando(par[0], par[1], 1.0 / 60.0)
+	assert_eq(randf(), esperado, "C452: as decisoes da IA usam a RNG propria")
+
+
+func _par_de_lutadores() -> Array[Lutador]:
+	var par: Array[Lutador] = []
+	for i: int in range(2):
+		var lutador: Lutador = autofree(Lutador.new()) as Lutador
+		lutador.configurar(GaloManager.catalogo[0], Controlador.new())
+		par.append(lutador)
+	return par
 
 
 func test_C481_controles_nas_bordas_do_quadro_e_overlay_no_conteudo_centralizado() -> void:
