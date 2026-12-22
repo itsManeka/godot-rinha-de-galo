@@ -16,6 +16,8 @@ var qtd_racao_especial: int = 0
 var fama: int = 0
 var lutas_vencidas: PackedStringArray = []
 var prologo_visto: bool = false
+## Quem o jogador escolheu ser: "" (ainda nao escolheu), "m" ou "f". Decide o retrato de "VOCÊ" nas falas.
+var protagonista: String = ""
 ## Estado da granja (`GranjaRegras`): niveis das estruturas, milho, instante da ultima coleta, galos trabalhando.
 var granja: Dictionary = {}
 ## Relogio em segundos unix; vazio usa o do sistema. Teste injeta um.
@@ -42,6 +44,7 @@ func _ready() -> void:
 	lutas_vencidas = progresso["vencidas"]
 	fama = progresso["fama"]
 	prologo_visto = progresso["prologo_visto"]
+	protagonista = progresso["protagonista"]
 	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
 
 # Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e caminho fora de `user://` (regra de `SaveUsuario.caminho_valido`) nao substituem o save.
@@ -60,6 +63,7 @@ func _estado_inicial() -> void:
 	fama = 0
 	lutas_vencidas = PackedStringArray()
 	prologo_visto = false
+	protagonista = ""
 	granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), agora())
 
 ## Agora, em segundos unix (relogio injetavel).
@@ -71,11 +75,17 @@ func agora() -> int:
 # Grava o estado atual. Falha de escrita nao derruba o jogo: avisa e segue com o valor em memoria.
 func salva() -> void:
 	var d: Dictionary = SaveUsuario.para_dicionario(dinheiro, galos, qtd_racao_especial)
-	d[BLOCO_CAMPANHA] = Campanha.progresso_para_dicionario(lutas_vencidas, fama, prologo_visto)
+	d[BLOCO_CAMPANHA] = Campanha.progresso_para_dicionario(lutas_vencidas, fama, prologo_visto, protagonista)
 	d[BLOCO_GRANJA] = granja
 	var erro: Error = SaveUsuario.grava(caminho_save, d)
 	if erro != OK:
 		push_warning("Dados: falha ao gravar o save (%s): %s" % [caminho_save, error_string(erro)])
+
+## Apaga o progresso (dinheiro, galos, racao, campanha e granja) e grava o estado inicial. As opcoes de toque ficam no
+## mesmo arquivo: `salva()` nao as carrega, e `SaveUsuario.grava` as preserva do que ja esta gravado.
+func apaga_progresso() -> void:
+	_estado_inicial()
+	salva()
 
 func adiciona_galo(galo : Galo) -> void:
 	galos.append(galo)
@@ -124,6 +134,12 @@ func melhora_galo(galo: Galo) -> bool:
 
 
 # --- Campanha ---
+
+func escolhe_protagonista(qual: String) -> void:
+	if not Campanha.PROTAGONISTAS.has(qual) or protagonista == qual:
+		return
+	protagonista = qual
+	salva()
 
 func marca_prologo_visto() -> void:
 	if prologo_visto:

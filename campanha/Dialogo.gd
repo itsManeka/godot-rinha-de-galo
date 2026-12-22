@@ -12,7 +12,15 @@ const CAIXA_SEM_RETRATO: Rect2 = Rect2(40.0, 174.0, 400.0, 88.0)
 const AREA_RETRATO: Rect2 = Rect2(4.0, 78.0, 192.0, 192.0)
 const AREA_PULAR: Rect2 = Rect2(384.0, 12.0, 72.0, 34.0)
 const AREA_CONTADOR: Rect2 = Rect2(24.0, 14.0, 36.0, 14.0)
-const PASTA_FUNDOS: String = "res://assets/campanha/fundo_"
+const PASTA_CAMPANHA: String = "res://assets/campanha/"
+const PASTA_FUNDOS: String = PASTA_CAMPANHA + "fundo_"
+## Faixa escura da narracao (fala sem nome): legenda sobre a ilustracao, sem a placa de dialogo.
+const FAIXA_NARRACAO: Rect2 = Rect2(-140.0, 204.0, 760.0, 66.0)
+const TEXTO_NARRACAO: Rect2 = Rect2(40.0, 210.0, 400.0, 40.0)
+const COR_NARRACAO: Color = Color("fffdf5")
+## Px e segundos do passeio lento do fundo.
+const PASSEIO: float = 6.0
+const PASSEIO_SEGUNDOS: float = 7.0
 const COR_FUNDO: Color = Color("17090a")
 const TEXTO_DICA: String = "toque para continuar"
 const ROTULO_PULAR: String = "Pular"
@@ -41,6 +49,8 @@ var _etiqueta: Panel = null
 var _folha: Texture2D = null
 var _letras: float = 0.0
 var _tempo_boca: float = 0.0
+var _passeio: Tween = null
+var _faixa_narracao: Panel = null
 
 
 func _ready() -> void:
@@ -60,6 +70,8 @@ func _ready() -> void:
 	_cobrir(fundo)
 	retrato = PecasUI.imagem(self, null, AREA_RETRATO.position, AREA_RETRATO.size)
 	retrato.name = "Retrato"
+	_faixa_narracao = PecasUI.faixa(self, FAIXA_NARRACAO, Color(0.06, 0.02, 0.03, 0.82))
+	_faixa_narracao.name = "FaixaNarracao"
 	_caixa = PecasUI.placa(self, CAIXA_SEM_RETRATO)
 	rotulo_texto = PecasUI.rotulo_placa(self, "", Rect2(), true)
 	rotulo_dica = PecasUI.rotulo_placa(self, TEXTO_DICA, Rect2())
@@ -124,6 +136,9 @@ func completar() -> void:
 
 func concluir() -> void:
 	var destino: String = Global.cena_apos_falas
+	if Global.marcar_prologo_ao_concluir:
+		Global.marcar_prologo_ao_concluir = false
+		Dados.marca_prologo_visto()
 	Global.falas_pendentes = PackedStringArray()
 	Global.fundo_falas = ""
 	set_process(false)
@@ -165,6 +180,18 @@ func _mostrar() -> void:
 	rotulo_texto.size = caixa.size - Vector2(28.0, 34.0)
 	rotulo_dica.position = Vector2(caixa.position.x + 14.0, caixa.end.y - 20.0)
 	rotulo_dica.size = Vector2(caixa.size.x - 26.0, 14.0)
+	# Narracao: legenda clara numa faixa escura, centrada, sem a placa
+	var narracao: bool = quem == ""
+	_caixa.visible = not narracao
+	_faixa_narracao.visible = narracao
+	rotulo_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if narracao else HORIZONTAL_ALIGNMENT_LEFT
+	rotulo_texto.add_theme_color_override("font_color", COR_NARRACAO if narracao else PecasUI.COR_CONTORNO)
+	rotulo_dica.add_theme_color_override("font_color", COR_NARRACAO if narracao else PecasUI.COR_CONTORNO)
+	if narracao:
+		rotulo_texto.position = TEXTO_NARRACAO.position
+		rotulo_texto.size = TEXTO_NARRACAO.size
+		rotulo_dica.position = Vector2(TEXTO_NARRACAO.position.x, TEXTO_NARRACAO.end.y + 2.0)
+		rotulo_dica.size = Vector2(TEXTO_NARRACAO.size.x, 14.0)
 	rotulo_quem.text = quem
 	rotulo_quem.visible = quem != ""
 	_etiqueta.visible = quem != ""
@@ -182,4 +209,20 @@ func _mostrar() -> void:
 
 func _trocar_fundo(id: String) -> void:
 	fundo_atual = id
-	cenario.texture = load(PASTA_FUNDOS + id + ".png") as Texture2D if id != "" else null
+	cenario.texture = load(caminho_do_fundo(id)) as Texture2D if id != "" else null
+	# Passeio lento da imagem: a cena parada vira quadro de abertura
+	if _passeio != null:
+		_passeio.kill()
+	cenario.position.x = -PecasUI.SOBRA_DO_CENARIO
+	if cenario.texture != null and is_inside_tree():
+		_passeio = cenario.create_tween().set_loops()
+		_passeio.tween_property(cenario, "position:x", -PecasUI.SOBRA_DO_CENARIO - PASSEIO, PASSEIO_SEGUNDOS)
+		_passeio.tween_property(cenario, "position:x", -PecasUI.SOBRA_DO_CENARIO, PASSEIO_SEGUNDOS)
+
+
+## `fundo_<id>.png` (lugares) ou `<id>.png` (ilustracoes de tela cheia, como `abertura_ovo`), em `assets/campanha/`.
+static func caminho_do_fundo(id: String) -> String:
+	var lugar: String = PASTA_FUNDOS + id + ".png"
+	if ResourceLoader.exists(lugar):
+		return lugar
+	return PASTA_CAMPANHA + id + ".png"

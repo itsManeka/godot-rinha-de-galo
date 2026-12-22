@@ -4,7 +4,9 @@ const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
 # Retrato do campeao da vez (f770 T11, `rei_dos_galos*.yaml`): folha de 160x160 por quadro; o quadro 0 (idle de frente)
 # recortado so na faixa da figura, para o retangulo nao cobrir o `Lutar` nem o painel do galo.
 const PASTA_RETRATOS: String = "res://assets/composicao/%s_retrato/%s_retrato.png"
-const REGIAO_RETRATO: Rect2 = Rect2(48, 0, 60, 160)
+# A figura acaba na linha 146 do quadro: o recorte para ali para os pes cairem no tablado do fundo (`personagem_base`).
+const REGIAO_RETRATO: Rect2 = Rect2(48, 0, 60, 146)
+const SOMBRA: Rect2 = Rect2(391.0, 210.0, 48.0, 8.0)
 
 @onready var painel_galo: Panel = $PainelGalo
 @onready var retrato_campeao: TextureRect = $Campeao
@@ -24,9 +26,25 @@ func _ready() -> void:
 	var nome_campeao: Variant = Global.get_nome_campeao()
 	nome.text = str(nome_campeao)
 	retrato_campeao.texture = _retrato_do_campeao(str(nome_campeao))
+	_poe_sombra()
 	MovimentoUI.entra_tela(painel_galo)
 	GameState.publicar(PonteEstado.FASE_REI)
 	_foca_principal.call_deferred()
+
+
+# Sombra no tablado, sob os pes do campeao: sem ela a figura parece colada por cima do fundo
+func _poe_sombra() -> void:
+	var sombra: Panel = Panel.new()
+	sombra.name = "SombraCampeao"
+	sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caixa: StyleBoxFlat = StyleBoxFlat.new()
+	caixa.bg_color = Color(0.0, 0.0, 0.0, 0.32)
+	caixa.set_corner_radius_all(4)
+	sombra.add_theme_stylebox_override("panel", caixa)
+	sombra.position = SOMBRA.position
+	sombra.size = SOMBRA.size
+	add_child(sombra)
+	move_child(sombra, retrato_campeao.get_index())
 
 
 # Foco inicial no `cta` (Lutar)

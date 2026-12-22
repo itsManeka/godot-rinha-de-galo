@@ -52,11 +52,21 @@ func _aplica_dados() -> void:
 	# Icone da composicao (quadro 48x48 de `<raca>_icone_galo.png`); raca sem icone segue com o quadro de frente (32x32) da
 	# folha 3x3 do jogo. Os dois ramos setam textura, grade, quadro e escala: o no e reusado entre galos.
 	var icone: Texture2D = RecorteFolha.icone_composicao(galo.get_raca())
+	var retrato: Texture2D = RecorteFolha.retrato_composicao(galo.get_raca()) if icone == null else null
+	sprite.scale = Vector2.ONE
 	if icone != null:
 		sprite.texture = icone
 		sprite.hframes = 1
 		sprite.vframes = 1
 		sprite.frame = 0
+	elif retrato != null:
+		# Raca com retrato 96x96 e sem icone: o retrato pela metade, antes de cair no sprite antigo
+		sprite.texture = retrato
+		sprite.hframes = 1
+		sprite.vframes = 1
+		sprite.frame = 0
+		sprite.scale = Vector2(0.5, 0.5)
+		return
 	else:
 		sprite.texture = galo.get_sprite()
 		sprite.hframes = RecorteFolha.FRAMES_SHEET

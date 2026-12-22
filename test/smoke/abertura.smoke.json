@@ -1,0 +1,353 @@
+{
+  "path": "index.html?seed=42",
+  "notes": "Jogo novo: menu -> Jogar -> escolha do protagonista (Ela) -> introducao inteira, fala a fala -> tela da campanha. Nao luta: nao ha derrota possivel neste roteiro.",
+  "viewport": [
+    960,
+    540
+  ],
+  "boot_ms": 8000,
+  "steps": [
+    {
+      "wait": 1000
+    },
+    {
+      "expect": {
+        "fase": "menu"
+      },
+      "timeout_ms": 5000
+    },
+    {
+      "shots": 2,
+      "every": 900,
+      "name": "menu-animado",
+      "moving": false
+    },
+    {
+      "tap": [
+        342,
+        282
+      ]
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "expect": {
+        "fase": "dialogo"
+      },
+      "timeout_ms": 5000
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "quem-e-voce",
+      "moving": false
+    },
+    {
+      "tap": [
+        640,
+        394
+      ]
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "expect": {
+        "fase": "dialogo"
+      },
+      "timeout_ms": 5000
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-tigrinho",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-celular",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-rua",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-ovo",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-nascimento",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-dona-neide",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 350
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "abertura-titulo",
+      "moving": false
+    },
+    {
+      "tap": [
+        480,
+        200
+      ]
+    },
+    {
+      "wait": 450
+    },
+    {
+      "wait": 1200
+    },
+    {
+      "expect": {
+        "fase": "campanha"
+      },
+      "timeout_ms": 6000
+    },
+    {
+      "shots": 1,
+      "every": 300,
+      "name": "campanha-depois-da-abertura",
+      "moving": false
+    }
+  ]
+}

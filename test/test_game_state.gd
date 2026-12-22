@@ -373,17 +373,18 @@ func _com_sub(fase: String, sub: Variant) -> Dictionary:
 
 # C2234 [mutacao]: `menu.sub` so existe com fase menu; fora dele (luta, loja) e no menu sem subtela e ""
 func test_C2234_menu_sub_publicado_e_vazio_fora_do_menu_e_no_menu_sem_subtela() -> void:
-	assert_eq((_com_sub("menu", "sobre")["menu"] as Dictionary)["sub"], "sobre", "C2234: menu com Sobre aberto publica sobre")
+	assert_eq((_com_sub("menu", "opcoes")["menu"] as Dictionary)["sub"], "opcoes", "C2234: menu com a tela Opcoes aberta publica opcoes")
 	assert_eq((_com_sub("menu", "opcoes")["menu"] as Dictionary)["sub"], "opcoes", "C2234: menu com Opcoes publica opcoes")
 	assert_eq((_com_sub("menu", "")["menu"] as Dictionary)["sub"], "", "C2234: menu sem subtela publica vazio")
 	assert_eq((PonteEstado.build("menu")["menu"] as Dictionary)["sub"], "", "C2234: build sem o parametro publica vazio")
 	for fase_fora: String in ["luta", "loja", "selecao", "resultado", "rei", "aviario", ""]:
-		assert_eq((_com_sub(fase_fora, "sobre")["menu"] as Dictionary)["sub"], "", "C2234: fase %s nao publica menu.sub" % fase_fora)
+		assert_eq((_com_sub(fase_fora, "opcoes")["menu"] as Dictionary)["sub"], "", "C2234: fase %s nao publica menu.sub" % fase_fora)
 
 
 # C2235 [mutacao]: valor fora da lista (ou de tipo errado) vira "", como a fase
 func test_C2235_menu_sub_desconhecido_ou_de_tipo_errado_sai_vazio() -> void:
-	for valor: Variant in ["x", "Sobre", "sobre ", "opcoes\n", 7, null, ["sobre"], {"sub": "sobre"}]:
+	# `sobre` saiu com o painel Sobre: o valor antigo nao publica mais subtela
+	for valor: Variant in ["x", "Sobre", "sobre", "sobre ", "opcoes\n", 7, null, ["opcoes"], {"sub": "opcoes"}]:
 		assert_eq((_com_sub("menu", valor)["menu"] as Dictionary)["sub"], "", "C2235: menu.sub %s vira vazio" % str(valor))
 	assert_true(PonteEstado.chave_publicada("menu.sub"), "C2235: menu.sub e chave publicada")
 	assert_false(PonteEstado.chave_publicada("menu.sub2"), "C2235: chave parecida segue recusada")

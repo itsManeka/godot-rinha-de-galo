@@ -345,28 +345,19 @@ func _sub_publicado() -> String:
 	return str((_estado().get("menu", {}) as Dictionary).get("sub", "<ausente>"))
 
 
-# C2236 [mutacao]: Sobre aberto publica "sobre"; Opcoes (cena `Opcoes.tscn`) publica "opcoes", valor distinto; fechar volta ""
-func test_C2236_sobre_publica_sobre_opcoes_publica_opcoes_e_fechar_volta_vazio() -> void:
-	var menu: Control = _cena(CENA_MENU) as Control
+# C2236 [mutacao]: Opcoes (cena `Opcoes.tscn`) publica "opcoes"; voltar ao menu zera a subtela
+func test_C2236_opcoes_publica_opcoes_e_voltar_ao_menu_zera() -> void:
+	_cena(CENA_MENU)
 	assert_eq(_sub_publicado(), "", "C2236: menu recem aberto sem subtela")
-	(menu.get_node("Sobre") as Button).button_down.emit()
-	await get_tree().process_frame
-	assert_eq(_estado()["fase"], "menu", "C2236: Sobre aberto segue na fase menu")
-	var sub_sobre: String = _sub_publicado()
-	assert_eq(sub_sobre, "sobre", "C2236: Sobre aberto publica sobre")
-	(menu.get_node("Infos/Fechar") as Button).button_down.emit()
-	assert_eq(_sub_publicado(), "", "C2236: fechar o Sobre volta vazio")
 	_cena(CENA_OPCOES)
 	assert_eq(_estado()["fase"], "menu", "C2236: Opcoes segue na fase menu")
-	var sub_opcoes: String = _sub_publicado()
-	assert_eq(sub_opcoes, "opcoes", "C2236: Opcoes aberto publica opcoes")
-	assert_ne(sub_sobre, sub_opcoes, "C2236: sobre e opcoes sao valores distintos")
+	assert_eq(_sub_publicado(), "opcoes", "C2236: Opcoes aberto publica opcoes")
 	_cena(CENA_MENU)
 	assert_eq(_sub_publicado(), "", "C2236: voltar ao menu zera a subtela")
 
 
 func test_C2234_luta_com_subtela_pendente_nao_publica_menu_sub() -> void:
-	GameState.publicar("menu", "sobre")
+	GameState.publicar("menu", "opcoes")
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	_ringue()
 	assert_eq(_estado()["fase"], "luta", "C2234: Ringue publica a fase luta")

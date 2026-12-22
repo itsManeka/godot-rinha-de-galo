@@ -12,7 +12,7 @@ extends RefCounted
 # logico, `escala` = fator inteiro (floor); `fator` = fator efetivo do quadro na janela, float (fracionario sob A);
 # `dpr` = devicePixelRatio x1000, int) e `safe.{esq,topo,dir,base}` (int; insets logicos), em toda fase. `fps.{atual,minimo}` (int;
 # quadros por segundo da ultima janela de 1 s e o menor desde o inicio da medicao; 0 com a medicao desligada, o padrao)
-# e `menu.sub` ("" | sobre | opcoes; "" fora da fase menu e no menu sem subtela aberta).
+# e `menu.sub` ("" | opcoes; "" fora da fase menu e no menu sem subtela aberta).
 # So valor interno (enum, numero, raca do catalogo): sem texto livre no `eval`.
 
 const FASE_MENU := "menu"
@@ -36,9 +36,8 @@ const TIPO_LUTA_REI := "rei"
 const TIPO_LUTA_CAMPANHA := "campanha"
 
 # Subtela do menu inicial (`menu.sub`): "" = menu sem subtela; so existe com fase menu
-const SUB_SOBRE := "sobre"
 const SUB_OPCOES := "opcoes"
-const SUBS_MENU: Array[String] = [SUB_SOBRE, SUB_OPCOES]
+const SUBS_MENU: Array[String] = [SUB_OPCOES]
 
 const FASES: Array[String] = [FASE_MENU, FASE_SELECAO, FASE_LUTA, FASE_RESULTADO, FASE_REI, FASE_LOJA, FASE_AVIARIO,
 	FASE_GRANJA, FASE_CAMPANHA, FASE_DIALOGO

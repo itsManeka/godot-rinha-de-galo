@@ -26,18 +26,18 @@ color = Color(0.235294, 0.133333, 0.0784314, 1)
 
 [node name="Campeao" type="TextureRect" parent="."]
 mouse_filter = 2
-offset_left = 368.0
-offset_top = 28.0
-offset_right = 428.0
-offset_bottom = 188.0
+offset_left = 385.0
+offset_top = 69.0
+offset_right = 445.0
+offset_bottom = 215.0
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Nome" type="Label" parent="."]
-offset_left = 368.0
-offset_top = 188.0
-offset_right = 432.0
-offset_bottom = 210.0
+offset_left = 375.0
+offset_top = 46.0
+offset_right = 455.0
+offset_bottom = 68.0
 theme_override_colors/font_color = Color(0.2, 0.101961, 0.0627451, 1)
 theme_override_fonts/font = ExtResource("fonte_texto")
 theme_override_styles/normal = SubResource("Etiqueta")

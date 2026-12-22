@@ -42,6 +42,8 @@ static func lutar(
 	b.configurar(galo_b, _ia(galo_b, nivel_b, rng_b, centro), regras)
 	a.fisica_manual = true
 	b.fisica_manual = true
+	a.centro_do_ringue = centro
+	b.centro_do_ringue = centro
 	a.oponente = b
 	b.oponente = a
 	a.position = centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)

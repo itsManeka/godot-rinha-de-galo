@@ -18,6 +18,8 @@ const DESTINOS: Array[Array] = [
 	["Campanha", "Campanha", 366.0, 108.0],
 ]
 const DESTINO_Y: float = 222.0
+const ROTULO_PROXIMA_LUTA: String = "Próxima luta"
+const ROTULO_MAPA: String = "Mapa"
 const DESTINO_ALTURA: float = 44.0
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
 const CENA_LOJA: String = "res://menus/Loja.tscn"
@@ -70,7 +72,7 @@ func _ready() -> void:
 
 func _monta_barra() -> void:
 	PecasUI.faixa(self, AREA_BARRA)
-	var titulo: Label = PecasUI.rotulo(self, "Granja", Rect2(14.0, 7.0, 60.0, 14.0))
+	var titulo: Label = PecasUI.rotulo(self, "Sua granja", Rect2(14.0, 7.0, 80.0, 14.0))
 	titulo.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
 	PecasUI.icone(self, "moeda", Vector2(86.0, 8.0))
 	rotulo_saldo = PecasUI.rotulo(self, "", Rect2(101.0, 7.0, 90.0, 14.0))
@@ -89,6 +91,8 @@ func _monta_destinos() -> void:
 			self, str(destino[1]), Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA), nome_no == "Campanha"
 		)
 		botao.name = nome_no
+		if nome_no == "Campanha":
+			botao.text = rotulo_da_campanha(Campanha.proxima_luta(CampanhaDef.padrao(), Dados.lutas_vencidas) != null)
 		botao.pressed.connect(_ao_escolher_destino.bind(nome_no))
 		_destinos.append(botao)
 		if nome_no == "Campanha":
@@ -301,7 +305,13 @@ func _ao_escolher_destino(nome_no: String) -> void:
 			_trocar(Global.CENA_CAMPANHA)
 
 
+## O botao principal da granja diz o que ele faz: leva a proxima luta da historia; sem luta pendente, ao mapa.
+static func rotulo_da_campanha(tem_luta: bool) -> String:
+	return ROTULO_PROXIMA_LUTA if tem_luta else ROTULO_MAPA
+
+
 func _trocar(destino: String) -> void:
+	Global.sair_de(Global.CENA_GRANJA)
 	if trocar_cena.is_valid():
 		trocar_cena.call(destino)
 	elif is_inside_tree():

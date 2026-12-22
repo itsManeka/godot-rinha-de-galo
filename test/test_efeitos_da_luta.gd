@@ -139,3 +139,34 @@ func test_marca_some_depois_do_tempo_e_volta_quando_o_galo_se_recupera() -> void
 	galo.estado = Lutador.Estado.LIVRE
 	marca.passar(0.1)
 	assert_true(marca.visible, "volta quando ele se recupera")
+
+
+# Transparencia (bug 8): atordoado = estrelas normais; so tontura acima do perigo = versao discreta; carga = mais clara
+func test_atordoado_separa_estrelas_normais_da_tontura_discreta() -> void:
+	assert_true(EfeitosDaLuta.e_atordoado(Lutador.Estado.ATORDOADO, false), "atordoado de verdade")
+	assert_false(EfeitosDaLuta.e_atordoado(Lutador.Estado.LIVRE, false), "tontura acima do perigo nao e atordoado")
+	assert_false(EfeitosDaLuta.e_atordoado(Lutador.Estado.ATORDOADO, true), "fim da luta nao e atordoado")
+	assert_eq(EfeitosDaLuta.alfa_do_laco(EfeitosDaLuta.TONTO, true), EfeitosDaLuta.ALFA_TONTO)
+	assert_eq(EfeitosDaLuta.alfa_do_laco(EfeitosDaLuta.TONTO, false), EfeitosDaLuta.ALFA_TONTURA_DISCRETA)
+	assert_eq(EfeitosDaLuta.alfa_do_laco(EfeitosDaLuta.CARGA, false), EfeitosDaLuta.ALFA_CARGA)
+
+
+func test_tonto_e_carga_ficam_transparentes_e_a_discreta_mais_que_as_estrelas() -> void:
+	var j: Lutador = _lutador()
+	var efeitos: EfeitosDaLuta = _efeitos(j, _lutador())
+	j.estado = Lutador.Estado.ATORDOADO
+	efeitos.atualizar()
+	var estrelas: EfeitoLuta = efeitos.lacos["%d:%s" % [j.get_instance_id(), EfeitosDaLuta.TONTO]] as EfeitoLuta
+	assert_almost_eq(estrelas.modulate.a, EfeitosDaLuta.ALFA_TONTO, 0.001, "estrelas do atordoado a 0,6")
+	var alfa_estrelas: float = estrelas.modulate.a
+	j.estado = Lutador.Estado.LIVRE
+	j.tontura = j.bal.tontura_perigo
+	efeitos.atualizar()
+	var discreta: EfeitoLuta = efeitos.lacos["%d:%s" % [j.get_instance_id(), EfeitosDaLuta.TONTO]] as EfeitoLuta
+	assert_almost_eq(discreta.modulate.a, EfeitosDaLuta.ALFA_TONTURA_DISCRETA, 0.001, "tontura de perigo a 0,35")
+	assert_lt(discreta.modulate.a, alfa_estrelas, "a discreta fica mais transparente que as estrelas")
+	j.estado = Lutador.Estado.CARREGANDO
+	j.tontura = 0.0
+	efeitos.atualizar()
+	var carga: EfeitoLuta = efeitos.lacos["%d:%s" % [j.get_instance_id(), EfeitosDaLuta.CARGA]] as EfeitoLuta
+	assert_almost_eq(carga.modulate.a, EfeitosDaLuta.ALFA_CARGA, 0.001, "carga a 0,75")

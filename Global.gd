@@ -17,6 +17,7 @@ const CENA_MENU: String = "res://menus/MenuIniciar.tscn"
 const CENA_GRANJA: String = "res://granja/Granja.tscn"
 const CENA_CAMPANHA: String = "res://campanha/CampanhaTela.tscn"
 const CENA_DIALOGO: String = "res://campanha/Dialogo.tscn"
+const CENA_PROTAGONISTA: String = "res://campanha/EscolhaProtagonista.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_RINGUE: String = "res://Ringue.tscn"
 
@@ -35,6 +36,10 @@ var luta_campanha: LutaDef = null
 ## Falas que a cena de dialogo mostra e a cena que abre depois da ultima.
 var falas_pendentes: PackedStringArray = []
 var cena_apos_falas: String = CENA_MENU
+## As falas pendentes sao o prologo: ao terminar, `Dialogo` grava `Dados.prologo_visto`.
+var marcar_prologo_ao_concluir: bool = false
+## Tela de onde o jogador saiu para a loja, o aviario ou uma luta avulsa; vazio = ainda nao saiu de nenhuma.
+var origem: String = ""
 ## Fundo em que as falas pendentes comecam.
 var fundo_falas: String = ""
 
@@ -143,6 +148,16 @@ func cena_com_falas(falas: PackedStringArray, destino: String, fundo: String = "
 	cena_apos_falas = destino
 	return CENA_DIALOGO
 
+## Abre a introducao da historia (prologo) e segue para `destino`. Quem ainda nao escolheu o protagonista passa antes
+## pela escolha. `marcar` grava o prologo como visto quando ele termina (ou e pulado), nunca antes.
+func cena_da_abertura(destino: String, marcar: bool = true) -> String:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	marcar_prologo_ao_concluir = marcar
+	var cena: String = cena_com_falas(campanha.prologo, destino, campanha.fundo_prologo)
+	if Dados.protagonista == "":
+		return CENA_PROTAGONISTA
+	return cena
+
 ## Prepara a luta da campanha: adversario, nivel da IA e tipo. O galo do jogador e escolhido na selecao.
 func prepara_luta_campanha(luta: LutaDef) -> void:
 	luta_campanha = luta
@@ -154,10 +169,19 @@ func prepara_luta_campanha(luta: LutaDef) -> void:
 func prepara_luta_de_rua() -> void:
 	luta_campanha = null
 	tipo_luta_iniciado = tipo_luta.RINHA
-	galo_inimigo = null
+	# Rival sorteado aqui (e nao no ringue) para a revanche repetir o mesmo galo
+	galo_inimigo = GaloManager.get_galo_aleatorio_normal()
 	nivel_ia = NivelIA.PADRAO
 
 ## Base do jogador: para onde "Voltar" e o fim de luta levam. O menu ate a granja abrir (primeira vitoria da
 ## campanha); a granja depois.
 func cena_base() -> String:
 	return CENA_GRANJA if not Dados.lutas_vencidas.is_empty() else CENA_MENU
+
+## Marca a tela de onde o jogador saiu para a loja, o aviario ou uma luta avulsa (`CENA_MENU` ou `CENA_GRANJA`).
+func sair_de(cena: String) -> void:
+	origem = cena
+
+## Para onde "Voltar" e o fim de uma luta avulsa levam: a tela de onde o jogador veio; sem origem marcada, a base.
+func cena_de_volta() -> String:
+	return origem if origem != "" else cena_base()

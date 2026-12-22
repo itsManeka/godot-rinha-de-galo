@@ -4,7 +4,7 @@ extends RefCounted
 ## Entrada direta por parametro de debug (`-- --tela=<alvo>` nativo, `?tela=<alvo>` web; so build debug).
 ## `decide` e puro: recebe o valor bruto e a flag de build e devolve o alvo; `aplicar` monta o estado e troca a cena.
 ##
-## Alvos (exatos, minusculos): `hud_ko` (luta ja terminada por K.O.), `rei_laerte|maneka|viniboy|wilk`,
+## Alvos (exatos, minusculos): `hud_ko` (luta ja terminada por K.O.), `rei_wendel|laerte|maneka|viniboy|wilk`,
 ## `selecao_<N>` e `aviario_<N>` (N galos semeados, 1..MAX_GALOS). Qualquer outro valor, vazio, null ou release
 ## devolve `{}` (sem alvo: nao abre cena nem toca o save).
 ## `granja` (granja aberta, com dinheiro e fama para melhorar), `campanha` (tela da campanha na primeira luta),
@@ -45,10 +45,13 @@ const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
 
 # Indice do campeao em `Global` (0 Wendel, 1 Viniboy, 2 Wilk, 3 Maneka, 4 Laerte)
-const CAMPEOES: Dictionary = {"viniboy": 1, "wilk": 2, "maneka": 3, "laerte": 4}
+const CAMPEOES: Dictionary = {"wendel": 0, "viniboy": 1, "wilk": 2, "maneka": 3, "laerte": 4}
 const MAX_GALOS: int = 12
 const MAX_DIGITOS: int = 2
 const PREFIXO_REI: String = "rei_"
+## `luta_rei_<nome>`: a luta do Rei direto no ringue, contra o campeao (mestre na beira)
+const TIPO_LUTA_REI: String = "luta_rei"
+const PREFIXO_LUTA_REI: String = "luta_rei_"
 const PREFIXO_SELECAO: String = "selecao_"
 const PREFIXO_AVIARIO: String = "aviario_"
 const RACA_INIMIGO: String = "Galo 16 Bits"
@@ -74,6 +77,11 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 		return _alvo(TIPO_HUD_KO, -1, 0)
 	if TIPOS_SIMPLES.has(texto):
 		return _alvo(texto, -1, 0)
+	if texto.begins_with(PREFIXO_LUTA_REI):
+		var campeao_luta: String = texto.substr(PREFIXO_LUTA_REI.length())
+		if CAMPEOES.has(campeao_luta):
+			return _alvo(TIPO_LUTA_REI, CAMPEOES[campeao_luta], 0)
+		return {}
 	if texto.begins_with(PREFIXO_REI):
 		var nome: String = texto.substr(PREFIXO_REI.length())
 		if CAMPEOES.has(nome):
@@ -110,6 +118,8 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_RINGUE
 		TIPO_REI:
 			return CENA_REI
+		TIPO_LUTA_REI:
+			return CENA_RINGUE
 		TIPO_SELECAO:
 			return CENA_SELECAO
 		TIPO_AVIARIO:
@@ -181,6 +191,9 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		forcar_ko = true
 		_prepara_luta(Global.tipo_luta.RINHA)
 	elif tipo == TIPO_REI:
+		Global.campeao = int(alvo["campeao"])
+		_prepara_luta(Global.tipo_luta.REI_DOS_GALOS)
+	elif tipo == TIPO_LUTA_REI:
 		Global.campeao = int(alvo["campeao"])
 		_prepara_luta(Global.tipo_luta.REI_DOS_GALOS)
 	elif tipo == TIPO_GRANJA:

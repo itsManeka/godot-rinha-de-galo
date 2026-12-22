@@ -56,12 +56,14 @@ static func concluida(campanha: CampanhaDef, vencidas: PackedStringArray) -> boo
 	return proxima_luta(campanha, vencidas) == null
 
 
-## Progresso valido a partir do bloco `campanha` do save: {vencidas: PackedStringArray, fama: int, prologo_visto: bool}.
+## Progresso valido a partir do bloco `campanha` do save: {vencidas: PackedStringArray, fama: int, prologo_visto: bool,
+## protagonista: String ("" sem escolha, "m" ou "f")}.
 ## Campo ausente ou invalido cai no padrao; `id` desconhecido e descartado; a fama nunca e negativa.
 static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Dictionary:
 	var vencidas: PackedStringArray = []
 	var fama: int = 0
 	var prologo_visto: bool = false
+	var protagonista: String = ""
 	if typeof(bruto) == TYPE_DICTIONARY:
 		var d: Dictionary = bruto
 		var lista: Variant = d.get("vencidas")
@@ -77,15 +79,21 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 			fama = maxi(int(fama_lida), 0)
 		if typeof(d.get("prologo_visto")) == TYPE_BOOL:
 			prologo_visto = d["prologo_visto"]
-	return {"vencidas": vencidas, "fama": fama, "prologo_visto": prologo_visto}
+		if typeof(d.get("protagonista")) == TYPE_STRING and PROTAGONISTAS.has(d["protagonista"]):
+			protagonista = d["protagonista"]
+	return {"vencidas": vencidas, "fama": fama, "prologo_visto": prologo_visto, "protagonista": protagonista}
 
 
-static func progresso_para_dicionario(vencidas: PackedStringArray, fama: int, prologo_visto: bool) -> Dictionary:
-	return {"vencidas": Array(vencidas), "fama": fama, "prologo_visto": prologo_visto}
+static func progresso_para_dicionario(
+	vencidas: PackedStringArray, fama: int, prologo_visto: bool, protagonista: String = ""
+) -> Dictionary:
+	return {"vencidas": Array(vencidas), "fama": fama, "prologo_visto": prologo_visto, "protagonista": protagonista}
 
 
 ## Linha especial das falas que troca o lugar ao fundo (`@fundo:rua_noite`); nunca aparece como texto.
 const DIRETIVA_FUNDO: String = "@fundo:"
+## Escolhas validas de protagonista no save ("" = ainda nao escolheu).
+const PROTAGONISTAS: PackedStringArray = ["m", "f"]
 
 
 ## Separa `Quem: texto` em {quem, texto}; sem `Quem:` e narracao (quem vazio). A diretiva de fundo vem com quem e

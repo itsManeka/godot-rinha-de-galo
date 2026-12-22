@@ -101,4 +101,4 @@ func _on_Voltar_button_down() -> void:
 static func destino_de_volta() -> String:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
 		return Global.CENA_CAMPANHA
-	return Global.cena_base()
+	return Global.cena_de_volta()

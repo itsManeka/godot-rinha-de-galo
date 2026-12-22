@@ -140,20 +140,12 @@ func test_C302_teclado_inalterado_no_menu_iniciar() -> void:
 	var botoes: Array[BaseButton] = []
 	for nome_botao: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
 		botoes.append(menu.get_node("GridContainer/%s" % nome_botao) as BaseButton)
-	botoes.append(menu.get_node("Sobre") as BaseButton)
+	botoes.append(menu.get_node("Opcoes") as BaseButton)
 	for botao: BaseButton in botoes:
 		assert_ne(botao.focus_mode, Control.FOCUS_NONE, "C302: %s continua recebendo foco do teclado" % botao.name)
-	var sobre: Button = menu.get_node("Sobre") as Button
-	sobre.grab_focus()
-	assert_true(sobre.has_focus(), "C302: Sobre aceita foco")
-	assert_false((menu.get_node("Infos") as Control).visible, "C302: Infos fechado antes do ui_accept")
-	var tecla: InputEventKey = InputEventKey.new()
-	tecla.keycode = KEY_ENTER
-	tecla.physical_keycode = KEY_ENTER
-	tecla.pressed = true
-	Input.parse_input_event(tecla)
-	Input.flush_buffered_events()
-	assert_true((menu.get_node("Infos") as Control).visible, "C302: ui_accept (Enter) aciona o botao com foco")
+	var opcoes: Button = menu.get_node("Opcoes") as Button
+	opcoes.grab_focus()
+	assert_true(opcoes.has_focus(), "C302: Opcoes aceita foco")
 
 
 func test_C302_botoes_de_modo_do_menu_tem_icone_e_foco_e_pressionado_desenhados() -> void:
@@ -249,15 +241,15 @@ func _confere_foco_inicial_e_voltar(caminho: String, voltar: String) -> void:
 		assert_true(_alcancaveis(dono, conjunto).has(no_voltar), "%s: %s alcancavel a partir do foco inicial" % [caminho, voltar])
 
 
-# C380 (f770 T13): MenuIniciar = 4 modos + `?` (Sobre) + engrenagem (Opcoes) + o botao principal; a Granja so depois de aberta
-func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_sobre_e_engrenagem() -> void:
+# C380 (f770 T13): MenuIniciar = 4 modos + engrenagem (Opcoes) + o botao principal; a Granja so depois de aberta
+func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_e_engrenagem() -> void:
 	var vencidas: PackedStringArray = Dados.lutas_vencidas
 	Dados.lutas_vencidas = PackedStringArray()
 	var menu: Control = await _cena(CENA_MENU)
 	var conjunto: Array[Control] = _confere_cadeia(
-		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Sobre", "Opcoes", "Campanha"]
+		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Opcoes", "Campanha"]
 	)
-	assert_eq(conjunto.size(), 7, "C380: 4 modos + Sobre + Opcoes + Campanha sao os unicos focaveis com o Infos fechado")
+	assert_eq(conjunto.size(), 6, "C380: 4 modos + Opcoes + Campanha sao os unicos focaveis no menu")
 	Dados.lutas_vencidas = vencidas
 
 

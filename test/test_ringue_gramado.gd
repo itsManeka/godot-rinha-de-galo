@@ -185,7 +185,7 @@ func test_C2363_ordem_de_desenho_fundo_gramado_faixa_extra_chao_e_gramado_visive
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	var rei: Ringue = _ringue()
 	assert_true((rei.get_node("Gramado") as CanvasItem).is_visible_in_tree(), "C2363 no Rei o Gramado segue visivel")
-	assert_false((rei.get_node("FaixaExtra") as CanvasItem).is_visible_in_tree(), "C2363 no Rei a FaixaExtra fica oculta")
+	assert_true((rei.get_node("FaixaExtra") as CanvasItem).is_visible_in_tree(), "C2363 (bug 10) no Rei a FaixaExtra acompanha a plateia")
 
 
 func test_C2364_fundo_da_luta_e_fundo_web_na_cor_dominante_do_chao_ringue() -> void:
