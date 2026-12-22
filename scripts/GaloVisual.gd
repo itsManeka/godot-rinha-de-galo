@@ -11,7 +11,7 @@ extends Node2D
 const QUADRO_BASE: int = 96
 const PX_BASE: float = 20.0
 const CENTRO_MODELO: Vector3 = Vector3(0.0, 1.2, 0.0)
-const CLIPES_EM_LACO: PackedStringArray = ["idle", "walk"]
+const CLIPES_EM_LACO: PackedStringArray = ["idle", "walk", "dizzy"]
 const YAW_INICIAL_GRAUS: float = 90.0
 ## Giro (graus) minimo desde o ultimo render para renderizar de novo dentro do mesmo quadro do clipe (< 1 px no porte 1).
 const YAW_MIN_RENDER: float = 0.5

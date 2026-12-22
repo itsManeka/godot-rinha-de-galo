@@ -26,6 +26,17 @@ var ataques_recebidos_inimigo: int = 0
 
 var is_rei_dos_galos: bool = false
 
+# Sensacao do golpe (hitstop e tremida) e feitos de estilo da luta (gorjeta da torcida). Valores no Balanceamento.
+var hud_luta: HudLuta = null
+var duracao_luta: float = 0.0
+## O jogador chegou a ficar bem mais tonto que o adversario (vencer assim e virada).
+var jogador_esteve_atras: bool = false
+const VIRADA_DIFERENCA: float = 30.0
+var _pausa_impacto: float = 0.0
+var _tremida_resto: float = 0.0
+var _tremida_forca: float = 0.0
+var _rng_tremida: RandomNumberGenerator = RandomNumberGenerator.new()
+
 # Move o Ringue (com a camera de centralizacao) para o SubViewport do mundo; CamadaToque e HudPausa (CanvasLayers) vao para
 # o pai do container, fora do mundo (ADR 0006 clausula 7). Os filhos do Ringue nao mudam de caminho. O wrapper e liberado
 # quando o Ringue sai da arvore (troca de cena, teste).
@@ -234,6 +245,13 @@ func _ready() -> void:
 	label_tempo.text = ("%02d" % tempo)
 	jogador.inicia(self)
 	inimigo.inicia(self)
+	jogador.golpe_acertou.connect(_ao_acertar_golpe)
+	inimigo.golpe_acertou.connect(_ao_acertar_golpe)
+	hud_luta = HudLuta.new()
+	hud_luta.z_index = 1000
+	add_child(hud_luta)
+	hud_luta.ligar(jogador, inimigo)
+	_posicionar_hud_luta()
 
 	GameState.iniciar_luta(self)
 	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
@@ -289,6 +307,7 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 	var origem_do_mundo: Vector2 = Quadro.retangulo_seguro().position
 	aposta.position = (hud["apostas"] as Vector2) - origem_do_mundo
 	label_tempo.position = (hud["tempo"] as Rect2).position - origem_do_mundo
+	_posicionar_hud_luta()
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
 	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
 	# e os insets do quadro (folga descontada) a descontariam 2x. Tamanhos pela metrica guardada (dp -> px logicos).
@@ -493,6 +512,50 @@ static func insets_do_hud(insets: Dictionary) -> Dictionary:
 func _physics_process(_delta: float) -> void:
 	GameState.atualizar_posicoes()
 
+# Relogio da luta, pausa de impacto e tremida. Roda em tempo real (o hitstop para os galos, nao o relogio).
+func _process(delta: float) -> void:
+	if not terminou:
+		duracao_luta += delta
+		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
+			jogador_esteve_atras = true
+	if _pausa_impacto > 0.0:
+		_pausa_impacto = maxf(_pausa_impacto - delta, 0.0)
+	if _tremida_resto > 0.0:
+		_tremida_resto = maxf(_tremida_resto - delta, 0.0)
+		var forca_agora: float = _tremida_forca * _tremida_resto / maxf(balanceamento.tremida_duracao, 0.001)
+		camera_legado.offset = Vector2(
+			roundf(_rng_tremida.randf_range(-forca_agora, forca_agora)),
+			roundf(_rng_tremida.randf_range(-forca_agora, forca_agora))
+		)
+	elif camera_legado.offset != Vector2.ZERO:
+		camera_legado.offset = Vector2.ZERO
+
+## Os galos param por um instante no acerto (hitstop): o `Lutador` consulta antes de cada tick.
+func em_pausa_de_impacto() -> bool:
+	return _pausa_impacto > 0.0
+
+func _ao_acertar_golpe(_alvo: Lutador, pesado: bool, _empurrao: float) -> void:
+	_pausa_impacto = balanceamento.hitstop_pesado if pesado else balanceamento.hitstop_leve
+	_tremida_forca = balanceamento.tremida_pesado if pesado else balanceamento.tremida_leve
+	_tremida_resto = balanceamento.tremida_duracao
+
+## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`).
+func feitos() -> Dictionary:
+	return {
+		"vitoria": resultado_luta == Global.resultado.GANHOU,
+		"duracao": duracao_luta,
+		"virada": jogador_esteve_atras,
+		"pesados": jogador.pesados_acertados,
+		"esquivas": jogador.esquivas_boas,
+	}
+
+# HUD de tontura e folego: topo do quadro, centrado no retangulo seguro (o mundo tem a origem nele).
+func _posicionar_hud_luta() -> void:
+	if hud_luta == null:
+		return
+	var seguro: Rect2 = Quadro.retangulo_seguro()
+	hud_luta.position = Vector2((seguro.size.x - HudLuta.LARGURA) / 2.0, HUD_MARGEM)
+
 func _on_saiu_do_ringue(area: Area2D) -> void:
 	# Ringue sendo liberado na troca de cena: area_exited dispara com o Timer ja fora da arvore
 	if not is_inside_tree() or not timer_terminou.is_inside_tree():
@@ -525,6 +588,8 @@ func _terminar_por_saida(quem_saiu: Node) -> void:
 		inimigo.fim_de_luta(CLIPE_DERROTA)
 
 	label_fim.visible = true
+	if hud_luta != null:
+		hud_luta.visible = false
 	# hud_ko (f770): so o letreiro no fim por K.O.; placa de Apostas e Tempo saem
 	aposta.visible = false
 	label_tempo.visible = false
@@ -598,6 +663,7 @@ func prepara_destino() -> String:
 	const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, aposta.get_total_aposta())
+		Global.feitos_luta = feitos()
 		return CENA_RESULTADO
 	if resultado_luta == Global.resultado.PERDEU:
 		Global.set_dados_luta(resultado_luta, 0)

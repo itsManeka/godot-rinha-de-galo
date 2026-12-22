@@ -65,6 +65,13 @@ func get_dinheiro() -> float:
 func get_galos() -> Array[Galo]:
 	return galos
 
+## Racas que o jogador ja tem (a loja nao vende repetido).
+func racas_do_plantel() -> PackedStringArray:
+	var racas: PackedStringArray = []
+	for galo: Galo in galos:
+		racas.append(galo.get_raca())
+	return racas
+
 func get_qtd_racao() -> int:
 	return qtd_racao_especial
 
@@ -76,9 +83,9 @@ func deduz_racao() -> void:
 	qtd_racao_especial -= 1
 	salva()
 
-# Melhora o galo com 1 racao: sem galo ou sem racao nao faz nada e devolve false. Grava o save uma vez.
+# Melhora o galo com 1 racao: sem galo, sem racao ou com o galo no teto de racoes nao faz nada e devolve false. Grava o save uma vez.
 func melhora_galo(galo: Galo) -> bool:
-	if galo == null or qtd_racao_especial <= 0:
+	if galo == null or qtd_racao_especial <= 0 or galo.racoes >= Balanceamento.padrao().racao_teto:
 		return false
 	qtd_racao_especial -= 1
 	galo.aplica_racao()

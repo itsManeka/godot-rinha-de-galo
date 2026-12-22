@@ -227,11 +227,10 @@ func _on_Rinha_mouse_entered() -> void:
 func texto_rinha() -> String:
 	var balanceamento: Balanceamento = Balanceamento.padrao()
 	return (
-		"Aposte R$%s e lute uma rinha com um galo aleatório. Ganhe %d%% das apostas se vencer e %d%% se terminar em empate."
+		"Entrada de R$%s. Vença para levar o cachê de R$%s e a gorjeta da torcida: quanto mais estilo, mais ela paga."
 		% [
 			Formato.dinheiro(balanceamento.entrada_rinha),
-			int(round(balanceamento.fator_vitoria * 100)),
-			int(round(balanceamento.fator_empate * 100))
+			Formato.dinheiro(balanceamento.cache_vitoria)
 		]
 	)
 

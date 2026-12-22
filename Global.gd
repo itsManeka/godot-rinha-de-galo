@@ -18,6 +18,10 @@ var galo_selecionado : Galo = null
 var galo_inimigo: Galo = null
 var tipo_luta_iniciado: Variant = null
 var campeao: int = -1
+## Nivel da IA do adversario da proxima luta (1 a 5; `dados/ia/`). Quem abre a luta define.
+var nivel_ia: int = NivelIA.PADRAO
+## Feitos de estilo da ultima luta (`Ringue.feitos`), lidos pela tela de resultado para a gorjeta da torcida.
+var feitos_luta: Dictionary = {}
 
 # Seed efetiva do boot (decidida ou sorteada).
 var semente_rng: int = 0

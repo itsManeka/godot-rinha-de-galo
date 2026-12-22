@@ -28,6 +28,7 @@ func _foca_principal() -> void:
 func _on_GridGalos_selecionou(galo: Galo) -> void:
 	galo_selecionado = galo
 	painel_galo.preenche(galo)
+	atualiza_quantidade_racao()
 
 func _on_TextureButton_button_down() -> void:
 	get_tree().change_scene_to_file("res://menus/MenuIniciar.tscn")
@@ -40,5 +41,10 @@ func _on_Melhorar_button_down() -> void:
 func atualiza_quantidade_racao() -> void:
 	var racao: int = Dados.get_qtd_racao()
 	quantidade_racao.text = str(racao)
-	# Sem racao: `cta` desligado (estilo `disabled` da variacao) e sem toque
-	usar_racao.disabled = racao <= 0
+	# Sem racao ou galo no teto de racoes: `cta` desligado (estilo `disabled` da variacao) e sem toque
+	usar_racao.disabled = racao <= 0 or no_teto_de_racao(galo_selecionado)
+
+
+## O galo ja recebeu todas as racoes que pode (`Balanceamento.racao_teto`)?
+static func no_teto_de_racao(galo: Galo) -> bool:
+	return galo != null and galo.racoes >= Balanceamento.padrao().racao_teto

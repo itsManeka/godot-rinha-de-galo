@@ -3,7 +3,7 @@ extends RefCounted
 
 # Save do usuario em JSON versionado (f639). Logica pura: o caminho vem por parametro e nunca e res://.
 # Formato: { "versao": int, "dinheiro": float, "racao": int,
-#            "galos": [ { "raca": String, "forca": int, "velocidade_maxima": int, "resistencia": int } ] }
+#            "galos": [ { "raca": String, "forca": int, "velocidade_maxima": int, "resistencia": int, "racoes": int } ] }
 # Guarda so a raca e os atributos mutaveis; sprite, descricao e demais campos vem do catalogo (GaloManager).
 
 const VERSAO: int = 1
@@ -28,6 +28,7 @@ static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictio
 				"forca": galo.get_forca(),
 				"velocidade_maxima": galo.get_velocidade_maxima(),
 				"resistencia": galo.get_resistencia(),
+				"racoes": galo.racoes,
 			}
 		)
 	return {"versao": VERSAO, "dinheiro": dinheiro, "racao": racao, "galos": lista}
@@ -66,6 +67,9 @@ static func de_dicionario(dados: Variant) -> Variant:
 		galo.forca = mini(galo.forca, MAX_ATRIBUTO)
 		galo.velocidade_maxima = mini(galo.velocidade_maxima, MAX_ATRIBUTO)
 		galo.resistencia = mini(galo.resistencia, MAX_ATRIBUTO)
+		# Campo opcional (save anterior ao teto de racao nao tem): ausente ou invalido = 0
+		var racoes: Variant = _inteiro(e.get("racoes"))
+		galo.racoes = clampi(int(racoes), 0, MAX_RACAO) if racoes != null else 0
 		galos.append(galo)
 	if galos.is_empty(): return null
 	var din: float = dinheiro

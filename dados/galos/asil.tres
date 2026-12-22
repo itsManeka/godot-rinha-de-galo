@@ -10,4 +10,5 @@ modelo = "res://assets/modelos/asil/asil.glb"
 forca = 80
 resistencia = 25
 raca = "Asil"
+temperamento = "contra_atacador"
 descricao = "Asil é uma raça de galinhas originária da Índia, descendente do malaio. É uma das raças capacitadas para formar galos de combate."

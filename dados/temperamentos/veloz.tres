@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Temperamento" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Temperamento.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = "veloz"
+distancia_preferida = 1.35
+agressividade = 0.6
+chance_pesado = 0.05
+chance_esquiva = 0.45
+chance_punir = 0.7
+circular = 0.9
+recuar_apos_golpe = 0.8
+guarda_centro = 0.2

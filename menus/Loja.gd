@@ -84,8 +84,11 @@ func _soma_arraste(passo: float) -> void:
 
 func _on_Galo_button_down() -> void:
 	if Dados.get_dinheiro() >= valor_galo_normal:
+		var galo: Galo = GaloManager.sortear_fora_de(false, Dados.racas_do_plantel())
+		if galo == null:
+			atualiza_mensagem("Você já tem todos os galos comuns.")
+			return
 		Dados.deduz_dinheiro(valor_galo_normal)
-		var galo : Galo = GaloManager.get_galo_aleatorio_normal()
 		Dados.adiciona_galo(galo)
 		atualiza_seu_dinheiro()
 		atualiza_mensagem("Comprou um " + galo.get_raca() + ".")
@@ -94,8 +97,11 @@ func _on_Galo_button_down() -> void:
 
 func _on_GaloEsp_button_down() -> void:
 	if Dados.get_dinheiro() >= valor_galo_especial:
+		var galo: Galo = GaloManager.sortear_fora_de(true, Dados.racas_do_plantel())
+		if galo == null:
+			atualiza_mensagem("Você já tem todos os galos especiais.")
+			return
 		Dados.deduz_dinheiro(valor_galo_especial)
-		var galo : Galo = GaloManager.get_galo_aleatorio_especial()
 		Dados.adiciona_galo(galo)
 		atualiza_seu_dinheiro()
 		atualiza_mensagem("Comprou um " + galo.get_raca() + ".")

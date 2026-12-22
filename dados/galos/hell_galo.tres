@@ -12,6 +12,7 @@ velocidade_maxima = 60
 forca = 150
 resistencia = 40
 raca = "HellGalo"
+temperamento = "pesado"
 descricao = "Nascido nas profundezas do Inferno, HellGalo é um enorme ser de aspecto diabólico, filho de um demônio com uma galinha.
 HellGalo possui uma manopla acoplada a sua mão, feita do que aparenta ser pedra sólida. Seu mais sinistro propósito é o de servir como chave para libertar o Ogdru Cocó, os Sete Galos do Caos."
 especial = true
