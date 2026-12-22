@@ -91,6 +91,24 @@ env `GODOT_PATH`.
 | E11. Online — competicao | PvP assincrono (galo defende pela IA de temperamento), temporadas, apostas sociais na luta do dia | Competicao sem tempo real | planejado |
 | E12. Versus local | 2 jogadores no mesmo teclado/controle; tela dividida de toque no celular. Com o `Controlador` pronto, falta so um segundo `ControladorHumano` com acoes proprias e a tela de escolha | Barato depois do `Controlador`; pode subir na ordem | planejado |
 
+### Roteiro e game design de 22/12/2026
+
+O dono entregou um rascunho de universo e roteiro; o planejamento completo está em
+[`design/roteiro/`](design/roteiro/README.md) (universo, game design, história em oito fases, 42 raças, produção). Ele
+muda o conteúdo dos epics abaixo, não a ordem deles:
+
+| Marco do roteiro | O que entrega | Epic |
+|---|---|---|
+| M1 — Do Zero | Prólogo novo, tutorial, fases 1 (Sarjeta) e 2 (Granja da Dona Lenora), mapa com Cidade e Granja, menu de dois botões | E7 |
+| M2 — Conexão | Conexão 1 a 5, Garra, quatro Cantos, Dom de luta, minuto final, simulador com Dom | E3 e E4 |
+| M3 — A granja viva | Lotes de mato, ciscar, tesouros, chocadeira, ovos por família | E6 |
+| M4 — A Liga | Fases 3 a 5, regra do ringue, treino, Classes do Sindicato | E7 (com E4) |
+| M5 — A Casa Cai | Fases 6 a 8, epílogo e créditos | E7 |
+| M6 — Pós-jogo | Defesa do cinturão, ninhal, Circuito Galáctico (eventos) | E5 |
+
+Mudanças de desenho que valem desde já: galo não se compra, choca-se (o chefe entrega ovo); XP e cansaço global saem,
+entram Conexão e Treino; cruzamento sai do escopo; o menu inicial fica só com Novo jogo/Continuar e Configurações.
+
 **Estado do E1 (fechamento):** entregou a migracao para 4.7.2, o oraculo `final` (GUT, export web, smoke dos roteiros
 `rinha`, `rei-dos-galos` e `loja`), o save em `user://` e as correcoes da jam. Fecha no merge do PR do epic: #4, #5, #7,
 #8, #9, #10, #11, #12, #13, #14 e #15. Pendentes: #17 (toque, E2); #6 (acerto por frame) e #18 (inimigo sem reacao),

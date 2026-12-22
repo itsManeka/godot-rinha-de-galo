@@ -1,0 +1,129 @@
+Descrição de universo:
+- No universo de Super Galo Fighter Alpha Zero, os Galos são seres mágicos poderosos que são utilizados para disputa de poderes, como companheiros de batalha. Eles possuem uma conexão com o dono e quando essa conexão é compativel os poderes do Galo são desbloqueados. Os Galos, como companheiros de batalha, não são maltratados e devido ao acordo mundial do sindicato Galático, as batalhas podem acontecer apenas por 1 minuto ou até o Galo adversário sair fora do ringue.
+- Nesse universo a fama é o principal status e ela é conquistada através de batalhas de Galos.
+- Os grandes competidores, aqueles que superaram todas as batalhas e possuem grandes habilitades, escalam socialmente através de fama e dinheiro e são considerados Reis dos Galos. Assim, conquistando respeito e benefícios da sociedade.
+
+Menu inicial:
+- Novo Jogo/Continuar
+- Configurações
+
+O protagonista:
+- O protagonista perdeu todo jogando no tigrinho, um aplicativo maligno de apostas. Muitos lutadores caem nas graças do aplicativo e acabam tendo suas vidas arrasadas perdendo seu dinheiro, sua fama e seus Galos companheiros.
+
+Contexto:
+- História da perda de dinheiro para o tigrinho e decadencia.
+
+Introdução:
+- O protagonista acorda no beco onde passou a morar. Dormindo em papelão, no seu bolso apenas as esmolas que conseguiu.
+- Um estranho encontra o protagonista e lhe da um ovo. Ele diz que se ele tratar o seu novo parceiro com cuidado, então irá ter uma segunda chance na vida.
+- O ovo é de um galo da raça Índio Combatente
+- Timelapse onde o ovo choca, o protagonista divide seu alimento com o seu Galo e treina com ele.
+
+Tutorial:
+- Um outro morador de rua desafia o protagonista para uma batalha
+- Essa batalha serve como tutorial para aprender a jogar o jogo
+
+Estruturas da fase:
+- Cenário
+- Indrodução
+- 5 adversários comuns com galos normais
+- 1 chefe com galo especial
+- Encerramento
+
+Fase 1: A Sarjeta
+- As primeiras batalhas
+- O protagonista entra entra na competição de rua
+- Competição gratis
+- Premio em dinheiro
+- Os lutadores são na maioria outros moradores de ruas
+- O chefe é o Rei dos Mendigos, ele luta com um Galo Esquisito
+- Finalização:
+ - Uma senhora aparece, ela diz que esta a procura de um lutador para cuidar da granja dela e viu nele um potencial.
+ - Ela diz que a granja de galinhas dela é constantemente atacada por rapozas e gambás que roubam ovos
+- Desbloqueia: Granja temporárea
+
+Fase 2: A Granja da Dona Lenora
+- Granja temporária:
+- O protagonista chega em uma granja vazia
+- Competição gratis (evento especial)
+- Premio: granja
+- Os lutadores são raposas e gambás
+- O chefe é a Dona Lenora, ela luta com um Galo Fantasma Prateado
+- Finalização (Ganhando): 
+ - Dona Lenora aparece, ela diz que ele é um grande lutador e merece uma segunda chance, portanto ele vai ficar com a velha granja para recomeçar
+ - Ela também lhe diz que tem tesouros escondidos pela granja que Galos com habilidade de encontrar tesouros podem achar
+ - Ela também da o item: ovo misterioso
+- Finalização (Perdendo):
+ - Dona Lenora aparece, ela diz que ele ainda precisa treinar muito, mas merece uma segunda chance, portanto ele vai ficar com a velha granja para recomeçar
+ - Ela também lhe diz que tem tesouros escondidos pela granja que Galos com habilidade de encontrar tesouros podem achar
+
+Tutorial:
+- Tutorial sobre a Granja
+
+Granja:
+- Espaço:
+ - Espaço inicial liberado
+ - Demais espaço: Grama alta
+- Construções iniciais liberadas:
+ - Plantação de milho: gratis (dinheiro e tempo) para construir nivel 1
+ - Poleiro: gratis (dinheiro e tempo) para construir nivel 1
+ - Paiol: gratis (dinheiro e tempo) para construir nivel 1
+
+Desbloqueia mapa:
+- Cidade
+- Granja
+
+Mapas:
+1. Cidade:
+- Loja
+- Luta de Rua
+
+Raças de galos comuns:
+- Índio Combatente
+- Shamo
+- Asil
+- Malaio
+- Sumatra
+- Old English Game
+- Modern Game
+- Bankiva
+- Kelso
+- Sweater
+- Hatch
+- Roundhead
+- Albany
+- Índio Gigante
+- Brahma
+- Gigante Negro de Jersey
+- Cochin
+- Cornish
+- Orpington
+- Silkie
+- Polonesa
+- Ayam Cemani
+- Onogadori
+- Phoenix
+- Sebright
+- Serama
+- Sebastopol
+- Frizzle
+- Sultan
+- Leghorn
+- Rhode Island Red
+- Plymouth Rock
+- New Hampshire
+- Sussex
+- Australorp
+- Wyandotte
+- Ameraucana
+- Araucana
+- Marans
+- Canela-Preta
+- Petoloco
+- barbuda do Catolé
+
+Raças galo especiais:
+- Galo Esquisito: um rato disfarçado de galo
+- Rapoza: uma rapoza
+- Gambá: um gambá
+- Galo Fantasma Prateado: um lendário espirito de galo
