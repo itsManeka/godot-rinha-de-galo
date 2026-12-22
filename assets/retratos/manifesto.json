@@ -7,7 +7,15 @@
   {
     "id": "protagonista",
     "nome": "VOCÊ",
-    "quadros": 2
+    "quadros": 2,
+    "variantes": [
+      {
+        "id": "protagonista_f",
+        "nome": "VOCÊ",
+        "variante": "feminina",
+        "quadros": 2
+      }
+    ]
   },
   {
     "id": "seu_ze",

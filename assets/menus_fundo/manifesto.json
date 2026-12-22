@@ -45,7 +45,11 @@
           272,
           164
         ]
-      }
+      },
+      "personagem_base": [
+        415,
+        215
+      ]
     },
     "fundo_aviario.png": {
       "tamanho": [
@@ -215,6 +219,164 @@
         "baixo": 2
       },
       "uso": "mesmo retangulo do trilho (1 px transparente em volta); largura = fracao, minimo 4; tingir com modulate"
+    },
+    "menu_ceu.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "posicao": [
+        -120,
+        0
+      ]
+    },
+    "menu_nuvens.png": {
+      "tamanho": [
+        720,
+        80
+      ],
+      "posicao": [
+        -120,
+        60
+      ],
+      "altura": 80,
+      "repete_x": 720,
+      "uso": "rolar na horizontal com duas copias lado a lado; em 0 bate com o fundo_menu"
+    },
+    "menu_chao.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "posicao": [
+        -120,
+        0
+      ]
+    },
+    "menu_raios.png": {
+      "tamanho": [
+        340,
+        340
+      ],
+      "posicao": [
+        202,
+        -24
+      ],
+      "centro": [
+        372,
+        146
+      ],
+      "opcional": true,
+      "uso": "entre o ceu e as nuvens; pulsar modulate.a entre 0.3 e 1.0"
+    },
+    "menu_passarinho.png": {
+      "tamanho": [
+        32,
+        10
+      ],
+      "quadro": [
+        16,
+        10
+      ],
+      "quadros": 2,
+      "ms": [
+        180,
+        180
+      ],
+      "opcional": true,
+      "uso": "entre as nuvens e o chao; cruzar o ceu em y 36..100"
+    },
+    "menu_galo.png": {
+      "tamanho": [
+        2227,
+        138
+      ],
+      "quadro": [
+        131,
+        138
+      ],
+      "posicao": [
+        333,
+        34
+      ],
+      "clipes": {
+        "heroi_idle": {
+          "inicio": 0,
+          "quadros": 8,
+          "ms": [
+            160,
+            160,
+            160,
+            160,
+            160,
+            160,
+            160,
+            160
+          ]
+        },
+        "canto": {
+          "inicio": 8,
+          "quadros": 9,
+          "ms": [
+            100,
+            180,
+            80,
+            200,
+            130,
+            130,
+            130,
+            110,
+            140
+          ]
+        }
+      },
+      "olha_para": "esquerda",
+      "uso": "heroi_idle em loop; canto toca uma vez e volta ao heroi_idle quadro 0; som do canto no inicio do quadro 3 do canto"
+    },
+    "vendedor_banca.png": {
+      "tamanho": [
+        384,
+        120
+      ],
+      "quadro": [
+        96,
+        120
+      ],
+      "quadros": 4,
+      "duracao_ms": [
+        700,
+        500,
+        600,
+        140
+      ],
+      "posicao": [
+        64,
+        93
+      ],
+      "uso": "idle em laco, desenhado antes de balcao_frente.png"
+    },
+    "balcao_frente.png": {
+      "tamanho": [
+        139,
+        39
+      ],
+      "posicao": [
+        43,
+        194
+      ],
+      "uso": "por cima do vendedor; e o mesmo desenho do balcao de fundo_loja.png"
     }
   }
 }
