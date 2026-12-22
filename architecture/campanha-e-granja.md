@@ -5,7 +5,8 @@
 A campanha é o modo principal e a granja é a base do jogador
 ([ADR 0013](../docs/adr/0013-campanha-como-espinha-e-granja-como-base.md)). As duas são dados mais regras puras:
 bairro, luta, fala, estrutura, nível e custo moram em `.tres`; o código não conhece nenhum bairro nem estrutura pelo
-nome, salvo os quatro ids de estrutura que têm efeito no jogo. Enredo e tom:
+nome, salvo os quatro ids de estrutura que têm efeito no jogo. Roteiro planejado (oito fases):
+[`docs/design/roteiro/`](../docs/design/roteiro/README.md). Enredo implementado hoje:
 [`docs/design/campanha/enredo.md`](../docs/design/campanha/enredo.md). Desenho da granja:
 [`docs/design/granja/design.md`](../docs/design/granja/design.md).
 

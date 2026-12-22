@@ -55,11 +55,11 @@ Cada marco termina jogável e publicável. Sistema e conteúdo andam juntos.
 
 | Marco | O que entrega | Sistemas | Conteúdo e arte |
 |---|---|---|---|
-| **M1 — Do Zero** | Prólogo novo, tutorial, fases 1 e 2, granja entregue pela Lenora, mapa com Cidade e Granja, menu de dois botões | Fase com introdução e encerramento; encerramento de derrota; adversário criatura; truque do chefe (os dois primeiros); mapa; menu novo; notificação que se recusa | Onda 1 de raças; 7 pessoas mínimas; beco, granja à noite; ringues de giz e de terreiro |
-| **M2 — Conexão** | O poder do vínculo jogável | Conexão 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta; resultado mostra "ele gostou"; simulador com Dom e Canto; minuto final e bicada de ouro | Animações dos quatro Cantos; recorte do Tião gritando |
-| **M3 — A granja viva** | Mato alto, ciscar, tesouros, chocadeira, ovos na banca | Lotes; Dom de granja; chocadeira; ovo como item; relíquias; prêmio de chefe em ovo | Arte dos lotes, da chocadeira e dos ovos por família |
+| **M1 — Do Zero** | Prólogo novo, tutorial, fases 1 e 2, granja entregue pela Lenora, mapa com Cidade e Granja, menu de dois botões | Fase com introdução e encerramento; encerramento de derrota; chocadeira simples e ovo como item; adversário criatura; truque do chefe (os dois primeiros); mapa; menu novo; notificação que se recusa | Onda 1 de raças; 5 pessoas mínimas; beco, granja à noite; ringues de giz e de terreiro |
+| **M2 — Conexão** | O poder do vínculo jogável | Conexão 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta; resultado mostra "ele gostou"; simulador com Dom e Canto; minuto final e desempate pela trena | Animações dos quatro Cantos; recorte do Tião gritando |
+| **M3 — A granja viva** | Mato alto, ciscar, tesouros, ovos na banca | Lotes; Dom de granja; ovos por família na banca; relíquias | Arte dos lotes e dos ovos por família |
 | **M4 — A Liga** | Fases 3, 4 e 5; a virada do meio | Regra do ringue (torcida, escuro); Conexão rachada; luta que segue na derrota; terreiro e treino; Classes | Onda 2 e metade da 3; Centrão, estrada, cemitério; 2 ringues |
-| **M5 — A Casa Cai** | Fases 6, 7 e 8, epílogo e créditos | Regras de ringue restantes; torneio com cansaço; melhor de três; Turbo; trapaças anunciadas; Despertar; desinstalar | Resto da onda 3 e onda 4; baixada, arena, torre, cofre, amanhecer; 4 ringues |
+| **M5 — A Casa Cai** | Fases 6, 7 e 8, epílogo e créditos | Regras de ringue restantes; torneio com cansaço; melhor de três; Turbo; trapaças anunciadas; Despertar; desinstalar | Resto da onda 3 e onda 4; baixada, arena, torre, cofre, amanhecer; 3 ringues; banho de areia e arquibancada |
 | **M6 — Pós-jogo** | Defesa do cinturão, ninhal, luta secreta, primeiro evento do Circuito Galáctico | Truque extra por chefe; álbum; eventos por dados | Onda 5 |
 
 M1 já mostra ao jogador o jogo novo inteiro em pequeno: história, piada, chefe com truque, granja. M2 e M3 podem
@@ -69,7 +69,7 @@ trocar de ordem; M2 vem antes porque muda a luta, que é o que se joga a cada mi
 
 | Epic | Como estava | Como fica |
 |---|---|---|
-| **E3 — Combate e IA** | Restos da revisão de dezembro | Recebe o **M2**: Garra, Canto, Dom de luta, minuto final, bicada de ouro, IA que usa Canto, simulador com Dom |
+| **E3 — Combate e IA** | Restos da revisão de dezembro | Recebe o **M2**: Garra, Canto, Dom de luta, minuto final, desempate pela trena do Fiscal, IA que usa Canto, simulador com Dom |
 | **E4 — Economia e progressão** | XP, cansaço, liga | Troca XP por **Conexão e Treino**; cansaço só no torneio; liga vira as **Classes** do Sindicato |
 | **E6 — Granja e criação** | Terreiro, chocadeira, banho de areia, galo único | Recebe o **M3**: lotes de mato, ciscar, tesouros, relíquias, ovos por família. Cruzamento sai do escopo |
 | **E7 — Campanha** | Bairros 2 a 5 | Vira **as oito fases**: M1, M4 e M5. É o maior epic; convém partir em três |

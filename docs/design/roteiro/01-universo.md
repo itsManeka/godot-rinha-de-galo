@@ -25,9 +25,10 @@ Comédia, aventura e ação. Subúrbio brasileiro contado como mangá de torneio
 
 ## As sete regras do mundo
 
-### 1. Galos são seres mágicos **[dono]**
+### 1. Galos são seres mágicos
 
-Nascem de ovo, escolhem com quem ficam e lutam porque gostam. Cada raça tem um **Dom** (um jeito próprio de lutar ou
+São companheiros de batalha **[dono]**. Proposta: nascem de ovo, escolhem com quem ficam e lutam porque gostam. Cada
+raça tem um **Dom** (um jeito próprio de lutar ou
 de ajudar na granja). Quem trabalha com um Galo é chamado de **mestre**.
 
 ### 2. A Conexão **[dono]**
@@ -39,7 +40,7 @@ Mestre e Galo têm uma **Conexão**. Quando ela é compatível e cresce, os pode
 | 1 — Estranhos | Nada. O Galo obedece quando quer | A bicada na canela |
 | 2 — Parceiros | O **Dom** da raça | Ele passa a esperar você antes de comer |
 | 3 — Sintonia | O **Canto**: o golpe especial, gritado pelo mestre | Primeira vez que os dois se mexem juntos |
-| 4 — Um só | Segundo Dom e Canto mais forte | Ele defende você, não o contrário |
+| 4 — Um só | Dom reforçado e Canto mais forte | Ele defende você, não o contrário |
 | 5 — Despertar | A forma desperta (só na história e no fim de jogo) | O Galo brilha; a plateia cala |
 
 A Conexão cresce com convivência: lutar junto do jeito que o Galo gosta, dividir o milho, não deixar para trás. Não se
@@ -51,7 +52,8 @@ Tião Marmita, do canto do ringue, e ele inventa o nome na hora, sempre com comi
 ### 3. O Sindicato Galáctico e o Acordo do Minuto **[dono]**
 
 O Sindicato Galáctico regula toda luta de Galo do mundo. O Acordo do Minuto diz: a luta dura **um minuto** ou acaba
-quando um Galo **sai do ringue**. Galo nenhum é maltratado. Acabou o minuto, vence quem estiver menos tonto.
+quando um Galo **sai do ringue**. Galo nenhum é maltratado. (Proposta: acabou o minuto, vence quem estiver menos
+tonto.)
 
 - O Sindicato está em todo lugar. O **Fiscal Galdino** aparece em qualquer luta, até em beco, saindo de dentro de
   lixeira, de moita e de bueiro, com prancheta e cronômetro.
@@ -92,19 +94,19 @@ dinheiro, a fama e o Galo companheiro **[dono]**. O que quase ninguém leu:
   lado só. A casa sempre ganha porque está sentada em cima do que tomou.
 - O tigrinho patrocina a liga, a arena e os Reis. Ninguém fala mal de quem paga o troféu.
 - Por trás do mascote não há um tigre. Há um **gato da sorte de camelô**, dourado, de patinha balançando, pintado de
-  listras, que um dia foi registrado no Sindicato como Galo. Tem ficha. Logo, pode ser desafiado.
+  listras, que um dia foi registrado no Sindicato como Galo. Tem ficha, e ficha de Classe Alpha: só outro Alpha pode
+  desafiá-lo.
 
 Detalhe para quem conhece: no ringue, o Galo do protagonista leva o número **13** e o tigrinho, o **22**.
 
 ### 7. Galos que voltaram errados
 
-De vez em quando alguém consegue tirar um Galo de dentro de uma máquina de aposta. Ele volta, mas não volta igual.
-Todo Rei dos Galos tem um. É o segredo deles, e o motivo de nenhum enfrentar o tigrinho.
+De vez em quando um Galo passa por dentro de uma máquina de aposta e sai. Não sai igual. Todo Rei dos Galos tem um. É o segredo deles, e o motivo de nenhum enfrentar o tigrinho.
 
 | Galo especial | De onde voltou | O que ficou errado |
 |---|---|---|
 | Galo 16 Bits | De um caça-níquel de fliperama | Voltou em 16 cores e com música de chip |
-| e-Galo | Nunca voltou: vive online, é produto patrocinado | Tem lag, anúncio e termos de uso |
+| e-Galo | Voltou pela metade: a outra metade continua online | Tem lag, anúncio e termos de uso |
 | Galo-sem-cabeça | De uma noite em que o mestre "perdeu a cabeça" no jogo | O ditado foi levado ao pé da letra |
 | HellGalo | De um teste do programador do aplicativo | Era para se chamar "Hello Galo". O texto estourou |
 | Galo 3D | Do próprio Cofre dos Ovos | Voltou em outra resolução. Tem quinas |
@@ -182,6 +184,6 @@ esqueceu. O Maneka tirou do cofre o ovo número 13 por uma falha que nunca corri
 o jogo inteiro reconquistando a Conexão que jogou fora, sem saber. O Galo se lembra de tudo no último minuto da última
 luta, e é isso que desperta a forma final.
 
-Pistas plantadas, uma por fase: o "dessa vez" do Estranho; o Galo já conhece o caminho do beco; a Dona Lenora diz que
-"esse aí já teve mestre"; a ficha do Sindicato sai com o número 13 "que estava vago"; o Galo dorme virado para a Torre
-da Fortuna; o Wilk não acha o ovo dele no ninhal; a falha número 13 no código do Maneka.
+Pistas plantadas: o "dessa vez" do Estranho; o Galo recém-nascido acerta todas as esquinas do beco; a Dona Lenora diz
+que ele olha para você "como quem já te conhece" e que aprende rápido demais; a ficha do Sindicato sai com o número 13,
+"que estava vago"; o Galo não tira o olho da Torre da Fortuna; o Wilk não acha o ovo dele no ninhal; a falha número 13 no código do Maneka.

@@ -12,8 +12,8 @@
 2. **O Galo é o personagem, não o equipamento.** Progresso é Conexão: jogar do jeito que ele gosta. Nada de trocar o
    Galo por um de número maior.
 3. **A granja é a casa.** Tudo o que se ganha na rua volta para ela, e ela devolve Galos mais prontos.
-4. **O jogo é contra a aposta.** Nenhuma recompensa sorteada se compra, nada decai por ausência, e a única roleta do
-   jogo é a do vilão, que o jogador nunca gira.
+4. **O jogo é contra a aposta.** Nenhuma recompensa sorteada se compra, nada decai por ausência, e a única
+   aposta do jogo é a do vilão, que o jogador nunca aceita.
 
 ## 2. O ciclo
 
@@ -34,18 +34,19 @@
 ### 3.1 O que fica como está
 
 Stick e dois botões (ataque: toque é bicada, segurar é golpe carregado; esquiva). Tontura em %: quanto mais tonto,
-mais longe o empurrão joga. Fôlego limita as ações. Só empurrão de golpe tira do ringue. 60 segundos.
+mais longe o empurrão joga. Fôlego limita as ações. Só empurrão de golpe tira do ringue (a exceção, de história, é o
+Galo sob Turbo na fase 7, que não obedece). 60 segundos.
 
 ### 3.2 O que entra
 
 | # | Mudança | Por quê | Referência |
 |---|---|---|---|
 | 1 | **Garra e Canto** (3.3) | É o "poder destravado pela Conexão" do rascunho | Gash Bell, Pokémon (um especial por luta) |
-| 2 | **Dom da raça** (seção 6) | Dá função a 40 raças sem 40 conjuntos de golpes | Palworld, Monster Rancher |
+| 2 | **Dom da raça** (seção 6) | Dá função a quase 40 raças sem 40 conjuntos de golpes | Palworld, Monster Rancher |
 | 3 | **Regra do ringue por fase** (3.4) | A dificuldade sobe mudando o problema, não o número | Pesquisa de shonen, item 2 |
 | 4 | **Truque do chefe** (3.5) | Cada chefe é uma prova de uma coisa só, com sinal claro | Punch-Out!! |
 | 5 | **Minuto final**: nos últimos 15 s o ringue encolhe 20%, com aviso | Acaba com a luta que morre no relógio | Brawl Stars |
-| 6 | **Bicada de ouro**: empate no tempo (diferença de tontura menor que 5) vira 10 s com os dois a 100% | Empate é anticlímax (0,3% hoje, mas existe) | Brawlhalla |
+| 6 | **A trena do Fiscal**: empate no tempo (diferença de tontura menor que 5) é de quem estiver mais perto do centro; o Fiscal mede com trena | Empate é anticlímax (0,3% hoje), e o minuto do Acordo não se estica | Sumô |
 | 7 | **Vitória vale diferente**: saída do ringue paga mais fama e gorjeta que vitória no tempo; virada paga mais ainda | Premia o que é bonito de ver | Beyblade X |
 
 ### 3.3 Garra e Canto
@@ -58,7 +59,8 @@ mais longe o empurrão joga. Fôlego limita as ações. Só empurrão de golpe t
   sai. Errou, o Galo fica um segundo exposto.
 - **Você não fala. Quem grita o nome do golpe é o Tião Marmita, do canto do ringue, e ele inventa na hora.** Os nomes
   saem de uma lista por temperamento, sempre com comida ("BICADA SUPREMA DO FEIJÃO TROPEIRO!"). No golpe final do jogo,
-  o elenco inteiro grita junto.
+  o elenco inteiro grita junto. Quando o Tião não está no canto (ele é adversário na fase 7 e segura um andar na
+  fase 8), quem grita é a Dona Lenora, contrariada, com nome de remédio caseiro.
 
 | Temperamento | Canto | Efeito |
 |---|---|---|
@@ -159,7 +161,7 @@ Dois eixos, e só dois:
 
 ## 6. Raças, Dons e ovos
 
-Detalhe das 42 raças em [`04-galos.md`](04-galos.md).
+Detalhe das 38 raças (e dos cinco uniformes do American Game) em [`04-galos.md`](04-galos.md).
 
 - Uma raça = atributos + porte + **temperamento** (um dos quatro, já existe) + **um Dom**.
 - **Dom de luta:** uma passiva curta, uma linha de regra (ex.: "perde 20% menos fôlego ao esquivar").
@@ -171,10 +173,10 @@ Detalhe das 42 raças em [`04-galos.md`](04-galos.md).
 
 | Ovo | De onde vem | O que nasce |
 |---|---|---|
-| **Ovo de banca** | Banca da Dona Neide, por dinheiro do jogo | Uma raça da família da fase atual, mostrada pela silhueta e pela cor da casca. Não repete raça que o jogador já tem |
-| **Ovo de chefe** | Primeira vitória sobre o chefe | O Galo especial do chefe (o do Rei dos Mendigos é uma batata pintada; nasce um rato assim mesmo) |
-| **Ovo misterioso** | Vencer a Dona Lenora; tesouros raros | Uma raça ornamental rara |
-| **Ovo do ninhal** | Wilk, depois da fase 5 e no pós-jogo | As raças que faltam para o álbum |
+| **Ovo de banca** | Banca da Dona Neide, por dinheiro do jogo | Uma raça já apresentada na história, da família escolhida, mostrada pela silhueta e pela cor da casca. Não repete raça que o jogador já tem |
+| **Ovo de chefe** | Primeira vitória sobre o chefe (menos a Dona Lenora e o Tigrinho) | O Galo especial do chefe (o do Rei dos Mendigos é uma batata pintada; nasce um rato assim mesmo). O da fase 1 fica guardado até haver chocadeira |
+| **Ovo misterioso** | Vencer a Dona Lenora; tesouros raros | Uma raça da Corte dos Penachos que o jogador ainda não tem |
+| **Ovo do ninhal** | Wilk, depois da fase 5; cresce no pós-jogo | As raças da Estrada Velha e, no pós-jogo, as que faltam para o álbum |
 
 - A **chocadeira** choca um ovo por vez, em tempo real (de 1 a 8 horas). Um Galo com Dom de choco acelera.
 - O poleiro limita o plantel, como hoje. Galo que não cabe fica no ovo, esperando: ninguém é descartado.
@@ -199,10 +201,12 @@ O que o rascunho pede e o que já existe, numa tela só (a de hoje).
 | Poleiro | Tamanho do plantel | Fase 2, nível 1 grátis **[dono]** | Existe |
 | Paiol | Quanto milho cabe (teto do offline) | Fase 2, nível 1 grátis **[dono]** | Existe |
 | Banca | Atalho para a loja; nível alto baixa preço | Fase 2 | Existe |
-| Chocadeira | Choca ovos | Fase 3 | Nova |
-| Terreiro | Treino de atributos | Fase 4 | Nova |
+| Chocadeira | Choca ovos | Fase 2 (a velha, da Dona Lenora) | Nova |
+| Terreiro | Treino de atributos | Fase 3 | Nova |
 | Banho de areia | Tira o cansaço do torneio; Conexão +1 por dia para quem descansa | Fase 6 | Nova |
 | Arquibancada | Luta em casa: desafios na própria granja, com gorjeta maior | Fase 7 | Nova |
+O nível máximo das estruturas segue a história: 1 na fase 2, 2 na fase 3, 3 na fase 5, 4 na fase 6 e 5 na fase 7.
+
 | O caixote | Não faz nada. É do Galo. Não pode ser movido | Sempre | Enfeite com história |
 
 ### 7.3 Tesouros **[dono]**
@@ -235,7 +239,7 @@ O que o rascunho pede e o que já existe, numa tela só (a de hoje).
 | **Fases** | Um ponto por fase, na ordem; o ponto diz quantas lutas faltam |
 
 Os modos do menu antigo não somem, mudam de lugar: Luta de rua e Loja vão para a Cidade; Aviário vira o poleiro da
-granja (já é assim); Rei dos Galos vira a Defesa do cinturão no fliperama, depois da fase 7.
+granja (já é assim); Rei dos Galos vira a Defesa do cinturão no fliperama, depois do fim da história.
 
 ```
 Novo jogo ─> Quem é você? ─> Prólogo ─> Tutorial ─> Fase 1 ─> Fase 2 ─> [Mapa abre]
@@ -252,7 +256,7 @@ A campanha já é dado (`BairroDef` e `LutaDef`). O que o molde do dono acrescen
 | Campo novo | Onde | Para quê |
 |---|---|---|
 | `introducao`, `encerramento_vitoria`, `encerramento_derrota` | fase | As cenas do molde (hoje só há falas por luta) |
-| `chefe_segue_na_derrota` | fase | Fase 2: perder para a Dona Lenora também avança, sem o ovo |
+| `segue_na_derrota` | luta | Perder também avança, com outro encerramento: a Dona Lenora (fase 2, sem o ovo) e o Ruan (fase 4) |
 | `regra_ringue` | fase | Seção 3.4 |
 | `truque` | luta | Seção 3.5 |
 | `galo_obrigatorio` | luta | Lutas de história com o Galo do protagonista |
@@ -271,15 +275,17 @@ A campanha já é dado (`BairroDef` e `LutaDef`). O que o molde do dono acrescen
 |---|---|---|
 | **Dinheiro** | Cachê da luta, gorjeta da torcida, moedas dos tesouros | Ovos, ração, estruturas |
 | **Milho** | Plantação, sacos dos tesouros | Níveis de estrutura, treino, dividir com o Galo |
-| **Fama** | Primeira vitória de cada luta de fase; saída do ringue rende mais | Nunca é gasta: define a Classe |
+| **Fama** | Primeira vitória de cada luta de fase; saída do ringue rende mais | Nunca é gasta: libera lotes da granja e é o placar do jogador |
 
-| Classe | Fama | Cachê típico de luta de fase |
+A Classe vem da história, não de uma conta de fama:
+
+| Classe | Quando | Cachê típico de luta de fase |
 |---|---|---|
-| Zero | 0 | R$ 10 a 20 |
-| Delta | 100 | R$ 30 a 50 |
-| Gama | 300 | R$ 60 a 100 |
-| Beta | 700 | R$ 120 a 200 |
-| Alpha | vencer a fase 7 | R$ 250 a 400 |
+| Zero | Início | R$ 10 a 20 |
+| Delta | Registro no Sindicato (começo da fase 3) | R$ 30 a 50 |
+| Gama | Vencer o Wendel | R$ 60 a 100 |
+| Beta | Vencer o Wilk | R$ 120 a 200 |
+| Alpha | Vencer o Laerte | R$ 250 a 400 |
 
 O milho não se vende (não vira dinheiro infinito). Não existe moeda comprada.
 
@@ -287,7 +293,7 @@ O milho não se vende (não vira dinheiro infinito). Não existe moeda comprada.
 
 O vilão tem uma mecânica só: **a oferta que se recusa**.
 
-- Depois de cada fase vencida, o celular do protagonista vibra e a tela mostra uma notificação do tigrinho.
+- Depois de cada Rei vencido (fases 3, 4, 6 e 7), o celular do protagonista vibra e a tela mostra uma notificação do tigrinho.
 - Há um botão "Recusar", que funciona, e um botão de aceitar que nunca funciona: foge do dedo, encolhe, o Galo bica
   antes. Não existe caminho de código para aceitar.
 - O Galo reage cada vez mais forte: bica a tela, racha a tela, joga o celular no balde.

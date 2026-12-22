@@ -18,7 +18,7 @@
 | Frizzle | É mais um tipo de pena que uma raça | Fica como raça; a pena arrepiada é o traço |
 | Cornish | É a mesma raça que "Indian Game" | Fica uma só |
 
-Total: 42 raças jogáveis (41 da lista, sem contar o ganso, mais o American Game que o jogo já tem) e o ganso.
+Total: **38 raças** e os **5 uniformes** do American Game (43 Galos comuns para colecionar), mais o ganso.
 
 ## Famílias
 
@@ -48,7 +48,7 @@ própria), **paleta** (variação de cor de um molde que já existe).
 | Canela-Preta | V | Resistente e ligeiro | Canelas e dedos pretos | **Sol do Sertão:** recupera fôlego mais rápido na segunda metade da luta | Banca, fase 2 | nova |
 | Peloco | A | Invocado | Pena arrepiada e rala | **Orgulho:** cada golpe levado enche mais a Garra | Banca, fase 3 | nova |
 | Barbuda | C | Sábio | Tufos de barba | **Barba de Mestre:** vê o aviso do golpe carregado do rival mais cedo | Benzedeira, fase 5 | nova |
-| Caneludo do Catolé | P | Pernalta | Pernas compridas, vermelho e preto | **Passada:** anda sem perder velocidade enquanto carrega o golpe | Ninhal | nova |
+| Caneludo do Catolé | P | Pernalta | Pernas compridas, vermelho e preto | **Passada:** anda sem perder velocidade enquanto carrega o golpe | Ninhal (pós-jogo) | nova |
 
 ### Da Granja
 
@@ -72,17 +72,17 @@ própria), **paleta** (variação de cor de um molde que já existe).
 | Cochin | C | Almofada | Bola de pena | **Pastel de vento:** parece pesado, mas é empurrado fácil; em troca, bate forte | Pasteleiro, fase 4 | nova |
 | Gigante Negro de Jersey | P | Muralha | Bloco preto | **Colo:** quem encosta nele perde velocidade | Caminhoneiro, fase 5 | nova |
 | Orpington | C | Paciência | Redondo, dourado | **Galo de feira:** a tontura dele sobe mais devagar no começo | Dona Neide, fase 7 | nova |
-| Cornish | A | Mini-tanque | Peito largo, perna curta | **Vocação errada:** parado no centro, é quase impossível de empurrar | Ninhal | nova |
+| Cornish | A | Mini-tanque | Peito largo, perna curta | **Vocação errada:** parado no centro, é quase impossível de empurrar | Ninhal (pós-jogo) | nova |
 
 ### Mestres do Oriente
 
 | Raça | T | Arquétipo | Traço em pixel art | Dom de luta | Onde entra | Arte |
 |---|---|---|---|---|---|---|
-| Shamo | A | Golpeador alto | Quase vertical, peito pelado | **Postura:** parado, o primeiro golpe não o empurra | Ruan Bicudo, fase 3 | tem |
+| Shamo | A | Golpeador alto | Quase vertical, peito pelado | **Postura:** parado, o primeiro golpe não o empurra | Ruan Bicudo (aparece na fase 3, luta na 4) | tem |
 | Asil | C | Blindado pequeno | Compacto, bico de falcão | **Canto cortado:** acertar interrompe a carga do rival | Estátua Viva, fase 1 | tem |
 | Sumatra | V | Saltador | Preto-esverdeado, cauda longa | **Elevador:** a esquiva dura um pouco mais | Violeiro, fase 5 | nova |
 | Malaio | A | Alcance longo | Altíssimo, pescoço comprido | **Come na mesa:** a bicada alcança mais longe | Banca, fase 6 | nova |
-| Bankiva | V | Vidro rápido | Vermelho-dourado, cauda verde | **Avô de todos:** usa o Dom de luta do adversário | Ninhal (raro) | nova |
+| Bankiva | V | Vidro rápido | Vermelho-dourado, cauda verde | **Avô de todos:** usa o Dom de luta do adversário | Ninhal (pós-jogo, raro) | nova |
 
 ### Turma do Esporte
 
@@ -107,16 +107,16 @@ própria), **paleta** (variação de cor de um molde que já existe).
 | Serama | A | Marra em miniatura | Minúsculo, peito estufado | **Peito estufado:** alvo pequeno, difícil de acertar | Coach Vencedor, fase 4 | nova |
 | Sultan | P | Pompa | Branco, topete, barba, pé emplumado | **Edição limitada:** o rival demora mais a recarregar fôlego perto dele | Cosplayer, fase 4 | nova |
 | Onagadori | C | Alcance de cauda | Cauda de metros | **Tapete:** quem pisa na cauda escorrega | Noiva da Curva, fase 5 | nova |
-| Phoenix | V | Renascimento | Cauda longa, cor de fogo | **Fênix:** uma vez por luta, volta da borda com a tontura pela metade | Ovo misterioso | nova |
-| Sebright | V | Vidro rápido | Mini, pena rendada | **Citado por Darwin:** a esquiva melhora a cada esquiva limpa | Ovo misterioso | nova |
+| Phoenix | V | Renascimento | Cauda longa, cor de fogo | **Fênix:** uma vez por luta, volta da borda com a tontura pela metade | Ninhal (pós-jogo) | nova |
+| Sebright | V | Vidro rápido | Mini, pena rendada | **Citado por Darwin:** a esquiva melhora a cada esquiva limpa | Ninhal (pós-jogo) | nova |
 
 ### Ocultas
 
 | Raça | T | Arquétipo | Traço em pixel art | Dom de luta | Onde entra | Arte |
 |---|---|---|---|---|---|---|
 | Ayam Cemani | V | Sombra | Todo preto: pena, crista, bico, perna | **Breu:** depois de esquivar, some da vista por um instante | Vigia Noturno, fase 5 | nova |
-| Araucana | C | Enigma | Tufos nas orelhas, sem cauda; ovo azul | **Ovo azul:** começa cada luta com um efeito surpresa pequeno, mostrado antes | Ninhal | nova |
-| Ameraucana | A | Primo marrento | Barba e cauda; ovo azul | **Remasterizado:** copia o Dom da Araucana e diz que é melhor | Ninhal | nova |
+| Araucana | C | Enigma | Tufos nas orelhas, sem cauda; ovo azul | **Ovo azul:** começa cada luta com um efeito surpresa pequeno, mostrado antes | Ninhal (pós-jogo) | nova |
+| Ameraucana | A | Primo marrento | Barba e cauda; ovo azul | **Remasterizado:** copia o Dom da Araucana e diz que é melhor | Ninhal (pós-jogo) | nova |
 
 ## "Galos" especiais
 
@@ -125,7 +125,7 @@ própria), **paleta** (variação de cor de um molde que já existe).
 | Galo Esquisito **[dono]** | Rei dos Mendigos | Rato fantasiado | **Tira a fantasia:** mais rápido por alguns segundos | Chefe, fase 1 | nova: fantasia sobre o molde de galo, com rabo e bigode |
 | Raposa **[dono]** | — | Raposa ladra de ovo | — (não é jogável) | Fase 2 | nova: molde quadrúpede |
 | Gambá **[dono]** | — | Gambá ladrão de ovo | — (não é jogável) | Fase 2 | paleta e proporção do quadrúpede |
-| Galo Fantasma Prateado **[dono]** | Dona Lenora | Espírito de Galo | **Atravessa:** fica intocável por 2 s | Chefe, fase 2 | paleta translúcida do Índio Combatente |
+| Galo Fantasma Prateado **[dono]** | Dona Lenora | Espírito de Galo | **Atravessa:** fica intocável por 2 s | Chefe, fase 2; jogável só pela luta secreta do pós-jogo | paleta translúcida do Índio Combatente |
 | Galo 16 Bits | Wendel | Voltou de um caça-níquel | **Continue:** volta ao centro uma vez | Chefe, fase 3 | tem |
 | e-Galo | Viniboy | Vive online | **Lag:** some e reaparece adiante | Chefe, fase 4 | tem |
 | Galo-sem-cabeça | Wilk | Levou o ditado ao pé da letra | **Sem cabeça:** esconde a própria tontura do rival | Chefe, fase 5 | tem |
@@ -134,7 +134,22 @@ própria), **paleta** (variação de cor de um molde que já existe).
 | O Tigrinho | — | Gato da sorte pintado | — (não é jogável) | Chefe, fase 8 | nova: quadrúpede sentado, dourado |
 | O Ganso | — | Sebastopol. Jura que é Galo | — | Luta de rua, raro | nova, opcional |
 
-O Galo Esquisito, o Fantasma e os cinco dos Reis são jogáveis: chegam por ovo de chefe.
+O Galo Esquisito e os cinco dos Reis são jogáveis: chegam por ovo de chefe. O Fantasma nunca volta ao ovo: só entra no
+plantel pela luta secreta do pós-jogo. O ovo misterioso choca uma raça da Corte dos Penachos já apresentada.
+
+## Escalação por fase
+
+| Fase | Adversários e raças |
+|---|---|
+| Tutorial | Tião Marmita: Rhode Island Red |
+| 1 | Zé Latinha: Plymouth Rock · Professor Jornal: Leghorn · Madame Sombrinha: Polonesa · Flanelinha Supremo: Brahma · Estátua Viva: Asil · **Rei dos Mendigos: Galo Esquisito** |
+| 2 | Gambá Catinga, Gambá Fingido: gambá · Raposa Ligeira, Raposa Matreira, Raposão: raposa · **Dona Lenora: Fantasma Prateado** |
+| 3 | Seu Zé do Boteco: Plymouth Rock · Tonhão do Gás: Brahma · Vó Zuleide: Silkie · Juninho: Frizzle · Kelly da Feira: American Game · **Wendel: Galo 16 Bits** |
+| 4 | Camelô Legítimo: Modern Game · Mototáxi Jato: Leghorn · Coach Vencedor: Serama · Pasteleiro Vento: Cochin · Cosplayer Mirela: Sultan · **Viniboy: e-Galo** · Ruan Bicudo: Shamo |
+| 5 | Caminhoneiro: Gigante Negro de Jersey · Dona Zica: Barbuda · Violeiro: Sumatra · Noiva da Curva: Onagadori · Vigia Noturno: Ayam Cemani · **Wilk: Galo-sem-cabeça** |
+| 6 | Fã: uniforme Sweater · Roadie: Hatch · Baterista: Kelso · O Baixista: Albany · Vocalista: Roundhead · **Maneka: HellGalo** |
+| 7 | Tião Marmita: Rhode Island Red · Rei dos Mendigos: Galo Esquisito · Dona Neide: Orpington · Mascarado Prateado: Fantasma · Ruan Bicudo: Shamo (Turbo) · **Laerte: Galo 3D** |
+| 8 | Suporte Nível 1: Leghorn · Afiliado Top: New Hampshire · Gerente de Bônus: Australorp · Doutor Cláusula: Wyandotte · O Algoritmo: Marans · **O Tigrinho** |
 
 ## Equilíbrio
 
@@ -154,4 +169,4 @@ Resumo; a conta completa está em [`05-producao.md`](05-producao.md).
 | 2 | 3 e 4 | Silkie, Frizzle, Peloco, Modern Game, Serama, Cochin, Sultan, Sussex, Old English Game | — | — |
 | 3 | 5 e 6 | Gigante Negro de Jersey, Barbuda, Sumatra, Onagadori, Ayam Cemani, Malaio | 5 uniformes do American Game | — |
 | 4 | 7 e 8 | Orpington, Wyandotte, Marans | New Hampshire, Australorp | O Tigrinho (quadrúpede) |
-| 5 | Pós-jogo | Caneludo do Catolé, Cornish, Bankiva, Phoenix, Sebright, Araucana, Ameraucana | — | O Ganso |
+| 5 | Pós-jogo (ninhal) | Caneludo do Catolé, Cornish, Bankiva, Phoenix, Sebright, Araucana, Ameraucana | — | O Ganso |

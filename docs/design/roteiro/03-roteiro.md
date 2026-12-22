@@ -21,14 +21,15 @@
 | | 8 | Torre da Fortuna | — | O Tigrinho | Você abre o cofre |
 
 Cada fase tem o molde do dono: **cenário, introdução, 5 adversários comuns, 1 chefe com Galo especial, encerramento**.
-Cada fase tem também: um **ringue com uma regra própria**, uma **piada da fase**, um **momento sério** e uma **pista do
+Todo chefe vencido entrega um **ovo do seu Galo especial** na tela de recompensa (só o Wendel comenta); as exceções
+são a Dona Lenora, que entrega o ovo misterioso, e o Tigrinho. Cada fase tem também: um **ringue com uma regra própria**, uma **piada da fase**, um **momento sério** e uma **pista do
 segredo** (o ovo é o Galo que você perdeu).
 
 Três fios atravessam tudo:
 
 - **O caixote.** O Galo adota um caixote de feira no beco e não sai de lugar nenhum sem ele. Você carrega. Vira o
   poleiro na granja, o banquinho do canto do ringue na arena e a última coisa que fica de pé na Torre.
-- **A notificação.** A cada fase vencida o tigrinho manda uma oferta. A tela só tem um botão que funciona: recusar. O
+- **A notificação.** Depois de cada Rei vencido (fases 3, 4, 6 e 7) o tigrinho manda uma oferta. A tela só tem um botão que funciona: recusar. O
   Galo bica o celular cada vez mais forte.
 - **"Tem bico? Tem crista? Tem ficha? É Galo."** O Fiscal Galdino registra qualquer coisa. No fim, é essa regra que
   permite desafiar o tigrinho.
@@ -47,12 +48,12 @@ Saldo: R$ 0,00.
 TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!
 Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.
 @fundo:beco
-Hoje você mora no Beco do Papelão. O papelão, pelo menos, é seu.
+Hoje você mora no Beco do Papelão. Dizem que o seu papelão é o melhor do beco.
 No bolso: três moedas e um botão. O botão é o que vale mais.
 ESTRANHO: Ei. Você. O do papelão bom.
-ESTRANHO: Toma. Não é de comer.
+ESTRANHO: Toma. Segura com as duas mãos.
 @fundo:abertura_ovo
-Um ovo. Quente.
+Um ovo. Morno. Pesado demais para um ovo.
 ESTRANHO: Cuida dele direito. Dessa vez.
 ESTRANHO: Quem cuida do parceiro ganha uma segunda chance. Li isso num código.
 Quando você levanta os olhos, só tem um capuz dobrando a esquina.
@@ -60,6 +61,7 @@ Quando você levanta os olhos, só tem um capuz dobrando a esquina.
 Três noites depois, o ovo racha.
 GALO: CÓ.
 Ele olha o beco. Olha você. Dá uma bicada na sua canela.
+Depois sai andando na frente. Acerta todas as esquinas do beco.
 @fundo:abertura_treino
 Você divide a marmita. Ele fica com a parte maior.
 Ele acha um caixote de feira. Agora o caixote é dele. Você carrega.
@@ -102,7 +104,7 @@ Um Galo, três moedas e uma cidade inteira para reconquistar.
 
 ```
 @fundo:beco
-TIÃO MARMITA: Cinco lutas e a final. Quem ganha a final enfrenta o Rei.
+TIÃO MARMITA: São cinco lutas. Quem passar pelas cinco enfrenta o Rei.
 TIÃO MARMITA: Rei mesmo. Tem coroa. É de papelão, mas ninguém aqui tem melhor.
 FISCAL GALDINO: Inscrição gratuita. Nome do Galo e número da ficha. Não tem ficha? Faço uma.
 ```
@@ -124,7 +126,7 @@ mais rápido e mais fácil de empurrar. Ensina a guardar o golpe forte para a ho
 
 ```
 TIÃO MARMITA: Todos de pé para Sua Majestade Papelão Primeiro!
-Ninguém estava sentado. Não tem cadeira.
+Ninguém estava sentado. Todos fazem que se levantam assim mesmo.
 REI DOS MENDIGOS: Súdito novo. Vejo que traz um Galo. Eu trago a realeza.
 REI DOS MENDIGOS: Apresento Sir Bigodes. Galo de linhagem. Não repare no rabo.
 FISCAL GALDINO: Tem bico? De papelão. Tem crista? De luva. Tem ficha? Tem. É Galo.
@@ -163,7 +165,7 @@ O Galo não sai do beco sem o caixote. Você carrega.
 | **Ringue** | O terreiro de terra batida. A borda é mato alto: quem entra nele some por um instante |
 | **Piada da fase** | Bicho do mato não tem dono nem ficha. O Fiscal Galdino registra um por um assim mesmo |
 | **Momento sério** | A Dona Lenora conversa com o Prata como se ele respondesse. Ele responde |
-| **Pista** | "Esse aí aprende rápido demais para um Galo de primeira viagem" |
+| **Pista** | "O seu aprende rápido demais para um Galo de primeira viagem" |
 
 **Introdução**
 
@@ -197,6 +199,7 @@ DONA LENORA: Bicho ladrão você espanta. Quero ver espantar o que não se espan
 DONA LENORA: Este é o Prata. Foi campeão antes de você nascer. E depois de ele morrer.
 FISCAL GALDINO: Tem bico? Minha mão atravessou. Tem ficha? De 1974. É Galo.
 DONA LENORA: Eu fui a primeira Rainha dos Galos. Ele nunca voltou ao ovo. Ficou.
+DONA LENORA: O seu aprende rápido demais para um Galo de primeira viagem.
 DONA LENORA: É isso que eu quero ver se você tem. Vem.
 ```
 
@@ -207,7 +210,6 @@ DONA LENORA: Você é um grande lutador. Não vou repetir.
 DONA LENORA: Todo mundo merece uma segunda chance. A granja velha é sua, para recomeçar.
 DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.
 DONA LENORA: E leve este ovo. Não sei o que tem dentro. Ele também não.
-DONA LENORA: Esse aí aprende rápido demais para um Galo de primeira viagem.
 ```
 
 **Encerramento — perdendo [dono]**
@@ -223,7 +225,7 @@ DONA LENORA: O ovo misterioso fica comigo. Venha buscar quando ganhar do Prata.
 Quem perdeu pode desafiar a Dona Lenora de novo pela granja, quando quiser; a vitória entrega o ovo misterioso.
 
 **Desbloqueia [dono]:** a granja (espaço inicial; o resto é mato alto), com plantação de milho, poleiro e paiol no
-nível 1 de graça; tutorial da granja; o mapa, com **Cidade** (loja e luta de rua) e **Granja**; o item **ovo
+nível 1 de graça; a **chocadeira** velha da Dona Lenora; tutorial da granja; o mapa, com **Cidade** (loja e luta de rua) e **Granja**; o item **ovo
 misterioso** (só para quem venceu).
 
 ```
@@ -269,7 +271,7 @@ RUAN BICUDO: Não, eu não luto com você. Lutar com Zero dá azar.
 | 2 | **Tonhão do Gás** | Golpe carregado contra Galo pesado | "Ele é igual botijão: pesado e ninguém tira do lugar." | "Tá. Mas o gás você continua comprando comigo." |
 | 3 | **Vó Zuleide do Crochê** | Galo fofo engana: resistente e paciente | "Fiz um casaquinho para ele. Luta melhor agasalhado." | "Vou fazer um para o seu. Qual é o número da canela?" |
 | 4 | **Juninho do Lava-Rápido** | Galo arisco: acertar quem não para | "Meu Galo sai daqui brilhando. O seu sai voando." | "Deu perda total. O seguro não cobre Galo." |
-| 5 | **Kelly da Feira** | Esquiva contra Galo rápido. A mais forte da Vila | "Pisca que ele já te deu três." | "Ele é rápido. Você foi mais. Odiei." |
+| 5 | **Kelly da Feira** | Galo que contra-ataca: bater e sair. A mais forte da Vila | "Pisca que ele já te deu três." | "Ele é rápido. Você foi mais. Odiei." |
 
 **Chefe — Wendel e o Galo 16 Bits**
 
@@ -298,7 +300,7 @@ TIGRINHO: PARABÉNS PELA VITÓRIA, CAMPEÃO! QUE TAL DOBRAR ESSE PRÊMIO?
 O Galo dá uma bicada na tela.
 ```
 
-**Desbloqueia:** Vila Pintinho na Cidade (fliperama: revanches); nível 2 das estruturas; a **chocadeira**.
+**Desbloqueia:** Vila Pintinho na Cidade (fliperama: revanches); nível 2 das estruturas; o **terreiro** (treino).
 
 ---
 
@@ -311,7 +313,7 @@ O Galo dá uma bicada na tela.
 | **Ringue** | A praça, com plateia grande. **Regra:** a torcida pesa. Quem a plateia apoia recupera fôlego mais rápido; o apoio muda de lado com golpe forte e esquiva limpa |
 | **Piada da fase** | Ninguém está lutando: todo mundo está "produzindo conteúdo" |
 | **Momento sério** | O telão mostra o seu cadastro antigo. O Galo descobre que você já perdeu um Galo |
-| **Pista** | O Galo dorme virado para a Torre da Fortuna, que se vê do Centrão |
+| **Pista** | O Galo não tira o olho da Torre da Fortuna, que se vê da praça |
 
 **Introdução**
 
@@ -319,6 +321,7 @@ O Galo dá uma bicada na tela.
 @fundo:centrao
 TIÃO MARMITA: Olha o tamanho da plateia. Tem mais celular que gente.
 DONA NEIDE: Cuidado com o Centrão. Aqui todo mundo é patrocinado. Adivinha por quem.
+Da praça se vê a Torre da Fortuna, dourada. O Galo não tira o olho dela.
 RUAN BICUDO: Zero! Chegou na Gama. Olha a minha jaqueta nova. Lê a marca.
 A jaqueta tem um tigrinho bordado.
 RUAN BICUDO: Eles pagam tudo. Eu só preciso continuar ganhando. Moleza.
@@ -385,7 +388,7 @@ TIGRINHO: SENTIMOS SUA FALTA! SEU ANTIGO GALO TAMBÉM.
 Dessa vez o Galo não bica o celular. Só vira a cara.
 ```
 
-**Desbloqueia:** Centrão na Cidade; o **terreiro** (treino). A Conexão do Galo fica rachada até o fim da fase 5.
+**Desbloqueia:** Centrão na Cidade. A Conexão do Galo fica rachada até o fim da fase 5.
 
 ---
 
@@ -452,8 +455,8 @@ Pela primeira vez, não dói.
 TIÃO MARMITA: Eu não estou chorando. É o tempero.
 ```
 
-**Desbloqueia:** Estrada Velha; a Conexão volta inteira e pode chegar ao nível 4; o **ninhal** do Wilk (ovos de
-raças da Estrada); Classe Beta.
+**Desbloqueia:** Estrada Velha; a Conexão volta inteira; o **ninhal** do Wilk (ovos das raças da Estrada); nível 3
+das estruturas; Classe Beta.
 
 ---
 
@@ -513,6 +516,7 @@ MANEKA: Eu programei o tigrinho. Era um freela. Pagaram em exposição.
 MANEKA: Assinei um contrato. Não posso desligar aquilo. Não posso nem falar mal.
 MANEKA: Mas o Cofre dos Ovos tem uma falha. A de número 13. Nunca corrigi. Nem vou.
 MANEKA: Às vezes sai um ovo por ela. Eu levo para alguém que merece outra chance.
+MANEKA: Eles querem a granja da Lenora. E o Prata: o único Galo que nunca penhoraram.
 MANEKA: O tigrinho tem ficha no Sindicato. Número 22. Registrado como Galo. Não ria.
 MANEKA: Quem tem ficha pode ser desafiado. Mas só um Alpha desafia outro registro Alpha.
 MANEKA: Ganhe o Desafio Alpha Zero. Depois a gente derruba a casa pelas regras dela.
@@ -520,7 +524,7 @@ GALO: CÓ.
 MANEKA: Ele concorda. Ou está com fome. Nunca programei a diferença.
 ```
 
-**Desbloqueia:** Baixada do Metal; nível 4 das estruturas; inscrição no Desafio Alpha Zero.
+**Desbloqueia:** Baixada do Metal; nível 4 das estruturas; o **banho de areia**; inscrição no Desafio Alpha Zero.
 
 ```
 TIGRINHO: ÚLTIMA CHANCE DE BÔNUS! SEU LIMITE FOI AUMENTADO SEM VOCÊ PEDIR!
@@ -557,7 +561,7 @@ O Galo põe o caixote no canto do ringue. Agora é o banquinho oficial.
 |---|---|---|---|---|
 | 1 | **Tião Marmita** | Lutar contra quem te conhece: ele esquiva dos seus golpes mais usados | "Eu sei tudo o que você faz. Eu segurava a marmita." | "Perdi alimentado e orgulhoso. Vai lá, campeão." |
 | 2 | **Rei dos Mendigos** | O Galo Esquisito 2.0: agora com crista de verdade (colada) | "Voltei com patrocínio. Papelão ondulado. Triplo." | "A coroa continua sendo minha. O resto é seu." |
-| 3 | **Dona Neide** | Galo de feira: pesado, e ela conhece todos os seus pontos fracos | "Eu sei de tudo nesta cidade. Inclusive de você." | "Agora vou espalhar que perdi para o campeão." |
+| 3 | **Dona Neide** | Galo de feira: paciente, difícil de deixar tonto, e ela conhece os seus pontos fracos | "Eu sei de tudo nesta cidade. Inclusive de você." | "Agora vou espalhar que perdi para o campeão." |
 | 4 | **Mascarado Prateado** | O Prata sem pena: a janela de acerto é mais curta | "Eu não sou a Dona Lenora. Sou um mascarado. De prata." | "Não vou repetir o elogio. Você sabe qual é." |
 | 5 | **Ruan Bicudo** (semifinal) | Sobreviver: ver o truque abaixo | "Eu preciso ganhar. Você só quer. É diferente." | (ver cena) |
 
@@ -616,7 +620,7 @@ FISCAL GALDINO: Contra quem? Leia o número da ficha. Bem alto.
 Ficha 22.
 ```
 
-**Desbloqueia:** Classe Alpha; a Torre da Fortuna.
+**Desbloqueia:** Classe Alpha; nível 5 das estruturas; a **arquibancada**; a Torre da Fortuna.
 
 ---
 
@@ -635,7 +639,7 @@ Ficha 22.
 
 ```
 @fundo:torre
-Na porta da Torre estão todos. A Dona Lenora, o Tião, o Rei, os Reis, o Ruan.
+Na porta da Torre: a Lenora, a Neide, o Tião, o Rei, os Reis e o Ruan.
 DONA LENORA: A gente segura os andares. Você sobe.
 MANEKA: Eu abro as portas. A senha é "senha". Eu avisei que era freela.
 RUAN BICUDO: Zero. Quer dizer, Alpha. Traz o Xogum de volta. Por favor.
@@ -675,7 +679,8 @@ TIGRINHO: A CASA SEMPRE GANHA.
 
 *Primeiro tempo — a casa trapaceia.* O Tigrinho usa as cinco trapaças dos andares, uma por vez, anunciando cada uma.
 Acabou o minuto: "PRORROGAÇÃO!". Saiu do ringue: "CASHBACK!", e ele volta ao centro. Ele não perde enquanto a sorte dos
-ovos estiver do lado dele. O Canto do jogador é o que quebra cada trapaça.
+ovos estiver do lado dele. Cada trapaça se vence do jeito aprendido no andar dela; o Canto continua sendo um só
+por luta, e aqui não decide nada: é preciso aguentar até a prateleira 13.
 
 ```
 TIGRINHO: PRORROGAÇÃO! A CASA DECIDE QUANDO ACABA!
@@ -697,8 +702,8 @@ DONA LENORA: É isso. Era isso que eu queria ver.
 ```
 
 *Segundo tempo — o Despertar.* A Conexão chega ao 5. O Galo brilha. Os ovos das prateleiras brilham junto: a sorte
-muda de lado, e as trapaças param de funcionar. Para o último golpe, o nome do Canto aparece na tela e **todo o elenco
-grita junto**.
+muda de lado, e as trapaças param de funcionar. A Garra enche sozinha: é o único segundo Canto do jogo. O nome do
+golpe aparece na tela e **todo o elenco grita junto**.
 
 ```
 TIGRINHO: ERRO. ERRO. A CASA SEMPRE... A CASA...
@@ -724,6 +729,7 @@ O Laerte tira o adesivo do tigrinho da jaqueta. Fica a marca.
 O Rei dos Mendigos é nomeado Fiscal Honorário. Recusa. Rei não é funcionário.
 A Dona Lenora volta para a granja. O Prata segue assombrando o milharal. Gosta.
 O Maneka corrige a falha 13. Depois desfaz. "Vai que precisa."
+A Dona Neide espalha a história inteira antes do almoço. Aumenta um pouco.
 ```
 
 *A tela do celular. O ícone do tigrinho. Um único botão: "Desinstalar". É o único botão que o jogo pede para apertar.*
@@ -757,7 +763,7 @@ A história acaba; o jogo continua na granja.
 
 | O quê | Como funciona |
 |---|---|
-| **Defesa do cinturão** | Os oito chefes voltam, um por vez, com um truque novo. Vencer todos de novo dá a coroa de cada um para enfeitar a granja |
+| **Defesa do cinturão** | Os sete chefes (o Tigrinho não tem mais ficha) voltam, um por vez, com um truque novo. Vencer todos de novo dá a coroa de cada um para enfeitar a granja |
 | **Circuito Galáctico** | O gancho do fim: lutas de evento, trazidas por atualização, com Galos e ringues novos (os eventos por dados já previstos) |
 | **Ovos do cofre** | Os ovos sem dono vão para o ninhal do Wilk. É de onde saem as raças que faltam para completar o álbum |
 | **Relíquias da Lenora** | As doze relíquias enterradas na granja contam a história da primeira Rainha e do Prata. As doze juntas abrem a luta secreta contra o Prata no auge |
@@ -771,6 +777,7 @@ A história acaba; o jogo continua na granja.
 | O Galo | Bica a canela porque não confia | Bica a canela porque lembra, e fica |
 | Tião Marmita | Dono de um canto do beco | Canto do ringue do campeão |
 | Rei dos Mendigos | Rei de um beco | Rei de um beco, por escolha |
+| Dona Neide | Sabe a vida de todo mundo | Conta a de um campeão que ela viu chegar |
 | Dona Lenora | Sozinha com um fantasma | Com uma granja cheia e o mesmo fantasma |
 | Ruan Bicudo | "Lutar com Zero dá azar" | Começa do zero, no caixote do rival |
 | Os Reis | Calados e patrocinados | Na porta da Torre |
