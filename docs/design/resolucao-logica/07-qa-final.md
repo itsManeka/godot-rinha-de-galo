@@ -13,14 +13,14 @@ que não é o S23. O que só o aparelho responde está marcado `MANUAL:`.
 |---|---|
 | PC | Windows, Godot 4.7.2, Chrome, GPU integrada |
 | Emulador | Android 15, Chrome 124, 1080x2316, dpr 3, recorte simulado (furo) |
-| Build | export debug. O único release gerado foi o do ensaio do itch, sem publicar |
+| Build | export debug. Os releases gerados foram o do ensaio e o publicado no itch; nenhum foi medido |
 | Commits | `f20e1f8` (antes das correções) e `06828ab` (com elas) |
 
 Todas as medidas de tela e de desempenho são de export debug ou de Godot nativo em debug.
 
 ## Roteiros, bot, testes e itch
 
-Situação: medido; LEIAME e 7 roteiros corrigidos; publicação no itch `MANUAL:`.
+Situação: medido; LEIAME e 7 roteiros corrigidos; build publicado no itch; painel `MANUAL:`.
 
 - **Web:** 16 de 16 roteiros passaram em `f20e1f8`, na primeira rodada, e de novo 16 de 16 num export novo de `06828ab`.
 - **Bot nativo, ref `4754c25`:** em `f20e1f8` passaram 9 e reprovaram 7. Os 7 são de entrada direta `?tela=`, abrem já
@@ -51,11 +51,11 @@ Situação: medido; LEIAME e 7 roteiros corrigidos; publicação no itch `MANUAL
 
 A falta de print da ref em `tela-rei-maneka` aconteceu 1 vez em 3 rodadas, só na ref antiga: sem trabalho.
 
-**Itch:** ensaio do envio em `06828ab` com saída 0 (53,55 MiB, 9 arquivos), sem publicar. O canal `html5` segue no build
-#2725621; a página pública responde 404 sem login. Em clone novo o `itch-push.mjs` falha sem a pasta `export/web`
+**Itch:** ensaio do envio em `06828ab` com saída 0 (53,55 MiB, 9 arquivos), sem publicar. Com o OK do dono, o release de `db8461e` foi
+publicado no canal `html5` em 2026-12-22 (build #2819094, no lugar do #2725621). A página pública respondia 404 sem
+login antes do envio. Em clone novo o `itch-push.mjs` falha sem a pasta `export/web`
 (#35, `rinha-e9-publicacao`).
 
-- `MANUAL:` publicar o build novo no itch, só com OK do dono.
 - `MANUAL:` painel do itch, "Viewport dimensions".
 - `MANUAL:` painel do itch, "Fullscreen button".
 
