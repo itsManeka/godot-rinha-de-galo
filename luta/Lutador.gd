@@ -42,7 +42,7 @@ const VELOCIDADE_PARADO: float = 4.0
 const ATORDOADO_MINIMO: float = 0.12
 
 ## Distancia (px do plano) que o movimento proprio guarda da borda do ringue.
-const FOLGA_DA_BORDA: float = 3.0
+const FOLGA_DA_BORDA: float = 8.0
 
 ## Simulacao e testes de regra: nenhum lutador monta `GaloVisual`.
 static var sem_visual: bool = false

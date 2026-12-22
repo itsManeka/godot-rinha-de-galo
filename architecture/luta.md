@@ -81,7 +81,7 @@ laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetid
 - Só o empurrão de um golpe tira o galo do ringue. Andar, esquivar e o avanço do próprio golpe param a
   `Lutador.FOLGA_DA_BORDA` px da borda (`_segurar_na_borda`); quem já foi empurrado além dela não é puxado de volta, só
   não se afasta mais. A simulação usa o mesmo código (`centro_do_ringue` injetado).
-- Medido em 2026-12-22 (nível 3, 1320 lutas): 29,9 s de média, 0,4% de empate, 0,1% de saída sozinho. A regra não
+- Medido em 2026-12-22 (nível 3, 1320 lutas): 29,9 s de média, 0,3% de empate, 0,1% de saída sozinho. A regra não
   aumentou os empates por tempo (antes: 29,6 s e 0,5%).
 
 ### Leitura da luta

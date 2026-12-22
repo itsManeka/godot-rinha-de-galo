@@ -17,11 +17,14 @@ const TEXTO_FORTE: String = "FORTE!"
 ## Px na tela, do pé à barra de carga e ao texto, para um galo de porte 1.
 ## Negativo = abaixo do pé: em cima do galo ficam a marca "VOCÊ" e as estrelas.
 const ALTURA_CARGA: float = -8.0
-const ALTURA_TEXTO: float = 30.0
+## Acima da marca "VOCÊ" (34 px + o rótulo), para os dois não se cobrirem com os galos colados.
+const ALTURA_TEXTO: float = 50.0
 const BARRA: Vector2 = Vector2(24.0, 4.0)
 const TEXTO_SUBIDA: float = 16.0
 const TEXTO_DURACAO: float = 1.1
 const TAMANHO_FONTE: int = 10
+const TAMANHO_FONTE_FORTE: int = 14
+const COR_ACERTO: Color = Color("fffdf5")
 ## Intervalo mínimo entre dois avisos de falta de fôlego (o sinal repete enquanto o botão fica apertado).
 const INTERVALO_AVISO: float = 1.0
 const PISCA_RITMO: float = 12.0
@@ -82,8 +85,14 @@ func _draw() -> void:
 
 func _ao_acertar(alvo: Lutador, pesado: bool, _empurrao: float) -> void:
 	var antes: float = float(_tontura_vista.get(alvo.get_instance_id(), 0.0))
-	var cor: Color = HudLuta.cor_tontura(alvo.tontura, alvo.bal.tontura_perigo)
-	soltar_texto(texto_do_acerto(alvo.tontura - antes, pesado), alvo, cor)
+	# Claro sobre a terra do ringue; o golpe forte vem maior e na cor da carga
+	var rotulo: Label = soltar_texto(
+		texto_do_acerto(alvo.tontura - antes, pesado), alvo, COR_CARGA if pesado else COR_ACERTO
+	)
+	if rotulo != null and pesado:
+		rotulo.add_theme_font_size_override("font_size", TAMANHO_FONTE_FORTE)
+		rotulo.size = rotulo.get_combined_minimum_size()
+		rotulo.position.x = roundf(_acima(alvo, ALTURA_TEXTO).x - rotulo.size.x / 2.0)
 	_tontura_vista[alvo.get_instance_id()] = alvo.tontura
 
 

@@ -56,7 +56,7 @@ func test_esquiva_para_fora_para_na_borda() -> void:
 
 func test_andar_para_fora_para_na_borda() -> void:
 	var raio: float = GeometriaRingue.raio_colisao()
-	var l: Lutador = _lutador(Vector2(0.0, raio - 6.0))
+	var l: Lutador = _lutador(Vector2(0.0, raio - 20.0))
 	for i: int in 120:
 		l.passo(_comando(Vector2.DOWN), 1.0 / 60.0)
 	assert_lte(l.position.length(), raio - Lutador.FOLGA_DA_BORDA + 0.01, "andando ninguém sai do ringue")
