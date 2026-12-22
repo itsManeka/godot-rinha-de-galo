@@ -20,6 +20,7 @@ da UI em todas as telas**, nao o aparelho. Hoje o quadro e 320x180 (ADR 0006 dec
 | [04-mundo-ui-separados.md](04-mundo-ui-separados.md) | Viabilidade de P1, P2 e de mundo e UI em resolucoes separadas; o que o Godot 4 documenta; o que so medir responde |
 | [05-triagem-refino-visual.md](05-triagem-refino-visual.md) | Triagem da lista herdada do refino visual: uma decisao por item (feito, sem trabalho ou slug dono) e as decisoes do dono |
 | [06-galos-regerados-fps-e-visual.md](06-galos-regerados-fps-e-visual.md) | Triangulos da malha leve, fps da luta no web com as racas mais pesadas, conferencia visual das 12 racas e giro do vencedor |
+| [07-qa-final.md](07-qa-final.md) | QA final do quadro 480x270: roteiros, medidas no PC e no emulador, o que falta no aparelho, achados com issue e dono |
 
 ## 1. Opcoes, politicas e plataformas
 

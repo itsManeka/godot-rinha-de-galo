@@ -5,6 +5,9 @@ Rodados pelo `game-smoke` (export web debug, ponte `window.__GAME_STATE__` do au
 `.claude/scripts/game-smoke.mjs` no workspace; chaves aceitas em `expect`: `PonteEstado.CHAVES_PUBLICADAS`.
 O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 
+A suíte GUT com janela (sem `--headless`) precisa de `--disable-vsync --max-fps 0`: sem isso, a tela em repouso segura
+os quadros e a rodada não anda.
+
 | Roteiro | Fluxo |
 |---|---|
 | `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
