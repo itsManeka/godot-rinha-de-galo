@@ -18,6 +18,8 @@ var qtd_racao_especial: int = 0
 # Campanha e granja (ADR 0013): blocos opcionais `campanha` e `granja` do mesmo arquivo de save.
 var fama: int = 0
 var lutas_vencidas: PackedStringArray = []
+const MOTIVO_PAIOL: String = "Paiol cheio: libere %d de milho ou melhore o paiol."
+const MOTIVO_OVOS: String = "Ovos demais guardados: choque um antes."
 ## Lutas que ja nao seguram a historia sem terem sido vencidas: perdidas que seguem na derrota e as puladas na
 ## migracao de um save antigo. Seguem abertas para a revanche.
 var lutas_passadas: PackedStringArray = []
@@ -309,8 +311,8 @@ func preco_na_banca(preco: float) -> float:
 ## Galos com tarefa em andamento num lote de mato.
 func galos_nos_lotes() -> int:
 	var total: int = 0
-	for galo: Galo in galos:
-		if LotesRegras.galo_ocupado(granja["lotes"], galo.get_raca(), agora()):
+	for chave: String in LotesRegras.chaves(galos):
+		if LotesRegras.galo_ocupado(granja["lotes"], chave, agora()):
 			total += 1
 	return total
 
@@ -318,8 +320,10 @@ func galos_nos_lotes() -> int:
 ## Colheita (mais milho) e Fôlego (10% mais rapido).
 func _atualiza_bonus_do_milharal() -> void:
 	var ganhos: Array[float] = []
-	for galo: Galo in galos:
-		if not LotesRegras.galo_ocupado(granja["lotes"], galo.get_raca(), agora()):
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
+	for i: int in galos.size():
+		var galo: Galo = galos[i]
+		if not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()):
 			ganhos.append(Familias.fator_colheita(galo.familia) / Familias.fator_trabalho(galo.familia) - 1.0)
 	ganhos.sort()
 	ganhos.reverse()
@@ -370,20 +374,13 @@ func define_trabalhando(quantos: int) -> void:
 
 # --- Lotes de mato, achados e banca (M3) ---
 
-## Galo do plantel com essa raca, ou null.
-func _galo_do_plantel(raca: String) -> Galo:
-	for galo: Galo in galos:
-		if galo.get_raca() == raca:
-			return galo
-	return null
-
 ## Estado dos lotes em `agora` (tarefa que terminou ja conta como espera).
 func lotes() -> Dictionary:
 	return LotesRegras.atualizar(granja["lotes"], agora())
 
-## Manda o galo `raca` roçar o lote `id`. Devolve o motivo de nao poder; vazio = comecou.
+## Manda o galo `raca` (chave de `LotesRegras.chaves`) roçar o lote `id`. Devolve o motivo de nao poder; vazio = comecou.
 func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
-	var galo: Galo = _galo_do_plantel(raca)
+	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
 	var resultado: Dictionary = LotesRegras.rocar(
@@ -399,7 +396,7 @@ func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 
 ## Manda o galo `raca` (com Faro) ciscar o lote limpo `id`. Devolve o motivo de nao poder; vazio = comecou.
 func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
-	var galo: Galo = _galo_do_plantel(raca)
+	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
 	var resultado: Dictionary = LotesRegras.ciscar(
@@ -414,16 +411,30 @@ func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 	return ""
 
 ## Recolhe o achado pronto do lote `id`, aplica o efeito (dinheiro, milho, ovo, enfeite, reliquia) e grava.
-## Devolve {motivo, achado}; motivo vazio = recolheu e `achado` e o item (ex.: "moedas").
+## Devolve {motivo, achado}; motivo vazio = recolheu e `achado` e o item (ex.: "moedas"). Sem lugar para o achado
+## (paiol sem espaco para o saco inteiro, estoque de ovos cheio) nada e consumido: a lista de achados e fixa.
 func recolhe_achado(id: String) -> Dictionary:
 	var resultado: Dictionary = LotesRegras.recolher(granja["lotes"], id, agora())
 	if str(resultado["motivo"]) != "":
 		return {"motivo": str(resultado["motivo"]), "achado": ""}
 	var item: String = str(resultado["achado"])
+	var sem_lugar: String = _motivo_sem_lugar(item)
+	if sem_lugar != "":
+		return {"motivo": sem_lugar, "achado": ""}
 	granja["lotes"] = resultado["lotes"]
 	_aplica_achado(item)
 	salva()
 	return {"motivo": "", "achado": item}
+
+func _motivo_sem_lugar(item: String) -> String:
+	var efeito: Dictionary = LotesRegras.efeito(item)
+	var milho: float = float(efeito["milho"])
+	var espaco: float = GranjaRegras.capacidade_milho(granja, EstruturaDef.catalogo()) - float(granja["milho"])
+	if milho > 0.0 and milho > espaco:
+		return MOTIVO_PAIOL % ceili(milho - espaco)
+	if str(efeito["ovo"]) != "" and ovos.size() >= Ovos.MAX_GUARDADOS:
+		return MOTIVO_OVOS
+	return ""
 
 func _aplica_achado(item: String) -> void:
 	var efeito: Dictionary = LotesRegras.efeito(item)
@@ -432,7 +443,7 @@ func _aplica_achado(item: String) -> void:
 	if milho > 0.0:
 		granja["milho"] = minf(float(granja["milho"]) + milho, GranjaRegras.capacidade_milho(granja, EstruturaDef.catalogo()))
 	var ovo: String = str(efeito["ovo"])
-	if ovo != "" and ovos.size() < Ovos.MAX_GUARDADOS:
+	if ovo != "":
 		ovos.append(ovo)
 	var enfeite: String = str(efeito["enfeite"])
 	if enfeite != "" and not (granja["enfeites"] as Array).has(enfeite):
@@ -441,11 +452,40 @@ func _aplica_achado(item: String) -> void:
 	if reliquia != "" and not (granja["reliquias"] as Array).has(reliquia):
 		(granja["reliquias"] as Array).append(reliquia)
 
+## Racas ja apresentadas na historia (`BancaRegras.racas_da_historia`): o que a banca pode vender.
+func racas_apresentadas() -> PackedStringArray:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var feitas: PackedStringArray = lutas_feitas()
+	var fase: int = 0
+	var enfrentadas: PackedStringArray = []
+	for indice: int in campanha.bairros.size():
+		var bairro: BairroDef = campanha.bairros[indice]
+		if Campanha.bairro_concluido(bairro, feitas):
+			fase = maxi(fase, indice)
+		for luta: LutaDef in bairro.lutas:
+			if feitas.has(luta.id):
+				enfrentadas.append(luta.raca)
+	return BancaRegras.racas_da_historia(fase, enfrentadas)
+
+## Plantel mais as racas de ovo de familia ainda por chocar (estoque e chocadeira): a banca nao vende a mesma duas vezes.
+func racas_garantidas() -> PackedStringArray:
+	var racas: PackedStringArray = racas_do_plantel()
+	var pendentes: PackedStringArray = ovos.duplicate()
+	pendentes.append(GranjaRegras.chocando(granja))
+	for id: String in pendentes:
+		if id.begins_with(Ovos.PREFIXO_FAMILIA):
+			racas.append(Ovos.raca_que_nasce(id, racas))
+	return racas
+
+## Vitrine de ovos da banca para o save atual.
+func vitrine_da_banca() -> Array:
+	return BancaRegras.vitrine(racas_garantidas(), racas_apresentadas(), GaloManager.catalogo)
+
 ## Compra um ovo da familia na banca: a raca que nasce e a primeira ainda nao possuida e apresentada (`BancaRegras`).
 ## Devolve o motivo de nao poder; vazio = comprou e o ovo foi para o estoque.
 func compra_ovo_familia(familia: String) -> String:
-	var possuidas: PackedStringArray = racas_do_plantel()
-	var apresentadas: PackedStringArray = GaloManager.racas_comuns()
+	var possuidas: PackedStringArray = racas_garantidas()
+	var apresentadas: PackedStringArray = racas_apresentadas()
 	var raca: String = BancaRegras.raca_da_familia(familia, possuidas, apresentadas, GaloManager.catalogo)
 	var preco: float = preco_na_banca(BancaRegras.PRECO_OVO_FAMILIA)
 	var situacao: String = BancaRegras.situacao(familia, possuidas, apresentadas, GaloManager.catalogo)

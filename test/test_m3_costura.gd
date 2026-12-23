@@ -68,6 +68,7 @@ func _abre_a_granja() -> void:
 
 
 func test_comprar_ovo_de_familia_poe_o_ovo_no_estoque_e_cobra() -> void:
+	_abre_a_granja()
 	Dados.dinheiro = 1000.0
 	var motivo: String = Dados.compra_ovo_familia(Familias.PRATA_DA_CASA)
 	assert_eq(motivo, "", "comprou")
@@ -76,6 +77,7 @@ func test_comprar_ovo_de_familia_poe_o_ovo_no_estoque_e_cobra() -> void:
 
 
 func test_compra_sem_dinheiro_nao_poe_ovo_no_estoque() -> void:
+	_abre_a_granja()
 	Dados.dinheiro = 10.0
 	assert_eq(Dados.compra_ovo_familia(Familias.PRATA_DA_CASA), BancaRegras.MOTIVO_DINHEIRO, "falta dinheiro")
 	assert_eq(Dados.ovos.size(), 0, "nada entrou no estoque")

@@ -147,11 +147,17 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   Mapeamento raça→família provisório (`dados/galos/*.tres`): falta a fonte `04-galos.md`.
 - Lotes (`LotesRegras`): doze lotes além do espaço inicial, com distância (1 a 12) e fama mínima (0 a 10). Roçar leva
   30 min (lote mais perto) a 8 h (mais longe); Roçado (x0,75) e Fôlego (x0,9) encurtam. Ciscar (só Faro, lote limpo) leva
-  2 h a 8 h; Fôlego encurta. O galo com tarefa fica indisponível para outra tarefa de lote.
+  2 h a 8 h; Fôlego encurta. O galo com tarefa fica indisponível para outra tarefa de lote, mas continua podendo lutar
+  (rua, campanha e Rei dos Galos) e o trabalho segue correndo. O plantel pode ter raça repetida: o lote guarda a chave do
+  galo (`LotesRegras.chaves`: a raça; a segunda cópia é `raça#2`).
 - Achados: cada lote tem lista fixa e ordenada (moedas, saco de milho, ovo enterrado, bugiganga, reliquia). Cada ciscagem
-  tira o proximo; lista acabada = lote esgotado. Moedas 40, saco de milho 25.
+  tira o proximo; lista acabada = lote esgotado. Moedas 40, saco de milho 25. Achado sem lugar (paiol sem espaço para o
+  saco inteiro, ou 99 ovos guardados) não é consumido: o lote segue em "achado" e o aviso diz o que liberar.
 - Banca (`BancaRegras`): familia a venda quando tem raca comum apresentada e ainda nao possuida; a raca que nasce e a
-  primeira dessas no catalogo e vai no id do ovo. Ovo de familia custa 250. Racao segue na mesma banca.
+  primeira dessas no catalogo e vai no id do ovo. Ovo de familia custa 250. Racao segue na mesma banca. Raça de ovo de
+  família ainda por chocar conta como possuída.
+- Apresentada (`Dados.racas_apresentadas`): a fase de entrada da raça (`BancaRegras.FASE_DE_ENTRADA`: prólogo, Sarjeta,
+  Granja, Vila) já foi concluída, ou a raça já foi enfrentada numa luta feita.
 
 ## Integração
 

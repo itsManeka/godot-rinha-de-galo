@@ -7,13 +7,18 @@ extends Control
 
 signal pular_pedido
 
-const POSICAO_BUSTO: Vector2 = Vector2(6.0, 150.0)
+## Sem painel: em baixo, acima do botao Menu (y 222).
+const POSICAO_BUSTO: Vector2 = Vector2(6.0, 138.0)
 const TAMANHO_BUSTO: Vector2 = Vector2(80.0, 80.0)
 const AREA_FALA: Rect2 = Rect2(92.0, 156.0, 300.0, 44.0)
 const AREA_PULAR: Rect2 = Rect2(400.0, 162.0, 76.0, 40.0)
+## Sem painel e com o alvo do passo em baixo (chocadeira, milharal): a guia sobe para debaixo da barra do topo.
+const BUSTO_NO_TOPO_Y: float = 44.0
+const GUIA_NO_TOPO_Y: float = 48.0
 ## Com painel: a fala fica no lado livre (meia tela), em cima do busto, e o Pular ao lado dele.
 const FALA_AO_LADO: Vector2 = Vector2(220.0, 58.0)
 const FALA_AO_LADO_Y: float = 84.0
+const BUSTO_AO_LADO_Y: float = 150.0
 const ROTULO_PULAR: String = "Pular"
 const COR_ANEL: Color = Color(1.0, 0.85, 0.3, 1.0)
 const ESPESSURA_ANEL: int = 2
@@ -63,11 +68,11 @@ func mostra(texto: String, alvo: Rect2, painel: Rect2 = Rect2()) -> void:
 	_anel.position = alvo.position - FOLEGA_ANEL
 	_anel.size = alvo.size + FOLEGA_ANEL * 2.0
 	_anel.visible = alvo.size != Vector2.ZERO
-	_arruma(painel)
+	_arruma(painel, alvo)
 	visible = true
 
 
-func _arruma(painel: Rect2) -> void:
+func _arruma(painel: Rect2, alvo: Rect2) -> void:
 	var fala: Rect2 = AREA_FALA
 	var busto: Vector2 = POSICAO_BUSTO
 	var pular: Vector2 = AREA_PULAR.position
@@ -75,8 +80,15 @@ func _arruma(painel: Rect2) -> void:
 		var painel_na_direita: bool = painel.get_center().x >= PecasUI.QUADRO.x / 2.0
 		var x: float = 8.0 if painel_na_direita else PecasUI.QUADRO.x - 8.0 - FALA_AO_LADO.x
 		fala = Rect2(Vector2(x, FALA_AO_LADO_Y), FALA_AO_LADO)
-		busto = Vector2(x, POSICAO_BUSTO.y)
+		busto = Vector2(x, BUSTO_AO_LADO_Y)
 		pular = Vector2(x + 100.0, 176.0)
+	elif (
+		alvo.intersects(AREA_FALA) or alvo.intersects(AREA_PULAR)
+		or alvo.intersects(Rect2(POSICAO_BUSTO, TAMANHO_BUSTO))
+	):
+		fala.position.y = GUIA_NO_TOPO_Y
+		busto.y = BUSTO_NO_TOPO_Y
+		pular.y = GUIA_NO_TOPO_Y
 	_fala.position = fala.position
 	_fala.size = fala.size
 	_pular.position = pular

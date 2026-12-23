@@ -19,6 +19,28 @@ const MOTIVO_SEM_OVO: String = "Essa família não tem ovo para você agora."
 const MOTIVO_DINHEIRO: String = "Falta dinheiro."
 
 
+## Fase em que cada raca comum aparece (coluna "onde entra" do roteiro `04-galos.md`): 0 prologo, 1 Sarjeta, 2 Granja da
+## Lenora, 3 Vila Pintinho. Raca fora da tabela so entra quando enfrentada.
+const FASE_DE_ENTRADA: Dictionary = {
+	"Índio Combatente": 0, "Rhode Island Red": 0,
+	"Plymouth Rock": 1, "Leghorn": 1, "Polonesa": 1, "Brahma": 1, "Asil": 1,
+	"Canela-Preta": 2,
+	"Índio Gigante": 3, "American Game": 3, "Shamo": 3,
+}
+
+
+## Racas apresentadas: as das fases ate `fase_concluida` e as ja enfrentadas.
+static func racas_da_historia(fase_concluida: int, enfrentadas: PackedStringArray) -> PackedStringArray:
+	var racas: PackedStringArray = []
+	for raca: String in FASE_DE_ENTRADA:
+		if int(FASE_DE_ENTRADA[raca]) <= fase_concluida:
+			racas.append(raca)
+	for raca: String in enfrentadas:
+		if not racas.has(raca):
+			racas.append(raca)
+	return racas
+
+
 ## Raca comum (nao especial, no plantel) da familia que ainda nao esta no plantel e ja foi apresentada; "" se nao ha.
 static func raca_da_familia(
 	familia: String, possuidas: PackedStringArray, apresentadas: PackedStringArray, catalogo: Array

@@ -96,7 +96,7 @@ func preco_do_ovo() -> float:
 
 
 func vitrine() -> Array:
-	return BancaRegras.vitrine(Dados.racas_do_plantel(), GaloManager.racas_comuns(), GaloManager.catalogo)
+	return Dados.vitrine_da_banca()
 
 
 # Ficha escura com a moeda atras do saldo

@@ -33,6 +33,7 @@ func _init() -> void:
 
 ## Poe ate `MAX_GALOS` galos no terreno; `trabalhando` deles vao para o milharal.
 func povoar(galos: Array[Galo], trabalhando: int) -> void:
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
 	for galo: Galo in galos.slice(0, MAX_GALOS):
 		var visual: GaloVisual = GaloVisual.new()
 		visual.name = "Galo%d" % bichos.size()
@@ -47,7 +48,7 @@ func povoar(galos: Array[Galo], trabalhando: int) -> void:
 		)
 		var bicho: Dictionary = {
 			"visual": visual, "pos": partida, "alvo": partida, "espera": rng.randf_range(0.2, ESPERA_MAXIMA),
-			"trabalha": false, "ciscando": 0.0, "raca": galo.get_raca(),
+			"trabalha": false, "ciscando": 0.0, "raca": chaves[bichos.size()],
 		}
 		bichos.append(bicho)
 		visual.girar(GaloVisual.yaw_do_angulo(rng.randf_range(0.0, PI)))

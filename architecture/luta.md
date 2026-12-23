@@ -77,9 +77,16 @@ Cada temperamento gosta de um jeito de lutar (`luta/Gosto.gd`). Fazer o que o Ga
 - A IA rival reage ao Canto (`ControladorIA`, `REACAO_AO_CANTO`): uma decisão por Canto, com o reflexo de esquiva do
   temperamento e do nível; contra o espelho, ela se afasta em vez de bater.
 - Calibragem (dezembro de 2026): o Canto vira a luta, não a encerra. Empurrões: rasante 1,2, pisão 1,5, rajada 1,2 na
-  última bicada, espelho 1,6. Medição em `test/ferramentas/mede_campanha.gd` (Conexão 1/3/4 em cada luta da campanha) e
-  `mede_racas.gd` (raça contra raça): lutas comuns entre 58% e 77% na Conexão 1 e até cerca de 90% na 4; chefes na
-  Conexão 4 em 73% (Sarjeta), 40% (Lenora) e 68% (Wendel).
+  última bicada, espelho 1,6. Medição em `test/ferramentas/mede_campanha.gd` (Conexão 1/3/4 em cada luta da campanha,
+  na rua e no Rei; jogador Índio Combatente, IA nível 3, 100 lutas) e `mede_racas.gd` (raça contra raça, nível 3, 200
+  lutas por par). Taxas medidas de vitória:
+  - campanha, lutas comuns (sem o tutorial e os chefes): 58% a 77% na Conexão 1, 68% a 90% na 3 e 68% a 96% na 4;
+    tutorial 86%/92%/97%;
+  - chefes (Conexão 1/3/4): Sarjeta 49/64/73%, Lenora 20/42/40%, Wendel 45/67/68%;
+  - rua: 37% a 77% na Conexão 1, 59% a 90% na 3, 57% a 96% na 4;
+  - Rei dos Galos (1/3/4): Wendel 45/67/68%, Viniboy 47/61/77%, Wilk 0/1/3%, Maneka 43/54/64%, Laerte 1/2/3%;
+  - raça contra raça: 40,3% a 61,3% sem Conexão e 32,6% a 63,6% na Conexão 4 (fora de 40 a 60%: Índio Gigante 32,6,
+    Plymouth Rock 36,6, Canela-Preta 63,6).
 - A IA usa o Canto quando tem a Garra cheia e o rival está no alcance do Canto do temperamento
   (`Canto.alcance_da_ia`); o espelho só vale contra golpe.
 - Efeitos visuais (`EfeitosDaLuta`) usam `fx_canto_<id>` quando o arquivo existe; sem arquivo, não quebra.

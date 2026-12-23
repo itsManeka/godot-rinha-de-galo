@@ -12,6 +12,7 @@ var _dinheiro: float = 0.0
 var _galos: Array[Galo] = []
 var _granja: Dictionary = {}
 var _ovos: PackedStringArray = []
+var _vencidas: PackedStringArray = []
 
 
 func before_each() -> void:
@@ -19,6 +20,13 @@ func before_each() -> void:
 	_galos = Dados.galos.duplicate()
 	_granja = Dados.granja.duplicate(true)
 	_ovos = Dados.ovos.duplicate()
+	_vencidas = Dados.lutas_vencidas.duplicate()
+	# Granja ganha: a banca vende o que a historia apresentou ate ali
+	var feitas: PackedStringArray = []
+	for id_bairro: String in ["beco", "sarjeta", "granja_lenora"]:
+		for luta: LutaDef in Campanha.bairro_por_id(CampanhaDef.padrao(), id_bairro).lutas:
+			feitas.append(luta.id)
+	Dados.lutas_vencidas = feitas
 	Dados.granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), Dados.agora())
 	Dados.ovos.clear()
 	Dados.dinheiro = SALDO
@@ -32,6 +40,7 @@ func after_each() -> void:
 	Dados.granja = _granja
 	Dados.ovos.clear()
 	Dados.ovos.append_array(_ovos)
+	Dados.lutas_vencidas = _vencidas
 
 
 func _plantel(nomes: Array) -> void:

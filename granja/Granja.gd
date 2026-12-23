@@ -603,6 +603,10 @@ func _encerra_tutorial(pulado: bool) -> void:
 	rolagem.ligada = not _painel_aberto()
 	rolagem.ajustar()
 	Dados.marca_tutorial_granja_visto()
+	# A ficha aberta no passo do mato deixa de anunciar o tempo curto: quem pulou paga o tempo da tabela
+	if painel_lote != null:
+		painel_lote.duracao_fixa = 0
+		_atualizar_lotes()
 	if guia != null and is_instance_valid(guia):
 		guia.queue_free()
 	guia = null
@@ -783,17 +787,12 @@ func _ao_recolher_da_ficha() -> void:
 
 ## Recolhe o achado do lote: soma, grava e faz o tesouro subir do chao. Devolve a animacao (null se nao havia nada).
 func recolher_lote(id: String) -> AchadoSubindo:
-	var milho_antes: int = int(float(Dados.granja["milho"]))
-	var ovos_antes: int = Dados.ovos.size()
 	var feito: Dictionary = Dados.recolhe_achado(id)
 	if str(feito["motivo"]) != "":
 		avisar(str(feito["motivo"]))
 		return null
 	var item: String = str(feito["achado"])
-	var texto: String = ArteLotes.texto_do_ganho(
-		item, int(float(Dados.granja["milho"])) - milho_antes, Dados.ovos.size() > ovos_antes,
-		(Dados.granja["reliquias"] as Array).size()
-	)
+	var texto: String = ArteLotes.texto_do_ganho(item, (Dados.granja["reliquias"] as Array).size())
 	var subindo: AchadoSubindo = AchadoSubindo.new(ArteLotes.icone_do_item(item), texto)
 	subindo.position = ArteLotes.centro(id)
 	mundo.add_child(subindo)

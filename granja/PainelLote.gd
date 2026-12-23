@@ -139,14 +139,17 @@ func atualizar(lotes: Dictionary, fama: int, agora: int, galos: Array[Galo]) -> 
 	)
 	var livres: Array[Galo] = []
 	var tem_faro: bool = false
-	for galo: Galo in galos:
-		tem_faro = tem_faro or Familias.pode_ciscar(galo.familia)
-		if not LotesRegras.galo_ocupado(lotes, galo.get_raca(), agora):
-			livres.append(galo)
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
+	var chaves_livres: PackedStringArray = []
 	var servem: PackedStringArray = []
-	for galo: Galo in livres:
-		if _estado != LotesRegras.ESTADO_LIMPO or Familias.pode_ciscar(galo.familia):
-			servem.append(galo.get_raca())
+	for i: int in galos.size():
+		var galo: Galo = galos[i]
+		tem_faro = tem_faro or Familias.pode_ciscar(galo.familia)
+		if not LotesRegras.galo_ocupado(lotes, chaves[i], agora):
+			livres.append(galo)
+			chaves_livres.append(chaves[i])
+			if _estado != LotesRegras.ESTADO_LIMPO or Familias.pode_ciscar(galo.familia):
+				servem.append(chaves[i])
 	if not servem.has(escolhido):
 		escolhido = servem[0] if not servem.is_empty() else ""
 	var explicacao: String = ""
@@ -164,7 +167,10 @@ func atualizar(lotes: Dictionary, fama: int, agora: int, galos: Array[Galo]) -> 
 	icone_explicacao.size = icone.get_size() if icone != null else Vector2.ZERO
 	icone_explicacao.position = Vector2(26.0, 116.0) - icone_explicacao.size / 2.0
 	_galos.visible = escala_galo and explicacao == ""
-	_refaz_retratos(livres if _galos.visible else ([] as Array[Galo]))
+	_refaz_retratos(
+		livres if _galos.visible else ([] as Array[Galo]),
+		chaves_livres if _galos.visible else PackedStringArray()
+	)
 	_marca_retratos(servem)
 	_andamento.visible = trabalhando
 	if trabalhando:
@@ -191,11 +197,12 @@ func _texto_do_estado(faltam: int) -> String:
 func _atualiza_andamento(entrada: Dictionary, agora: int, galos: Array[Galo]) -> void:
 	var restam: int = maxi(int(entrada["fim"]) - agora, 0)
 	_rotulo_tempo.text = "Falta %s" % ArteLotes.texto_do_tempo(restam)
-	for galo: Galo in galos:
-		if galo.get_raca() == str(entrada["galo"]):
-			_retrato_ocupado.texture = retrato_de(galo)
-			var total: int = duracao_fixa if duracao_fixa > 0 else LotesCena.duracao(id, _estado, galo.familia)
-			_cheio.size.x = roundf(154.0 * LotesCena.progresso(restam, total))
+	var galo: Galo = LotesRegras.galo_da_chave(galos, str(entrada["galo"]))
+	if galo == null:
+		return
+	_retrato_ocupado.texture = retrato_de(galo)
+	var total: int = duracao_fixa if duracao_fixa > 0 else LotesCena.duracao(id, _estado, galo.familia)
+	_cheio.size.x = roundf(154.0 * LotesCena.progresso(restam, total))
 
 
 func _atualiza_acao(entrada: Dictionary, galos: Array[Galo], escala_galo: bool) -> void:
@@ -209,12 +216,12 @@ func _atualiza_acao(entrada: Dictionary, galos: Array[Galo], escala_galo: bool) 
 	botao_acao.text = ROTULO_CISCAR if cisca else ROTULO_ROCAR
 	botao_acao.icon = icone_da_acao(cisca)
 	botao_acao.disabled = escolhido == ""
-	for galo: Galo in galos:
-		if galo.get_raca() == escolhido:
-			var total: int = LotesCena.duracao(
-				id, LotesRegras.ESTADO_CISCANDO if cisca else LotesRegras.ESTADO_ROCANDO, galo.familia
-			)
-			botao_acao.text += " (%s)" % ArteLotes.texto_do_tempo(duracao_fixa if duracao_fixa > 0 else total)
+	var galo: Galo = LotesRegras.galo_da_chave(galos, escolhido)
+	if galo != null:
+		var total: int = LotesCena.duracao(
+			id, LotesRegras.ESTADO_CISCANDO if cisca else LotesRegras.ESTADO_ROCANDO, galo.familia
+		)
+		botao_acao.text += " (%s)" % ArteLotes.texto_do_tempo(duracao_fixa if duracao_fixa > 0 else total)
 
 
 ## Um tufo do proprio desenho do mato, 1:1 (roçar), ou o ovo saindo da terra (ciscar).
@@ -224,29 +231,26 @@ static func icone_da_acao(cisca: bool) -> Texture2D:
 	return RecorteFolha.recorte(ArteLotes.textura("lote_mato"), Rect2(2.0, 36.0, 34.0, 33.0))
 
 
-func _refaz_retratos(livres: Array[Galo]) -> void:
-	var racas: Array = []
-	for galo: Galo in livres:
-		racas.append(galo.get_raca())
-	if racas == retratos.keys():
+func _refaz_retratos(livres: Array[Galo], chaves: PackedStringArray) -> void:
+	if Array(chaves) == retratos.keys():
 		return
 	for raca: String in retratos:
 		var antigo: Button = retratos[raca]
 		_fileira.remove_child(antigo)
 		antigo.queue_free()
 	retratos.clear()
-	for galo: Galo in livres:
-		var raca: String = galo.get_raca()
+	for i: int in livres.size():
+		var galo: Galo = livres[i]
 		var botao: Button = Button.new()
 		botao.name = "Retrato%d" % retratos.size()
 		botao.custom_minimum_size = Vector2(LADO_RETRATO, LADO_RETRATO)
 		botao.icon = retrato_de(galo)
 		botao.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		botao.expand_icon = botao.icon != null and botao.icon.get_width() > LADO_RETRATO + 2.0
-		botao.tooltip_text = raca
-		botao.pressed.connect(_escalar.bind(raca))
+		botao.tooltip_text = galo.get_raca()
+		botao.pressed.connect(_escalar.bind(chaves[i]))
 		_fileira.add_child(botao)
-		retratos[raca] = botao
+		retratos[chaves[i]] = botao
 
 
 # Moldura dourada no escalado; quem nao serve para a acao fica apagado.

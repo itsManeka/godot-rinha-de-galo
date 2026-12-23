@@ -188,10 +188,10 @@ func test_tocar_o_achado_soma_grava_e_sobe_o_tesouro() -> void:
 
 
 func test_textos_do_ganho() -> void:
-	assert_eq(ArteLotes.texto_do_ganho(LotesRegras.SACO_MILHO, 25, false, 0), "+25 de milho")
-	assert_eq(ArteLotes.texto_do_ganho(LotesRegras.OVO_ENTERRADO, 0, true, 0), "Ovo misterioso")
-	assert_eq(ArteLotes.texto_do_ganho("reliquia:r03", 0, false, 3), "Relíquia 3/12: %s" % Reliquias.titulo(2))
-	assert_eq(ArteLotes.texto_do_ganho("bugiganga:bule", 0, false, 0), "Bugiganga")
+	assert_eq(ArteLotes.texto_do_ganho(LotesRegras.SACO_MILHO, 0), "+25 de milho")
+	assert_eq(ArteLotes.texto_do_ganho(LotesRegras.OVO_ENTERRADO, 0), "Ovo misterioso")
+	assert_eq(ArteLotes.texto_do_ganho("reliquia:r03", 3), "Relíquia 3/12: %s" % Reliquias.titulo(2))
+	assert_eq(ArteLotes.texto_do_ganho("bugiganga:bule", 0), "Bugiganga")
 	assert_eq(ArteLotes.texto_do_tempo(7800), "2h 10min")
 	assert_eq(ArteLotes.texto_do_tempo(7200), "2h")
 	assert_eq(ArteLotes.texto_do_tempo(2700), "45min")

@@ -90,16 +90,16 @@ static func texto_do_tempo(segundos: int) -> String:
 	return "%dh %dmin" % [minutos / 60, minutos % 60]
 
 
-## Texto que sobe junto do tesouro. `milho` e o que coube no paiol, `ovo_guardado` se havia vaga para o ovo e
-## `reliquias` quantas reliquias o jogador tem depois deste achado.
-static func texto_do_ganho(item: String, milho: int, ovo_guardado: bool, reliquias: int) -> String:
+## Texto que sobe junto do tesouro (achado sem lugar nem chega aqui: `Dados.recolhe_achado` recusa). `reliquias` e
+## quantas reliquias o jogador tem depois deste achado.
+static func texto_do_ganho(item: String, reliquias: int) -> String:
 	var efeito: Dictionary = LotesRegras.efeito(item)
 	if float(efeito["dinheiro"]) > 0.0:
 		return "+R$ %d" % int(efeito["dinheiro"])
 	if float(efeito["milho"]) > 0.0:
-		return "+%d de milho" % milho if milho > 0 else "Paiol cheio"
+		return "+%d de milho" % int(efeito["milho"])
 	if str(efeito["ovo"]) != "":
-		return "Ovo misterioso" if ovo_guardado else "Sem lugar para o ovo"
+		return "Ovo misterioso"
 	if str(efeito["reliquia"]) != "":
 		var indice: int = LotesRegras.RELIQUIAS.find(item)
 		return "Relíquia %d/%d: %s" % [reliquias, Reliquias.TOTAL, Reliquias.titulo(indice)]

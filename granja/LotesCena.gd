@@ -108,8 +108,8 @@ func atualizar(lotes: Dictionary, fama: int, agora: int, galos: Array[Galo]) -> 
 		_desenhar(vista, id, estado, livre)
 		var galo: Galo = null
 		if estado == LotesRegras.ESTADO_ROCANDO or estado == LotesRegras.ESTADO_CISCANDO:
-			galo = _galo_de(galos, str(entrada.get("galo", "")))
-		_escalar(vista, id, estado, galo)
+			galo = LotesRegras.galo_da_chave(galos, str(entrada.get("galo", "")))
+		_escalar(vista, id, estado, galo, str(entrada.get("galo", "")) if galo != null else "")
 		_barra(vista, id, entrada, galo, agora)
 		(vista["aviso"] as Label).visible = estado == LotesRegras.ESTADO_ACHADO
 
@@ -139,15 +139,7 @@ func _desenhar(vista: Dictionary, id: String, estado: String, livre: bool) -> vo
 		placa.position = (ArteLotes.centro(id) - placa.size / 2.0).round()
 
 
-func _galo_de(galos: Array[Galo], raca: String) -> Galo:
-	for galo: Galo in galos:
-		if galo.get_raca() == raca:
-			return galo
-	return null
-
-
-func _escalar(vista: Dictionary, id: String, estado: String, galo: Galo) -> void:
-	var raca: String = galo.get_raca() if galo != null else ""
+func _escalar(vista: Dictionary, id: String, estado: String, galo: Galo, raca: String) -> void:
 	var visual: GaloVisual = vista["galo"]
 	if raca != str(vista["raca"]) and visual != null:
 		_quintal.remove_child(visual)
@@ -192,7 +184,7 @@ static func progresso(restam: int, total: int) -> float:
 	return clampf(1.0 - float(restam) / float(maxi(total, 1)), 0.0, 1.0)
 
 
-## Racas escaladas em algum lote (somem do passeio do quintal).
+## Chaves (`LotesRegras.chaves`) dos galos escalados em algum lote (somem do passeio do quintal).
 func escalados() -> PackedStringArray:
 	var racas: PackedStringArray = []
 	for id: String in vistas:

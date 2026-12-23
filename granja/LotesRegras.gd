@@ -136,7 +136,27 @@ static func _entrada_de(lotes: Dictionary, id: String) -> Dictionary:
 	return (lido as Dictionary).duplicate()
 
 
-## Galo (raca) com tarefa de roçar ou ciscar em andamento. Galo fica indisponivel para as outras tarefas.
+## Chave de cada galo do plantel, na ordem: a raca; a segunda copia da mesma raca e "raca#2", e assim por diante. O
+## plantel so cresce (ninguem sai), entao a chave e estavel; a 1a copia tem a chave igual a raca (save anterior vale).
+static func chaves(galos: Array[Galo]) -> PackedStringArray:
+	var vistas: Dictionary = {}
+	var lista: PackedStringArray = []
+	for galo: Galo in galos:
+		var raca: String = galo.get_raca()
+		var quantos: int = int(vistas.get(raca, 0)) + 1
+		vistas[raca] = quantos
+		lista.append(raca if quantos == 1 else "%s#%d" % [raca, quantos])
+	return lista
+
+
+## Galo do plantel com essa chave, ou null.
+static func galo_da_chave(galos: Array[Galo], chave: String) -> Galo:
+	var indice: int = chaves(galos).find(chave)
+	return galos[indice] if indice >= 0 else null
+
+
+## Galo (chave de `chaves`) com tarefa de roçar ou ciscar em andamento. Galo fica indisponivel para as outras tarefas
+## da granja; lutar ele continua podendo (a selecao de galo nao olha os lotes).
 static func galo_ocupado(lotes: Dictionary, raca: String, agora: int) -> bool:
 	if raca == "":
 		return false
