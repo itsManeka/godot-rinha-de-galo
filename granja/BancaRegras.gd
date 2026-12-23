@@ -25,7 +25,9 @@ const FASE_DE_ENTRADA: Dictionary = {
 	"Índio Combatente": 0, "Rhode Island Red": 0,
 	"Plymouth Rock": 1, "Leghorn": 1, "Polonesa": 1, "Brahma": 1, "Asil": 1,
 	"Canela-Preta": 2,
-	"Índio Gigante": 3, "American Game": 3, "Shamo": 3,
+	"Índio Gigante": 3, "American Game": 3, "Shamo": 3, "Silkie": 3, "Frizzle": 3,
+	# Peloco e "Banca, fase 3" sem luta propria: entra quando a fase 3 comeca (a Granja concluida)
+	"Peloco": 2,
 }
 
 

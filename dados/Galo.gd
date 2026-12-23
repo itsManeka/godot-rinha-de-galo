@@ -28,6 +28,13 @@ class_name Galo
 @export var dia_do_milho: int = -1
 ## Nome dado pelo jogador (o primeiro galo nasce "Treze"); vazio = so a raca aparece.
 @export var nome: String = ""
+## Graus de treino do terreiro (0 a `Treino.GRAU_MAXIMO`).
+@export var treino_forca: int = 0
+@export var treino_velocidade: int = 0
+@export var treino_resistencia: int = 0
+## Atributo em treino ("" = nenhum) e o instante (unix s) em que o grau fica pronto.
+@export var treinando: String = ""
+@export var treino_fim: int = 0
 
 func get_sprite() -> Texture2D:
 	return sprite

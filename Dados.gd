@@ -308,11 +308,12 @@ func plantel_cheio() -> bool:
 func preco_na_banca(preco: float) -> float:
 	return GranjaRegras.preco_com_desconto(preco, granja, EstruturaDef.catalogo())
 
-## Galos com tarefa em andamento num lote de mato.
+## Galos ocupados fora do milharal: com tarefa num lote de mato ou treinando no terreiro.
 func galos_nos_lotes() -> int:
 	var total: int = 0
-	for chave: String in LotesRegras.chaves(galos):
-		if LotesRegras.galo_ocupado(granja["lotes"], chave, agora()):
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
+	for i: int in galos.size():
+		if LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()) or Treino.treinando(galos[i], agora()):
 			total += 1
 	return total
 
@@ -323,7 +324,7 @@ func _atualiza_bonus_do_milharal() -> void:
 	var chaves: PackedStringArray = LotesRegras.chaves(galos)
 	for i: int in galos.size():
 		var galo: Galo = galos[i]
-		if not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()):
+		if not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()) and not Treino.treinando(galo, agora()):
 			ganhos.append(Familias.fator_colheita(galo.familia) / Familias.fator_trabalho(galo.familia) - 1.0)
 	ganhos.sort()
 	ganhos.reverse()
@@ -354,7 +355,7 @@ func coleta_milho() -> float:
 ## Sobe a estrutura um nivel, cobrando dinheiro e milho. Devolve o motivo de nao poder; vazio = melhorou.
 func melhora_estrutura(def: EstruturaDef) -> String:
 	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
-	var motivo: String = GranjaRegras.motivo_para_nao_melhorar(granja, def, dinheiro, fama)
+	var motivo: String = GranjaRegras.motivo_para_nao_melhorar(granja, def, dinheiro, fama, teto_de_estrutura())
 	if motivo != "":
 		return motivo
 	var feito: Dictionary = GranjaRegras.melhorar(granja, def, dinheiro, fama)
@@ -383,6 +384,8 @@ func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
+	if Treino.treinando(galo, agora()):
+		return Treino.MOTIVO_JA_TREINA
 	var resultado: Dictionary = LotesRegras.rocar(
 		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
 	)
@@ -399,6 +402,8 @@ func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
+	if Treino.treinando(galo, agora()):
+		return Treino.MOTIVO_JA_TREINA
 	var resultado: Dictionary = LotesRegras.ciscar(
 		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
 	)
@@ -508,6 +513,67 @@ func compra_racao() -> String:
 	dinheiro -= preco
 	add_racao()
 	return ""
+
+# --- Classe e terreiro (M4) ---
+
+## Classe do Sindicato (`Classe`), derivada do progresso da campanha.
+func classe() -> int:
+	return Classe.do_progresso(CampanhaDef.padrao(), lutas_vencidas, lutas_feitas(), introducoes_vistas)
+
+## Nivel maximo que as estruturas podem ter na fase em que o jogador esta.
+func teto_de_estrutura() -> int:
+	return Classe.NIVEL_DE_ESTRUTURA[classe()]
+
+## O terreiro abre com o registro no Sindicato, na granja ja sua.
+func terreiro_aberto() -> bool:
+	return granja_aberta() and classe() >= Classe.DELTA
+
+func grau_maximo_de_treino() -> int:
+	return Classe.GRAU_DE_TREINO[classe()]
+
+## Segundos do proximo grau de `atributo` para `galo` (Mestre: outro Mestre do Oriente treinando ao lado acelera).
+func segundos_de_treino(galo: Galo, atributo: String) -> int:
+	var segundos: int = Treino.segundos(Treino.grau(galo, atributo))
+	for outro: Galo in galos:
+		if outro != galo and outro.familia == Familias.MESTRES_DO_ORIENTE and Treino.treinando(outro, agora()):
+			return roundi(float(segundos) * Treino.FATOR_MESTRE)
+	return segundos
+
+## Por que `galo` nao pode treinar `atributo`; vazio = pode.
+func motivo_para_nao_treinar(galo: Galo, atributo: String) -> String:
+	var indice: int = galos.find(galo)
+	if indice < 0:
+		return Treino.MOTIVO_SEM_GALO
+	var no_lote: bool = LotesRegras.galo_ocupado(granja["lotes"], LotesRegras.chaves(galos)[indice], agora())
+	return Treino.motivo(galo, atributo, grau_maximo_de_treino(), float(granja["milho"]), no_lote, agora())
+
+## Comeca o treino: cobra o milho e carimba o fim. Devolve o motivo de nao poder; vazio = comecou.
+func treina(galo: Galo, atributo: String) -> String:
+	if not terreiro_aberto():
+		return "O terreiro ainda não é seu."
+	conclui_treinos()
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	var motivo: String = motivo_para_nao_treinar(galo, atributo)
+	if motivo != "":
+		return motivo
+	var segundos: int = segundos_de_treino(galo, atributo)
+	granja = GranjaRegras.gasta_milho(granja, float(Treino.custo(Treino.grau(galo, atributo))))
+	galo.treinando = atributo
+	galo.treino_fim = agora() + segundos
+	_tira_do_milharal_quem_foi_ao_lote()
+	salva()
+	return ""
+
+## Entrega os graus dos treinos que terminaram (inclusive com o jogo fechado). Devolve as frases de aviso.
+func conclui_treinos() -> PackedStringArray:
+	var avisos: PackedStringArray = []
+	for galo: Galo in galos:
+		var feito: String = Treino.concluir(galo, agora())
+		if feito != "":
+			avisos.append("%s: %s no grau %d!" % [galo.get_raca(), str(Treino.NOMES[feito]), Treino.grau(galo, feito)])
+	if not avisos.is_empty():
+		salva()
+	return avisos
 
 # --- Conexao (M2) ---
 

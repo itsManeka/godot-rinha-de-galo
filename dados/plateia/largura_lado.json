@@ -340,6 +340,57 @@
       "fonte": "folha fechada da spec (specs/characters/gamba/out) copiada em esteira-sprites/jogos/rinha-de-galo/medida/renders/gamba/gamba.png",
       "largura_no_jogo": 47.25,
       "razao": 1.835
+    },
+    "silkie": {
+      "largura": 42.5,
+      "quadros": [
+        42,
+        40,
+        50,
+        44,
+        51,
+        43,
+        41,
+        42
+      ],
+      "tamanho": 0.75,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/silkie/silkie.png",
+      "largura_no_jogo": 31.88,
+      "razao": 1.238
+    },
+    "frizzle": {
+      "largura": 51.0,
+      "quadros": [
+        50,
+        49,
+        52,
+        52,
+        52,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/frizzle/frizzle.png",
+      "largura_no_jogo": 43.35,
+      "razao": 1.683
+    },
+    "peloco": {
+      "largura": 50.5,
+      "quadros": [
+        50,
+        49,
+        53,
+        51,
+        52,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.95,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/peloco/peloco.png",
+      "largura_no_jogo": 47.97,
+      "razao": 1.863
     }
   },
   "torcedores": {
@@ -430,7 +481,10 @@
     "galo_esquisito": 1.546,
     "fantasma_prateado": 2.354,
     "raposa": 2.344,
-    "gamba": 1.969
+    "gamba": 1.969,
+    "silkie": 1.328,
+    "frizzle": 1.806,
+    "peloco": 1.999
   },
   "k_sugerido_com_torcedor_24": 1.356,
   "alguma_passa_de_3_93": false

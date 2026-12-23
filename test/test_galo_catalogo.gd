@@ -84,6 +84,18 @@ const RACAS: Dictionary = {
 		"tamanho": 0.85, "velocidade": 88, "forca": 76, "resistencia": 18, "especial": false,
 		"descricao": "O topete cobre os olhos. Ela não vê para onde vai, e o rival também não.",
 	},
+	"Silkie": {
+		"tamanho": 0.75, "velocidade": 83, "forca": 108, "resistencia": 36, "especial": false,
+		"descricao": "Pelúcia por fora, pele preta por baixo. Apanha como quem recebe cafuné.",
+	},
+	"Frizzle": {
+		"tamanho": 0.85, "velocidade": 78, "forca": 79, "resistencia": 22, "especial": false,
+		"descricao": "Pena enrolada para fora. Ninguém sabe para que lado ele vai, nem ele.",
+	},
+	"Peloco": {
+		"tamanho": 0.95, "velocidade": 74, "forca": 77, "resistencia": 22, "especial": false,
+		"descricao": "Baiano invocado, de pena rala e arrepiada. Cada pancada só piora o humor.",
+	},
 	"Galo Esquisito": {
 		"tamanho": 0.7, "velocidade": 90, "forca": 85, "resistencia": 30, "especial": true,
 		"descricao": "Sir Bigodes. Bico de papelão, crista de luva e ficha no Sindicato. Não repare no rabo.",
@@ -200,8 +212,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 20, "catalogo tem 20 entradas")
+	assert_eq(tres.size(), 23, "23 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 23, "catalogo tem 23 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -213,7 +225,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 11, "11 normais")
+	assert_eq(normais, 14, "14 normais")
 	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
@@ -225,7 +237,7 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 11, "as 11 racas normais aparecem")
+	assert_eq(normais, 14, "as 14 racas normais aparecem")
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

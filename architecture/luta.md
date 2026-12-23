@@ -109,6 +109,9 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Asil | Canto cortado | acertar o rival que prepara ou carrega deixa mais tonto |
 | American Game | Chão de academia | recupera fôlego mais rápido |
 | Polonesa | Franja | o rival perde a mira quando ela esquiva |
+| Silkie | Pelúcia | o primeiro golpe recebido quase não soma tontura |
+| Frizzle | Arrepio | quem a acerta também é empurrado um pouco |
+| Peloco | Orgulho | apanhar enche mais a Garra |
 
 ### Truques de chefe
 
@@ -121,6 +124,10 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `fantasma` (Dona Lenora): o Galo é sólido só do preparo até a recuperação do golpe, enquanto carrega, e por 0,9 s
   depois de cada golpe (o cansaço). Fora disso o golpe atravessa e o Galo aparece transparente (opacidade 0,4).
   Atordoado segue sólido até parar, para o empurrão de um acerto ainda levar à saída.
+- `continue` (Wendel): o Galo repete um padrão fixo, sem sorteio (avança, bica, bica, recua, carrega;
+  `ControladorPadrao`). Na primeira saída o tempo para, a faixa "CONTINUE?" conta 3, 2, 1 e o Galo volta ao centro mais
+  tonto; a segunda saída encerra. O Galo do chefe entra mais rápido e mais forte que o da raça (`preparar`). O
+  simulador aplica o reforço, o controlador e a ficha.
 
 ### Regras de ringue
 

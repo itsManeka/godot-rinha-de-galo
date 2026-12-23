@@ -4,7 +4,7 @@ extends GutTest
 # O catalogo completo (tabela de atributos, sorteio) e coberto em test_galo_catalogo.gd.
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
-const RACAS_NO_CATALOGO := 20
+const RACAS_NO_CATALOGO := 23
 
 
 func test_C68_galo_new_e_resource_sem_arvore_com_defaults() -> void:
@@ -32,7 +32,7 @@ func test_C68_galo_duplicate_e_independente_do_original() -> void:
 
 
 func test_C69_catalogo_ja_tem_as_racas_e_dados_acha_o_galo_no_catalogo() -> void:
-	assert_eq(GaloManager.catalogo.size(), RACAS_NO_CATALOGO, "catalogo do autoload tem 20 racas (12 + 8 do M1)")
+	assert_eq(GaloManager.catalogo.size(), RACAS_NO_CATALOGO, "catalogo do autoload tem 23 racas")
 	var galos: Array[Galo] = Dados.get_galos()
 	assert_gt(galos.size(), 0, "Dados tem galo inicial")
 	# Sem depender da raca exata (o save de outros testes pode trocar o galo inicial): o galo de Dados existe no catalogo

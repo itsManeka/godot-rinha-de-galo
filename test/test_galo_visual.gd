@@ -71,7 +71,7 @@ func _espiao_de(galo: GaloVisual) -> EspiaoQuadro:
 
 func test_C268_porte_das_doze_racas_e_resolucao_do_quadro_sem_escala() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
+	assert_eq(tres.size(), 23, "23 .tres em dados/galos/")
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
 		assert_not_null(galo, "%s carrega como Galo" % caminho)
@@ -137,7 +137,7 @@ func test_C408_escala_tempo_ataque_cabe_o_clipe_na_janela() -> void:
 
 func test_C270_doze_racas_tem_duracao_nos_cinco_clipes() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
+	assert_eq(tres.size(), 23, "23 .tres em dados/galos/")
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
 		if galo == null:

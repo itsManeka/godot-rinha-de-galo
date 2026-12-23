@@ -7,11 +7,11 @@ const PASTA_MODELOS: String = "res://assets/modelos/"
 ## 21 pastas de raca (12 antigas + 8 do M1 + galo_esquisito_sem). `galo_esquisito_sem` ainda nao chegou da esteira:
 ## este teste fica vermelho ate a arte chegar (causa conhecida; nao e para afrouxar a lista).
 const RACAS_ESPERADAS: Array[String] = [
-	"american_game", "asil", "brahma", "canela_preta", "e_galo", "fantasma_prateado", "galo_16_bits", "galo_3d",
-	"galo_esquisito", "galo_esquisito_sem", "galo_sem_cabeca", "gamba", "hell_galo", "indio_combatente", "indio_gigante",
-	"leghorn", "plymouth_rock", "polonesa", "raposa", "rhode_island_red", "shamo",
+	"american_game", "asil", "brahma", "canela_preta", "e_galo", "fantasma_prateado", "frizzle", "galo_16_bits",
+	"galo_3d", "galo_esquisito", "galo_esquisito_sem", "galo_sem_cabeca", "gamba", "hell_galo", "indio_combatente",
+	"indio_gigante", "leghorn", "peloco", "plymouth_rock", "polonesa", "raposa", "rhode_island_red", "shamo", "silkie",
 ]
-const TOTAL_RACAS: int = 21
+const TOTAL_RACAS: int = 24
 const LIMITE_TRIANGULOS: int = 50000
 const CABECALHO_GLB: int = 12
 const CABECALHO_CHUNK: int = 8

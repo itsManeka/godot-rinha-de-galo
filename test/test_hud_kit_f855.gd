@@ -106,7 +106,7 @@ func test_texto_das_placas_no_piso_de_glifo_de_10_px_e_cabe() -> void:
 		nomes.append(galo.raca)
 	for bairro: BairroDef in CampanhaDef.padrao().bairros:
 		for luta: LutaDef in bairro.lutas:
-			nomes.append(luta.adversario)
+			nomes.append(HudLuta.nome_do_adversario(Global.tipo_luta.CAMPANHA, luta, null, null))
 	var placa: PlacaLutador = _placas(_ringue())[0]
 	var tamanho: int = placa.nome.get_theme_font_size("font_size")
 	assert_gte(tamanho, PISO_GLIFO_PX, "font_size %s" % tamanho)

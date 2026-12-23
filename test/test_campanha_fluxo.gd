@@ -119,6 +119,7 @@ func test_progresso_e_granja_sobrevivem_ao_save() -> void:
 	Dados.registra_vitoria_campanha(_luta(0))
 	Dados.soma_dinheiro(500.0)
 	Dados.fama = 10
+	_registra_no_sindicato()
 	assert_eq(Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL)), "", "o milharal ja nasce no nivel 1: melhora ao 2")
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
@@ -154,7 +155,13 @@ func test_milho_produzido_com_o_jogo_fechado() -> void:
 	assert_eq(Dados.coleta_milho(), 0.0, "coletar de novo no mesmo instante nao rende")
 
 
+# Nivel 2 das estruturas so abre na fase 3 (Classe Delta)
+func _registra_no_sindicato() -> void:
+	Dados.introducoes_vistas.append("vila_pintinho")
+
+
 func test_melhorar_estrutura_cobra_e_recusa_com_motivo() -> void:
+	_registra_no_sindicato()
 	var poleiro: EstruturaDef = _estrutura(EstruturaDef.POLEIRO)
 	Dados.dinheiro = 0.0
 	assert_ne(Dados.melhora_estrutura(poleiro), "", "sem dinheiro devolve o motivo")
@@ -395,6 +402,7 @@ func _abre_painel(tela: Control, id: String) -> Node:
 func test_granja_melhora_o_milharal_pelo_painel() -> void:
 	Dados.dinheiro = 300.0
 	Dados.fama = 10
+	_registra_no_sindicato()
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var sprite: Sprite2D = tela.get("construcoes")[EstruturaDef.MILHARAL]["sprite"]
 	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "o milharal vem no nivel 1")
@@ -486,6 +494,7 @@ func test_granja_avisa_do_milho_colhido_ao_abrir() -> void:
 func test_granja_painel_mostra_o_custo_completo_dentro_da_placa() -> void:
 	Dados.dinheiro = 1000.0
 	Dados.fama = 12
+	_registra_no_sindicato()
 	Dados.melhora_estrutura(_estrutura(EstruturaDef.POLEIRO))
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var painel: Control = _abre_painel(tela, EstruturaDef.POLEIRO)

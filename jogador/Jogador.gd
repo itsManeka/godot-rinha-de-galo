@@ -5,6 +5,8 @@ extends Lutador
 
 
 func _galo_da_luta() -> Galo:
+	# Treino que terminou (inclusive com o jogo fechado) ja vale nesta luta
+	Dados.conclui_treinos()
 	return Global.get_galo_selecionado()
 
 

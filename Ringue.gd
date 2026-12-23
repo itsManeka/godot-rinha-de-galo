@@ -59,9 +59,12 @@ var nome_adversario: String = ""
 ## essa diferenca na mesma proporcao, para os dois encolherem a partir do mesmo centro.
 const DESLOCAMENTO_DA_ARTE: Vector2 = Vector2(0.0, 1.0)
 const TEXTO_MINUTO_FINAL: String = "MINUTO FINAL!"
+## Congelamento da faixa "CONTINUE?" (contagem 3, 2, 1).
+const DURACAO_DO_CONTINUE: float = 2.1
 const TEXTO_FISCAL: String = "O FISCAL MEDIU: %s"
 const VIRADA_DIFERENCA: float = 30.0
 var _pausa_impacto: float = 0.0
+var _continue_resto: float = 0.0
 var _tremida_resto: float = 0.0
 var _tremida_forca: float = 0.0
 var _rng_tremida: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -630,7 +633,11 @@ func _process(delta: float) -> void:
 	if not terminou:
 		if tutorial != null:
 			tutorial.passar(delta)
-		duracao_luta += delta
+		# A faixa do continue nao gasta o tempo da luta
+		if _continue_resto > 0.0:
+			_continue_resto -= delta
+		else:
+			duracao_luta += delta
 		_aplicar_regra()
 		_aplicar_minuto_final()
 		_avisa_truque_da_carga()
@@ -685,7 +692,30 @@ func _aplicar_fase() -> void:
 		inimigo.truque = TruqueChefe.criar(luta.truque)
 		if inimigo.truque != null:
 			inimigo.truque.avisou.connect(_ao_avisar_truque)
+			inimigo.truque.continuou.connect(_ao_continuar)
 			inimigo.golpe_atravessou.connect(_ao_atravessar)
+			inimigo.truque.preparar(inimigo)
+			_vestir_controlador_do_chefe()
+
+
+# Chefe de padrao fixo (continue): troca a IA, mantendo a flag de debug `iaparada`
+func _vestir_controlador_do_chefe() -> void:
+	var padrao: ControladorIA = inimigo.truque.criar_controlador(
+		Temperamento.por_id(inimigo.dados_galo.temperamento), NivelIA.por_numero(Global.nivel_ia)
+	)
+	if padrao != null:
+		padrao.parada = inimigo.ia_parada()
+		inimigo.controlador = padrao
+
+
+## O Wendel pos a ficha: a luta e o relogio congelam enquanto a faixa conta.
+func _ao_continuar() -> void:
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_DO_CONTINUE)
+	_continue_resto = DURACAO_DO_CONTINUE
+	timer_empate.paused = true
+	if leitura != null:
+		leitura.faixa_de_continue(DURACAO_DO_CONTINUE)
+	get_tree().create_timer(DURACAO_DO_CONTINUE).timeout.connect(func() -> void: timer_empate.paused = false)
 
 
 func _vestir_ringue(id: String) -> void:
@@ -897,8 +927,25 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 	if bool(ajuste.get("fantasia_balanca", false)) and inimigo.truque != null:
 		inimigo.truque.ao_carga_do_rival(1.0)
 		_segura_faixa()
+	if bool(ajuste.get("rival_no_centro", false)):
+		inimigo.position = GeometriaRingue.centro() + Vector2(float(ajuste.get("jogador_no_centro", 0.0)), 0.0)
+		jogador.rotation = 0.0
+		inimigo.rotation = PI
+		jogador.sincronizar_visual()
+		inimigo.sincronizar_visual()
+	if bool(ajuste.get("continue", false)) and inimigo.truque != null:
+		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
+		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())
+		_segura_continue()
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: a faixa do continue assenta e para no meio da contagem.
+func _segura_continue() -> void:
+	await get_tree().create_timer(0.9).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Debug: espera a faixa de aviso assentar no tamanho normal e a para ali (o tween dela e do proprio rotulo).
@@ -993,6 +1040,10 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		marca.mostrar()
 	if sem_derrota and galo == jogador:
 		return
+	# Truque do chefe: o continue segura a primeira saida
+	if galo == inimigo and inimigo.truque != null and not terminou:
+		if inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro()):
+			return
 	if galo in [jogador, inimigo]:
 		_terminar_por_saida(galo)
 

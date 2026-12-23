@@ -190,6 +190,7 @@ func test_ovo_enterrado_sem_vaga_fica_no_chao() -> void:
 
 const NA_GRANJA: Array = [
 	"Asil", "Brahma", "Canela-Preta", "Índio Combatente", "Leghorn", "Plymouth Rock", "Polonesa", "Rhode Island Red",
+	"Peloco",
 ]
 
 

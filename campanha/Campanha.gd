@@ -62,7 +62,10 @@ const ABRE_GRANJA: String = "granja"
 const ABRE_MAPA: String = "mapa"
 const ABRE_CHOCADEIRA: String = "chocadeira"
 ## Versao do bloco `campanha` do save. A 2 trouxe as fases antes da Vila Pintinho (prologo jogavel, Sarjeta, Granja).
-const VERSAO_PROGRESSO: int = 2
+const VERSAO_PROGRESSO: int = 3
+## A 3 pos duas lutas no meio da Vila Pintinho: quem ja tinha passado delas nao volta (seguem abertas).
+const LUTAS_NOVAS_DA_VILA: PackedStringArray = ["vila_zuleide", "vila_juninho"]
+const LUTAS_DEPOIS_DAS_NOVAS: PackedStringArray = ["vila_kelly", "vila_wendel"]
 ## Derrotas seguidas na mesma luta a partir das quais o adversario fica um nivel de IA mais facil.
 const DERROTAS_PARA_AJUDA: int = 3
 const MAX_DERROTAS: int = 99
@@ -225,6 +228,8 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 				for luta: LutaDef in bairro.lutas:
 					if not vencidas.has(luta.id) and not passadas.has(luta.id):
 						passadas.append(luta.id)
+	if typeof(bruto) == TYPE_DICTIONARY:
+		_migra_lutas_da_vila(bruto as Dictionary, campanha, vencidas, passadas)
 	return {
 		"vencidas": vencidas,
 		"passadas": passadas,
@@ -236,6 +241,22 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 		"protagonista": protagonista,
 		"migrado": migrado,
 	}
+
+
+static func _migra_lutas_da_vila(
+	bloco: Dictionary, campanha: CampanhaDef, vencidas: PackedStringArray, passadas: PackedStringArray
+) -> void:
+	var versao: Variant = bloco.get("versao", 1)
+	if (typeof(versao) == TYPE_INT or typeof(versao) == TYPE_FLOAT) and int(versao) >= 3:
+		return
+	var passou: bool = false
+	for id_luta: String in LUTAS_DEPOIS_DAS_NOVAS:
+		passou = passou or vencidas.has(id_luta)
+	if not passou:
+		return
+	for id_luta: String in LUTAS_NOVAS_DA_VILA:
+		if luta_por_id(campanha, id_luta) != null and not vencidas.has(id_luta) and not passadas.has(id_luta):
+			passadas.append(id_luta)
 
 
 static func _ids_de_luta(lista: Variant, campanha: CampanhaDef, fora: PackedStringArray) -> PackedStringArray:
@@ -276,6 +297,8 @@ static func progresso_para_dicionario(
 
 ## Linha especial das falas que troca o lugar ao fundo (`@fundo:rua_noite`); nunca aparece como texto.
 const DIRETIVA_FUNDO: String = "@fundo:"
+## Linha especial que mostra a ficha do Sindicato (`@ficha:delta`) no lugar de uma fala.
+const DIRETIVA_FICHA: String = "@ficha:"
 ## Escolhas validas de protagonista no save ("" = ainda nao escolheu).
 const PROTAGONISTAS: PackedStringArray = ["m", "f"]
 
@@ -285,6 +308,8 @@ const PROTAGONISTAS: PackedStringArray = ["m", "f"]
 static func fala(bruta: String) -> Dictionary:
 	if bruta.begins_with(DIRETIVA_FUNDO):
 		return {"quem": "", "texto": "", "fundo": bruta.trim_prefix(DIRETIVA_FUNDO).strip_edges()}
+	if bruta.begins_with(DIRETIVA_FICHA):
+		return {"quem": "", "texto": "", "ficha": bruta.trim_prefix(DIRETIVA_FICHA).strip_edges()}
 	var corte: int = bruta.find(": ")
 	# Nome curto e em maiusculas antes dos dois pontos: evita cortar uma narracao que tenha ": " no meio
 	if corte > 0 and corte <= 24 and bruta.substr(0, corte) == bruta.substr(0, corte).to_upper():

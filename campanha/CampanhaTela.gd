@@ -63,6 +63,8 @@ var rotulo_premio: Label = null
 ## Explicacao do bairro tocado no mapa.
 var rotulo_info: Label = null
 var rotulo_bairro: Label = null
+## Plaquinha da Classe; null antes do registro no Sindicato.
+var rotulo_cracha: Label = null
 ## Um por ponto do mapa (ou por luta, no cartaz): {nome, estado, imagem: TextureRect, alvo: Button}.
 var marcadores: Array[Dictionary] = []
 ## Injetavel no teste; vazio troca a cena de verdade.
@@ -94,6 +96,7 @@ func _ready() -> void:
 	botao_voltar.pressed.connect(_ao_voltar)
 	botao_lutar = PecasUI.botao(self, "Lutar", AREA_LUTAR, true)
 	botao_lutar.name = "Lutar"
+	PecasUI.texto_escuro(botao_lutar)
 	botao_lutar.pressed.connect(_ao_lutar)
 	_monta_cartao()
 	rotulo_info = PecasUI.rotulo(self, "", AREA_INFO, HORIZONTAL_ALIGNMENT_CENTER)
@@ -110,11 +113,23 @@ func _monta_barra() -> void:
 	PecasUI.faixa(self, Rect2(6.0, 4.0, 468.0, 20.0))
 	rotulo_bairro = PecasUI.rotulo(self, bairro.nome, Rect2(14.0, 7.0, 220.0, 14.0))
 	rotulo_bairro.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
+	_monta_cracha()
 	PecasUI.icone(self, "moeda", Vector2(300.0, 8.0))
 	var saldo: Label = PecasUI.rotulo(self, "R$ " + Formato.dinheiro(Dados.get_dinheiro()), Rect2(315.0, 7.0, 90.0, 14.0))
 	saldo.add_theme_color_override("font_color", PecasUI.COR_DINHEIRO)
 	PecasUI.icone(self, "fama", Vector2(420.0, 8.0))
 	PecasUI.rotulo(self, str(Dados.fama), Rect2(435.0, 7.0, 36.0, 14.0))
+
+
+# A Classe do Sindicato, depois do registro: plaquinha com a letra grega e o numero da ficha.
+func _monta_cracha() -> void:
+	var classe: int = Dados.classe()
+	if classe < Classe.DELTA:
+		return
+	var placa: Panel = PecasUI.faixa(self, Rect2(188.0, 5.0, 104.0, 18.0), PecasUI.COR_DESTAQUE)
+	placa.name = "Cracha"
+	rotulo_cracha = PecasUI.rotulo_placa(self, Classe.cracha(classe), Rect2(188.0, 7.0, 104.0, 14.0))
+	rotulo_cracha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Fase do ponto `indice` do mapa: pelo `mapa_ids`; sem ele, a fase de mesmo indice. null = ainda nao existe.

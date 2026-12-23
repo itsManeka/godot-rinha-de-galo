@@ -51,6 +51,8 @@ const TIPO_GRANJA_RELIQUIAS: String = "granja_reliquias"
 const TIPO_GRANJA_TUTORIAL_LOTE: String = "granja_tutorial_lote"
 const TIPO_LUTA_FANTASIA: String = "luta_fantasia_balanca"
 const BANCA_DINHEIRO: float = 400.0
+const TERREIRO_GALOS: Array[String] = ["indio_combatente", "peloco", "silkie", "frizzle"]
+const TERREIRO_MILHO: float = 62.0
 const BANCA_GALOS: Array[String] = ["indio_combatente", "polonesa"]
 const FAMILIA_GALOS: Array[String] = ["indio_combatente", "brahma", "leghorn"]
 ## Reliquias achadas no alvo do album (indices) e a que abre.
@@ -58,6 +60,27 @@ const RELIQUIAS_ACHADAS: Array[int] = [0, 2, 6]
 const RELIQUIA_ABERTA: int = 2
 const LUTA_DA_FANTASIA: String = "sarjeta_rei"
 const TIPO_CAMPANHA_MAPA: String = "campanha_mapa"
+## M4: luta parada de perto contra uma raca nova, o continue do Wendel congelado, a ficha do Sindicato, o mapa com o
+## cracha de Classe, o terreiro (cena e ficha) e a introducao da Vila.
+const TIPO_LUTA_RACA: String = "luta_raca"
+const PREFIXO_LUTA_RACA: String = "luta_raca_"
+const RACAS_DE_PROVA: Array[String] = ["silkie", "frizzle", "peloco"]
+const TIPO_LUTA_CONTINUE: String = "luta_continue"
+const TIPO_FICHA_SINDICATO: String = "campanha_ficha_sindicato"
+const TIPO_MAPA_CLASSE: String = "campanha_mapa_classe"
+const TIPO_GRANJA_TERREIRO: String = "granja_terreiro"
+const TIPO_GRANJA_TERREIRO_FICHA: String = "granja_terreiro_ficha"
+const APELIDO_DIALOGO_VILA: String = "dialogo_vila"
+## Falas de antes da luta, pelo id dela (`falas_vila_zuleide` -> luta `vila_zuleide`).
+const PREFIXO_FALAS: String = "falas_"
+const TIPOS_DE_FALAS: Array[String] = ["falas_vila_zuleide", "falas_vila_juninho"]
+const TIPOS_M4: Array[String] = [
+	TIPO_LUTA_CONTINUE, TIPO_FICHA_SINDICATO, TIPO_MAPA_CLASSE, TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA,
+	"falas_vila_zuleide", "falas_vila_juninho",
+]
+const FASE_DA_VILA: String = "vila_pintinho"
+const CHEFE_DA_VILA: String = "vila_wendel"
+const DISTANCIA_DE_PERTO: float = 34.0
 const TIPO_CAMPANHA_FIM: String = "campanha_fim"
 ## Alvos com id da campanha (`"id"` no alvo): cartaz/mapa na fase, introducao da fase, luta direto no ringue.
 const TIPO_CAMPANHA_FASE: String = "campanha_fase"
@@ -152,7 +175,8 @@ const RACA_INIMIGO: String = "Galo 16 Bits"
 const PASTA_RACAS: String = "res://dados/galos/"
 const NOMES_RACAS: Array[String] = [
 	"american_game", "asil", "brahma", "canela_preta", "e_galo", "galo_16_bits", "galo_3d", "galo_sem_cabeca",
-	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo"
+	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo",
+	"silkie", "frizzle", "peloco"
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -168,8 +192,17 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 	var texto: String = raw
 	if texto == TIPO_HUD_KO:
 		return _alvo(TIPO_HUD_KO, -1, 0)
-	if TIPOS_SIMPLES.has(texto):
+	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto):
 		return _alvo(texto, -1, 0)
+	if texto == APELIDO_DIALOGO_VILA:
+		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_VILA, true)
+	if texto.begins_with(PREFIXO_LUTA_RACA):
+		var nome_raca: String = texto.substr(PREFIXO_LUTA_RACA.length())
+		if not RACAS_DE_PROVA.has(nome_raca):
+			return {}
+		var alvo_raca: Dictionary = _alvo(TIPO_LUTA_RACA, -1, 0)
+		alvo_raca["raca"] = nome_raca
+		return alvo_raca
 	if texto == TIPO_LUTA_CANTO_GRITO_RIVAL or texto == TIPO_LUTA_TRENA_CARTAO:
 		return _alvo(texto, -1, 0)
 	if texto.begins_with(PREFIXO_LUTA_CANTO_GRITO) or texto.begins_with(PREFIXO_LUTA_CANTO_EFEITO):
@@ -303,6 +336,14 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_DIALOGO
 		TIPO_LUTA_CAMPANHA, TIPO_LUTA_CAMPANHA_ID, TIPO_LUTA_CANTO, TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA, TIPO_LUTA_CANTO_GRITO, TIPO_LUTA_CANTO_GRITO_RIVAL, TIPO_LUTA_CANTO_EFEITO, TIPO_LUTA_TRENA_CARTAO:
 			return CENA_RINGUE
+		TIPO_LUTA_RACA, TIPO_LUTA_CONTINUE:
+			return CENA_RINGUE
+		TIPO_FICHA_SINDICATO, "falas_vila_zuleide", "falas_vila_juninho":
+			return Global.CENA_DIALOGO
+		TIPO_MAPA_CLASSE:
+			return Global.CENA_CAMPANHA
+		TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA:
+			return Global.CENA_GRANJA
 		TIPO_NOTIFICACAO:
 			return Global.CENA_NOTIFICACAO
 		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
@@ -363,6 +404,10 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			for galo: Galo in semeados:
 				Dados.adiciona_galo(galo)
 	forcar_ko = false
+	if TIPOS_M4.has(tipo) or tipo == TIPO_LUTA_RACA:
+		_aplicar_m4(tipo, str(alvo.get("raca", "")))
+		trocar.call(cena)
+		return
 	if TIPOS_DE_LOTE.has(tipo):
 		_semear_lotes(tipo)
 	elif tipo == TIPO_SELECAO:
@@ -493,6 +538,50 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
 		Global.conexao_da_luta = {}
 	trocar.call(cena)
+
+
+# Estados dos alvos do M4.
+static func _aplicar_m4(tipo: String, raca: String) -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	if tipo == TIPO_LUTA_RACA:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		var nomes: Array[String] = [raca]
+		Global.set_galo_inimigo(_galos_por_nome(nomes)[0])
+		ajuste_luta = {"ia_parada": true, "jogador_no_centro": DISTANCIA_DE_PERTO, "rival_no_centro": true, "congela": true}
+	elif tipo == TIPO_LUTA_CONTINUE:
+		var chefe: LutaDef = _luta_por_id(campanha, CHEFE_DA_VILA)
+		_semear_campanha(FASE_DA_VILA, false)
+		Global.prepara_luta_campanha(chefe)
+		Global.set_galo_selecionado(Dados.galos[0])
+		ajuste_luta = {"continue": true, "ia_parada": true, "congela": true}
+	elif tipo == TIPO_FICHA_SINDICATO:
+		_semear_campanha(FASE_DA_VILA, false, false)
+		Global.introducao_a_marcar = FASE_DA_VILA
+		Global.falas_pendentes = PackedStringArray([Campanha.DIRETIVA_FICHA + "delta", "GALO: ..."])
+		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = Campanha.bairro_por_id(campanha, FASE_DA_VILA).fundo
+	elif tipo == TIPO_MAPA_CLASSE:
+		_semear_campanha(FASE_DA_VILA, false)
+	elif TIPOS_DE_FALAS.has(tipo):
+		_semear_campanha(FASE_DA_VILA, false)
+		Global.falas_pendentes = _luta_por_id(campanha, tipo.trim_prefix(PREFIXO_FALAS)).falas_antes
+		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = Campanha.bairro_por_id(campanha, FASE_DA_VILA).fundo
+	else:
+		_semear_campanha(FASE_DA_VILA, false)
+		_por_galos(TERREIRO_GALOS)
+		Dados.fama = GRANJA_FAMA
+		Dados.dinheiro = GRANJA_DINHEIRO
+		Dados.granja["niveis"][EstruturaDef.POLEIRO] = 2
+		Dados.granja["niveis"][EstruturaDef.PAIOL] = 2
+		Dados.granja["milho"] = TERREIRO_MILHO
+		Dados.marca_tutorial_granja_visto()
+		var galos: Array[Galo] = Dados.get_galos()
+		galos[0].treino_forca = 1
+		galos[1].treinando = Treino.VELOCIDADE
+		galos[1].treino_fim = Dados.agora() + Treino.segundos(0)
+		if tipo == TIPO_GRANJA_TERREIRO_FICHA:
+			ajuste_granja = {"terreiro": true}
 
 
 # Fama 5 (lotes 8 a 12 trancados), poleiro de 4 e um lote em cada estado; Índio e Canela-Preta tem Faro.

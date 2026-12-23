@@ -69,7 +69,19 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   (padrão, na vila).
 - `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja. Detalhes em
   [`luta.md`](luta.md).
-- `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos e `fantasma` na Dona Lenora.
+- `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos, `fantasma` na Dona Lenora e
+  `continue` no Wendel.
+- `LutaDef.nome_curto`: nome na placa da luta quando o do adversário não cabe nela.
+
+### Classe do Sindicato e terreiro
+
+- A Classe não é gravada: `Classe.do_progresso` a deriva (Zero; Delta com a introdução da Vila vista ou luta dela feita;
+  Gama com o Wendel vencido; Beta e Alpha com as fases Estrada Velha e Arena concluídas). O mapa mostra o crachá com a
+  letra e o "Nº 13"; a ficha do Sindicato é a linha `@ficha:<classe>` nas falas.
+- A Classe limita o grau de treino (0, 2, 4, 6, 8) e o nível das estruturas (1, 2, 2, 4, 5).
+- Terreiro (abre em Delta): três atributos por Galo, graus 0 a 8, cada um +3% na luta (`Treino.aplica`). Custo em milho
+  e tempo real por grau (10 min a 8 h); um Mestre treinando ao lado encurta. Galo treinando luta, mas não vai ao
+  milharal nem aos lotes.
 
 ### Prêmio em ovo e notificação
 

@@ -16,6 +16,7 @@ const MOTIVO_MAXIMO: String = "Nível máximo."
 const MOTIVO_FAMA: String = "Falta fama: %d."
 const MOTIVO_DINHEIRO: String = "Falta dinheiro."
 const MOTIVO_MILHO: String = "Falta milho."
+const MOTIVO_CLASSE: String = "Nível %d só numa fase à frente."
 
 
 static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Dictionary:
@@ -192,10 +193,14 @@ static func definir_trabalhando(
 
 
 ## Por que a estrutura nao pode subir de nivel agora; vazio = pode.
-static func motivo_para_nao_melhorar(estado: Dictionary, def: EstruturaDef, dinheiro: float, fama: int) -> String:
+static func motivo_para_nao_melhorar(
+	estado: Dictionary, def: EstruturaDef, dinheiro: float, fama: int, teto: int = 99
+) -> String:
 	var custo: Dictionary = def.custo_do_nivel(nivel(estado, def.id) + 1)
 	if custo.is_empty():
 		return MOTIVO_MAXIMO
+	if nivel(estado, def.id) + 1 > teto:
+		return MOTIVO_CLASSE % (nivel(estado, def.id) + 1)
 	if fama < int(custo["fama"]):
 		return MOTIVO_FAMA % int(custo["fama"])
 	if dinheiro < float(custo["dinheiro"]):

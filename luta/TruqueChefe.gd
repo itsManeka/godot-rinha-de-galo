@@ -7,14 +7,19 @@ extends RefCounted
 ##
 ## `fantasia` (Rei dos Mendigos): um golpe carregado arranca a fantasia; sem ela o Galo fica mais rapido e mais facil de
 ##   empurrar. Ensina a guardar o golpe forte.
+## `continue` (Wendel): o Galo luta em padrao fixo (`ControladorPadrao`) e, na primeira vez que sairia do ringue, o
+##   Wendel poe uma ficha: ele volta ao centro, mais tonto. Ensina a ler o padrao e a vencer duas vezes.
 ## `fantasma` (Dona Lenora): so e solido enquanto ataca (do preparo a recuperacao do golpe) e por um instante de
 ##   cansaco depois; fora disso o golpe atravessa. Ensina a esquivar e bater na janela certa.
 
 const FANTASIA: String = "fantasia"
 const FANTASMA: String = "fantasma"
+const CONTINUE: String = "continue"
 
 ## Emitido quando o truque muda de estado e a tela deve avisar (texto curto, em maiusculas).
 signal avisou(texto: String)
+## O chefe usou o continue: a tela congela um instante e mostra a contagem.
+signal continuou
 
 var id: String = ""
 
@@ -26,7 +31,24 @@ static func criar(qual: String) -> TruqueChefe:
 			return Fantasia.new()
 		FANTASMA:
 			return Fantasma.new()
+		CONTINUE:
+			return Continue.new()
 	return null
+
+
+## Ajusta o galo do chefe na entrada da luta (antes do primeiro passo).
+func preparar(_dono: Lutador) -> void:
+	pass
+
+
+## Controlador proprio do chefe (padrao fixo); null = a `ControladorIA` de sempre.
+func criar_controlador(_temperamento: Temperamento, _nivel: NivelIA) -> ControladorIA:
+	return null
+
+
+## `dono` ia sair do ringue: true = o truque o segura (ja reposicionado no `centro`) e a luta continua.
+func segura_saida(_dono: Lutador, _centro: Vector2) -> bool:
+	return false
 
 
 ## O golpe que chega em `dono` passa direto, sem efeito.
@@ -134,3 +156,37 @@ class Fantasma:
 
 	func opacidade(dono: Lutador) -> float:
 		return OPACIDADE_ETEREO if atravessa(dono) else 1.0
+
+
+class Continue:
+	extends TruqueChefe
+
+	const TEXTO: String = "CONTINUE?"
+	## Quanto de tontura o Galo ganha ao voltar: a segunda saida vem mais facil.
+	const TONTURA_EXTRA: float = 15.0
+	## O Galo de fliperama do Wendel e mais rapido e mais forte que o 16 Bits que sai do ovo.
+	const FATOR_VELOCIDADE: float = 1.23
+	const FATOR_FORCA: float = 1.11
+
+	var usado: bool = false
+
+	func _init() -> void:
+		id = CONTINUE
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+
+	func criar_controlador(temperamento: Temperamento, nivel: NivelIA) -> ControladorIA:
+		return ControladorPadrao.new(temperamento, nivel)
+
+	func segura_saida(dono: Lutador, centro: Vector2) -> bool:
+		if usado:
+			return false
+		usado = true
+		dono.voltar_ao_centro(centro, TONTURA_EXTRA)
+		# O adversario parado em cima do centro volta para a marca de entrada, para os dois nao nascerem colados
+		var rival: Lutador = dono.oponente
+		if rival != null and rival.global_position.distance_to(centro) < GeometriaRingue.DISTANCIA_ENTRADA:
+			rival.voltar_ao_centro(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0), 0.0)
+		continuou.emit()
+		return true

@@ -153,7 +153,7 @@ func posicionar(do_jogador: Vector2, do_rival: Vector2, do_cartao: Vector2) -> v
 ## Nome na placa do rival: o dono do galo na campanha, o campeão no Rei dos Galos, a raça na rua.
 static func nome_do_adversario(tipo: Variant, luta: LutaDef, campeao: Variant, galo: Galo) -> String:
 	if tipo == Global.tipo_luta.CAMPANHA and luta != null:
-		return luta.adversario
+		return luta.adversario if luta.nome_curto == "" else luta.nome_curto
 	if tipo == Global.tipo_luta.REI_DOS_GALOS and campeao != null:
 		return str(campeao)
 	return galo.raca if galo != null else ROTULO_ADVERSARIO

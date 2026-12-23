@@ -3,6 +3,26 @@
   "uso": "ancora = pixel do PNG (centro da base) que vai na posicao_480x270; canto = posicao - ancora. O terreno tem 720x270: o quadro 480x270 comeca em x 120 (desenhar em x -120).",
   "desenho": "terreno primeiro; construcoes e galos ordenados pelo y da base",
   "arquivos": {
+    "terreiro_vazio.png": {
+      "tamanho": [
+        96,
+        90
+      ],
+      "ancora": [
+        48,
+        52
+      ]
+    },
+    "terreiro_treinando.png": {
+      "tamanho": [
+        96,
+        90
+      ],
+      "ancora": [
+        48,
+        52
+      ]
+    },
     "granja_terreno.png": {
       "tamanho": [
         720,

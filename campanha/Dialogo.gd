@@ -44,6 +44,9 @@ var retrato: TextureRect = null
 ## Id do fundo na tela ("" sem imagem).
 var fundo_atual: String = ""
 
+## Ficha do Sindicato na tela (null fora da linha `@ficha:`).
+var ficha: FichaSindicato = null
+
 var _caixa: Panel = null
 var _etiqueta: Panel = null
 var _folha: Texture2D = null
@@ -103,7 +106,7 @@ static func separar_falas(brutas: PackedStringArray, fundo_inicial: String) -> A
 		if partes.has("fundo"):
 			fundo = partes["fundo"]
 			continue
-		saida.append({"quem": partes["quem"], "texto": partes["texto"], "fundo": fundo})
+		saida.append({"quem": partes["quem"], "texto": partes["texto"], "fundo": fundo, "ficha": str(partes.get("ficha", ""))})
 	return saida
 
 
@@ -207,6 +210,24 @@ func _mostrar() -> void:
 	_letras = 0.0
 	_tempo_boca = 0.0
 	rotulo_texto.visible_characters = 0
+	rotulo_dica.visible = false
+	_mostrar_ficha(str(fala.get("ficha", "")))
+
+
+# A ficha do Sindicato e um cartao de corte de cena: ocupa o lugar da caixa de fala e ja vem "completa".
+func _mostrar_ficha(classe: String) -> void:
+	if ficha != null:
+		remove_child(ficha)
+		ficha.queue_free()
+		ficha = null
+	if classe == "":
+		return
+	ficha = FichaSindicato.new(Classe.NOMES.find(classe.capitalize()))
+	add_child(ficha)
+	move_child(ficha, botao_pular.get_index())
+	_caixa.visible = false
+	_faixa_narracao.visible = false
+	rotulo_texto.visible_characters = -1
 	rotulo_dica.visible = false
 
 

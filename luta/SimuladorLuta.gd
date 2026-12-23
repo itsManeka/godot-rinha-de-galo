@@ -46,6 +46,14 @@ static func lutar(
 	a.configurar(galo_a, dirige_a, regras)
 	b.configurar(galo_b, _ia(galo_b, nivel_b, rng_b, centro), regras)
 	b.truque = TruqueChefe.criar(truque_b)
+	if b.truque != null:
+		b.truque.preparar(b)
+		var padrao: ControladorIA = b.truque.criar_controlador(
+			Temperamento.por_id(galo_b.temperamento), NivelIA.por_numero(nivel_b)
+		)
+		if padrao != null:
+			padrao.centro_do_ringue = centro
+			b.controlador = padrao
 	if opcoes.has("conexao_a"):
 		a.aplicar_conexao(int(opcoes["conexao_a"]), true, true)
 	if opcoes.has("conexao_b"):
@@ -77,6 +85,10 @@ static func lutar(
 		var limite: float = GeometriaRingue.raio_colisao() + FOLGA_SAIDA
 		var a_fora: bool = a.position.distance_to(centro) > limite
 		var b_fora: bool = b.position.distance_to(centro) > limite
+		# Truque do chefe: o continue segura a primeira saida
+		if b_fora and b.truque != null and b.truque.segura_saida(b, centro):
+			b_fora = false
+			a_fora = a.position.distance_to(centro) > limite
 		if a_fora or b_fora:
 			# Os dois no mesmo tick: perde quem esta mais longe
 			if a_fora and (not b_fora or a.position.distance_to(centro) >= b.position.distance_to(centro)):

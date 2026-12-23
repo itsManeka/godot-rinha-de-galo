@@ -29,11 +29,17 @@ const CORTA_A_CARGA: String = "corta_a_carga"
 const AVISO_ATRASADO: String = "aviso_atrasado"
 ## Segundos em que o rival perde a mira depois que o Galo esquiva.
 const ESQUIVA_OCULTA: String = "esquiva_oculta"
+## Multiplica a tontura do primeiro golpe que o Galo leva na luta.
+const PRIMEIRO_GOLPE: String = "primeiro_golpe"
+## Fracao do empurrao que volta para quem bateu.
+const ARREPIO: String = "arrepio"
+## Multiplica a Garra ganha ao apanhar.
+const GARRA_AO_APANHAR: String = "garra_ao_apanhar"
 
 const NEUTROS: Dictionary = {
 	CUSTO_BICADA: 1.0, REGEN: 1.0, REGEN_SEGUNDA_METADE: 1.0, EMPURRAO_RECEBIDO: 1.0, PORTE: 1.0,
 	PREPARO_EM_SEQUENCIA: 1.0, FORCA_POR_DERROTA: 0.0, POSTURA: -1.0, CORTA_A_CARGA: 1.0, AVISO_ATRASADO: 0.0,
-	ESQUIVA_OCULTA: 0.0,
+	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
@@ -84,6 +90,18 @@ const TABELA: Dictionary = {
 	"Polonesa": {
 		"nome": "Franja", "texto": "O rival perde a mira quando ela esquiva.",
 		"mods": {ESQUIVA_OCULTA: 0.25}, "reforco": {ESQUIVA_OCULTA: 0.4},
+	},
+	"Silkie": {
+		"nome": "Pelúcia", "texto": "O primeiro golpe da luta quase não soma tontura.",
+		"mods": {PRIMEIRO_GOLPE: 0.3}, "reforco": {PRIMEIRO_GOLPE: 0.1},
+	},
+	"Frizzle": {
+		"nome": "Arrepio", "texto": "Quem bate nele também é empurrado um pouco.",
+		"mods": {ARREPIO: 0.15}, "reforco": {ARREPIO: 0.22},
+	},
+	"Peloco": {
+		"nome": "Orgulho", "texto": "Cada golpe levado enche mais a Garra.",
+		"mods": {GARRA_AO_APANHAR: 1.8}, "reforco": {GARRA_AO_APANHAR: 2.2},
 	},
 }
 

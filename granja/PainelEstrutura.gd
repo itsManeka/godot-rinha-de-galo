@@ -113,7 +113,7 @@ func atualizar(estado: Dictionary, dinheiro: float, fama: int) -> void:
 	rotulo_custo_fama.text = "fama %d" % fama_pedida
 	_icone_fama.visible = fama_pedida > 0
 	rotulo_custo_fama.visible = fama_pedida > 0
-	var motivo: String = GranjaRegras.motivo_para_nao_melhorar(estado, def, dinheiro, fama)
+	var motivo: String = GranjaRegras.motivo_para_nao_melhorar(estado, def, dinheiro, fama, Dados.teto_de_estrutura())
 	rotulo_motivo.text = motivo if tem else ""
 	botao_melhorar.text = texto_botao(def, nivel)
 	botao_melhorar.disabled = motivo != ""

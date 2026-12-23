@@ -32,7 +32,7 @@ const DONS: Dictionary = {
 	PRATA_DA_CASA: {"nome": "Faro", "texto": "Pode ciscar os lotes limpos e achar tesouros."},
 	DA_GRANJA: {"nome": "Colheita", "texto": "Mais milho por hora quando trabalha no milharal."},
 	PESOS_PESADOS: {"nome": "Roçado", "texto": "Roça os lotes mais rápido."},
-	MESTRES_DO_ORIENTE: {"nome": "Mestre", "texto": "Vale no terreiro, que ainda vai abrir."},
+	MESTRES_DO_ORIENTE: {"nome": "Mestre", "texto": "Quem treina no terreiro ao lado dele termina mais rápido."},
 	TURMA_DO_ESPORTE: {"nome": "Fôlego", "texto": "Qualquer trabalho sai 10% mais rápido."},
 	CORTE_DOS_PENACHOS: {"nome": "Charme", "texto": "Vale na arquibancada, que ainda vai abrir."},
 	OCULTAS: {"nome": "Choco", "texto": "A chocadeira fica mais rápida com ele no plantel."},

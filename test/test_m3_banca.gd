@@ -34,7 +34,7 @@ func test_nao_repete_raca_que_o_jogador_ja_tem() -> void:
 
 
 func test_familia_esgotada_mostra_voce_tem_todas() -> void:
-	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente", "Canela-Preta"])
+	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente", "Canela-Preta", "Peloco"])
 	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()), "", "nada a vender")
 	assert_eq(BancaRegras.situacao(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()),
 		BancaRegras.SITUACAO_TEM_TODAS, "voce ja tem todas")

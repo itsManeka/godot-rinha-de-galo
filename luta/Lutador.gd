@@ -142,6 +142,10 @@ var _espelho_ativo: bool = false
 var _acertou_canto: bool = false
 var _canto_bicadas: int = 0
 var _t_canto: float = 0.0
+## Golpes que este galo ja levou nesta luta (Dom Pelucia).
+var _golpes_levados: int = 0
+## Recuo de quem bateu num Frizzle (Dom Arrepio): some com o mesmo freio do atordoado, sem atordoar.
+var _recuo: Vector2 = Vector2.ZERO
 
 @onready var corpo: CollisionShape2D = get_node_or_null("Corpo") as CollisionShape2D
 @onready var area_limite: Area2D = get_node_or_null("AreaLimite") as Area2D
@@ -199,12 +203,15 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	dados_galo = galo
 	controlador = quem_dirige
 	bal = balanceamento if balanceamento != null else Balanceamento.padrao()
-	_forca_base = galo.get_forca()
+	# Treino do terreiro (so o Galo do jogador tem grau; no rival e no catalogo, zero)
+	_forca_base = Treino.aplica(galo.get_forca(), galo.treino_forca)
 	forca = _forca_base
-	resistencia = galo.get_resistencia()
+	resistencia = Treino.aplica(galo.get_resistencia(), galo.treino_resistencia)
 	_tamanho_base = galo.get_tamanho()
 	tamanho = _tamanho_base
-	velocidade_maxima = float(galo.get_velocidade_maxima())
+	velocidade_maxima = float(Treino.aplica(galo.get_velocidade_maxima(), galo.treino_velocidade))
+	_golpes_levados = 0
+	_recuo = Vector2.ZERO
 	temperamento_id = galo.temperamento
 	gosto = _gosto_do_galo(galo)
 	conexao_nivel = Conexao.NIVEL_MINIMO
@@ -240,6 +247,14 @@ static func _gosto_do_galo(galo: Galo) -> String:
 	if escolhido is String and escolhido != "":
 		return escolhido
 	return Gosto.do_temperamento(galo.temperamento)
+
+
+## Reforco de chefe (`TruqueChefe.preparar`): o Galo desta luta corre e empurra mais que o da raca. A forca base sobe
+## junto, para a Conexao nao apagar o reforco.
+func turbinar(fator_velocidade: float, fator_forca: float) -> void:
+	velocidade_maxima *= fator_velocidade
+	_forca_base = roundi(float(_forca_base) * fator_forca)
+	forca = roundi(float(forca) * fator_forca)
 
 
 ## Liga a Conexao deste galo nesta luta. `dom_permitido`/`garra_permitida` dizem o que o vinculo libera (o rival so
@@ -454,6 +469,34 @@ func passo(cmd: Comando, delta: float) -> void:
 				_trocar(Estado.LIVRE)
 		Estado.CANTANDO:
 			_passo_canto(delta)
+	_passo_do_recuo(delta)
+
+
+## Empurra o galo sem atordoar (Dom Arrepio do adversario).
+func recuar(impulso: Vector2) -> void:
+	_recuo += impulso
+
+
+func _passo_do_recuo(delta: float) -> void:
+	if _recuo.is_zero_approx():
+		return
+	if fisica_manual or not is_inside_tree():
+		position += _recuo * delta
+	else:
+		move_and_collide(_recuo * delta)
+	_recuo = _recuo.move_toward(Vector2.ZERO, bal.freio_ao_ser_atacado * delta)
+
+
+## Continue do chefe: volta ao centro, mais tonto, parado por um instante.
+func voltar_ao_centro(centro: Vector2, tontura_extra: float) -> void:
+	position = centro
+	velocidade = Vector2.ZERO
+	_recuo = Vector2.ZERO
+	tontura += tontura_extra
+	maior_tontura = maxf(maior_tontura, tontura)
+	_cancelar_canto()
+	_trocar(Estado.ATORDOADO)
+	sincronizar_visual()
 
 
 ## Leva um golpe de `de`. Devolve false se esquivou (invulneravel) ou se o Canto o devolveu/atravessou. `tontura_base`
@@ -474,7 +517,11 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		_ganhou_feito(Gosto.ESQUIVA)
 		esquivou_de_golpe.emit()
 		return false
-	tontura += RegrasLuta.ganho_tontura(tontura_base, float(resistencia), bal)
+	var ganho: float = RegrasLuta.ganho_tontura(tontura_base, float(resistencia), bal)
+	if _golpes_levados == 0:
+		ganho *= valor_do_dom(Dom.PRIMEIRO_GOLPE)
+	_golpes_levados += 1
+	tontura += ganho
 	maior_tontura = maxf(maior_tontura, tontura)
 	var direcao: Vector2 = (global_position - de.global_position).normalized()
 	if direcao.is_zero_approx():
@@ -486,8 +533,11 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		_postura_volta_em = _tempo_total + intervalo if intervalo > 0.0 else INF
 		empurrao = 0.0
 	velocidade = direcao * empurrao
+	var arrepio: float = valor_do_dom(Dom.ARREPIO)
+	if arrepio > 0.0:
+		de.recuar(-direcao * empurrao * arrepio)
 	_bicadas_limpas = 0
-	_ganhar_garra(Canto.GARRA_POR_APANHAR)
+	_ganhar_garra(Canto.GARRA_POR_APANHAR * valor_do_dom(Dom.GARRA_AO_APANHAR))
 	_cancelar_canto()
 	_trocar(Estado.ATORDOADO)
 	if truque != null:

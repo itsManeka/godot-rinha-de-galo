@@ -148,7 +148,9 @@ func test_recusar_vai_para_a_cena_apos_oferta_e_limpa_a_oferta() -> void:
 
 func test_luta_concluida_do_chefe_com_oferta_agenda_a_notificacao_depois_das_falas() -> void:
 	TelaDebug._semear_campanha("granja_lenora", true)
-	Dados.lutas_vencidas.append_array(PackedStringArray(["vila_seu_ze", "vila_tonhao", "vila_kelly"]))
+	Dados.lutas_vencidas.append_array(
+		PackedStringArray(["vila_seu_ze", "vila_tonhao", "vila_zuleide", "vila_juninho", "vila_kelly"])
+	)
 	var wendel: LutaDef = Campanha.luta_por_id(CampanhaDef.padrao(), "vila_wendel")
 	var vila: BairroDef = Campanha.bairro_por_id(CampanhaDef.padrao(), "vila_pintinho")
 	assert_not_null(wendel, "premissa: o chefe da Vila existe")
