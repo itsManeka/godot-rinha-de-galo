@@ -50,8 +50,8 @@ const RASANTE_TONTURA: float = 9.0
 const RASANTE_LARGURA: float = 1.0
 
 const PISAO_PREPARO: float = 0.25
-const PISAO_RAIO: float = 46.0
-const PISAO_EMPURRAO: float = 1.5
+const PISAO_RAIO: float = 52.0
+const PISAO_EMPURRAO: float = 1.9
 const PISAO_TONTURA: float = 10.0
 
 const RAJADA_BICADAS: int = 5
