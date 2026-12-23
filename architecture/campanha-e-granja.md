@@ -104,7 +104,14 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 - Subir de nível exige fama mínima (nunca é gasta), dinheiro e milho. A mensagem diz o que falta.
 - A loja não vende galo com o poleiro cheio. Prêmio de chefe entra mesmo com o poleiro cheio.
 - Abertura: a granja, a chocadeira, o caixote e o mapa se abrem com a Granja da Dona Lenora (`BairroDef.abre`). Antes, a
-  base do jogador é o menu. O caixote é enfeite, sem efeito.
+  base do jogador é o menu. O caixote abre o álbum das relíquias (`AlbumReliquias`, 12 medalhões, `granja.reliquias`); ao
+  recolher uma relíquia num lote, o álbum abre nela quando o tesouro acaba de subir.
+- Tutorial (`TutorialGranja`): depois dos passos da chocadeira, roçar o lote 1, mandar o galo com Faro ciscar e recolher
+  o primeiro tesouro. Só nele o ovo e as tarefas do lote levam `SEGUNDOS_DE_TUTORIAL`. Quem já viu não repete.
+- Galo num lote não conta no milharal: no máximo `min(plantel − 1, plantel − galos nos lotes)`, além das vagas. Ao
+  escalar para um lote, o excedente sai do milharal (o milho já produzido é guardado antes).
+- Dons aplicados fora do lote: Colheita e Fôlego somam milho pelos galos livres que mais rendem entre os que trabalham
+  (`granja.bonus_milho`, recalculado por `Dados`); Choco encurta a chocadeira se há um galo das Ocultas no plantel.
 
 ### Chocadeira e ovos
 

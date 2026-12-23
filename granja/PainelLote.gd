@@ -26,6 +26,8 @@ const TEXTO_SEM_GALO_LIVRE: String = "Todos os seus galos estão trabalhando."
 const TEXTO_FAMA: String = "Vença lutas para ganhar fama."
 
 var id: String = ""
+## Maior que zero troca o tempo da tabela no rotulo e no andamento (so o tutorial).
+var duracao_fixa: int = 0
 ## Galo escalado (raca); vazio sem galo que sirva.
 var escolhido: String = ""
 var rotulo_nome: Label = null
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_monta_andamento()
 	botao_acao = PecasUI.botao(self, "", Rect2(10.0, 146.0, 216.0, 42.0), true)
 	botao_acao.name = "Acao"
+	PecasUI.texto_escuro(botao_acao)
 	botao_acao.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	botao_acao.pressed.connect(_ao_agir)
 
@@ -191,7 +194,7 @@ func _atualiza_andamento(entrada: Dictionary, agora: int, galos: Array[Galo]) ->
 	for galo: Galo in galos:
 		if galo.get_raca() == str(entrada["galo"]):
 			_retrato_ocupado.texture = retrato_de(galo)
-			var total: int = LotesCena.duracao(id, _estado, galo.familia)
+			var total: int = duracao_fixa if duracao_fixa > 0 else LotesCena.duracao(id, _estado, galo.familia)
 			_cheio.size.x = roundf(154.0 * LotesCena.progresso(restam, total))
 
 
@@ -211,7 +214,7 @@ func _atualiza_acao(entrada: Dictionary, galos: Array[Galo], escala_galo: bool) 
 			var total: int = LotesCena.duracao(
 				id, LotesRegras.ESTADO_CISCANDO if cisca else LotesRegras.ESTADO_ROCANDO, galo.familia
 			)
-			botao_acao.text += " (%s)" % ArteLotes.texto_do_tempo(total)
+			botao_acao.text += " (%s)" % ArteLotes.texto_do_tempo(duracao_fixa if duracao_fixa > 0 else total)
 
 
 ## Um tufo do proprio desenho do mato, 1:1 (roçar), ou o ovo saindo da terra (ciscar).

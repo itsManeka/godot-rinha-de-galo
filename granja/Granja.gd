@@ -51,6 +51,10 @@ var mundo: Control = null
 var lotes: LotesCena = null
 var rolagem: RolagemGranja = null
 var painel_lote: PainelLote = null
+## Album das reliquias, aberto pelo caixote; null fechado.
+var painel_album: AlbumReliquias = null
+var alvo_caixote: Button = null
+var _etiqueta_caixote: Label = null
 
 var _relogio_lotes: float = 0.0
 var _veu: Button = null
@@ -128,6 +132,7 @@ func _monta_destinos() -> void:
 		)
 		botao.name = nome_no
 		if nome_no == "Campanha":
+			PecasUI.texto_escuro(botao)
 			botao.text = rotulo_da_campanha(Campanha.proxima_luta(CampanhaDef.padrao(), Dados.lutas_feitas()) != null)
 		botao.pressed.connect(_ao_escolher_destino.bind(nome_no))
 		_destinos.append(botao)
@@ -205,6 +210,7 @@ func atualizar() -> void:
 	if painel != null:
 		painel.atualizar(estado, Dados.get_dinheiro(), Dados.fama)
 	_atualizar_chocadeira()
+	_atualizar_caixote()
 	_atualizar_lotes()
 
 
@@ -228,8 +234,7 @@ func abrir_painel(id: String) -> void:
 	painel.atualizar(Dados.granja, Dados.get_dinheiro(), Dados.fama)
 	if id == EstruturaDef.MILHARAL:
 		_avanca_tutorial(TutorialGranja.Passo.MILHARAL)
-	# O aviso fica por cima do painel
-	move_child(rotulo_mensagem, -1)
+	_por_por_cima()
 	var foco: Button = painel.botao_fechar if painel.botao_melhorar.disabled else painel.botao_melhorar
 	_atualiza_etiquetas()
 	_focar.call_deferred(foco)
@@ -240,6 +245,8 @@ func _atualiza_etiquetas() -> void:
 	var aberto: bool = _painel_aberto()
 	if _etiqueta_chocadeira != null:
 		_etiqueta_chocadeira.visible = not aberto
+	if _etiqueta_caixote != null:
+		_etiqueta_caixote.visible = not aberto
 	for id: String in construcoes:
 		var etiqueta: Label = construcoes[id]["etiqueta"] as Label
 		if etiqueta != null:
@@ -255,6 +262,9 @@ func _mostrar_destinos(visiveis: bool) -> void:
 
 
 func fechar_painel() -> void:
+	if painel_album != null:
+		_fechar_album()
+		return
 	if painel_lote != null:
 		_fechar_lote()
 		return
@@ -273,6 +283,7 @@ func fechar_painel() -> void:
 	_focar_terreno(true)
 	if alvo.is_inside_tree():
 		alvo.grab_focus()
+	_mostra_passo_do_tutorial()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -290,6 +301,8 @@ func _focar_terreno(ligado: bool) -> void:
 		botao.focus_mode = modo
 	if alvo_chocadeira != null:
 		alvo_chocadeira.focus_mode = modo
+	if alvo_caixote != null:
+		alvo_caixote.focus_mode = modo
 	for id: String in lotes.vistas:
 		(lotes.vistas[id]["alvo"] as Button).focus_mode = modo
 	rolagem.ligada = ligado and tutorial == null
@@ -398,6 +411,13 @@ func _monta_chocadeira() -> void:
 	alvo_chocadeira = PecasUI.alvo(mundo, ArteGranja.AREA_SEM_ARTE)
 	alvo_chocadeira.name = "Alvo_chocadeira"
 	alvo_chocadeira.pressed.connect(_ao_tocar_chocadeira)
+	# O caixote do Galo abre o album das reliquias
+	alvo_caixote = PecasUI.alvo(mundo, ArteGranja.CAIXOTE_ALVO)
+	alvo_caixote.name = "Alvo_caixote"
+	alvo_caixote.pressed.connect(_ao_tocar_caixote)
+	_etiqueta_caixote = PecasUI.rotulo(mundo, "", Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
+	_etiqueta_caixote.name = "Etiqueta_caixote"
+	_etiqueta_caixote.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 	_etiqueta_chocadeira = PecasUI.rotulo(mundo, "", Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
 	_etiqueta_chocadeira.name = "Etiqueta_chocadeira"
 	_etiqueta_chocadeira.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
@@ -456,6 +476,9 @@ func _atualizar_chocadeira() -> void:
 
 # O relogio da chocadeira anda com a tela aberta: a etiqueta e o painel se reescrevem a cada segundo.
 func _process(delta: float) -> void:
+	# A camera pode estar andando: o anel do tutorial acompanha o alvo
+	if tutorial != null and tutorial.no_lote():
+		guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()), _area_do_painel())
 	_relogio_lotes += delta
 	if _relogio_lotes >= 1.0:
 		_relogio_lotes = 0.0
@@ -481,7 +504,7 @@ func abrir_chocadeira() -> void:
 	painel_chocadeira.chocar_pedido.connect(_ao_chocar)
 	painel_chocadeira.recolher_pedido.connect(_ao_recolher)
 	painel_chocadeira.fechar_pedido.connect(fechar_painel)
-	move_child(rotulo_mensagem, -1)
+	_por_por_cima()
 	_atualizar_chocadeira()
 	_atualiza_etiquetas()
 	_focar.call_deferred(painel_chocadeira.botao_fechar)
@@ -497,10 +520,12 @@ func _fechar_chocadeira() -> void:
 	_focar_terreno(true)
 	if alvo_chocadeira.is_inside_tree():
 		alvo_chocadeira.grab_focus()
+	_mostra_passo_do_tutorial()
 
 
 func _ao_chocar(indice: int) -> void:
-	var motivo: String = Dados.poe_para_chocar(indice)
+	var rapido: bool = tutorial != null and tutorial.passo == TutorialGranja.Passo.CHOCAR
+	var motivo: String = Dados.poe_para_chocar(indice, TutorialGranja.SEGUNDOS_DE_TUTORIAL if rapido else 0)
 	if motivo != "":
 		avisar(motivo)
 	else:
@@ -528,10 +553,45 @@ func _avanca_tutorial(feito: TutorialGranja.Passo) -> void:
 		_encerra_tutorial(false)
 	else:
 		_mostra_passo_do_tutorial()
+		if tutorial != null and tutorial.no_lote():
+			_ir_ao_primeiro_lote()
+
+
+# Os passos do mato acontecem no primeiro lote: a camera rola sozinha ate ele (o lote fica na metade esquerda).
+func _ir_ao_primeiro_lote() -> void:
+	rolagem.rolar_para(ArteLotes.centro(TutorialGranja.LOTE).x - PecasUI.QUADRO.x * 0.3, true)
 
 
 func _mostra_passo_do_tutorial() -> void:
-	guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()))
+	if tutorial == null:
+		return
+	var entrada: Dictionary = Dados.lotes()[TutorialGranja.LOTE]
+	while tutorial.ja_cumprido(entrada):
+		tutorial.avanca(tutorial.passo)
+	if tutorial.concluido():
+		_encerra_tutorial(false)
+		return
+	guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()), _area_do_painel())
+
+
+# O tutorial e o aviso ficam por cima do painel que acabou de abrir.
+func _por_por_cima() -> void:
+	if guia != null:
+		move_child(guia, -1)
+		_mostra_passo_do_tutorial()
+	move_child(rotulo_mensagem, -1)
+
+
+func _painel_na_tela() -> Panel:
+	for candidato: Panel in [painel, painel_chocadeira, painel_lote, painel_album]:
+		if candidato != null:
+			return candidato
+	return null
+
+
+func _area_do_painel() -> Rect2:
+	var aberto: Panel = _painel_na_tela()
+	return Rect2(aberto.position, aberto.size) if aberto != null else Rect2()
 
 
 func _encerra_tutorial(pulado: bool) -> void:
@@ -554,7 +614,12 @@ func _area_do_alvo(alvo: String) -> Rect2:
 	if alvo == "Mais":
 		no = painel.find_child("Mais", true, false) as Control if painel != null else null
 	elif alvo == "chocadeira":
-		no = alvo_chocadeira
+		no = alvo_chocadeira if painel_chocadeira == null else null
+	elif alvo == TutorialGranja.ALVO_LOTE:
+		if painel_lote == null:
+			no = lotes.vistas[TutorialGranja.LOTE]["alvo"] as Control
+		elif painel_lote.botao_acao.visible:
+			no = painel_lote.botao_acao
 	elif construcoes.has(alvo):
 		no = construcoes[alvo]["alvo"] as Control
 	if no == null:
@@ -578,7 +643,7 @@ func _ao_recolher() -> void:
 # --- Lotes de mato (M3): tocar abre a ficha; lote com achado entrega o tesouro no proprio toque ---
 
 func _painel_aberto() -> bool:
-	return painel != null or painel_chocadeira != null or painel_lote != null
+	return _painel_na_tela() != null
 
 
 # Toque que terminou um arrasto da camera nao abre nada.
@@ -616,12 +681,17 @@ func _atualizar_lotes() -> void:
 	var agora: int = Dados.agora()
 	lotes.atualizar(estado, Dados.fama, agora, Dados.get_galos())
 	quintal.definir_fora(lotes.escalados())
+	quintal.definir_trabalhando(int(Dados.granja["trabalhando"]))
 	if painel_lote != null:
 		painel_lote.atualizar(estado, Dados.fama, agora, Dados.get_galos())
+	_mostra_passo_do_tutorial()
 
 
 func _ao_tocar_lote(id: String) -> void:
 	if rolagem.arrastando or _painel_aberto():
+		return
+	# No passo do mato o tutorial e no primeiro lote: os outros esperam
+	if tutorial != null and tutorial.no_lote() and id != TutorialGranja.LOTE:
 		return
 	if str(Dados.lotes()[id]["estado"]) == LotesRegras.ESTADO_ACHADO and LotesRegras.desbloqueado(id, Dados.fama):
 		recolher_lote(id)
@@ -633,6 +703,8 @@ func abrir_lote(id: String) -> void:
 	if _painel_aberto():
 		return
 	painel_lote = PainelLote.new(id)
+	if tutorial != null and tutorial.no_lote() and id == TutorialGranja.LOTE:
+		painel_lote.duracao_fixa = TutorialGranja.SEGUNDOS_DE_TUTORIAL
 	# A ficha fica do lado oposto ao do lote na tela
 	var lado_esquerdo: bool = ArteLotes.centro(id).x - rolagem.posicao >= PecasUI.QUADRO.x / 2.0
 	painel_lote.position = Vector2(
@@ -648,7 +720,7 @@ func abrir_lote(id: String) -> void:
 	painel_lote.recolher_pedido.connect(_ao_recolher_da_ficha)
 	painel_lote.escalado.connect(func(_raca: String) -> void: _atualizar_lotes())
 	painel_lote.fechar_pedido.connect(fechar_painel)
-	move_child(rotulo_mensagem, -1)
+	_por_por_cima()
 	_atualiza_etiquetas()
 	_atualizar_lotes()
 	var foco: Button = painel_lote.botao_acao if painel_lote.botao_acao.visible else painel_lote.botao_fechar
@@ -666,14 +738,31 @@ func _fechar_lote() -> void:
 	_focar_terreno(true)
 	if alvo.is_inside_tree():
 		alvo.grab_focus()
+	_mostra_passo_do_tutorial()
 
 
 func _ao_rocar(raca: String) -> void:
-	_concluir_acao(Dados.roca_lote(painel_lote.id, raca))
+	_mandar_ao_lote(Dados.roca_lote, raca, TutorialGranja.Passo.ROCAR)
 
 
 func _ao_ciscar(raca: String) -> void:
-	_concluir_acao(Dados.cisca_lote(painel_lote.id, raca))
+	_mandar_ao_lote(Dados.cisca_lote, raca, TutorialGranja.Passo.CISCAR)
+
+
+# Manda o galo ao lote da ficha aberta; no passo do tutorial a tarefa leva segundos.
+func _mandar_ao_lote(acao: Callable, raca: String, passo: TutorialGranja.Passo) -> void:
+	var id: String = painel_lote.id
+	var ensina: bool = tutorial != null and tutorial.passo == passo and id == TutorialGranja.LOTE
+	var antes: int = int(Dados.granja["trabalhando"])
+	var motivo: String = acao.call(id, raca, TutorialGranja.SEGUNDOS_DE_TUTORIAL if ensina else 0)
+	_concluir_acao(motivo)
+	if motivo != "":
+		return
+	if int(Dados.granja["trabalhando"]) < antes:
+		atualizar()
+		avisar("Esse galo saiu do milharal para o lote.")
+	if ensina:
+		_avanca_tutorial(passo)
 
 
 # Comecou: a ficha fecha e o galo aparece no lote. Recusou: o motivo vai no aviso.
@@ -708,6 +797,10 @@ func recolher_lote(id: String) -> AchadoSubindo:
 	var subindo: AchadoSubindo = AchadoSubindo.new(ArteLotes.icone_do_item(item), texto)
 	subindo.position = ArteLotes.centro(id)
 	mundo.add_child(subindo)
+	if item.begins_with(LotesRegras.PREFIXO_RELIQUIA):
+		subindo.terminou.connect(abrir_album.bind(LotesRegras.RELIQUIAS.find(item)))
+	if tutorial != null and id == TutorialGranja.LOTE:
+		_avanca_tutorial(TutorialGranja.Passo.TESOURO)
 	var fundo: Control = get_node("Fundo") as Control
 	# O texto fica entre as setas
 	var margem: float = RolagemGranja.SETA.x + RolagemGranja.MARGEM * 2.0
@@ -717,9 +810,70 @@ func recolher_lote(id: String) -> AchadoSubindo:
 	return subindo
 
 
-# Alvos de debug (`TelaDebug`): camera no mato, ficha aberta ou tesouro parado no meio da subida.
+# --- Album das reliquias (o caixote do Galo) ---
+
+func _ao_tocar_caixote() -> void:
+	if not rolagem.arrastando:
+		abrir_album()
+
+
+## Abre o album na reliquia `aberta` (-1: a primeira achada).
+func abrir_album(aberta: int = -1) -> void:
+	if _painel_aberto():
+		return
+	painel_album = AlbumReliquias.new()
+	painel_album.position = ((PecasUI.QUADRO - AlbumReliquias.TAMANHO) / 2.0 + Vector2(0.0, 13.0)).round()
+	_cobrir_janela(_veu)
+	_veu.visible = true
+	_mostrar_destinos(false)
+	_focar_terreno(false)
+	add_child(painel_album)
+	painel_album.fechar_pedido.connect(fechar_painel)
+	painel_album.atualizar(Dados.granja["reliquias"] as Array, aberta)
+	_por_por_cima()
+	_atualiza_etiquetas()
+	_focar.call_deferred(painel_album.botao_fechar)
+
+
+func _fechar_album() -> void:
+	remove_child(painel_album)
+	painel_album.queue_free()
+	painel_album = null
+	_veu.visible = false
+	_atualiza_etiquetas()
+	_mostrar_destinos(true)
+	_focar_terreno(true)
+	if alvo_caixote != null and alvo_caixote.is_inside_tree():
+		alvo_caixote.grab_focus()
+	_mostra_passo_do_tutorial()
+
+
+func _atualizar_caixote() -> void:
+	if _etiqueta_caixote == null:
+		return
+	_etiqueta_caixote.text = "%d/%d" % [(Dados.granja["reliquias"] as Array).size(), Reliquias.TOTAL]
+	_etiqueta_caixote.size = Vector2.ZERO
+	_etiqueta_caixote.size = _etiqueta_caixote.get_combined_minimum_size()
+	_etiqueta_caixote.position = Vector2(
+		ArteGranja.CAIXOTE_POSICAO.x - _etiqueta_caixote.size.x / 2.0, ArteGranja.CAIXOTE_POSICAO.y - 4.0
+	).round()
+
+
+# Alvos de debug (`TelaDebug`): camera no mato, ficha aberta, tesouro parado no meio da subida, album ou o passo do
+# tutorial no primeiro lote.
 func _aplicar_ajuste_de_debug(ajuste: Dictionary) -> void:
 	if ajuste.is_empty():
+		return
+	if ajuste.has("album"):
+		abrir_album(int(ajuste["album"]))
+		return
+	if ajuste.has("tutorial"):
+		if tutorial == null:
+			_inicia_tutorial()
+		while tutorial.passo != TutorialGranja.Passo.ROCAR:
+			tutorial.avanca(tutorial.passo)
+		_ir_ao_primeiro_lote()
+		_mostra_passo_do_tutorial()
 		return
 	rolagem.rolar_para(rolagem.maximo())
 	if ajuste.has("ficha"):

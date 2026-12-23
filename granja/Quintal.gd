@@ -55,12 +55,15 @@ func povoar(galos: Array[Galo], trabalhando: int) -> void:
 	definir_trabalhando(trabalhando, true)
 
 
-## Os ultimos `quantos` galos desenhados trabalham no milharal. `ja_la` poe no lugar sem caminhar (abertura da tela).
+## Os ultimos `quantos` galos desenhados (fora os que estao num lote) trabalham no milharal. `ja_la` poe no lugar sem
+## caminhar (abertura da tela).
 func definir_trabalhando(quantos: int, ja_la: bool = false) -> void:
 	var total: int = bichos.size()
-	for i: int in total:
+	var faltam: int = quantos
+	for i: int in range(total - 1, -1, -1):
 		var bicho: Dictionary = bichos[i]
-		var trabalha: bool = i >= total - quantos
+		var trabalha: bool = faltam > 0 and (bicho["visual"] as GaloVisual).visible
+		faltam -= 1 if trabalha else 0
 		if trabalha == bool(bicho["trabalha"]):
 			continue
 		bicho["trabalha"] = trabalha

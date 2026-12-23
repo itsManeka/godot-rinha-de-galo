@@ -50,8 +50,8 @@ const TRILHO_Y: float = 60.0
 const TRILHO_ALTURA: float = 3.0
 const MARCO_Y_FALTAM: float = 66.0
 ## Tres cartas (Gosto, Dom, Canto) lado a lado; o icone de 32 px fica no topo e o texto embaixo.
-const CARTA_Y: float = 82.0
-const CARTA_ALTURA: float = 70.0
+const CARTA_Y: float = 80.0
+const CARTA_ALTURA: float = 66.0
 const CARTA_LARGURA: float = 102.0
 const CARTA_PASSO: float = 106.0
 const CARTA_X0: float = 24.0
@@ -62,6 +62,11 @@ const COR_MARCO_PASSADO: Color = Color(0.95, 0.72, 0.2, 1.0)
 const COR_MARCO_FUTURO: Color = Color(0.55, 0.5, 0.4, 1.0)
 const AREA_AVISO_VINCULO: Rect2 = Rect2(24.0, 156.0, 170.0, 34.0)
 const BOTAO_MILHO: Rect2 = Rect2(202.0, 156.0, 140.0, 34.0)
+## Familia do Galo, na faixa de baixo da caixa (ao lado do "Dividir o milho"): o ovo dela, o nome com o Dom de granja e a
+## linha do Dom. O aviso do milho toma o lugar enquanto aparece.
+const ICONE_FAMILIA: Rect2 = Rect2(20.0, 152.0, 32.0, 32.0)
+const AREA_NOME_FAMILIA: Rect2 = Rect2(54.0, 148.0, 146.0, 12.0)
+const AREA_DOM_FAMILIA: Rect2 = Rect2(54.0, 161.0, 146.0, 24.0)
 
 ## Barra cheia de cada atributo, pelo nome do no.
 var barras: Dictionary = {}
@@ -83,6 +88,10 @@ var _vinculo_trilho_cheio: ColorRect = null
 var _vinculo_bolinhas: Array[ColorRect] = []
 var _vinculo_cartas: Dictionary = {}
 var _vinculo_aviso: Label = null
+var _familia_nos: Array[Control] = []
+var _familia_icone: TextureRect = null
+var _familia_nome: Label = null
+var _familia_dom: Label = null
 
 @onready var raca: Label = $Raca
 @onready var retrato: TextureRect = $Retrato
@@ -280,6 +289,7 @@ func ativar_vinculo(com_milho: bool = false) -> void:
 	_vinculo_nos = [caixa]
 	_monta_marcos()
 	_monta_cartas()
+	_monta_familia()
 	_vinculo_aviso = PecasUI.rotulo_placa(self, "", AREA_AVISO_VINCULO, true)
 	_vinculo_aviso.name = "VinculoAviso"
 	_vinculo_nos.append(_vinculo_aviso)
@@ -369,6 +379,34 @@ func _monta_cartas() -> void:
 			_vinculo_nos.append(no)
 
 
+func _monta_familia() -> void:
+	_familia_icone = PecasUI.imagem(self, null, ICONE_FAMILIA.position, ICONE_FAMILIA.size)
+	_familia_icone.name = "VinculoFamiliaIcone"
+	_familia_nome = PecasUI.rotulo_placa(self, "", AREA_NOME_FAMILIA)
+	_familia_nome.name = "VinculoFamilia"
+	_familia_nome.add_theme_color_override("font_color", PecasUI.COR_ALERTA)
+	_familia_dom = PecasUI.rotulo_placa(self, "", AREA_DOM_FAMILIA, true)
+	_familia_dom.name = "VinculoFamiliaDom"
+	_familia_dom.add_theme_constant_override("line_spacing", -2)
+	_familia_nos = [_familia_icone, _familia_nome, _familia_dom]
+	_vinculo_nos.append_array(_familia_nos)
+
+
+# Raca sem familia (especiais) nao mostra nada; com o aviso do milho na tela, ele fica no lugar.
+func _atualiza_familia() -> void:
+	if _familia_nos.is_empty() or _galo == null:
+		return
+	var familia: String = _galo.familia
+	var mostra: bool = vinculo_aberto() and Familias.valida(familia) and _vinculo_aviso.text == ""
+	for no: Control in _familia_nos:
+		no.visible = mostra
+	if not Familias.valida(familia):
+		return
+	_familia_icone.texture = load(Familias.icone(familia)) as Texture2D
+	_familia_nome.text = "%s: %s" % [Familias.nome(familia), Familias.dom_nome(familia)]
+	_familia_dom.text = Familias.dom_texto(familia)
+
+
 func vinculo_aberto() -> bool:
 	return not _vinculo_nos.is_empty() and _vinculo_nos[0].visible
 
@@ -389,6 +427,7 @@ func _mostra_vinculo(aberto: bool) -> void:
 func mostrar_aviso(texto: String) -> void:
 	if _vinculo_aviso != null:
 		_vinculo_aviso.text = texto
+		_atualiza_familia()
 
 
 ## Reescreve a caixa do Vinculo com o Galo da ficha: nivel, faltam, barra, gosto, Dom e Canto.
@@ -408,6 +447,7 @@ func atualiza_vinculo() -> void:
 	_vinculo_trilho_cheio.size.x = roundf(_marco_x(nivel) - _marco_x(1) + float(textos["fracao"]) * MARCO_PASSO) if nivel < Conexao.NIVEL_DESPERTAR else _marco_x(5) - _marco_x(1)
 	for chave: String in ["gosto", "dom", "canto"]:
 		_preenche_carta(chave, textos["cartas"][chave] as Dictionary)
+	_atualiza_familia()
 
 
 ## Uma carta: icone, nome e efeito; travada = apagada, cadeado e "Conexao N" no lugar do efeito.

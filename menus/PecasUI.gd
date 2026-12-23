@@ -135,6 +135,14 @@ static func botao(pai: Node, texto: String, area: Rect2, destaque: bool = false)
 	return no
 
 
+## Texto escuro e sem contorno no botao de destaque (amarelo): texto claro sobre amarelo nao se le no celular. O botao
+## desligado (cinza) segue com o texto do tema.
+static func texto_escuro(no: Button) -> void:
+	for cor: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+		no.add_theme_color_override(cor, COR_CONTORNO)
+	no.add_theme_constant_override("outline_size", 0)
+
+
 ## Botao invisivel sobre um desenho: so o contorno aparece, no foco (teclado/controle) e sob o mouse.
 static func alvo(pai: Node, area: Rect2) -> Button:
 	var no: Button = Button.new()

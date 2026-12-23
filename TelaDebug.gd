@@ -14,7 +14,10 @@ extends RefCounted
 ## `campanha_fim` (mapa com todas as fases vencidas: o Fliperama ja aparece na Cidade), `dialogo_<fase>` (introducao da
 ## fase), `luta_campanha_<luta>` (essa luta direto no ringue) e `notificacao` (a oferta do tigrinho). `<fase>` e `<luta>`
 ## sao ids da campanha padrao; id desconhecido devolve `{}`.
-## `granja_lotes`, `granja_lote_ficha` e `granja_achado`: os lotes de mato (M3).
+## `granja_lotes`, `granja_lote_ficha` e `granja_achado`: os lotes de mato (M3). `banca` e `banca_ovo_ficha` (a Banca com
+## os tres estados de familia e a ficha de um ovo), `galo_ficha_familia` (Aviario com o Vinculo aberto),
+## `granja_reliquias` (album com 3 achadas), `granja_tutorial_lote` (passo de roçar do tutorial) e
+## `luta_fantasia_balanca` (chefe da Sarjeta, congelado no aviso da fantasia).
 ## `resultado_vitoria|derrota|empate` (tela de resultado de uma luta de rua, com feitos semeados).
 ## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
@@ -40,6 +43,20 @@ const LOTES_GALOS: Array[String] = ["indio_combatente", "brahma", "canela_preta"
 ## Segundos que faltam ao lote roçando (2h 10min) e ao ciscando.
 const LOTES_FALTA_ROCAR: int = 7800
 const LOTES_FALTA_CISCAR: int = 2700
+## Banca, ficha do galo com familia, album, tutorial no lote e o aviso da fantasia (M3).
+const TIPO_BANCA: String = "banca"
+const TIPO_BANCA_OVO_FICHA: String = "banca_ovo_ficha"
+const TIPO_GALO_FICHA_FAMILIA: String = "galo_ficha_familia"
+const TIPO_GRANJA_RELIQUIAS: String = "granja_reliquias"
+const TIPO_GRANJA_TUTORIAL_LOTE: String = "granja_tutorial_lote"
+const TIPO_LUTA_FANTASIA: String = "luta_fantasia_balanca"
+const BANCA_DINHEIRO: float = 400.0
+const BANCA_GALOS: Array[String] = ["indio_combatente", "polonesa"]
+const FAMILIA_GALOS: Array[String] = ["indio_combatente", "brahma", "leghorn"]
+## Reliquias achadas no alvo do album (indices) e a que abre.
+const RELIQUIAS_ACHADAS: Array[int] = [0, 2, 6]
+const RELIQUIA_ABERTA: int = 2
+const LUTA_DA_FANTASIA: String = "sarjeta_rei"
 const TIPO_CAMPANHA_MAPA: String = "campanha_mapa"
 const TIPO_CAMPANHA_FIM: String = "campanha_fim"
 ## Alvos com id da campanha (`"id"` no alvo): cartaz/mapa na fase, introducao da fase, luta direto no ringue.
@@ -99,12 +116,17 @@ const TIPOS_SIMPLES: Array[String] = [
 	TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA, TIPO_NOTIFICACAO, TIPO_CAMPANHA_MAPA, TIPO_CAMPANHA_FIM,
 	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU,
 	TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA, TIPO_GRANJA_LOTES, TIPO_GRANJA_LOTE_FICHA, TIPO_GRANJA_ACHADO,
+	TIPO_BANCA, TIPO_BANCA_OVO_FICHA, TIPO_GALO_FICHA_FAMILIA, TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE,
+	TIPO_LUTA_FANTASIA,
 ]
 ## Ajuste de estado da luta que o `Ringue` le no `_ready` (e zera): relogio, Garra, IA parada, posicao do jogador.
 ## Vazio = luta normal. Quem monta o alvo preenche; `aplicar` zera antes de cada alvo.
 static var ajuste_luta: Dictionary = {}
 ## O que a `Granja` faz ao abrir (le no `_ready` e zera): {} = nada; {"rolagem": "mato", "ficha"/"achado": id}.
 static var ajuste_granja: Dictionary = {}
+## O mesmo para a `Loja` e o `Aviario`.
+static var ajuste_loja: Dictionary = {}
+static var ajuste_aviario: Dictionary = {}
 ## Estado semeado pelo alvo `granja`: o bastante para subir estruturas ao nivel 2.
 const GRANJA_DINHEIRO: float = 600.0
 const GRANJA_FAMA: int = 12
@@ -113,6 +135,7 @@ const CENA_RINGUE: String = "res://Ringue.tscn"
 const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
+const CENA_LOJA: String = "res://menus/Loja.tscn"
 
 # Indice do campeao em `Global` (0 Wendel, 1 Viniboy, 2 Wilk, 3 Maneka, 4 Laerte)
 const CAMPEOES: Dictionary = {"wendel": 0, "viniboy": 1, "wilk": 2, "maneka": 3, "laerte": 4}
@@ -266,6 +289,14 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_AVIARIO
 		TIPO_GRANJA, TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA, TIPO_GRANJA_LOTES, TIPO_GRANJA_LOTE_FICHA, TIPO_GRANJA_ACHADO:
 			return Global.CENA_GRANJA
+		TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE:
+			return Global.CENA_GRANJA
+		TIPO_BANCA, TIPO_BANCA_OVO_FICHA:
+			return CENA_LOJA
+		TIPO_GALO_FICHA_FAMILIA:
+			return CENA_AVIARIO
+		TIPO_LUTA_FANTASIA:
+			return CENA_RINGUE
 		TIPO_CAMPANHA, TIPO_CAMPANHA_MAPA, TIPO_CAMPANHA_FASE, TIPO_CAMPANHA_FIM:
 			return Global.CENA_CAMPANHA
 		TIPO_DIALOGO, TIPO_DIALOGO_FASE:
@@ -312,6 +343,8 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	_isolar_save()
 	ajuste_luta = {}
 	ajuste_granja = {}
+	ajuste_loja = {}
+	ajuste_aviario = {}
 	var quantidade: int = int(alvo.get("galos", 0))
 	var tipo: String = alvo["tipo"]
 	var de_granja: bool = tipo == TIPO_GRANJA or tipo == TIPO_GRANJA_CHOCANDO or tipo == TIPO_GRANJA_PRONTA
@@ -336,6 +369,38 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		Global.prepara_luta_de_rua()
 	if TIPOS_DE_LOTE.has(tipo):
 		pass
+	elif tipo == TIPO_BANCA or tipo == TIPO_BANCA_OVO_FICHA:
+		_semear_campanha(FASE_DA_GRANJA, true)
+		_por_galos(BANCA_GALOS)
+		Dados.dinheiro = BANCA_DINHEIRO
+		ajuste_loja = {"sem_cheats": true}
+		if tipo == TIPO_BANCA_OVO_FICHA:
+			ajuste_loja["ficha"] = Familias.MESTRES_DO_ORIENTE
+	elif tipo == TIPO_GALO_FICHA_FAMILIA:
+		_semear_campanha(FASE_DA_GRANJA, true)
+		_por_galos(FAMILIA_GALOS)
+		ajuste_aviario = {"vinculo": true}
+	elif tipo == TIPO_GRANJA_RELIQUIAS:
+		_semear_campanha(FASE_DA_GRANJA, true)
+		Dados.fama = GRANJA_FAMA
+		Dados.dinheiro = GRANJA_DINHEIRO
+		Dados.marca_tutorial_granja_visto()
+		for indice: int in RELIQUIAS_ACHADAS:
+			(Dados.granja["reliquias"] as Array).append(LotesRegras.RELIQUIAS[indice])
+		ajuste_granja = {"album": RELIQUIA_ABERTA}
+	elif tipo == TIPO_GRANJA_TUTORIAL_LOTE:
+		_semear_campanha(FASE_DA_GRANJA, true)
+		_por_galos(FAMILIA_GALOS)
+		Dados.fama = LOTES_FAMA
+		Dados.dinheiro = GRANJA_DINHEIRO
+		ajuste_granja = {"tutorial": true}
+	elif tipo == TIPO_LUTA_FANTASIA:
+		var chefe: LutaDef = _luta_por_id(CampanhaDef.padrao(), LUTA_DA_FANTASIA)
+		_semear_campanha(Campanha.bairro_da_luta(CampanhaDef.padrao(), chefe).id, false)
+		Global.prepara_luta_campanha(chefe)
+		var da_luta: Galo = Global.galo_da_luta_campanha(chefe)
+		Global.set_galo_selecionado(da_luta if da_luta != null else Dados.galos[0])
+		ajuste_luta = {"fantasia_balanca": true, "ia_parada": true, "congela": true}
 	elif tipo == TIPO_HUD_KO:
 		forcar_ko = true
 		_prepara_luta(Global.tipo_luta.RINHA)
@@ -457,6 +522,27 @@ static func _semear_lotes(tipo: String) -> void:
 		ajuste_granja["ficha"] = "lote_01"
 	elif tipo == TIPO_GRANJA_ACHADO:
 		ajuste_granja["achado"] = "lote_02"
+
+
+## Troca o plantel pelas racas pedidas (arquivos de `dados/galos/`).
+static func _por_galos(nomes: Array[String]) -> void:
+	Dados.galos.clear()
+	for galo: Galo in _galos_por_nome(nomes):
+		Dados.galos.append(galo)
+
+
+## Devolve e zera o ajuste da loja.
+static func consome_ajuste_loja() -> Dictionary:
+	var ajuste: Dictionary = ajuste_loja
+	ajuste_loja = {}
+	return ajuste
+
+
+## Devolve e zera o ajuste do aviario.
+static func consome_ajuste_aviario() -> Dictionary:
+	var ajuste: Dictionary = ajuste_aviario
+	ajuste_aviario = {}
+	return ajuste
 
 
 ## Devolve e zera o ajuste da granja.

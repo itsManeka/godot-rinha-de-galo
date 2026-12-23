@@ -142,9 +142,26 @@ static func vagas_de_trabalho(estado: Dictionary, catalogo: Array[EstruturaDef])
 	return def.vagas_no_nivel(nivel(estado, EstruturaDef.MILHARAL)) if def != null else 0
 
 
-## Milho por hora com os galos que estao trabalhando.
+## Chave opcional do estado: quanto os Dons de quem esta no milharal somam, em "galos" (ex.: Colheita = +0,25). Nao vai
+## para a leitura do save: quem tem o plantel (`Dados`) recalcula.
+const CHAVE_BONUS_MILHO: String = "bonus_milho"
+
+
+## Milho por hora com os galos que estao trabalhando (mais o que os Dons deles somam).
 static func producao_por_hora(estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
-	return _valor(estado, catalogo, EstruturaDef.MILHARAL) * float(int(estado["trabalhando"]))
+	var galos: int = int(estado["trabalhando"])
+	if galos <= 0:
+		return 0.0
+	return _valor(estado, catalogo, EstruturaDef.MILHARAL) * (float(galos) + float(estado.get(CHAVE_BONUS_MILHO, 0.0)))
+
+
+## Teto de galos no milharal: vagas do nivel, um galo sempre livre para lutar e nenhum contado duas vezes (quem esta num
+## lote de mato nao trabalha no milharal ao mesmo tempo).
+static func teto_no_milharal(
+	estado: Dictionary, catalogo: Array[EstruturaDef], tamanho_plantel: int, nos_lotes: int
+) -> int:
+	var livres: int = mini(tamanho_plantel - 1, tamanho_plantel - nos_lotes)
+	return mini(vagas_de_trabalho(estado, catalogo), maxi(livres, 0))
 
 
 ## Milho produzido desde a ultima coleta e ainda nao guardado (ja limitado pelo teto offline e pelo espaco do paiol).
@@ -166,10 +183,10 @@ static func coletar(estado: Dictionary, catalogo: Array[EstruturaDef], agora: in
 ## Poe `quantos` galos no milharal: limitado pelas vagas do nivel e pelo plantel (um galo sempre fica para lutar).
 ## Coleta antes de mudar, para a producao ja feita valer pela taxa antiga.
 static func definir_trabalhando(
-	estado: Dictionary, catalogo: Array[EstruturaDef], quantos: int, tamanho_plantel: int, agora: int
+	estado: Dictionary, catalogo: Array[EstruturaDef], quantos: int, tamanho_plantel: int, agora: int, nos_lotes: int = 0
 ) -> Dictionary:
 	var novo: Dictionary = coletar(estado, catalogo, agora)
-	var teto: int = mini(vagas_de_trabalho(novo, catalogo), maxi(tamanho_plantel - 1, 0))
+	var teto: int = teto_no_milharal(novo, catalogo, tamanho_plantel, nos_lotes)
 	novo["trabalhando"] = clampi(quantos, 0, teto)
 	return novo
 

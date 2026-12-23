@@ -163,8 +163,11 @@ static func _fracao(distancia: int) -> float:
 	return float(clampi(distancia, 1, DISTANCIA_MAX) - 1) / float(DISTANCIA_MAX - 1)
 
 
-## Manda o galo roçar o lote mato. Devolve {lotes, motivo}; motivo vazio = comecou.
-static func rocar(lotes: Dictionary, id: String, raca: String, familia: String, fama: int, agora: int) -> Dictionary:
+## Manda o galo roçar o lote mato. Devolve {lotes, motivo}; motivo vazio = comecou. `duracao_fixa` > 0 troca o tempo
+## da tabela (so o tutorial).
+static func rocar(
+	lotes: Dictionary, id: String, raca: String, familia: String, fama: int, agora: int, duracao_fixa: int = 0
+) -> Dictionary:
 	var atual: Dictionary = atualizar(lotes, agora)
 	var def: Dictionary = definicao(id)
 	if def.is_empty():
@@ -177,13 +180,15 @@ static func rocar(lotes: Dictionary, id: String, raca: String, familia: String, 
 		return _recusa(atual, MOTIVO_SEM_GALO)
 	if galo_ocupado(atual, raca, agora):
 		return _recusa(atual, MOTIVO_GALO_OCUPADO)
-	var duracao: int = segundos_rocar(int(def["distancia"]), familia)
+	var duracao: int = duracao_fixa if duracao_fixa > 0 else segundos_rocar(int(def["distancia"]), familia)
 	atual[id] = {"estado": ESTADO_ROCANDO, "galo": raca, "fim": agora + duracao, "achados": 0}
 	return {"lotes": atual, "motivo": ""}
 
 
 ## Manda o galo com Faro ciscar o lote limpo. Devolve {lotes, motivo}.
-static func ciscar(lotes: Dictionary, id: String, raca: String, familia: String, fama: int, agora: int) -> Dictionary:
+static func ciscar(
+	lotes: Dictionary, id: String, raca: String, familia: String, fama: int, agora: int, duracao_fixa: int = 0
+) -> Dictionary:
 	var atual: Dictionary = atualizar(lotes, agora)
 	var def: Dictionary = definicao(id)
 	if def.is_empty():
@@ -204,7 +209,7 @@ static func ciscar(lotes: Dictionary, id: String, raca: String, familia: String,
 		return _recusa(atual, MOTIVO_SEM_GALO)
 	if galo_ocupado(atual, raca, agora):
 		return _recusa(atual, MOTIVO_GALO_OCUPADO)
-	var duracao: int = segundos_ciscar(int(def["distancia"]), familia)
+	var duracao: int = duracao_fixa if duracao_fixa > 0 else segundos_ciscar(int(def["distancia"]), familia)
 	atual[id] = {"estado": ESTADO_CISCANDO, "galo": raca, "fim": agora + duracao, "achados": int(entrada["achados"])}
 	return {"lotes": atual, "motivo": ""}
 

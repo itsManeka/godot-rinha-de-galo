@@ -256,8 +256,9 @@ func derrotas_na_luta(luta: LutaDef) -> int:
 
 # --- Ovos e chocadeira ---
 
-## Poe o ovo `indice` da lista na chocadeira. Devolve o motivo de nao poder; vazio = esta chocando.
-func poe_para_chocar(indice: int) -> String:
+## Poe o ovo `indice` da lista na chocadeira. Devolve o motivo de nao poder; vazio = esta chocando. `duracao_fixa` > 0
+## troca o tempo do ovo (so o tutorial).
+func poe_para_chocar(indice: int, duracao_fixa: int = 0) -> String:
 	if not chocadeira_aberta():
 		return "A chocadeira ainda não é sua."
 	if indice < 0 or indice >= ovos.size():
@@ -265,10 +266,18 @@ func poe_para_chocar(indice: int) -> String:
 	if GranjaRegras.chocando(granja) != "":
 		return "A chocadeira já está ocupada."
 	var id: String = ovos[indice]
-	granja = GranjaRegras.por_para_chocar(granja, id, Ovos.segundos(id), agora())
+	var segundos: int = duracao_fixa if duracao_fixa > 0 else roundi(float(Ovos.segundos(id)) * fator_da_chocadeira())
+	granja = GranjaRegras.por_para_chocar(granja, id, segundos, agora())
 	ovos.remove_at(indice)
 	salva()
 	return ""
+
+## Fator de tempo da chocadeira: Choco, se ha no plantel um galo das Ocultas.
+func fator_da_chocadeira() -> float:
+	var fator: float = 1.0
+	for galo: Galo in galos:
+		fator = minf(fator, Familias.fator_chocadeira(galo.familia))
+	return fator
 
 ## Tira da chocadeira o Galo que nasceu e o poe no plantel. Devolve o Galo, ou null se nada esta pronto, se o plantel
 ## esta cheio (o ovo espera: ninguem e descartado) ou se a raca nao existe.
@@ -297,8 +306,42 @@ func plantel_cheio() -> bool:
 func preco_na_banca(preco: float) -> float:
 	return GranjaRegras.preco_com_desconto(preco, granja, EstruturaDef.catalogo())
 
+## Galos com tarefa em andamento num lote de mato.
+func galos_nos_lotes() -> int:
+	var total: int = 0
+	for galo: Galo in galos:
+		if LotesRegras.galo_ocupado(granja["lotes"], galo.get_raca(), agora()):
+			total += 1
+	return total
+
+## Recalcula o que os Dons somam no milharal: quem trabalha sao os galos livres (fora dos lotes) que mais rendem,
+## Colheita (mais milho) e Fôlego (10% mais rapido).
+func _atualiza_bonus_do_milharal() -> void:
+	var ganhos: Array[float] = []
+	for galo: Galo in galos:
+		if not LotesRegras.galo_ocupado(granja["lotes"], galo.get_raca(), agora()):
+			ganhos.append(Familias.fator_colheita(galo.familia) / Familias.fator_trabalho(galo.familia) - 1.0)
+	ganhos.sort()
+	ganhos.reverse()
+	var bonus: float = 0.0
+	for i: int in mini(int(granja["trabalhando"]), ganhos.size()):
+		bonus += ganhos[i]
+	if bonus > 0.0:
+		granja[GranjaRegras.CHAVE_BONUS_MILHO] = bonus
+	else:
+		granja.erase(GranjaRegras.CHAVE_BONUS_MILHO)
+
+## Quem foi para um lote sai do milharal: guarda o milho ja produzido e corta o excedente.
+func _tira_do_milharal_quem_foi_ao_lote() -> void:
+	var catalogo: Array[EstruturaDef] = EstruturaDef.catalogo()
+	var teto: int = GranjaRegras.teto_no_milharal(granja, catalogo, galos.size(), galos_nos_lotes())
+	if int(granja["trabalhando"]) > teto:
+		granja["trabalhando"] = teto
+	_atualiza_bonus_do_milharal()
+
 ## Guarda o milho produzido desde a ultima coleta. Devolve quanto entrou.
 func coleta_milho() -> float:
+	_atualiza_bonus_do_milharal()
 	var pendente: float = GranjaRegras.milho_pendente(granja, EstruturaDef.catalogo(), agora())
 	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
 	salva()
@@ -318,7 +361,11 @@ func melhora_estrutura(def: EstruturaDef) -> String:
 
 ## Poe `quantos` galos para trabalhar no milharal (limitado pelas vagas e pelo plantel).
 func define_trabalhando(quantos: int) -> void:
-	granja = GranjaRegras.definir_trabalhando(granja, EstruturaDef.catalogo(), quantos, galos.size(), agora())
+	_atualiza_bonus_do_milharal()
+	granja = GranjaRegras.definir_trabalhando(
+		granja, EstruturaDef.catalogo(), quantos, galos.size(), agora(), galos_nos_lotes()
+	)
+	_atualiza_bonus_do_milharal()
 	salva()
 
 # --- Lotes de mato, achados e banca (M3) ---
@@ -335,26 +382,34 @@ func lotes() -> Dictionary:
 	return LotesRegras.atualizar(granja["lotes"], agora())
 
 ## Manda o galo `raca` roçar o lote `id`. Devolve o motivo de nao poder; vazio = comecou.
-func roca_lote(id: String, raca: String) -> String:
+func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 	var galo: Galo = _galo_do_plantel(raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
-	var resultado: Dictionary = LotesRegras.rocar(granja["lotes"], id, raca, galo.familia, fama, agora())
+	var resultado: Dictionary = LotesRegras.rocar(
+		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
+	)
 	if str(resultado["motivo"]) != "":
 		return str(resultado["motivo"])
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
 	granja["lotes"] = resultado["lotes"]
+	_tira_do_milharal_quem_foi_ao_lote()
 	salva()
 	return ""
 
 ## Manda o galo `raca` (com Faro) ciscar o lote limpo `id`. Devolve o motivo de nao poder; vazio = comecou.
-func cisca_lote(id: String, raca: String) -> String:
+func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 	var galo: Galo = _galo_do_plantel(raca)
 	if galo == null:
 		return LotesRegras.MOTIVO_SEM_GALO
-	var resultado: Dictionary = LotesRegras.ciscar(granja["lotes"], id, raca, galo.familia, fama, agora())
+	var resultado: Dictionary = LotesRegras.ciscar(
+		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
+	)
 	if str(resultado["motivo"]) != "":
 		return str(resultado["motivo"])
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
 	granja["lotes"] = resultado["lotes"]
+	_tira_do_milharal_quem_foi_ao_lote()
 	salva()
 	return ""
 

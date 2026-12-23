@@ -1,6 +1,6 @@
 extends GutTest
 
-# f684 T6: Loja (compra por toque, lista que rola), ReiDosGalos (5 campeoes) e LutaConcluida (so Inicio).
+# f684 T6: Loja (compra por toque na prateleira e na ficha),ReiDosGalos (5 campeoes) e LutaConcluida (so Inicio).
 # O toque entra por um SubViewport proprio + push_input (a GUI do GUT come o evento de um Control filho direto).
 # Valores esperados (160 -> 60, preco 100) sao os do roteiro `loja` e da economia do jogo, nao lidos do SUT.
 
@@ -98,15 +98,17 @@ func test_C316_compra_de_racao_por_toque_leva_160_para_60_e_sem_saldo_nao_muda()
 	var cena: Dictionary = await _loja_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var racao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
-	rolagem.ensure_control_visible(racao)
+	var racao: Button = loja.get_node("ItemList/Racao") as Button
+	await _toca(vp, racao.get_global_rect().get_center())
 	await get_tree().process_frame
+	var comprar: Button = loja.find_child("Comprar", true, false) as Button
+	await _toca(vp, comprar.get_global_rect().get_center())
+	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C316: toque na Racao e no Comprar leva dinheiro 160 -> 60")
 	await get_tree().process_frame
-	var alvo: Vector2 = racao.get_global_rect().get_center()
-	await _toca(vp, alvo)
-	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C316: toque na Racao leva dinheiro 160 -> 60")
-	await _toca(vp, alvo)
+	await _toca(vp, racao.get_global_rect().get_center())
+	await get_tree().process_frame
+	comprar = loja.find_child("Comprar", true, false) as Button
+	await _toca(vp, comprar.get_global_rect().get_center())
 	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C316: segundo toque sem saldo nao muda o dinheiro")
 	assert_eq((loja.get_node("Mensagem") as Label).text, "Dinheiro insuficiente.", "C316: mensagem de saldo insuficiente")
 
@@ -114,19 +116,14 @@ func test_C316_compra_de_racao_por_toque_leva_160_para_60_e_sem_saldo_nao_muda()
 func test_C317_loja_so_com_racao_cabe_sem_rolar_e_nada_interativo_passa_de_270() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var barra: VScrollBar = rolagem.get_v_scroll_bar()
-	# Sem os galos a loja tem so a racao: nao ha o que rolar (galo nao se compra na loja, decisao 9 do roteiro)
-	assert_lte(barra.max_value, barra.page, "C317: conteudo cabe na area visivel")
-	assert_eq(rolagem.scroll_vertical, 0, "C317: lista abre no topo")
+	# A prateleira mostra tudo de uma vez: nada para rolar (galo nao se compra na loja, decisao 9 do roteiro)
+	assert_eq(loja.find_children("*", "ScrollContainer", true, false).size(), 0, "C317: sem rolagem")
 	var interativos: Array[Node] = loja.find_children("*", "BaseButton", true, false)
 	interativos.append_array(loja.find_children("*", "LineEdit", true, false))
 	assert_gt(interativos.size(), 0, "C317: achou os controles interativos da Loja")
 	for no: Node in interativos:
-		if rolagem.is_ancestor_of(no):
-			continue
 		var controle: Control = no as Control
-		assert_lte(controle.get_global_rect().end.y, QUADRO_Y_MAX, "C317: %s termina em y <= 270 fora do scroll" % controle.name)
+		assert_lte(controle.get_global_rect().end.y, QUADRO_Y_MAX, "C317: %s termina em y <= 270" % controle.name)
 
 
 func test_C318_rei_dos_galos_resolve_os_5_campeoes_sem_textura_nula() -> void:

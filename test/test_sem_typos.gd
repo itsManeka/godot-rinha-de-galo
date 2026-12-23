@@ -112,7 +112,7 @@ func test_C108_caminho_de_addons_nao_e_varrido() -> void:
 
 func test_C109_textos_corretos_presentes_nas_tscn() -> void:
 	var esperados: Dictionary = {
-		"res://menus/Loja.tscn": ["text = \"Ração Especial\""],
+		"res://menus/FichaBanca.gd": ["NOME_RACAO: String = \"Ração Especial\""],
 		"res://menus/Aviario.tscn": ["text = \"Usar ração\""],
 		"res://menus/PainelGalo.tscn": ["text = \"Força:\"", "text = \"Resistência:\""],
 	}

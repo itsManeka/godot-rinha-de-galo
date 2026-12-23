@@ -4,6 +4,9 @@ extends Node2D
 ## O tesouro recolhido: o icone sai do chao, sobe e some, com o texto do ganho embaixo dele. `congelado` para no meio
 ## (alvo de debug e print).
 
+## Terminou de subir e vai sumir (a relíquia abre o album aqui).
+signal terminou
+
 const SEGUNDOS: float = 1.8
 const SUBIDA: float = 34.0
 const INICIO_DO_SUMICO: float = 0.65
@@ -45,7 +48,8 @@ func avancar(delta: float) -> void:
 	icone.position = Vector2(0.0, roundf(subida))
 	rotulo.position.y = roundf(ICONE / 2.0 + subida)
 	modulate.a = 1.0 - clampf((fracao - INICIO_DO_SUMICO) / (1.0 - INICIO_DO_SUMICO), 0.0, 1.0)
-	if fracao >= 1.0:
+	if fracao >= 1.0 and not is_queued_for_deletion():
+		terminou.emit()
 		queue_free()
 
 

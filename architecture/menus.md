@@ -24,6 +24,15 @@ O botão "Vínculo" abre, por cima dos atributos, a caixa da Conexão do Galo:
   apagados com cadeado e dizem em que nível destravam.
 - No aviário, "Dividir o milho" com o custo em milho; o aviso da caixa diz o motivo de não poder ou o que o Galo comeu.
 
+Na faixa de baixo da caixa: o ovo e o nome da família com o Dom de granja (nome e uma linha). Raça sem família não
+mostra a faixa, e o aviso do milho toma o lugar dela.
+
+## Banca da Dona Neide
+
+`menus/Loja` é uma banca: Dona Neide com uma fala curta, a prateleira com os sete ovos de família (preço, "já tem todas"
+ou "em breve", conforme `BancaRegras`) e a ração. Tocar um item à venda abre a ficha (`FichaBanca`: Dom de granja,
+silhueta do Galo, "???", preço); só o `Comprar` dela cobra. A compra voa para o estoque ao lado do balcão.
+
 ## Fim de luta e revanche
 
 O resultado mostra o que a luta rendeu:

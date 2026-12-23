@@ -894,8 +894,18 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		cartao.segurar()
 	if bool(ajuste.get("segura_canto", false)):
 		_segura_canto()
+	if bool(ajuste.get("fantasia_balanca", false)) and inimigo.truque != null:
+		inimigo.truque.ao_carga_do_rival(1.0)
+		_segura_faixa()
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: espera a faixa de aviso assentar no tamanho normal e a para ali (o tween dela e do proprio rotulo).
+func _segura_faixa() -> void:
+	await get_tree().create_timer(0.4).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Canto do jogador parado no meio da execucao (o temperamento do alvo escolhe o Canto): entra na execucao sem andar, o

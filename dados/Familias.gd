@@ -32,10 +32,10 @@ const DONS: Dictionary = {
 	PRATA_DA_CASA: {"nome": "Faro", "texto": "Pode ciscar os lotes limpos e achar tesouros."},
 	DA_GRANJA: {"nome": "Colheita", "texto": "Mais milho por hora quando trabalha no milharal."},
 	PESOS_PESADOS: {"nome": "Roçado", "texto": "Roça os lotes mais rápido."},
-	MESTRES_DO_ORIENTE: {"nome": "Mestre", "texto": "Sem efeito ainda: o terreiro chega no M4."},
+	MESTRES_DO_ORIENTE: {"nome": "Mestre", "texto": "Vale no terreiro, que ainda vai abrir."},
 	TURMA_DO_ESPORTE: {"nome": "Fôlego", "texto": "Qualquer trabalho sai 10% mais rápido."},
-	CORTE_DOS_PENACHOS: {"nome": "Charme", "texto": "Sem efeito ainda: a arquibancada chega no M5."},
-	OCULTAS: {"nome": "Choco", "texto": "A chocadeira fica mais rápida com ele escalado nela."},
+	CORTE_DOS_PENACHOS: {"nome": "Charme", "texto": "Vale na arquibancada, que ainda vai abrir."},
+	OCULTAS: {"nome": "Choco", "texto": "A chocadeira fica mais rápida com ele no plantel."},
 }
 
 ## Fatores dos Dons (1.0 = sem efeito). Tempo: menor e mais rapido. Producao: maior e mais milho.
@@ -90,6 +90,6 @@ static func fator_colheita(familia: String) -> float:
 	return FATOR_COLHEITA if familia == DA_GRANJA else 1.0
 
 
-## Multiplicador de tempo da chocadeira com o galo escalado nela (menor = mais rapido).
+## Multiplicador de tempo da chocadeira com um galo dessa familia no plantel (menor = mais rapido).
 static func fator_chocadeira(familia: String) -> float:
 	return FATOR_CHOCO if familia == OCULTAS else 1.0

@@ -1,14 +1,9 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource path="res://menus/Loja.gd" type="Script" id=1]
 [ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
-[ext_resource path="res://assets/menus_fundo/vendedor_banca.png" type="Texture2D" id=4]
+[ext_resource path="res://assets/retratos/dona_neide.png" type="Texture2D" id=4]
 [ext_resource path="res://assets/menus_fundo/balcao_frente.png" type="Texture2D" id=5]
-[ext_resource path="res://assets/composicao/racao_especial/racao_especial.png" type="Texture2D" id=6]
-[ext_resource path="res://assets/ui/linha-normal.png" type="Texture2D" id=7]
-[ext_resource path="res://assets/ui/linha-apertado.png" type="Texture2D" id=8]
-[ext_resource path="res://assets/ui/linha-foco.png" type="Texture2D" id=9]
-[ext_resource path="res://assets/ui/linha-desligado.png" type="Texture2D" id=10]
 [ext_resource path="res://assets/ui/botao-normal.png" type="Texture2D" id=11]
 [ext_resource path="res://assets/ui/botao-apertado.png" type="Texture2D" id=12]
 [ext_resource path="res://assets/ui/botao-foco.png" type="Texture2D" id=13]
@@ -17,54 +12,6 @@
 [ext_resource path="res://assets/ui/campo-foco.png" type="Texture2D" id=16]
 [ext_resource path="res://menus/fontes/FonteTextoPlaca.tres" type="FontVariation" id="fonte_texto"]
 [ext_resource path="res://menus/fontes/FonteRotuloBotao.tres" type="FontVariation" id="fonte_rotulo"]
-
-[sub_resource type="StyleBoxTexture" id=1]
-texture = ExtResource( 7 )
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-content_margin_left = 16.0
-content_margin_top = 7.0
-content_margin_right = 8.0
-content_margin_bottom = 21.0
-
-[sub_resource type="StyleBoxTexture" id=2]
-texture = ExtResource( 8 )
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-content_margin_left = 16.0
-content_margin_top = 7.0
-content_margin_right = 8.0
-content_margin_bottom = 21.0
-
-[sub_resource type="StyleBoxTexture" id=3]
-texture = ExtResource( 9 )
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-expand_margin_left = -2.0
-expand_margin_top = -2.0
-expand_margin_right = -2.0
-expand_margin_bottom = -2.0
-content_margin_left = 16.0
-content_margin_top = 7.0
-content_margin_right = 8.0
-content_margin_bottom = 21.0
-
-[sub_resource type="StyleBoxTexture" id=4]
-texture = ExtResource( 10 )
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-content_margin_left = 16.0
-content_margin_top = 7.0
-content_margin_right = 8.0
-content_margin_bottom = 21.0
 
 [sub_resource type="StyleBoxTexture" id=5]
 texture = ExtResource( 11 )
@@ -141,13 +88,13 @@ offset_right = 480.0
 offset_bottom = 270.0
 color = Color( 0.235294, 0.133333, 0.0784314, 1 )
 [node name="Vendedor" type="Sprite2D" parent="."]
-position = Vector2( 64, 93 )
+position = Vector2( 26, 82 )
 texture = ExtResource( 4 )
 centered = false
 region_enabled = true
-region_rect = Rect2( 0, 0, 96, 120 )
+region_rect = Rect2( 0, 0, 96, 96 )
 [node name="Balcao" type="Sprite2D" parent="."]
-position = Vector2( 43, 194 )
+position = Vector2( 4, 172 )
 texture = ExtResource( 5 )
 centered = false
 [node name="RotuloDinheiro" type="Label" parent="."]
@@ -174,16 +121,16 @@ theme_override_colors/font_color = Color( 0.266667, 0.807843, 0.0431373, 1 )
 theme_override_fonts/font = ExtResource( "fonte_texto" )
 text = "100,00"
 [node name="Balao" type="Panel" parent="."]
-offset_left = 25.0
-offset_top = 36.0
-offset_right = 175.0
-offset_bottom = 68.0
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 171.0
+offset_bottom = 80.0
 mouse_filter = 2
 [node name="Mensagem" type="Label" parent="."]
-offset_left = 29.0
-offset_top = 38.0
-offset_right = 171.0
-offset_bottom = 66.0
+offset_left = 21.0
+offset_top = 43.0
+offset_right = 166.0
+offset_bottom = 77.0
 mouse_filter = 2
 theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
 theme_override_fonts/font = ExtResource( "fonte_texto" )
@@ -192,73 +139,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 [node name="ItemList" type="Panel" parent="."]
-offset_left = 200.0
-offset_top = 14.0
-offset_right = 456.0
-offset_bottom = 212.0
-[node name="Rolagem" type="ScrollContainer" parent="ItemList"]
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 248.0
-offset_bottom = 144.0
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
-scroll_deadzone = 8
-[node name="VBoxContainer" type="VBoxContainer" parent="ItemList/Rolagem"]
-offset_right = 240.0
-offset_bottom = 152.0
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-[node name="HBoxContainer3" type="Control" parent="ItemList/Rolagem/VBoxContainer"]
-custom_minimum_size = Vector2( 0, 40 )
-offset_top = 96.0
-offset_right = 240.0
-offset_bottom = 136.0
-mouse_filter = 1
-[node name="Racao" type="Button" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 1
-theme_override_colors/font_outline_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_colors/font_focus_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_colors/font_hover_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_colors/font_pressed_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_constants/outline_size = 0
-theme_override_styles/normal = SubResource( 1 )
-theme_override_styles/hover = SubResource( 1 )
-theme_override_styles/pressed = SubResource( 2 )
-theme_override_styles/focus = SubResource( 3 )
-theme_override_styles/disabled = SubResource( 4 )
-theme_override_fonts/font = ExtResource( "fonte_texto" )
-text = "Ração Especial"
-alignment = 0
-[node name="Preco" type="Label" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
-offset_left = 16.0
-offset_top = 20.0
-offset_right = 166.0
-offset_bottom = 32.0
-mouse_filter = 2
-theme_override_colors/font_color = Color( 0.25098, 0.14902, 0.0784314, 1 )
-theme_override_fonts/font = ExtResource( "fonte_texto" )
-text = "R$ 100,00"
-[node name="IconeRacao" type="Sprite2D" parent="ItemList/Rolagem/VBoxContainer/HBoxContainer3"]
-position = Vector2( 196, 4 )
-texture = ExtResource( 6 )
-centered = false
-region_enabled = true
-region_rect = Rect2( 0, 0, 32, 32 )
-[node name="Folga" type="Control" parent="ItemList/Rolagem/VBoxContainer"]
-custom_minimum_size = Vector2( 0, 8 )
-offset_top = 144.0
-offset_right = 240.0
-offset_bottom = 152.0
-mouse_filter = 2
-[node name="CheatCodes" type="LineEdit" parent="."]
-offset_left = 208.0
-offset_top = 166.0
-offset_right = 360.0
+offset_left = 178.0
+offset_top = 12.0
+offset_right = 466.0
 offset_bottom = 204.0
+[node name="CheatCodes" type="LineEdit" parent="."]
+offset_left = 220.0
+offset_top = 214.0
+offset_right = 366.0
+offset_bottom = 252.0
 custom_minimum_size = Vector2( 0, 24 )
 theme_override_colors/font_color = Color( 0.14902, 0.0627451, 0.0470588, 1 )
 theme_override_styles/normal = SubResource( 9 )
@@ -266,10 +155,10 @@ theme_override_styles/focus = SubResource( 10 )
 theme_override_styles/read_only = SubResource( 9 )
 text = "cheat codes"
 [node name="Cheat" type="Button" parent="."]
-offset_left = 368.0
-offset_top = 166.0
-offset_right = 448.0
-offset_bottom = 204.0
+offset_left = 376.0
+offset_top = 214.0
+offset_right = 456.0
+offset_bottom = 252.0
 custom_minimum_size = Vector2( 24, 24 )
 theme_override_styles/normal = SubResource( 5 )
 theme_override_styles/hover = SubResource( 5 )
@@ -291,6 +180,4 @@ theme_override_styles/disabled = SubResource( 8 )
 theme_override_fonts/font = ExtResource( "fonte_rotulo" )
 text = "Voltar"
 [connection signal="button_down" from="Voltar" to="." method="_on_Voltar_button_down"]
-[connection signal="pressed" from="ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao" to="." method="_on_Racao_pressed"]
-[connection signal="gui_input" from="ItemList/Rolagem" to="." method="_on_Rolagem_gui_input"]
 [connection signal="button_down" from="Cheat" to="." method="_on_Cheat_button_down"]
