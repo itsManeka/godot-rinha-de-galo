@@ -16,6 +16,11 @@ const ACAO_BAIXO: String = "toque_baixo"
 const ACAO_ATAQUE_TOQUE: String = "toque_ataque"
 ## Acao privada da esquiva: registrada em runtime (`_registrar_acao_privada`), sem tecla.
 const ACAO_ESQUIVA_TOQUE: String = "toque_esquiva"
+## Canto (botao acima do ataque, so com a Garra cheia): acao privada e a acao de jogo que ela pressiona.
+const ACAO_CANTO_TOQUE: String = "toque_canto"
+const ACAO_CANTO: String = "canto"
+const CAMINHO_ICONE_CANTO: String = "res://assets/hud_luta/ic_canto_16.png"
+const ESCALA_ICONE_CANTO: int = 2
 
 const UI_ESQUERDA: String = "ui_left"
 const UI_DIREITA: String = "ui_right"
@@ -69,6 +74,14 @@ var _ataque_pendente: bool = false
 var _esquiva_pendente: bool = false
 ## Galo do jogador: os botoes mostram o que ele pode fazer agora (`acompanhar`).
 var _galo: Lutador = null
+## Toque no Canto ainda nao visto por um tick de physics (mesma trava do ataque).
+var _canto_pendente: bool = false
+var botao_canto: TouchScreenButton = null
+var fundo_canto: Panel = null
+## Pulso do botao do Canto (tween em laco): fase 0..1 lida em `_process` (cor, so apresentacao).
+var _fase_canto: float = 0.0
+var _pulso_canto: Tween = null
+const PULSO_METADE_CANTO: float = 0.45
 
 @onready var stick: VirtualJoystick = $Stick
 @onready var botao_ataque: TouchScreenButton = $Ataque
@@ -137,12 +150,14 @@ func _ready() -> void:
 		fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fundo.texture_filter = ControlesToqueAparencia.FILTRO
 	_registrar_acao_privada(ACAO_ESQUIVA_TOQUE)
+	_registrar_acao_privada(ACAO_CANTO_TOQUE)
 	_aplicar_opacidade()
 	_mostrar_ataque(false)
 	_mostrar_esquiva(false)
 	_configurar_stick()
 	_configurar_ataque()
 	_configurar_esquiva()
+	_montar_canto()
 	aplicar_layout(_insets, canhoto)
 	_atualizar_visibilidade()
 
@@ -190,6 +205,56 @@ func _configurar_esquiva() -> void:
 	_configurar_botao(botao_esquiva, ACAO_ESQUIVA_TOQUE, ControlesToqueConfig.slot_px(_metrica))
 	botao_esquiva.pressed.connect(_ao_apertar_esquiva)
 	botao_esquiva.released.connect(_mostrar_esquiva.bind(false))
+
+
+## Botao do Canto: a mesma peca do ataque (mesmo tamanho), com o icone da esteira ampliado em escala inteira. Nasce
+## escondido; `_process` mostra com a Garra cheia.
+func _montar_canto() -> void:
+	fundo_canto = Panel.new()
+	fundo_canto.name = "CantoFundo"
+	fundo_canto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fundo_canto.texture_filter = ControlesToqueAparencia.FILTRO
+	fundo_canto.add_theme_stylebox_override(
+		"panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(ControlesToqueAparencia.Peca.ATAQUE_NORMAL))
+	)
+	add_child(fundo_canto)
+	var icone: Texture2D = load(CAMINHO_ICONE_CANTO) as Texture2D
+	if icone != null:
+		var figura: TextureRect = TextureRect.new()
+		figura.texture = icone
+		figura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		figura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Centro da peca em qualquer tamanho (o layout muda o tamanho depois): ancora no meio, offset simetrico
+		var meio: Vector2 = icone.get_size() * ESCALA_ICONE_CANTO / 2.0
+		figura.anchor_left = 0.5
+		figura.anchor_top = 0.5
+		figura.anchor_right = 0.5
+		figura.anchor_bottom = 0.5
+		figura.offset_left = -meio.x
+		figura.offset_top = -meio.y
+		figura.offset_right = meio.x
+		figura.offset_bottom = meio.y
+		fundo_canto.add_child(figura)
+	# Filho do painel do Canto (e nao do controle): o contrato dos controles conta so os dois botoes diretos
+	botao_canto = TouchScreenButton.new()
+	botao_canto.name = "Canto"
+	fundo_canto.add_child(botao_canto)
+	_configurar_botao(botao_canto, ACAO_CANTO_TOQUE, ControlesToqueConfig.ataque_px(_metrica))
+	botao_canto.pressed.connect(_ao_apertar_canto)
+	botao_canto.visible = false
+	fundo_canto.visible = false
+	_pulso_canto = create_tween().set_loops()
+	_pulso_canto.tween_method(_ao_pulsar_canto, 0.0, 1.0, PULSO_METADE_CANTO)
+	_pulso_canto.tween_method(_ao_pulsar_canto, 1.0, 0.0, PULSO_METADE_CANTO)
+
+
+func _ao_pulsar_canto(fase: float) -> void:
+	_fase_canto = fase
+
+
+func _ao_apertar_canto() -> void:
+	if _ativo:
+		_canto_pendente = true
 
 
 func _configurar_botao(botao: TouchScreenButton, acao: String, lado: float) -> void:
@@ -252,6 +317,11 @@ func _process(_delta: float) -> void:
 	var pode_esquivar: bool = esquiva_disponivel(_galo.estado, _galo.folego, _galo.bal.custo_esquiva)
 	fundo_esquiva.self_modulate = TINTA_NORMAL if pode_esquivar else TINTA_APAGADA
 	fundo_ataque.self_modulate = tinta_do_ataque(_galo.folego, _galo.bal.custo_leve, _galo.fracao_carga())
+	# Canto: aparece so com a Garra liberada (Conexao 3 ou mais); apagado enquanto `Lutador.pode_cantar` e falso
+	var com_garra: bool = _galo.garra_ativa
+	fundo_canto.visible = com_garra
+	botao_canto.visible = com_garra
+	fundo_canto.self_modulate = ApresentacaoCanto.cor_do_canto(_galo.pode_cantar(), _fase_canto)
 
 
 func _ao_apertar_esquiva() -> void:
@@ -306,6 +376,23 @@ func aplicar_layout(insets: Dictionary, canhoto_ligado: bool) -> void:
 	fundo_esquiva.position = r_esquiva.position
 	fundo_esquiva.size = r_esquiva.size
 	botao_esquiva.position = r_esquiva.get_center()
+	if fundo_canto != null:
+		# Empilhado acima da esquiva (ela fica deslocada para o lado do ataque, e o Canto em cima do ataque a cobria), do
+		# mesmo tamanho do ataque, centrado na esquiva e separado pela mesma folga do layout
+		var lado_canto: float = r_ataque.size.x
+		var centro_esquiva: Vector2 = r_esquiva.get_center()
+		var r_canto: Rect2 = Rect2(
+			Vector2(
+				centro_esquiva.x - lado_canto / 2.0,
+				r_esquiva.position.y - ControlesToqueConfig.separacao_px(_metrica) - lado_canto
+			),
+			Vector2(lado_canto, lado_canto)
+		)
+		(botao_canto.shape as RectangleShape2D).size = r_canto.size
+		fundo_canto.position = r_canto.position
+		fundo_canto.size = r_canto.size
+		# O botao e filho do painel: a posicao e relativa a ele (o centro do painel)
+		botao_canto.position = r_canto.size / 2.0
 
 
 ## Aplica as opcoes salvas (modo do stick e canhoto) depois do `_ready`: reconfigura o stick e refaz o layout sobre os insets atuais.
@@ -365,6 +452,9 @@ func _physics_process(_delta: float) -> void:
 	var quer_esquiva: bool = _esquiva_pendente or Input.is_action_pressed(ACAO_ESQUIVA_TOQUE)
 	_esquiva_pendente = false
 	_aplicar(ACAO_ESQUIVA, quer_esquiva)
+	var quer_canto: bool = _canto_pendente or Input.is_action_pressed(ACAO_CANTO_TOQUE)
+	_canto_pendente = false
+	_aplicar(ACAO_CANTO, quer_canto)
 
 
 ## Pressiona so se ninguem a segura; solta so o que esta camada pressionou (ADR 0007 d7).
@@ -388,6 +478,12 @@ func soltar_tudo() -> void:
 		_nossas[acao] = false
 	for privada: String in ACOES_PRIVADAS:
 		Input.action_release(privada)
+	# Canto: fora de `ACOES_JOGO` (as listas de contrato nao mudam); solta a sua acao e a privada dele
+	if _nossas.get(ACAO_CANTO, false):
+		Input.action_release(ACAO_CANTO)
+	_nossas[ACAO_CANTO] = false
+	Input.action_release(ACAO_CANTO_TOQUE)
+	_canto_pendente = false
 	_mostrar_ataque(false)
 	_mostrar_esquiva(false)
 	_ataque_pendente = false

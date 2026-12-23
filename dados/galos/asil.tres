@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 sprite = ExtResource("2_sprite")
 modelo = "res://assets/modelos/asil/asil.glb"
-forca = 80
+forca = 94
 resistencia = 25
 raca = "Asil"
 temperamento = "contra_atacador"

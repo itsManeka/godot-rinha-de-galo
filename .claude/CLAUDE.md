@@ -29,7 +29,7 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
   `epic/**` e por `workflow_dispatch`. Godot 4.7.2 vem da action `.github/actions/setup-godot`.
 - **Referencia da jam:** Godot 3.6.3 so para jogar o commit `e15d113`. Medidas e capturas em `test/referencia-3.6/`;
   paridade em [`test/paridade/LEIAME.md`](../test/paridade/LEIAME.md).
-- Autoloads: `Dados` (dinheiro, galos, racao), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
+- Autoloads: `Dados` (dinheiro, galos, racao, campanha e granja), `Global` (estado da luta, campeoes), `GaloManager` (catalogo de racas),
   `GameState` (ponte `window.__GAME_STATE__` do smoke; monta via `PonteEstado`, que nao e autoload; fases: menu,
   selecao, luta, resultado, rei, loja, aviario, granja, campanha, dialogo).
 - Seed do RNG e flags de luta `semderrota`/`iaparada`: so build debug (`?seed=N` web, `-- --seed=N` nativo; release usa `randomize()`); contrato das flags em [`test/smoke/LEIAME.md`](../test/smoke/LEIAME.md).
@@ -50,8 +50,8 @@ Backlog e bugs conhecidos: issues do GitHub. Todo problema encontrado vira issue
 | Smoke web | `node <workspace>/.claude/scripts/game-smoke.mjs <pasta do export de debug> --spec=test/smoke/<roteiro>.smoke.json --out=<saida>` |
 | Bot nativo atual x referencia | `node <workspace>/.claude/scripts/game-bot.mjs . --spec=test/smoke/<roteiro>.smoke.json --out=<saida> --pular-passos-web --ref=4754c25` |
 
-Roteiros em `test/smoke/`: `rinha`, `toque-luta`, `rei-dos-galos`, `loja` e os de tela (`tela-safe-area-paisagem`,
-`tela-safe-area-retrato`; `LEIAME.md` da pasta). `--pular-passos-web` no bot pula
+Roteiros em `test/smoke/` (um por fluxo ou tela, como `rinha`, `toque-luta`, `campanha`, `tela-campanha_mapa`; o
+`LEIAME.md` da pasta lista todos). `--pular-passos-web` no bot pula
 os `expect` e `reload`, que so existem no export web.
 
 Os testes rodam em `user://` do projeto (`%APPDATA%/Godot/app_userdata/Super Galo Fighter Alpha Zero` no Windows); o save real

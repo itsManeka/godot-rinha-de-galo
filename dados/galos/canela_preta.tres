@@ -6,8 +6,8 @@
 script = ExtResource("1_script")
 modelo = "res://assets/modelos/canela_preta/canela_preta.glb"
 tamanho = 0.9
-velocidade_maxima = 88
-forca = 85
+velocidade_maxima = 74
+forca = 62
 resistencia = 28
 raca = "Canela-Preta"
 temperamento = "veloz"

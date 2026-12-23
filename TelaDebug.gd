@@ -11,8 +11,9 @@ extends RefCounted
 ## `granja_pronta` (o mesmo, com um ovo na chocadeira a meio caminho ou ja rachado), `campanha` (tela da campanha na
 ## primeira luta), `dialogo` (prologo) e `luta_campanha` (primeira luta da campanha, direto no ringue).
 ## `campanha_<fase>` (cartaz ou mapa com as fases anteriores vencidas), `campanha_mapa` (o mapa recem-aberto),
-## `dialogo_<fase>` (introducao da fase), `luta_campanha_<luta>` (essa luta direto no ringue) e `notificacao` (a oferta
-## do tigrinho). `<fase>` e `<luta>` sao ids da campanha padrao; id desconhecido devolve `{}`.
+## `campanha_fim` (mapa com todas as fases vencidas: o Fliperama ja aparece na Cidade), `dialogo_<fase>` (introducao da
+## fase), `luta_campanha_<luta>` (essa luta direto no ringue) e `notificacao` (a oferta do tigrinho). `<fase>` e `<luta>`
+## sao ids da campanha padrao; id desconhecido devolve `{}`.
 ## `resultado_vitoria|derrota|empate` (tela de resultado de uma luta de rua, com feitos semeados).
 ## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
@@ -29,10 +30,35 @@ const TIPO_GRANJA_CHOCANDO: String = "granja_chocando"
 const TIPO_GRANJA_PRONTA: String = "granja_pronta"
 const TIPO_NOTIFICACAO: String = "notificacao"
 const TIPO_CAMPANHA_MAPA: String = "campanha_mapa"
+const TIPO_CAMPANHA_FIM: String = "campanha_fim"
 ## Alvos com id da campanha (`"id"` no alvo): cartaz/mapa na fase, introducao da fase, luta direto no ringue.
 const TIPO_CAMPANHA_FASE: String = "campanha_fase"
 const TIPO_DIALOGO_FASE: String = "dialogo_fase"
 const TIPO_LUTA_CAMPANHA_ID: String = "luta_campanha_id"
+## Alvos do Canto e do fim de luta (so visual; o ajuste de estado vai em `ajuste_luta`, lido pelo `Ringue`):
+## `luta_canto_<temperamento>` (rua, Conexao 4, Garra cheia), `luta_minuto_final` (5 s antes do minuto final) e
+## `luta_trena` (3 s do fim, tontura empatada, o jogador mais perto do centro: a trena decide).
+const TIPO_LUTA_CANTO: String = "luta_canto"
+const TIPO_LUTA_MINUTO_FINAL: String = "luta_minuto_final"
+const TIPO_LUTA_TRENA: String = "luta_trena"
+const PREFIXO_LUTA_CANTO: String = "luta_canto_"
+## Cartao do grito seguro (`luta_canto_grito_<temperamento>`, do jogador; `luta_canto_grito_rival`, do adversario), efeito do
+## Canto parado no meio (`luta_canto_efeito_<temperamento>`) e cartao da trena seguro (`luta_trena_cartao`).
+const TIPO_LUTA_CANTO_GRITO: String = "luta_canto_grito"
+const TIPO_LUTA_CANTO_GRITO_RIVAL: String = "luta_canto_grito_rival"
+const TIPO_LUTA_CANTO_EFEITO: String = "luta_canto_efeito"
+const TIPO_LUTA_TRENA_CARTAO: String = "luta_trena_cartao"
+const PREFIXO_LUTA_CANTO_GRITO: String = "luta_canto_grito_"
+const PREFIXO_LUTA_CANTO_EFEITO: String = "luta_canto_efeito_"
+## Raca de rua de cada temperamento do Canto (o galo do jogador nesse alvo).
+const RACA_DO_TEMPERAMENTO: Dictionary = {
+	"veloz": "leghorn", "pesado": "brahma", "agressivo": "shamo", "contra_atacador": "asil",
+}
+## Conexao 4 (o 4o limiar de `Conexao.LIMIARES`): Garra e Canto liberados.
+const INDICE_CONEXAO_DEBUG: int = 3
+const SEGUNDOS_ANTES_DO_MINUTO_FINAL: float = 5.0
+const SEGUNDOS_ANTES_DO_FIM_DA_TRENA: float = 3.0
+const DESLOCAMENTO_JOGADOR_TRENA: float = 20.0
 const PREFIXO_CAMPANHA: String = "campanha_"
 const PREFIXO_DIALOGO: String = "dialogo_"
 const PREFIXO_LUTA_CAMPANHA: String = "luta_campanha_"
@@ -45,6 +71,12 @@ const OFERTA_DE_PROVA: PackedStringArray = [
 const TIPO_RESULTADO_VITORIA: String = "resultado_vitoria"
 const TIPO_RESULTADO_DERROTA: String = "resultado_derrota"
 const TIPO_RESULTADO_EMPATE: String = "resultado_empate"
+## Vitoria com um galo de gosto por esquiva (veloz, leghorn) e Conexao 4: a linha "Ele gostou" e o "Conexao +N" aparecem.
+const TIPO_RESULTADO_CONEXAO: String = "resultado_conexao"
+const RACA_RESULTADO_CONEXAO: String = "leghorn"
+## Mesmo resultado, com o galo logo abaixo do marco 2 (Conexao 20): a luta de +17 sobe de nivel (destaque dourado).
+const TIPO_RESULTADO_CONEXAO_SUBIU: String = "resultado_conexao_subiu"
+const CONEXAO_ANTES_DA_SUBIDA: int = 20
 const TIPOS_DE_RESULTADO: Array[String] = [TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE]
 const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
 ## Feitos e pote semeados pelas telas de resultado.
@@ -53,9 +85,13 @@ const RESULTADO_POTE: float = 80.0
 ## Alvos sem parametro, alem do `hud_ko`.
 const TIPOS_SIMPLES: Array[String] = [
 	TIPO_GRANJA, TIPO_CAMPANHA, TIPO_DIALOGO, TIPO_LUTA_CAMPANHA,
-	TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA, TIPO_NOTIFICACAO, TIPO_CAMPANHA_MAPA,
-	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE
+	TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA, TIPO_NOTIFICACAO, TIPO_CAMPANHA_MAPA, TIPO_CAMPANHA_FIM,
+	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU,
+	TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA,
 ]
+## Ajuste de estado da luta que o `Ringue` le no `_ready` (e zera): relogio, Garra, IA parada, posicao do jogador.
+## Vazio = luta normal. Quem monta o alvo preenche; `aplicar` zera antes de cada alvo.
+static var ajuste_luta: Dictionary = {}
 ## Estado semeado pelo alvo `granja`: o bastante para subir estruturas ao nivel 2.
 const GRANJA_DINHEIRO: float = 600.0
 const GRANJA_FAMA: int = 12
@@ -98,6 +134,24 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 		return _alvo(TIPO_HUD_KO, -1, 0)
 	if TIPOS_SIMPLES.has(texto):
 		return _alvo(texto, -1, 0)
+	if texto == TIPO_LUTA_CANTO_GRITO_RIVAL or texto == TIPO_LUTA_TRENA_CARTAO:
+		return _alvo(texto, -1, 0)
+	if texto.begins_with(PREFIXO_LUTA_CANTO_GRITO) or texto.begins_with(PREFIXO_LUTA_CANTO_EFEITO):
+		var sufixo: String = texto.substr(PREFIXO_LUTA_CANTO_GRITO.length() if texto.begins_with(PREFIXO_LUTA_CANTO_GRITO) else PREFIXO_LUTA_CANTO_EFEITO.length())
+		if not RACA_DO_TEMPERAMENTO.has(sufixo):
+			return {}
+		var tipo_canto: String = TIPO_LUTA_CANTO_GRITO if texto.begins_with(PREFIXO_LUTA_CANTO_GRITO) else TIPO_LUTA_CANTO_EFEITO
+		var alvo_debug: Dictionary = _alvo(tipo_canto, -1, 0)
+		alvo_debug["raca"] = RACA_DO_TEMPERAMENTO[sufixo]
+		alvo_debug["canto"] = Canto.do_temperamento(sufixo)
+		return alvo_debug
+	if texto.begins_with(PREFIXO_LUTA_CANTO):
+		var temperamento: String = texto.substr(PREFIXO_LUTA_CANTO.length())
+		if RACA_DO_TEMPERAMENTO.has(temperamento):
+			var alvo_canto: Dictionary = _alvo(TIPO_LUTA_CANTO, -1, 0)
+			alvo_canto["raca"] = RACA_DO_TEMPERAMENTO[temperamento]
+			return alvo_canto
+		return {}
 	if texto.begins_with(PREFIXO_LUTA_CAMPANHA):
 		return _alvo_com_id(TIPO_LUTA_CAMPANHA_ID, texto.substr(PREFIXO_LUTA_CAMPANHA.length()), false)
 	if texto.begins_with(PREFIXO_CAMPANHA):
@@ -161,6 +215,16 @@ static func _semear_campanha(fase_id: String, inclusive: bool, com_introducao: b
 			return
 
 
+# Vence todas as lutas de todas as fases e marca todas as introducoes (o fim da campanha de quem jogou tudo). Nao depende
+# da ordem dos bairros no `CampanhaDef`.
+static func _semear_tudo() -> void:
+	Dados.prologo_visto = true
+	for bairro: BairroDef in CampanhaDef.padrao().bairros:
+		Dados.introducoes_vistas.append(bairro.id)
+		for luta: LutaDef in bairro.lutas:
+			Dados.lutas_vencidas.append(luta.id)
+
+
 static func _alvo_galos(tipo: String, digitos: String) -> Dictionary:
 	if digitos.is_empty() or digitos.length() > MAX_DIGITOS or not digitos.is_valid_int():
 		return {}
@@ -189,15 +253,15 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_AVIARIO
 		TIPO_GRANJA, TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA:
 			return Global.CENA_GRANJA
-		TIPO_CAMPANHA, TIPO_CAMPANHA_MAPA, TIPO_CAMPANHA_FASE:
+		TIPO_CAMPANHA, TIPO_CAMPANHA_MAPA, TIPO_CAMPANHA_FASE, TIPO_CAMPANHA_FIM:
 			return Global.CENA_CAMPANHA
 		TIPO_DIALOGO, TIPO_DIALOGO_FASE:
 			return Global.CENA_DIALOGO
-		TIPO_LUTA_CAMPANHA, TIPO_LUTA_CAMPANHA_ID:
+		TIPO_LUTA_CAMPANHA, TIPO_LUTA_CAMPANHA_ID, TIPO_LUTA_CANTO, TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA, TIPO_LUTA_CANTO_GRITO, TIPO_LUTA_CANTO_GRITO_RIVAL, TIPO_LUTA_CANTO_EFEITO, TIPO_LUTA_TRENA_CARTAO:
 			return CENA_RINGUE
 		TIPO_NOTIFICACAO:
 			return Global.CENA_NOTIFICACAO
-		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE:
+		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
 			return CENA_RESULTADO
 	return ""
 
@@ -233,6 +297,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	if cena.is_empty():
 		return
 	_isolar_save()
+	ajuste_luta = {}
 	var quantidade: int = int(alvo.get("galos", 0))
 	var tipo: String = alvo["tipo"]
 	var de_granja: bool = tipo == TIPO_GRANJA or tipo == TIPO_GRANJA_CHOCANDO or tipo == TIPO_GRANJA_PRONTA
@@ -273,6 +338,8 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			Dados.ovos.remove_at(0)
 	elif tipo == TIPO_CAMPANHA_MAPA:
 		_semear_campanha(FASE_DA_GRANJA, true)
+	elif tipo == TIPO_CAMPANHA_FIM:
+		_semear_tudo()
 	elif tipo == TIPO_CAMPANHA_FASE:
 		_semear_campanha(str(alvo["id"]), false)
 	elif tipo == TIPO_DIALOGO_FASE:
@@ -288,6 +355,33 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		Global.prepara_luta_campanha(luta)
 		var escalado: Galo = Global.galo_da_luta_campanha(luta)
 		Global.set_galo_selecionado(escalado if escalado != null else Dados.galos[0])
+	elif tipo == TIPO_LUTA_CANTO:
+		_prepara_luta_canto(str(alvo["raca"]))
+		ajuste_luta = {"garra_cheia": true}
+	elif tipo == TIPO_LUTA_CANTO_GRITO:
+		_prepara_luta_canto(str(alvo["raca"]))
+		ajuste_luta = {"grito": "jogador", "canto_id": str(alvo["canto"]), "congela": true}
+	elif tipo == TIPO_LUTA_CANTO_GRITO_RIVAL:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		ajuste_luta = {"grito": "rival", "canto_id": Canto.ESPELHO, "congela": true}
+	elif tipo == TIPO_LUTA_CANTO_EFEITO:
+		_prepara_luta_canto(str(alvo["raca"]))
+		ajuste_luta = {"garra_cheia": true, "segura_canto": true, "congela": true}
+	elif tipo == TIPO_LUTA_TRENA_CARTAO:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		ajuste_luta = {"mostra_trena": true, "ia_parada": true, "congela": true}
+	elif tipo == TIPO_LUTA_MINUTO_FINAL:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		var bal: Balanceamento = Balanceamento.padrao()
+		ajuste_luta = {"decorrido": float(bal.tempo_rinha) - bal.minuto_final_segundos - SEGUNDOS_ANTES_DO_MINUTO_FINAL}
+	elif tipo == TIPO_LUTA_TRENA:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		var bal_trena: Balanceamento = Balanceamento.padrao()
+		ajuste_luta = {
+			"decorrido": float(bal_trena.tempo_rinha) - SEGUNDOS_ANTES_DO_FIM_DA_TRENA,
+			"ia_parada": true,
+			"jogador_no_centro": DESLOCAMENTO_JOGADOR_TRENA,
+		}
 	elif tipo == TIPO_NOTIFICACAO:
 		Global.oferta_pendente = OFERTA_DE_PROVA
 		Global.cena_apos_oferta = Global.CENA_CAMPANHA
@@ -298,6 +392,12 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	elif tipo == TIPO_LUTA_CAMPANHA:
 		Global.prepara_luta_campanha(CampanhaDef.padrao().bairros[0].lutas[0])
 		Global.set_galo_selecionado(Dados.galos[0])
+	elif tipo == TIPO_RESULTADO_CONEXAO or tipo == TIPO_RESULTADO_CONEXAO_SUBIU:
+		_prepara_luta_canto(RACA_RESULTADO_CONEXAO)
+		if tipo == TIPO_RESULTADO_CONEXAO_SUBIU and Global.get_galo_selecionado() != null:
+			Global.get_galo_selecionado().conexao = CONEXAO_ANTES_DA_SUBIDA
+		Global.set_dados_luta(Global.resultado.GANHOU, RESULTADO_POTE)
+		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
 	elif TIPOS_DE_RESULTADO.has(tipo):
 		_prepara_luta(Global.tipo_luta.RINHA)
 		var resultados: Dictionary = {
@@ -326,6 +426,23 @@ static func _isolar_save() -> void:
 	if FileAccess.file_exists(CAMINHO_SAVE_TEMPORARIO):
 		DirAccess.remove_absolute(CAMINHO_SAVE_TEMPORARIO)
 	Dados._estado_inicial()
+
+
+## Luta de rua com o galo do jogador da raca `raca` (o temperamento do Canto), na Conexao 4.
+static func _prepara_luta_canto(raca: String) -> void:
+	var nomes: Array[String] = [raca]
+	Dados.galos.clear()
+	for galo: Galo in _galos_por_nome(nomes):
+		galo.conexao = Conexao.LIMIARES[INDICE_CONEXAO_DEBUG]
+		Dados.adiciona_galo(galo)
+	_prepara_luta(Global.tipo_luta.RINHA)
+
+
+## Devolve e zera o ajuste da luta: o `Ringue` consome uma vez, no `_ready`.
+static func consome_ajuste_luta() -> Dictionary:
+	var ajuste: Dictionary = ajuste_luta
+	ajuste_luta = {}
+	return ajuste
 
 
 static func _prepara_luta(tipo_luta: Variant) -> void:

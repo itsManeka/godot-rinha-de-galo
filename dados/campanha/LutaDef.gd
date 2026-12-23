@@ -34,5 +34,9 @@ extends Resource
 @export var premio_ovo: String = ""
 ## Adversario sem mestre (raposa, gamba): ninguem a beira do ringue; quem fala e o Fiscal.
 @export var criatura: bool = false
+## Rival com o Dom da raca (so vale se o rival tem Dom na tabela de `Dom`).
+@export var rival_com_dom: bool = false
+## Rival com Canto (`Canto`): so ele usa o golpe especial da garra.
+@export var rival_com_canto: bool = false
 @export var falas_antes: PackedStringArray = []
 @export var falas_depois: PackedStringArray = []

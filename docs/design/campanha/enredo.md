@@ -1,5 +1,8 @@
 # Campanha — enredo, tom e estrutura
 
+> **Superado** por `docs/design/roteiro/03-roteiro.md` (roteiro novo, fonte do conteudo da campanha). Este texto fica
+> como historico: a premissa e o tom ainda valem, mas fases, chefes e falas mudaram.
+>
 > Proposta de design ([ADR 0013](../../adr/0013-campanha-como-espinha-e-granja-como-base.md)). A premissa é do dono;
 > o resto é proposta para ele cortar e reescrever. Os textos implementados ficam em `dados/campanha/` e valem mais que
 > este arquivo quando divergirem.

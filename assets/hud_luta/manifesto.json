@@ -635,6 +635,91 @@
     88,
     52
    ]
+  },
+  {
+   "arquivo": "garra_trilho.png",
+   "tamanho": [
+    16,
+    6
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   }
+  },
+  {
+   "arquivo": "garra_cheio.png",
+   "tamanho": [
+    16,
+    6
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    0,
+    0
+   ],
+   "margens_9slice": {
+    "esq": 2,
+    "dir": 2,
+    "cima": 2,
+    "baixo": 2
+   }
+  },
+  {
+   "arquivo": "ic_garra_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_canto_12.png",
+   "tamanho": [
+    12,
+    12
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    6,
+    6
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "ic_canto_16.png",
+   "tamanho": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "fps": 0,
+   "laco": false,
+   "ancora": [
+    8,
+    8
+   ],
+   "margens_9slice": null
   }
  ]
 }

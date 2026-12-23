@@ -19,7 +19,6 @@ const TRAJ_X: float = 104.0 + 2225.0 / 60.0
 const TRAJ_Y: float = 88.0
 const TRAJ_VEL: Vector2 = Vector2(80.0, 0.0)
 
-const RESISTENCIA_ALTA: int = 75
 
 ## Alcance (C258), sem o passo a frente: (tamanho atacante + tamanho alvo) x 13 + 14 x tamanho do atacante.
 ## Rhode (0,8) x Rhode = 32 px; Indio (1,3) x Rhode = 45,5 px. [distancia que acerta, distancia que erra].
@@ -142,12 +141,12 @@ func test_C256_empurrao_para_longe_do_atacante_com_forca_resistencia_e_tontura()
 	var e: Inimigo = par[1]
 	j.global_position = Vector2(100.0, 88.0)
 	e.global_position = Vector2(140.0, 88.0)
-	assert_eq([j.forca, j.resistencia, e.forca], [load(GALO_RHODE).get_forca(), 20, 60], "fixture: atributos dos .tres")
+	assert_eq([j.forca, j.resistencia, e.forca], [load(GALO_RHODE).get_forca(), 20, 88], "fixture: atributos dos .tres (Plymouth Rock forca 88)")
 	assert_true(j.receber_golpe(e, 1.0, 11.0), "jogador leva o golpe")
 	assert_true(e.receber_golpe(j, 1.0, 11.0), "inimigo leva o golpe")
 	# tontura = 11 x 50 / (50 + resistencia); empurrao = (45 + 0,25 x (forca - resistencia)) x (1 + tontura/100)
 	var tontura_j: float = 11.0 * 50.0 / 70.0
-	var empurrao_j: float = (45.0 + 0.25 * 40.0) * (1.0 + tontura_j / 100.0)
+	var empurrao_j: float = (45.0 + 0.25 * float(e.forca - j.resistencia)) * (1.0 + tontura_j / 100.0)
 	var tontura_e: float = 11.0 * 50.0 / (50.0 + float(e.resistencia))
 	var empurrao_e: float = (45.0 + 0.25 * float(j.forca - e.resistencia)) * (1.0 + tontura_e / 100.0)
 	assert_almost_eq(j.velocidade.x, -empurrao_j, TOL, "jogador empurrado para longe do inimigo (x negativo)")
@@ -164,10 +163,12 @@ func test_C256_forca_menor_que_resistencia_nao_inverte_o_empurrao() -> void:
 	var e: Inimigo = par[1]
 	j.global_position = Vector2(100.0, 88.0)
 	e.global_position = Vector2(140.0, 88.0)
-	j.resistencia = RESISTENCIA_ALTA
+	# Resistencia logo acima da forca do atacante (a forca vem do .tres, nao fixa aqui)
+	j.resistencia = e.get_forca() + 10
 	assert_lt(e.get_forca(), j.resistencia, "fixture: forca < resistencia")
 	j.receber_golpe(e, 1.0, 11.0)
-	var esperado: float = (45.0 + 0.25 * -15.0) * (1.0 + 11.0 * 50.0 / 125.0 / 100.0)
+	var diferenca: float = float(e.get_forca() - j.resistencia)
+	var esperado: float = (45.0 + 0.25 * diferenca) * (1.0 + 11.0 * 50.0 / (50.0 + float(j.resistencia)) / 100.0)
 	assert_almost_eq(j.velocidade.x, -esperado, TOL, "empurrao menor, sempre para longe do atacante")
 
 

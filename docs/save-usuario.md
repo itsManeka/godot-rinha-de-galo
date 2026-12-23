@@ -53,26 +53,55 @@ O mesmo arquivo guarda as opcoes da tela Opcoes, sem subir a versao:
 Cada galo pode trazer `"racoes": <int>`: quantas racoes ja recebeu (teto em `Balanceamento.racao_teto`). Ausente ou
 invalido = 0; o save antigo continua valido.
 
+### Conexao por galo (campos opcionais)
+
+Cada galo tambem pode trazer os campos da Conexao (vinculo com o mestre, de 1 a 5):
+
+```json
+{ "raca": "Rhode Island Red", "forca": 13, "velocidade_maxima": 15, "resistencia": 12, "racoes": 0,
+  "conexao": 34, "desperto": false, "dia_da_ultima_luta": 20500, "dia_do_milho": -1 }
+```
+
+- `conexao`: pontos (inteiro). So sobe; negativo, invalido ou ausente = 0; acima do teto (`MAX_ATRIBUTO`) e cortado.
+- `desperto`: booleano, vem da historia (nivel 5). Invalido ou ausente = `false`.
+- `dia_da_ultima_luta` e `dia_do_milho`: dia (`Conexao.dia`, dias desde a epoca no fuso do aparelho) da ultima luta
+  e do ultimo milho dividido com o galo. `-1` = nunca; invalido, ausente ou abaixo de `-1` = `-1`.
+- Save antigo, sem esses campos, carrega com zeros e `-1`; o save continua valido e nada se perde.
+- O nivel nao e gravado: sai de `conexao` (e `desperto`) em `Conexao.nivel`.
+
 ### Campanha e granja (blocos opcionais)
 
-O mesmo arquivo guarda o progresso da campanha e o estado da granja, sem subir a versao:
+O mesmo arquivo guarda o progresso da campanha e o estado da granja. A versao do arquivo continua `1`; o bloco `campanha`
+tem versao propria (`"versao": 2`, a atual):
 
 ```json
 {
   "versao": 1, "dinheiro": 123.45, "racao": 4, "galos": [],
-  "campanha": { "vencidas": ["vila_seu_ze"], "fama": 2, "prologo_visto": true, "protagonista": "f" },
+  "campanha": { "versao": 2, "vencidas": ["vila_seu_ze"], "passadas": ["granja_lenora"], "vistas": ["beco"],
+    "ovos": ["misterioso"], "derrotas": { "sarjeta_latinha": 2 }, "fama": 2, "prologo_visto": true, "protagonista": "f" },
   "granja": {
     "niveis": { "poleiro": 1, "milharal": 1, "paiol": 1, "banca": 1 },
-    "milho": 12.5, "coletado_em": 1798000000, "trabalhando": 1
+    "milho": 12.5, "coletado_em": 1798000000, "trabalhando": 1,
+    "chocadeira": { "ovo": "misterioso", "pronto_em": 1798003600 }
   }
 }
 ```
 
 - `campanha.vencidas`: `id` das lutas vencidas (`LutaDef.id`); `id` desconhecido e descartado. `fama` negativa vira 0.
+- `campanha.passadas`: lutas que seguem a historia sem terem sido vencidas (derrota numa luta que segue na derrota); mesmo
+  formato de `vencidas`. Vencer a luta depois a tira daqui.
+- `campanha.vistas`: `id` das fases cuja introducao o jogador ja viu (`BairroDef.id`).
+- `campanha.ovos`: ids de ovo guardados (`misterioso` ou `chefe:<raca>`), ate 99; id invalido e descartado.
+- `campanha.derrotas`: derrotas seguidas por `id` de luta (inteiro de 0 a 99); zera na vitoria. `id` desconhecido e descartado.
+- Bloco `campanha` sem `versao` (save anterior as fases novas): as fases de `campanha.fases_novas_v2` entram como vistas e
+  passadas, para nao voltar ao comeco nem perder a granja e o mapa; as lutas seguem abertas.
 - `granja.niveis`: nivel por `id` de estrutura, ajustado ao intervalo do catalogo (nunca abaixo do nivel inicial).
   `milho` e limitado a capacidade do paiol; `coletado_em` (segundos unix) nunca fica no futuro; `trabalhando` e
   limitado as vagas do milharal.
 - `campanha.protagonista`: `"m"`, `"f"` ou `""` (ainda nao escolheu; save antigo sem o campo cai aqui e o retrato e o de sempre).
+- `granja.chocadeira` (opcional): `{ "ovo": <id de ovo>, "pronto_em": <segundos unix> }`, o ovo que esta chocando. Ausente,
+  ovo invalido ou `pronto_em` que nao e numero = chocadeira vazia. `pronto_em` nunca passa da leitura mais o tempo do ovo
+  (1 h para o misterioso, 2 h para o de chefe).
 - Bloco ausente ou invalido = campanha zerada e granja inicial; nunca invalida o save.
 - `Dados.salva` grava os dois blocos junto com o resto. Validacao: `Campanha.progresso_de_dicionario` e
   `GranjaRegras.de_dicionario`.
@@ -100,6 +129,8 @@ O mesmo arquivo guarda o progresso da campanha e o estado da granja, sem subir a
 
 - Progresso do Rei dos Galos e o estado da luta (`Global`, `GameState`, `PonteEstado`). Fechar o jogo no meio da
   sessao descarta o progresso dela.
+- Garra, Canto (usado ou nao), feitos do gosto e o gosto em si: a Garra e os feitos zeram a cada luta, e o gosto sai do
+  temperamento da raca. So a Conexao (e `desperto`) fica no galo.
 
 ## Argumento `--save=<caminho>`
 

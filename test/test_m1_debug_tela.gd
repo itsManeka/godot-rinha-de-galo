@@ -198,3 +198,18 @@ func test_aplicar_alvo_vazio_nao_faz_nada() -> void:
 	assert_eq(_cenas.size(), 0, "nenhuma troca")
 	assert_eq(Dados.caminho_save, caminho_antes, "o save nao foi isolado")
 	assert_eq(Dados.fama, fama_antes, "o estado nao mudou")
+
+
+func test_campanha_fim_decide_o_alvo_e_vence_todas_as_lutas_para_o_fliperama() -> void:
+	var alvo: Dictionary = TelaDebug.decide("campanha_fim", true)
+	assert_eq(alvo["tipo"], TelaDebug.TIPO_CAMPANHA_FIM, "campanha_fim e alvo proprio, nao campanha_<fase>")
+	assert_eq(TelaDebug.cena_do_alvo(alvo), Global.CENA_CAMPANHA, "campanha_fim: cena da campanha")
+	assert_true(TelaDebug.decide("campanha_fim", false).is_empty(), "release ignora campanha_fim")
+	TelaDebug.aplicar(alvo, Callable(self, "_grava_cena"))
+	assert_eq(_cenas, [Global.CENA_CAMPANHA], "troca para a campanha")
+	assert_true(Dados.lutas_vencidas.has("vila_wendel"), "vencer vila_wendel abre o fliperama na Cidade")
+	for bairro: BairroDef in CampanhaDef.padrao().bairros:
+		for luta: LutaDef in bairro.lutas:
+			assert_true(Dados.lutas_vencidas.has(luta.id), "luta %s vencida" % luta.id)
+		assert_true(Dados.introducoes_vistas.has(bairro.id), "introducao de %s vista" % bairro.id)
+	assert_true(Dados.mapa_aberto(), "o mapa esta aberto")

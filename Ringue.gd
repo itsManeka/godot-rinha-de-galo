@@ -2,6 +2,8 @@ extends Node2D
 
 class_name Ringue
 
+## Camada dos botoes de toque: o Ringue a move para o pai da montagem, entao a referencia e guardada ja no `_ready`.
+@onready var camada_toque: CanvasLayer = $CamadaToque
 @onready var jogador: Jogador = $Jogador
 @onready var inimigo: Inimigo = $Inimigo
 @onready var label_tempo: Label = $Tempo
@@ -38,6 +40,20 @@ var pote: PoteTorcida = PoteTorcida.new()
 var duracao_luta: float = 0.0
 ## O jogador chegou a ficar bem mais tonto que o adversario (vencer assim e virada).
 var jogador_esteve_atras: bool = false
+## Fim por saida do ringue (e nao por tempo), e a decisao veio da trena do Fiscal: feitos de resultado.
+var _fim_por_saida: bool = false
+var pela_trena: bool = false
+var _minuto_anunciado: bool = false
+## Cartao de corte do grito do Canto e da decisao da trena (so visual); o nome do rival escolhe o retrato dele.
+var cartao: CartaoDeCena = null
+## Ajuste de debug que esta luta recebeu no `_ready` (vazio = luta normal)
+var ajuste_debug: Dictionary = {}
+var nome_adversario: String = ""
+## Arte da arena (`RingueSprite`) fica 1 px abaixo do centro fisico (`AreaRingue`), como authorado: o encolhimento mantem
+## essa diferenca na mesma proporcao, para os dois encolherem a partir do mesmo centro.
+const DESLOCAMENTO_DA_ARTE: Vector2 = Vector2(0.0, 1.0)
+const TEXTO_MINUTO_FINAL: String = "MINUTO FINAL!"
+const TEXTO_FISCAL: String = "O FISCAL MEDIU: %s"
 const VIRADA_DIFERENCA: float = 30.0
 var _pausa_impacto: float = 0.0
 var _tremida_resto: float = 0.0
@@ -251,6 +267,11 @@ func _ready() -> void:
 	# Acima do Tempo (z 1000): z igual deixaria a ordem entre os dois depender do y-sort da raiz
 	hud_luta.z_index = 1001
 	add_child(hud_luta)
+	# Cartao de corte (grito do Canto e trena): filho do HUD, recortado ao quadro logico
+	cartao = CartaoDeCena.new()
+	cartao.name = "CartaoDeCena"
+	hud_luta.add_child(cartao)
+	cartao.visibility_changed.connect(_ao_mudar_cartao)
 	# `_montar_pausa` rodou antes da leitura da metrica: o overlay refaz o layout com a metrica lida
 	_layout_pausa()
 	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
@@ -280,15 +301,16 @@ func _ready() -> void:
 	jogador.inicia(self)
 	inimigo.inicia(self)
 	_aplicar_fase()
+	ajuste_debug = TelaDebug.consome_ajuste_luta()
+	_aplicar_ajuste_debug(ajuste_debug)
 	jogador.golpe_acertou.connect(_ao_acertar_golpe)
 	inimigo.golpe_acertou.connect(_ao_acertar_golpe)
-	hud_luta.ligar(
-		jogador,
-		inimigo,
-		HudLuta.nome_do_adversario(
-			Global.get_tipo_luta_iniciado(), Global.luta_campanha, Global.get_nome_campeao(), inimigo.dados_galo
-		)
+	jogador.cantou.connect(_ao_cantar.bind(jogador))
+	inimigo.cantou.connect(_ao_cantar.bind(inimigo))
+	nome_adversario = HudLuta.nome_do_adversario(
+		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Global.get_nome_campeao(), inimigo.dados_galo
 	)
+	hud_luta.ligar(jogador, inimigo, nome_adversario)
 	efeitos = EfeitosDaLuta.new()
 	efeitos.name = "Efeitos"
 	add_child(efeitos)
@@ -303,13 +325,16 @@ func _ready() -> void:
 	if not controles.visible and not TutorialLuta.deve_ensinar(
 		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas
 	):
-		leitura.mostrar_dica()
+		leitura.mostrar_dica(LeituraLuta.texto_da_dica(jogador.garra_ativa))
 	if not Lutador.sem_visual:
 		marca = MarcaJogador.new()
 		marca.name = "Marca"
 		add_child(marca)
 		marca.ligar(jogador)
 	_iniciar_tutorial()
+	# Ajuste visual de debug (cartao, Canto parado, luta congelada): so depois que efeitos e cartao existem
+	if not ajuste_debug.is_empty():
+		_aplicar_visual_debug.call_deferred(ajuste_debug)
 
 	GameState.iniciar_luta(self)
 	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
@@ -574,6 +599,7 @@ func _exit_tree() -> void:
 		# Mudanca de pai para o SubViewport do mundo: a luta segue (inclusive pausada), nada a devolver
 		return
 	FundoWeb.aplicar(false)
+	GeometriaRingue.definir_fator_raio(1.0)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 	_devolver_raiz()
@@ -600,6 +626,7 @@ func _process(delta: float) -> void:
 			tutorial.passar(delta)
 		duracao_luta += delta
 		_aplicar_regra()
+		_aplicar_minuto_final()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
 	if _pausa_impacto > 0.0:
@@ -732,7 +759,7 @@ func _reagir_ao_fim() -> void:
 	if mestre != null:
 		mestre.reagir_fim(Torcida.clipe_do_mestre_no_fim(vencedor))
 
-## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`).
+## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`) e o resultado da Conexao.
 func feitos() -> Dictionary:
 	return {
 		"vitoria": resultado_luta == Global.resultado.GANHOU,
@@ -740,7 +767,159 @@ func feitos() -> Dictionary:
 		"virada": jogador_esteve_atras,
 		"pesados": jogador.pesados_acertados,
 		"esquivas": jogador.esquivas_boas,
+		"gosto": jogador.gosto,
+		"feitos_do_gosto": jogador.feitos_do_gosto(),
+		"saiu_do_ringue": _fim_por_saida and resultado_luta == Global.resultado.GANHOU,
+		"canto": jogador.canto_usado,
+		"pela_trena": pela_trena,
 	}
+
+
+## Trena do Fiscal no fim do tempo: 1 se o jogador leva, -1 se o rival, 0 sem decisao (empate).
+func _sentido_da_trena() -> int:
+	var centro: Vector2 = GeometriaRingue.centro()
+	return GeometriaRingue.decide_trena(
+		jogador.tontura,
+		inimigo.tontura,
+		jogador.global_position.distance_to(centro),
+		inimigo.global_position.distance_to(centro),
+		balanceamento
+	)
+
+
+## Minuto final: o raio encolhe no fim da luta (`GeometriaRingue.fator_minuto_final`); o aviso sai uma vez. A borda
+## desenhada e o shape de saida acompanham o mesmo fator.
+func _aplicar_minuto_final() -> void:
+	var total: float = float(balanceamento.tempo_rinha)
+	var fator: float = GeometriaRingue.fator_minuto_final(duracao_luta, total, balanceamento)
+	if not _minuto_anunciado and duracao_luta >= total - balanceamento.minuto_final_segundos:
+		_minuto_anunciado = true
+		if leitura != null:
+			leitura.faixa(TEXTO_MINUTO_FINAL)
+	if fator == GeometriaRingue.fator_raio():
+		return
+	GeometriaRingue.definir_fator_raio(fator)
+	var arena: Node2D = get_node("Ringue/AreaRingue") as Node2D
+	var arte: Node2D = get_node("Ringue/RingueSprite") as Node2D
+	arena.scale = Vector2.ONE * fator
+	arte.scale = Vector2.ONE * fator
+	# A arte encolhe a partir do centro do limite fisico (o mesmo do `AreaRingue`), nao do proprio ponto de apoio
+	arte.position = arena.position + DESLOCAMENTO_DA_ARTE * fator
+
+
+## Feitos do Canto: o grito (`Canto.grito`) sai em letra grande num cartao de corte com o retrato de quem grita; a luta
+## congela enquanto ele aparece (`Canto.CONGELA`, o mesmo tempo do cartao).
+func _ao_cantar(id: String, quem: Lutador) -> void:
+	_pausa_impacto = maxf(_pausa_impacto, Canto.CONGELA)
+	if cartao != null:
+		cartao.mostrar(
+			_retrato_de_quem_canta(quem), _grito_de_quem_canta(id, quem), ApresentacaoCanto.DURACAO_CARTAO_GRITO, quem == jogador
+		)
+
+
+## Grito do cartao: o Tiao berra pelo Galo do jogador; a Dona Lenora resmunga os dela; qualquer outro rival grita so o
+## nome do Canto (as comidas sao do Tiao).
+func _grito_de_quem_canta(id: String, quem: Lutador) -> String:
+	if quem == jogador:
+		return Canto.grito(id, rng.randi(), true)
+	if nome_adversario.to_upper().begins_with(ApresentacaoCanto.RIVAL_QUE_RESMUNGA):
+		return Canto.grito(id, rng.randi(), false)
+	return Canto.nome(id).to_upper() + "!"
+
+
+## Retrato (quadro falando) de quem canta: o Tiao no canto do jogador; o adversario da luta, ou o retrato do galo quando
+## ele nao tem folha. Null quando nao ha arte (o cartao segue sem retrato).
+func _retrato_de_quem_canta(quem: Lutador) -> Texture2D:
+	if quem == jogador:
+		var folha_tiao: Texture2D = load(ApresentacaoCanto.CAMINHO_RETRATO_JOGADOR) as Texture2D
+		return Retratos.quadro(folha_tiao, ApresentacaoCanto.QUADRO_FALANDO) if folha_tiao != null else null
+	var folha_rival: Texture2D = Retratos.folha_do_adversario(nome_adversario)
+	if folha_rival != null:
+		return Retratos.quadro(folha_rival, ApresentacaoCanto.QUADRO_FALANDO)
+	return PlacaLutador.retrato_de(inimigo.dados_galo)
+
+
+## Debug (`TelaDebug.ajuste_luta`, so build debug): o relogio comeca `decorrido` s adiante, a Garra do jogador comeca
+## cheia, o rival fica parado e o jogador pode ser posto no centro (trena decidida pela distancia). Vazio nao faz nada.
+func _aplicar_ajuste_debug(ajuste: Dictionary) -> void:
+	if ajuste.is_empty():
+		return
+	if ajuste.has("decorrido"):
+		var decorrido: float = float(ajuste["decorrido"])
+		duracao_luta = decorrido
+		tempo = balanceamento.tempo_rinha - int(decorrido)
+		label_tempo.text = ("%02d" % tempo)
+	if bool(ajuste.get("garra_cheia", false)) and jogador.garra_ativa:
+		jogador.garra = Canto.GARRA_MAXIMA
+	if bool(ajuste.get("ia_parada", false)) and inimigo.controlador is ControladorIA:
+		(inimigo.controlador as ControladorIA).parada = true
+	if ajuste.has("jogador_no_centro"):
+		jogador.position = GeometriaRingue.centro() - Vector2(float(ajuste["jogador_no_centro"]), 0.0)
+
+## Com o cartao do grito ou da trena na tela a luta esta congelada: os botoes de toque nao servem e cobririam a frase
+## (a camada de toque e desenhada por cima do HUD). Somem enquanto o cartao estiver visivel.
+func _ao_mudar_cartao() -> void:
+	if cartao != null:
+		camada_toque.visible = not cartao.visible
+
+
+## Ajuste visual de debug (`TelaDebug`, so build debug): o cartao do grito ou da trena fica seguro na posicao final, o
+## efeito do Canto para parado no meio, e por fim a luta congela (nada mais anda nem sai de cena) para o print.
+func _aplicar_visual_debug(ajuste: Dictionary) -> void:
+	if ajuste.has("grito") and cartao != null:
+		var quem: Lutador = jogador if str(ajuste["grito"]) == "jogador" else inimigo
+		_ao_cantar(str(ajuste["canto_id"]), quem)
+		cartao.segurar()
+	if bool(ajuste.get("mostra_trena", false)) and cartao != null:
+		_mostrar_decisao_da_trena(1)
+		cartao.segurar()
+	if bool(ajuste.get("segura_canto", false)):
+		_segura_canto()
+	if bool(ajuste.get("congela", false)):
+		_congela_luta()
+
+
+## Canto do jogador parado no meio da execucao (o temperamento do alvo escolhe o Canto): entra na execucao sem andar, o
+## cartao do grito sai, e o laco (rasante atras, espelho na postura) ou o pisao/rajada ficam no quadro em que pararam.
+func _segura_canto() -> void:
+	jogador._iniciar_canto()
+	if cartao != null:
+		cartao.avancar(ApresentacaoCanto.DURACAO_CARTAO_GRITO)
+	jogador.velocidade = Vector2.from_angle(jogador.rotation) * Canto.RASANTE_VELOCIDADE
+	jogador._passo_canto(0.0)
+	if efeitos == null:
+		return
+	efeitos.atualizar()
+	if jogador.canto_id == Canto.PISAO:
+		efeitos._canto_pisou(jogador)
+	elif jogador.canto_id == Canto.RAJADA:
+		efeitos._canto_bicou(1, jogador)
+
+
+## Para a luta por inteiro (Ringue, galos e efeitos), inclusive os efeitos ja criados: o quadro fica como esta.
+func _congela_luta() -> void:
+	# O visual dos galos so acompanha o corpo no fisico: antes de congelar, o desenho vai para onde o corpo esta
+	jogador.sincronizar_visual()
+	inimigo.sincronizar_visual()
+	set_process(false)
+	set_physics_process(false)
+	jogador.set_physics_process(false)
+	inimigo.set_physics_process(false)
+	if efeitos != null:
+		efeitos.set_process(false)
+		for filho: Node in efeitos.get_children():
+			filho.set_process(false)
+
+
+## Cartao da trena: o Fiscal Galdino (quadro falando) e o texto da decisao, antes do clipe de vitoria ou derrota.
+func _mostrar_decisao_da_trena(sentido: int) -> void:
+	if cartao == null:
+		return
+	var folha_fiscal: Texture2D = Retratos.folha(ApresentacaoCanto.NOME_FISCAL)
+	var retrato: Texture2D = Retratos.quadro(folha_fiscal, ApresentacaoCanto.QUADRO_FALANDO) if folha_fiscal != null else null
+	var quem: String = "VOCÊ, MAIS PERTO DO CENTRO" if sentido > 0 else "RIVAL, MAIS PERTO DO CENTRO"
+	cartao.mostrar(retrato, TEXTO_FISCAL % quem, ApresentacaoCanto.DURACAO_CARTAO_TRENA, sentido > 0)
+
 
 ## Primeira luta guiada: liga os cartoes, o que o jogador faz e o ritmo da IA.
 func _iniciar_tutorial() -> void:
@@ -791,6 +970,7 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 # Fim por K.O.: quem saiu do ringue perde, o outro comemora
 func _terminar_por_saida(quem_saiu: Node) -> void:
 	terminou = true
+	_fim_por_saida = true
 
 	para_timers()
 
@@ -850,8 +1030,20 @@ func _on_timeout() -> void:
 		jogador.set_terminou(terminou)
 		controles.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
-		jogador.fim_de_luta(CLIPE_EMPATE)
-		inimigo.fim_de_luta(CLIPE_EMPATE)
+		pela_trena = false
+		var sentido: int = _sentido_da_trena()
+		if sentido != 0:
+			# A trena do Fiscal decide a luta que deu empate na tontura: vence quem esta mais perto do centro
+			pela_trena = true
+			resultado_luta = Global.resultado.GANHOU if sentido > 0 else Global.resultado.PERDEU
+			_mostrar_decisao_da_trena(sentido)
+		var clipe_do_jogador: String = CLIPE_EMPATE
+		var clipe_do_rival: String = CLIPE_EMPATE
+		if pela_trena:
+			clipe_do_jogador = CLIPE_VITORIA if resultado_luta == Global.resultado.GANHOU else CLIPE_DERROTA
+			clipe_do_rival = CLIPE_DERROTA if resultado_luta == Global.resultado.GANHOU else CLIPE_VITORIA
+		jogador.fim_de_luta(clipe_do_jogador)
+		inimigo.fim_de_luta(clipe_do_rival)
 		_reagir_ao_fim()
 		# "K.O!" so no fim por K.O. (hud_ko, f770): empate por tempo nao mostra o letreiro
 		timer_terminou.start(balanceamento.tempo_ko)

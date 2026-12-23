@@ -7,9 +7,12 @@ extends CharacterBody2D
 ##   LIVRE -> PREPARANDO -> ATIVO -> RECUPERANDO -> LIVRE          golpe leve (aperto curto)
 ##   LIVRE -> PREPARANDO -> CARREGANDO -> PREPARANDO -> ATIVO ...  golpe carregado (segurar alem do preparo e soltar)
 ##   LIVRE -> ESQUIVANDO -> LIVRE                                   esquiva (invulneravel no comeco)
+##   LIVRE -> CANTANDO -> (execucao do Canto) -> RECUPERANDO        Canto (Garra cheia; `Canto`)
 ##   qualquer -> ATORDOADO -> LIVRE                                 levou golpe: desliza ate parar
 ## O golpe acerta no maximo uma vez, na janela ATIVO, se o alvo estiver no alcance e no cone da direcao travada no inicio
 ## do golpe (andar de lado ou esquivar faz errar). Tontura acumulada multiplica o empurrao; folego paga golpe e esquiva.
+## Conexao (`aplicar_conexao`): Dom (`Dom.modificadores`) mexe nos pontos marcados com `mods`; a Garra soma nos feitos,
+## acertos e apanhadas; sem vinculo, todos os modificadores valem o neutro e nada muda.
 ##
 ## Visual (`GaloVisual`): `top_level`, desenhado na posicao projetada do chao; o tamanho da raca vai so nos shapes.
 ## `sem_visual` (estatico) desliga o visual para simulacao e teste de regra; `fisica_manual` troca o `move_and_slide` por
@@ -27,8 +30,17 @@ signal esquiva_iniciada
 signal faltou_folego
 ## O golpe de `de` passou por este galo sem efeito (truque do chefe).
 signal golpe_atravessou(de: Lutador)
+## Um feito do gosto do temperamento aconteceu (`Gosto`: esquiva, carregado, sequencia, revide).
+signal fez_do_gosto(id: String)
+## O Canto começou (`id` = `Canto.RASANTE`...): o `Ringue` congela a luta e grita o nome.
+signal cantou(id: String)
+## Apresentacao do Canto (so visual, a regra nao depende deles): o pisao no instante do pisao, cada bicada da rajada e a
+## devolucao do espelho (`alvo` = quem levou o golpe de volta).
+signal canto_pisou
+signal canto_bicou(indice: int)
+signal canto_devolveu(alvo: Lutador)
 
-enum Estado { LIVRE, PREPARANDO, CARREGANDO, ATIVO, RECUPERANDO, ESQUIVANDO, ATORDOADO }
+enum Estado { LIVRE, PREPARANDO, CARREGANDO, ATIVO, RECUPERANDO, ESQUIVANDO, ATORDOADO, CANTANDO }
 
 const CLIPE_PARADO: String = "idle"
 const CLIPE_ANDANDO: String = "walk"
@@ -45,6 +57,8 @@ const ATORDOADO_MINIMO: float = 0.12
 
 ## Distancia (px do plano) que o movimento proprio guarda da borda do ringue.
 const FOLGA_DA_BORDA: float = 8.0
+## Marca de "nunca" para os relogios de feito (longe o bastante para nao contar como recente).
+const NUNCA: float = -1000.0
 
 ## Simulacao e testes de regra: nenhum lutador monta `GaloVisual`.
 static var sem_visual: bool = false
@@ -77,6 +91,23 @@ var pesados_acertados: int = 0
 var golpes_errados: int = 0
 var esquivas_boas: int = 0
 var maior_tontura: float = 0.0
+## Gosto (`Gosto`): sequencias de tres bicadas limpas e revides contados nesta luta.
+var sequencias: int = 0
+var revides: int = 0
+
+# Conexao (`aplicar_conexao`): nivel 1..5, Dom ativo, Garra e Canto liberados para este galo
+var conexao_nivel: int = Conexao.NIVEL_MINIMO
+var com_dom: bool = false
+var garra_ativa: bool = false
+var garra: float = 0.0
+var canto_usado: bool = false
+var canto_id: String = ""
+var gosto: String = Gosto.PADRAO
+var temperamento_id: String = ""
+## Modificadores do Dom em vigor (`Dom.modificadores`); neutros sem vinculo.
+var mods: Dictionary = Dom.NEUTROS.duplicate()
+## Fracao (0 a 1) da luta que ja passou; o `Ringue` e o simulador informam a cada tick (regen da segunda metade).
+var fracao_da_luta: float = 0.0
 
 var visual: GaloVisual = null
 ## Truque do chefe (`TruqueChefe`); null na luta comum.
@@ -96,6 +127,21 @@ var _buffer_ataque: float = 0.0
 var _pausa_folego: float = 0.0
 var _clipe: String = ""
 var _clipe_fim: String = ""
+var _forca_base: int = 0
+var _tamanho_base: float = 1.0
+var _tempo_total: float = 0.0
+var _ultimo_acerto: float = NUNCA
+var _ultima_esquiva: float = NUNCA
+var _bicadas_limpas: int = 0
+var _preparo_atual: float = 0.0
+var _mira_perdida_ate: float = 0.0
+var _postura_volta_em: float = 0.0
+var _expostura: float = -1.0
+var _execucao_iniciada: bool = false
+var _espelho_ativo: bool = false
+var _acertou_canto: bool = false
+var _canto_bicadas: int = 0
+var _t_canto: float = 0.0
 
 @onready var corpo: CollisionShape2D = get_node_or_null("Corpo") as CollisionShape2D
 @onready var area_limite: Area2D = get_node_or_null("AreaLimite") as Area2D
@@ -107,6 +153,7 @@ func _ready() -> void:
 	if controlador == null:
 		controlador = _controlador_padrao()
 	configurar(dados_galo, controlador, bal)
+	_aplicar_vinculo()
 	if corpo != null:
 		corpo.scale = Vector2(tamanho, tamanho)
 	if area_limite != null:
@@ -127,20 +174,130 @@ func _controlador_padrao() -> Controlador:
 	return Controlador.new()
 
 
+## Vinculo (Conexao) deste lutador na luta: o `Jogador` le o galo; o `Inimigo`, a `LutaDef`. Base: sem vinculo.
+func _aplicar_vinculo() -> void:
+	pass
+
+
+## Pontos de derrota seguida contra o adversario da luta (Dom de forca por derrota); so a campanha conta.
+func _derrotas_da_luta() -> int:
+	if Global.get_tipo_luta_iniciado() != Global.tipo_luta.CAMPANHA:
+		return 0
+	return Dados.derrotas_na_luta(Global.luta_campanha)
+
+
+## Flag `bool` de um recurso (LutaDef, Galo) que pode ainda nao ter o campo: ausente ou nulo = false.
+static func flag_do_recurso(recurso: Object, nome: String) -> bool:
+	if recurso == null:
+		return false
+	var valor: Variant = recurso.get(nome)
+	return valor is bool and bool(valor)
+
+
 ## Liga galo, controlador e balanceamento e zera o estado da luta. Vale fora da arvore (simulacao).
 func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamento = null) -> void:
 	dados_galo = galo
 	controlador = quem_dirige
 	bal = balanceamento if balanceamento != null else Balanceamento.padrao()
-	forca = galo.get_forca()
+	_forca_base = galo.get_forca()
+	forca = _forca_base
 	resistencia = galo.get_resistencia()
-	tamanho = galo.get_tamanho()
+	_tamanho_base = galo.get_tamanho()
+	tamanho = _tamanho_base
 	velocidade_maxima = float(galo.get_velocidade_maxima())
+	temperamento_id = galo.temperamento
+	gosto = _gosto_do_galo(galo)
+	conexao_nivel = Conexao.NIVEL_MINIMO
+	com_dom = false
+	garra_ativa = false
+	garra = 0.0
+	canto_usado = false
+	canto_id = ""
+	mods = Dom.modificadores(galo.raca, false)
+	fracao_da_luta = 0.0
+	sequencias = 0
+	revides = 0
+	_bicadas_limpas = 0
+	_ultimo_acerto = NUNCA
+	_ultima_esquiva = NUNCA
+	_mira_perdida_ate = 0.0
+	_postura_volta_em = 0.0
+	_expostura = -1.0
+	_execucao_iniciada = false
+	_espelho_ativo = false
+	_tempo_total = 0.0
+	_preparo_atual = bal.golpe_preparo
 	tontura = 0.0
 	folego = bal.folego_max
 	estado = Estado.LIVRE
 	velocidade = Vector2.ZERO
 	terminou = false
+
+
+## Gosto do galo: o campo `gosto` (quando existir) ou o do temperamento.
+static func _gosto_do_galo(galo: Galo) -> String:
+	var escolhido: Variant = galo.get("gosto")
+	if escolhido is String and escolhido != "":
+		return escolhido
+	return Gosto.do_temperamento(galo.temperamento)
+
+
+## Liga a Conexao deste galo nesta luta. `dom_permitido`/`garra_permitida` dizem o que o vinculo libera (o rival so
+## tem o que a `LutaDef` der); o nivel decide o resto (Dom a partir de 2, Garra a partir de 3, reforco a partir de 4).
+## `derrotas` = derrotas seguidas contra o adversario (Dom de forca). Sem chamada, o lutador segue neutro.
+func aplicar_conexao(nivel: int, dom_permitido: bool, garra_permitida: bool, derrotas: int = 0) -> void:
+	conexao_nivel = clampi(nivel, Conexao.NIVEL_MINIMO, Conexao.NIVEL_DESPERTAR)
+	com_dom = dom_permitido and Conexao.tem_dom(conexao_nivel)
+	garra_ativa = garra_permitida and Conexao.tem_garra(conexao_nivel)
+	if not garra_ativa:
+		garra = 0.0
+	var raca: String = dados_galo.raca if dados_galo != null else ""
+	mods = Dom.modificadores(raca, com_dom, Conexao.reforcado(conexao_nivel))
+	forca = Dom.forca_com_derrotas(_forca_base, mods, derrotas)
+	tamanho = _tamanho_base * float(mods[Dom.PORTE])
+
+
+## Feitos do gosto deste galo nesta luta (contagem pelo id do `Gosto`).
+func feitos_do_gosto() -> int:
+	match gosto:
+		Gosto.ESQUIVA:
+			return esquivas_boas
+		Gosto.CARREGADO:
+			return pesados_acertados
+		Gosto.SEQUENCIA:
+			return sequencias
+		Gosto.REVIDE:
+			return revides
+	return 0
+
+
+## Valor de um modificador do Dom (neutro quando sem vinculo).
+func valor_do_dom(chave: String) -> float:
+	return float(mods.get(chave, 0.0))
+
+
+## Canto deste temperamento (`Canto.do_temperamento`).
+func canto_do_temperamento() -> String:
+	return Canto.do_temperamento(temperamento_id)
+
+
+## Garra cheia, Canto ainda nao usado nesta luta e o galo livre para cantar.
+func pode_cantar() -> bool:
+	return garra_ativa and not canto_usado and not terminou and estado == Estado.LIVRE and Canto.garra_cheia(garra)
+
+
+## Execucao do Canto em curso (ja passou do grito): so para a apresentacao ligar o laco do rasante e do espelho.
+func canto_em_execucao() -> bool:
+	return estado == Estado.CANTANDO and _execucao_iniciada
+
+
+## O adversario perde a mira por `segundos` (Dom Franja, esquiva oculta): a IA dele fica sem decidir nada.
+func perde_mira(segundos: float) -> void:
+	_mira_perdida_ate = _tempo_total + segundos
+
+
+func sem_mira() -> bool:
+	return _tempo_total < _mira_perdida_ate
 
 
 ## Troca o visual (teste com espiao). Libera o anterior; o novo vira filho `top_level` se ainda nao tiver pai.
@@ -156,6 +313,13 @@ func injetar_visual(novo: GaloVisual) -> void:
 
 func inicia(ringue_da_luta: Ringue) -> void:
 	ringue = ringue_da_luta
+	if visual != null:
+		visual.posicionar(global_position)
+
+
+## Poe o visual no pe do corpo agora. O visual so acompanha o corpo no `_physics_process`: quem congela a luta antes
+## do primeiro quadro (debug de captura) chama isto, senao o galo fica desenhado no ponto de spawn.
+func sincronizar_visual() -> void:
 	if visual != null:
 		visual.posicionar(global_position)
 
@@ -212,6 +376,7 @@ func _physics_process(delta: float) -> void:
 ## Um tick da luta com o comando dado. Publico para a simulacao e os testes dirigirem o lutador sem `Input`.
 func passo(cmd: Comando, delta: float) -> void:
 	_t_estado += delta
+	_tempo_total += delta
 	if truque != null:
 		truque.ao_passo(self, delta)
 	_recuperar_folego(delta)
@@ -226,13 +391,15 @@ func passo(cmd: Comando, delta: float) -> void:
 		Estado.LIVRE:
 			_encarar_oponente()
 			_andar(cmd.direcao, 1.0, delta)
-			if cmd.esquivar and _gastar(bal.custo_esquiva):
+			if cmd.canto and pode_cantar():
+				_iniciar_canto()
+			elif cmd.esquivar and _gastar(bal.custo_esquiva):
 				_iniciar_esquiva(cmd.direcao)
-			elif _buffer_ataque > 0.0 and _gastar(bal.custo_leve):
+			elif _buffer_ataque > 0.0 and _gastar(bal.custo_leve * valor_do_dom(Dom.CUSTO_BICADA)):
 				_iniciar_golpe()
 		Estado.PREPARANDO:
 			_andar(Vector2.ZERO, 1.0, delta)
-			var preparo: float = bal.pesado_preparo if _pesado else bal.golpe_preparo
+			var preparo: float = bal.pesado_preparo if _pesado else _preparo_atual
 			if _t_estado >= preparo:
 				# Ainda segurando no fim do preparo do golpe leve: vira carga (paga a diferenca do golpe carregado)
 				if not _pesado and cmd.atacar and _gastar(bal.custo_pesado - bal.custo_leve):
@@ -262,7 +429,8 @@ func passo(cmd: Comando, delta: float) -> void:
 				_trocar(Estado.RECUPERANDO)
 		Estado.RECUPERANDO:
 			_andar(Vector2.ZERO, 1.0, delta)
-			if _t_estado >= (bal.pesado_recuperacao if _pesado else bal.golpe_recuperacao):
+			if _t_estado >= _duracao_recuperacao():
+				_expostura = -1.0
 				_trocar(Estado.LIVRE)
 				ataque_acabou.emit()
 		Estado.ESQUIVANDO:
@@ -278,17 +446,26 @@ func passo(cmd: Comando, delta: float) -> void:
 			_mover(delta)
 			if velocidade.is_zero_approx() and _t_estado >= ATORDOADO_MINIMO:
 				_trocar(Estado.LIVRE)
+		Estado.CANTANDO:
+			_passo_canto(delta)
 
 
-## Leva um golpe de `de`. Devolve false se esquivou (invulneravel). `tontura_base` antes da resistencia.
+## Leva um golpe de `de`. Devolve false se esquivou (invulneravel) ou se o Canto o devolveu/atravessou. `tontura_base`
+## antes da resistencia.
 func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: bool = false) -> bool:
 	if terminou:
 		return false
 	if truque != null and truque.atravessa(self):
 		golpe_atravessou.emit(de)
 		return false
+	if _rebate_espelho(de):
+		return false
+	if _intocavel():
+		return false
 	if invulneravel():
 		esquivas_boas += 1
+		_ultima_esquiva = _tempo_total
+		_ganhou_feito(Gosto.ESQUIVA)
 		esquivou_de_golpe.emit()
 		return false
 	tontura += RegrasLuta.ganho_tontura(tontura_base, float(resistencia), bal)
@@ -296,7 +473,16 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 	var direcao: Vector2 = (global_position - de.global_position).normalized()
 	if direcao.is_zero_approx():
 		direcao = Vector2.from_angle(de.rotation)
-	velocidade = direcao * RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
+	var empurrao: float = RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
+	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO)
+	if _postura_ativa():
+		var intervalo: float = valor_do_dom(Dom.POSTURA)
+		_postura_volta_em = _tempo_total + intervalo if intervalo > 0.0 else INF
+		empurrao = 0.0
+	velocidade = direcao * empurrao
+	_bicadas_limpas = 0
+	_ganhar_garra(Canto.GARRA_POR_APANHAR)
+	_cancelar_canto()
 	_trocar(Estado.ATORDOADO)
 	if truque != null:
 		truque.ao_levar_golpe(self, pesado)
@@ -304,11 +490,45 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 	return true
 
 
+## Postura do Dom Shamo: parado, o primeiro golpe nao empurra (o intervalo diz quando a postura volta; 0 = uma vez).
+func _postura_ativa() -> bool:
+	return (
+		valor_do_dom(Dom.POSTURA) >= 0.0
+		and estado == Estado.LIVRE
+		and velocidade.is_zero_approx()
+		and _tempo_total >= _postura_volta_em
+	)
+
+
+## Espelho do Canto: um golpe nessa postura nao atinge; volta ao atacante com o dobro do empurrao e tontura.
+func _rebate_espelho(de: Lutador) -> bool:
+	if not _espelho_ativo or estado != Estado.CANTANDO:
+		return false
+	var fator: float = Canto.fator(_reforcado())
+	de.receber_golpe(self, Canto.ESPELHO_EMPURRAO * fator, Canto.ESPELHO_TONTURA * fator, false)
+	golpes_acertados += 1
+	_ganhar_garra(Canto.GARRA_POR_ACERTO)
+	golpe_acertou.emit(de, false, de.velocidade.length())
+	canto_devolveu.emit(de)
+	_acertou_canto = true
+	_encerrar_canto()
+	return true
+
+
+## Rasante: intocavel durante a execucao (o golpe passa pelo galo como se nao estivesse la).
+func _intocavel() -> bool:
+	return estado == Estado.CANTANDO and _execucao_iniciada and canto_id == Canto.RASANTE
+
+
 func _iniciar_golpe() -> void:
 	_buffer_ataque = 0.0
 	_pesado = false
 	_direcao_golpe = rotation
 	ataques_iniciados += 1
+	_expostura = -1.0
+	_preparo_atual = bal.golpe_preparo
+	if _tempo_total - _ultimo_acerto <= Dom.JANELA_DA_SEQUENCIA:
+		_preparo_atual *= valor_do_dom(Dom.PREPARO_EM_SEQUENCIA)
 	_trocar(Estado.PREPARANDO)
 
 
@@ -319,6 +539,10 @@ func _iniciar_esquiva(direcao_pedida: Vector2) -> void:
 		_direcao_esquiva = -Vector2.from_angle(rotation)
 	_trocar(Estado.ESQUIVANDO)
 	esquiva_iniciada.emit()
+	# Polonesa (Dom Franja): o rival perde a mira por um instante depois da esquiva
+	var oculta: float = valor_do_dom(Dom.ESQUIVA_OCULTA)
+	if oculta > 0.0 and oponente != null:
+		oponente.perde_mira(oculta)
 
 
 func _tentar_acertar() -> void:
@@ -331,14 +555,178 @@ func _tentar_acertar() -> void:
 	_acertou = true
 	var mult: float = RegrasLuta.mult_pesado(_carga, bal) if _pesado else 1.0
 	var base: float = RegrasLuta.tontura_pesado(_carga, bal) if _pesado else bal.tontura_leve
+	# Dom Asil: acertar o rival que prepara ou carrega deixa mais tonto (checado antes do golpe mudar o estado dele)
+	if oponente.estado == Estado.PREPARANDO or oponente.estado == Estado.CARREGANDO:
+		base *= valor_do_dom(Dom.CORTA_A_CARGA)
 	if oponente.receber_golpe(self, mult, base, _pesado):
 		golpes_acertados += 1
 		if _pesado:
 			pesados_acertados += 1
+		_registrar_acerto(_pesado)
 		golpe_acertou.emit(oponente, _pesado, oponente.velocidade.length())
 	else:
 		golpes_errados += 1
 		golpe_errou.emit(_pesado)
+
+
+## Contadores de gosto e Garra de um acerto da bicada (o Canto usa `_golpear_no_canto`, sem gosto).
+func _registrar_acerto(pesado: bool) -> void:
+	_ultimo_acerto = _tempo_total
+	if _tempo_total - _ultima_esquiva <= Gosto.JANELA_DO_REVIDE:
+		_ultima_esquiva = NUNCA
+		revides += 1
+		_ganhou_feito(Gosto.REVIDE)
+	if pesado:
+		_bicadas_limpas = 0
+		_ganhou_feito(Gosto.CARREGADO)
+	else:
+		_bicadas_limpas += 1
+		if _bicadas_limpas >= Gosto.BICADAS_DA_SEQUENCIA:
+			_bicadas_limpas = 0
+			sequencias += 1
+			_ganhou_feito(Gosto.SEQUENCIA)
+	_ganhar_garra(Canto.GARRA_POR_ACERTO)
+
+
+## Feito do gosto deste galo: so o do temperamento conta (Garra e sinal `fez_do_gosto`).
+func _ganhou_feito(id: String) -> void:
+	if id != gosto:
+		return
+	_ganhar_garra(Canto.GARRA_POR_FEITO)
+	fez_do_gosto.emit(id)
+
+
+## Garra so existe com `garra_ativa`; sem ela fica em 0.
+func _ganhar_garra(ganho: float) -> void:
+	if garra_ativa:
+		garra = Canto.soma_garra(garra, ganho)
+
+
+func _iniciar_canto() -> void:
+	canto_usado = true
+	canto_id = canto_do_temperamento()
+	_pesado = false
+	_expostura = -1.0
+	_execucao_iniciada = false
+	_acertou_canto = false
+	_espelho_ativo = false
+	_canto_bicadas = 0
+	_t_canto = 0.0
+	_trocar(Estado.CANTANDO)
+	cantou.emit(canto_id)
+
+
+## Execucao do Canto depois do grito (o `Ringue` congela a luta enquanto ele aparece).
+func _passo_canto(delta: float) -> void:
+	if not _execucao_iniciada:
+		_execucao_iniciada = true
+		_direcao_golpe = rotation
+		_espelho_ativo = canto_id == Canto.ESPELHO
+	_t_canto += delta
+	match canto_id:
+		Canto.RASANTE:
+			_canto_rasante(delta)
+		Canto.PISAO:
+			_canto_pisao(delta)
+		Canto.RAJADA:
+			_canto_rajada(delta)
+		Canto.ESPELHO:
+			_canto_espelho(delta)
+		_:
+			_encerrar_canto()
+
+
+func _canto_rasante(delta: float) -> void:
+	velocidade = Vector2.from_angle(_direcao_golpe) * Canto.RASANTE_VELOCIDADE
+	_mover(delta)
+	if not _acertou_canto and oponente != null and _no_corredor():
+		var fator: float = Canto.fator(_reforcado())
+		_acertou_canto = _golpear_no_canto(false, Canto.RASANTE_EMPURRAO * fator, Canto.RASANTE_TONTURA * fator)
+	if _t_canto >= Canto.RASANTE_DURACAO:
+		_encerrar_canto()
+
+
+## O rival esta na frente do galo, dentro da largura do corredor do rasante (`Canto.RASANTE_LARGURA` alcances).
+func _no_corredor() -> bool:
+	var dir: Vector2 = Vector2.from_angle(_direcao_golpe)
+	var ate: Vector2 = oponente.global_position - global_position
+	var alcance: float = RegrasLuta.alcance(tamanho, oponente.tamanho, bal)
+	return ate.dot(dir) >= 0.0 and absf(ate.dot(dir.orthogonal())) <= alcance * Canto.RASANTE_LARGURA
+
+
+func _canto_pisao(delta: float) -> void:
+	_andar(Vector2.ZERO, 1.0, delta)
+	if _t_canto < Canto.PISAO_PREPARO:
+		return
+	canto_pisou.emit()
+	if oponente != null and global_position.distance_to(oponente.global_position) <= Canto.PISAO_RAIO:
+		var fator: float = Canto.fator(_reforcado())
+		_acertou_canto = _golpear_no_canto(false, Canto.PISAO_EMPURRAO * fator, Canto.PISAO_TONTURA * fator)
+	_encerrar_canto()
+
+
+func _canto_rajada(delta: float) -> void:
+	_andar(Vector2.ZERO, 1.0, delta)
+	if _canto_bicadas >= Canto.RAJADA_BICADAS:
+		_encerrar_canto()
+		return
+	if _t_canto < float(_canto_bicadas + 1) * Canto.RAJADA_INTERVALO:
+		return
+	_canto_bicadas += 1
+	canto_bicou.emit(_canto_bicadas)
+	var ultima: bool = _canto_bicadas == Canto.RAJADA_BICADAS
+	var empurrao: float = Canto.RAJADA_EMPURRAO_FINAL if ultima else Canto.RAJADA_EMPURRAO
+	var fator: float = Canto.fator(_reforcado())
+	if oponente != null and RegrasLuta.acerta(
+		global_position, _direcao_golpe, oponente.global_position,
+		RegrasLuta.alcance(tamanho, oponente.tamanho, bal), bal
+	):
+		var acertou: bool = _golpear_no_canto(ultima, empurrao * fator, Canto.RAJADA_TONTURA * fator)
+		_acertou_canto = _acertou_canto or acertou
+
+
+func _canto_espelho(delta: float) -> void:
+	_andar(Vector2.ZERO, 1.0, delta)
+	if _t_canto >= Canto.ESPELHO_DURACAO:
+		_encerrar_canto()
+
+
+## Golpe do Canto (sem contar gosto nem o pesado do feito): empurra e tonteia, emite o acerto para o impacto e o FX.
+func _golpear_no_canto(pesado: bool, mult: float, tontura_base: float) -> bool:
+	if oponente == null or oponente.terminou:
+		return false
+	if not oponente.receber_golpe(self, mult, tontura_base, pesado):
+		return false
+	golpes_acertados += 1
+	_ganhar_garra(Canto.GARRA_POR_ACERTO)
+	golpe_acertou.emit(oponente, pesado, oponente.velocidade.length())
+	return true
+
+
+## Fim do Canto: quem acertou volta ao normal; quem errou (ou espelho sem golpe) fica exposto sem poder agir.
+func _encerrar_canto() -> void:
+	_espelho_ativo = false
+	_execucao_iniciada = false
+	_expostura = -1.0 if _acertou_canto else Canto.EXPOSTO
+	_trocar(Estado.RECUPERANDO)
+
+
+## Levar golpe no meio do Canto cancela a execucao (o galo fica atordoado).
+func _cancelar_canto() -> void:
+	_espelho_ativo = false
+	_execucao_iniciada = false
+	_expostura = -1.0
+
+
+func _reforcado() -> bool:
+	return Conexao.reforcado(conexao_nivel)
+
+
+## Duracao da recuperacao: a da exposicao do Canto quando ela vale; senao a do golpe.
+func _duracao_recuperacao() -> float:
+	if _expostura > 0.0:
+		return _expostura
+	return bal.pesado_recuperacao if _pesado else bal.golpe_recuperacao
 
 
 func _trocar(novo: Estado) -> void:
@@ -359,11 +747,14 @@ func _recuperar_folego(delta: float) -> void:
 	if _pausa_folego > 0.0:
 		_pausa_folego = maxf(_pausa_folego - delta, 0.0)
 		return
-	folego = minf(folego + RegrasLuta.regen_folego(velocidade_maxima, bal) * delta, bal.folego_max)
+	var taxa: float = RegrasLuta.regen_folego(velocidade_maxima, bal) * valor_do_dom(Dom.REGEN)
+	if fracao_da_luta >= 0.5:
+		taxa *= valor_do_dom(Dom.REGEN_SEGUNDA_METADE)
+	folego = minf(folego + taxa * delta, bal.folego_max)
 
 
 func _encarar_oponente() -> void:
-	if oponente != null:
+	if oponente != null and not sem_mira():
 		rotation = (oponente.global_position - global_position).angle()
 
 
@@ -420,16 +811,33 @@ func clipe_do_estado() -> String:
 			return CLIPE_ESQUIVA
 		Estado.ATORDOADO:
 			return CLIPE_ATACADO
+		Estado.CANTANDO:
+			return _clipe_do_canto()
 	if velocidade.length() > VELOCIDADE_PARADO:
 		return CLIPE_ANDANDO
 	return CLIPE_TONTO if tontura >= bal.tontura_perigo else CLIPE_PARADO
+
+
+## Clipe do kit para cada Canto (reusa os de golpe e esquiva; arte propria ainda nao existe).
+func _clipe_do_canto() -> String:
+	match canto_id:
+		Canto.RASANTE:
+			return CLIPE_ESQUIVA
+		Canto.PISAO:
+			return CLIPE_PESADO
+		Canto.RAJADA:
+			return CLIPE_ATAQUE
+		Canto.ESPELHO:
+			return CLIPE_CARREGANDO
+	return CLIPE_PARADO
 
 
 ## Duracao (s) em que o clipe de um tiro so deve caber; 0 = clipe em laco ou no tempo proprio.
 func janela_do_clipe(clipe: String) -> float:
 	match clipe:
 		CLIPE_ATAQUE:
-			return bal.golpe_preparo + bal.golpe_ativo + bal.golpe_recuperacao
+			var preparo_leve: float = _preparo_atual if _preparo_atual > 0.0 else bal.golpe_preparo
+			return preparo_leve + bal.golpe_ativo + bal.golpe_recuperacao
 		CLIPE_PESADO:
 			return bal.pesado_preparo + bal.pesado_ativo + bal.pesado_recuperacao
 		CLIPE_ESQUIVA:

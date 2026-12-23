@@ -13,32 +13,32 @@ const RACAS: Dictionary = {
 		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se se sentir ameaçado ou não reconhecer o intruso.",
 	},
 	"Índio Gigante": {
-		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 120, "resistencia": 35,
+		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 136, "resistencia": 35,
 		"especial": false,
 		"descricao": "Galo Índio Gigante, também conhecido como Índio Gigante, é uma raça de galináceos domésticos desenvolvida no Brasil. Dentro do gênero Gallus, este galináceo é o de maior tamanho e está entre os de maior peso que existem no mundo.",
 	},
 	"Shamo": {
-		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 130, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 70, "resistencia": 25,
 		"especial": false,
 		"descricao": "Shamo ou Ko-Shamo é uma raça de galinha do Japão que se originou na Tailândia. São muito musculosos com plumagem pegajosa e curta, e olhar agressivo e cruel.",
 	},
 	"Brahma": {
-		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 80, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 95, "resistencia": 44,
 		"especial": false,
 		"descricao": "Brahma é uma raça de galinha asiática[1], que tem origem na região de Bramaputra na Índia. O tamanho e a força do Brahma, sugerem que a raça tem algum parentesco com a ave selvagem 'asiatic elusive'.",
 	},
 	"Asil": {
-		"sprite": "res://assets/galos/galo_asyl.png", "tamanho": 1.0, "velocidade": 80, "forca": 80, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_asyl.png", "tamanho": 1.0, "velocidade": 80, "forca": 94, "resistencia": 25,
 		"especial": false,
 		"descricao": "Asil é uma raça de galinhas originária da Índia, descendente do malaio. É uma das raças capacitadas para formar galos de combate.",
 	},
 	"Plymouth Rock": {
-		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 60, "resistencia": 10,
+		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 88, "resistencia": 28,
 		"especial": false,
 		"descricao": "A Plymouth Rock é uma raça de galinha originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
 	},
 	"American Game": {
-		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 90, "forca": 100, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 70, "forca": 100, "resistencia": 18,
 		"especial": false,
 		"descricao": "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos.",
 	},
@@ -73,7 +73,7 @@ const RACAS: Dictionary = {
 		"descricao": "O galo índio de terreiro: raça, improviso e uma teimosia que não cabe no ovo. Bica canela de quem gosta.",
 	},
 	"Canela-Preta": {
-		"tamanho": 0.9, "velocidade": 88, "forca": 85, "resistencia": 28, "especial": false,
+		"tamanho": 0.9, "velocidade": 74, "forca": 62, "resistencia": 28, "especial": false,
 		"descricao": "Caipira do Piauí, de canela e dedo pretos. Rústica, ligeira e acostumada com sol de rachar.",
 	},
 	"Leghorn": {

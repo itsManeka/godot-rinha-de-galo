@@ -18,6 +18,12 @@ class_name Galo
 @export var temperamento: String = ""
 ## Racoes ja dadas a este galo (teto em `Balanceamento.racao_teto`).
 @export var racoes: int = 0
+## Pontos de Conexao (`Conexao`): so sobem. `desperto` vem da historia (nivel 5).
+@export var conexao: int = 0
+@export var desperto: bool = false
+## Dia (`Conexao.dia`) da ultima luta e do ultimo milho dividido com ele; -1 = nunca.
+@export var dia_da_ultima_luta: int = -1
+@export var dia_do_milho: int = -1
 
 func get_sprite() -> Texture2D:
 	return sprite
@@ -42,6 +48,9 @@ func get_descricao() -> String:
 
 func is_especial() -> bool:
 	return especial
+
+func nivel_de_conexao() -> int:
+	return Conexao.nivel(conexao, desperto)
 
 func aplica_racao() -> void:
 	racoes += 1

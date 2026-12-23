@@ -78,6 +78,8 @@ static func fracao_gorjeta(feitos: Dictionary, bal: Balanceamento) -> float:
 		fracao += bal.gorjeta_vitoria_rapida
 	if bool(feitos.get("virada", false)):
 		fracao += bal.gorjeta_virada
+	if bool(feitos.get("saiu_do_ringue", false)):
+		fracao += bal.gorjeta_saida_do_ringue
 	fracao += bal.gorjeta_por_pesado * mini(int(feitos.get("pesados", 0)), bal.gorjeta_pesados_max)
 	fracao += bal.gorjeta_por_esquiva * mini(int(feitos.get("esquivas", 0)), bal.gorjeta_esquivas_max)
 	return fracao

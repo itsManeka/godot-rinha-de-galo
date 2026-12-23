@@ -59,6 +59,9 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	var cmd: Comando = Comando.new()
 	if parada or outro == null:
 		return cmd
+	# Dom Franja: o rival que perdeu a mira nao decide nada por um instante
+	if eu.sem_mira():
+		return cmd
 	_relogio += delta
 	var bal: Balanceamento = eu.bal
 	var ate_outro: Vector2 = outro.global_position - eu.global_position
@@ -87,12 +90,23 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 		if rng.randf() < temperamento.recuar_apos_golpe:
 			_recuar_ate = _relogio + RECUO_APOS_GOLPE
 
+	# (1b) Canto: so com a Garra cheia e o rival no alcance do Canto deste temperamento (espelho: so contra golpe)
+	var canto_id: String = eu.canto_do_temperamento()
+	if (
+		eu.pode_cantar()
+		and distancia <= alcance * Canto.alcance_da_ia(canto_id)
+		and (canto_id != Canto.ESPELHO or outro.esta_golpeando())
+	):
+		cmd.canto = true
+		return cmd
+
 	# (2) Reacao ao golpe do adversario: uma decisao de esquiva por golpe visto
 	if outro.esta_golpeando() and distancia <= alcance * 1.4:
 		if _golpe_visto != outro.ataques_iniciados:
 			_golpe_visto = outro.ataques_iniciados
 			_vai_esquivar = rng.randf() < temperamento.chance_esquiva * nivel.mult_esquiva
-			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0)
+			# Dom Plymouth Rock: o golpe do rival aparece mais tarde para a IA (0 sem Dom)
+			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0) + outro.valor_do_dom(Dom.AVISO_ATRASADO)
 		if _vai_esquivar and _relogio >= _esquivar_em and eu.estado == Lutador.Estado.LIVRE:
 			_vai_esquivar = false
 			if eu.pode_pagar(bal.custo_esquiva):

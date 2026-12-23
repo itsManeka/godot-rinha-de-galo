@@ -187,3 +187,13 @@ static func melhorar(estado: Dictionary, def: EstruturaDef, dinheiro: float, fam
 	(novo["niveis"] as Dictionary)[def.id] = nivel(estado, def.id) + 1
 	novo["milho"] = float(estado["milho"]) - float(custo["milho"])
 	return {"estado": novo, "dinheiro": float(custo["dinheiro"])}
+
+
+## Tira `quanto` de milho guardado (ex.: dividir o milho com um Galo). Devolve um estado novo; sem milho bastante, devolve
+## o estado igual. Quem chama confere antes com `MOTIVO_MILHO`.
+static func gasta_milho(estado: Dictionary, quanto: float) -> Dictionary:
+	if float(estado["milho"]) < quanto:
+		return estado
+	var novo: Dictionary = estado.duplicate(true)
+	novo["milho"] = float(estado["milho"]) - quanto
+	return novo

@@ -1,5 +1,8 @@
 extends Panel
 
+## "Dividir o milho" apertado na caixa do Vinculo (so quando `ativar_vinculo(true)`): quem decide e o aviario.
+signal dividir_milho_pedido
+
 # Ficha do galo (f770 T7, `painel_galo.yaml`): placa creme com nome, retrato, 4 atributos e descricao que rola dentro da
 # placa. Reusado pelo Aviario e pelo Rei dos Galos: a API publica e `preenche(galo)`.
 
@@ -31,6 +34,34 @@ const RESUMO_DIREITA: float = 286.0
 const BOTAO_MAIS: Rect2 = Rect2(294.0, 148.0, 58.0, 36.0)
 const TOPO_DO_TEXTO_ABERTO: float = 30.0
 const COR_PAPEL: Color = Color(0.93, 0.85, 0.66)
+## Vinculo (Conexao): botao no canto que abre a caixa por cima dos atributos; a Raca encolhe para dar lugar a ele.
+const BOTAO_VINCULO: Rect2 = Rect2(292.0, 2.0, 60.0, 34.0)
+const RACA_COM_VINCULO_DIREITA: float = 284.0
+const AREA_VINCULO: Rect2 = Rect2(12.0, 30.0, 342.0, 162.0)
+## Trilho de cinco marcos da Conexao: o marco L fica no centro x = MARCO_X0 + MARCO_PASSO * (L - 1).
+const MARCO_X0: float = 55.0
+const MARCO_PASSO: float = 63.0
+const MARCO_LARGURA: float = 62.0
+const MARCO_Y_NOME: float = 38.0
+const MARCO_ALTURA_NOME: float = 14.0
+const MARCO_Y_BOLINHA: float = 56.0
+const MARCO_LADO_BOLINHA: float = 8.0
+const TRILHO_Y: float = 60.0
+const TRILHO_ALTURA: float = 3.0
+const MARCO_Y_FALTAM: float = 66.0
+## Tres cartas (Gosto, Dom, Canto) lado a lado; o icone de 32 px fica no topo e o texto embaixo.
+const CARTA_Y: float = 82.0
+const CARTA_ALTURA: float = 70.0
+const CARTA_LARGURA: float = 102.0
+const CARTA_PASSO: float = 106.0
+const CARTA_X0: float = 24.0
+const LADO_ICONE_CARTA: float = 32.0
+const TAMANHO_TEXTO_CARTA: int = 8
+const COR_CARTA_TRAVADA: Color = Color(0.5, 0.5, 0.5, 1.0)
+const COR_MARCO_PASSADO: Color = Color(0.95, 0.72, 0.2, 1.0)
+const COR_MARCO_FUTURO: Color = Color(0.55, 0.5, 0.4, 1.0)
+const AREA_AVISO_VINCULO: Rect2 = Rect2(24.0, 156.0, 170.0, 34.0)
+const BOTAO_MILHO: Rect2 = Rect2(202.0, 156.0, 140.0, 34.0)
 
 ## Barra cheia de cada atributo, pelo nome do no.
 var barras: Dictionary = {}
@@ -41,6 +72,17 @@ var _resumo: bool = false
 var _aberta: bool = false
 var _larguras: Dictionary = {}
 var _fundo_do_texto: Panel = null
+## Galo da ficha (para o Vinculo se reescrever) e os nos da caixa do Vinculo (escondidos ate abrir).
+var _galo: Galo = null
+var _vinculo_nos: Array[Control] = []
+var botao_vinculo: Button = null
+var botao_milho: Button = null
+var _vinculo_faltam: Label = null
+var _vinculo_marcos: Array[Label] = []
+var _vinculo_trilho_cheio: ColorRect = null
+var _vinculo_bolinhas: Array[ColorRect] = []
+var _vinculo_cartas: Dictionary = {}
+var _vinculo_aviso: Label = null
 
 @onready var raca: Label = $Raca
 @onready var retrato: TextureRect = $Retrato
@@ -178,7 +220,7 @@ func _atualiza_indicio() -> void:
 	indicio.visible = falta_rolar
 	indicio.position = Vector2(rolagem.position.x + rolagem.size.x - 12.0, rolagem.position.y + rolagem.size.y + 2.0)
 	if botao_mais != null:
-		botao_mais.visible = _aberta or descricao.size.y > float(LINHAS_DO_RESUMO * _altura_de_linha()) + 0.5
+		botao_mais.visible = (_aberta or descricao.size.y > float(LINHAS_DO_RESUMO * _altura_de_linha()) + 0.5) and not vinculo_aberto()
 
 
 # A janela da descricao mostra so linhas inteiras: a folga que a cena reserva (offset_bottom - offset_top, ja com os
@@ -216,7 +258,238 @@ func preenche(galo: Galo) -> void:
 	rolagem.queue_sort()
 	rolagem.scroll_vertical = 0
 	retrato.texture = _retrato_de(galo)
+	_galo = galo
+	if _vinculo_aviso != null:
+		_vinculo_aviso.text = ""
+	atualiza_vinculo()
 	_atualiza_indicio.call_deferred()
+
+
+## Liga o Vinculo (Conexao): um botao "Vínculo" abre, por cima dos atributos, o nivel com a barra, o gosto, o Dom e o
+## Canto. `com_milho` poe o "Dividir o milho" (so o aviario tem o milho da granja).
+func ativar_vinculo(com_milho: bool = false) -> void:
+	if not _vinculo_nos.is_empty():
+		return
+	raca.offset_right = RACA_COM_VINCULO_DIREITA
+	botao_vinculo = PecasUI.botao(self, "Vínculo", BOTAO_VINCULO)
+	botao_vinculo.name = "Vinculo"
+	botao_vinculo.pressed.connect(alternar_vinculo)
+	var caixa: Panel = PecasUI.placa(self, AREA_VINCULO)
+	caixa.name = "VinculoCaixa"
+	_vinculo_nos = [caixa]
+	_monta_marcos()
+	_monta_cartas()
+	_vinculo_aviso = PecasUI.rotulo_placa(self, "", AREA_AVISO_VINCULO, true)
+	_vinculo_aviso.name = "VinculoAviso"
+	_vinculo_nos.append(_vinculo_aviso)
+	# O botao de 34 px desce 6 px sobre a borda de cima da caixa (y 30): fica por cima dela para seguir clicavel aberto.
+	botao_vinculo.move_to_front()
+	if com_milho:
+		botao_milho = PecasUI.botao(self, "Dividir o milho  %d" % int(Conexao.CUSTO_MILHO), BOTAO_MILHO)
+		botao_milho.name = "DividirMilho"
+		botao_milho.icon = _arte_hud("ic_milho_16")
+		botao_milho.pressed.connect(func() -> void: dividir_milho_pedido.emit())
+		_vinculo_nos.append(botao_milho)
+	_mostra_vinculo(false)
+
+
+## Cinco marcos da Conexao (nome; o atual em destaque, os passados acesos), a linha que os liga e o "faltam N" sob o proximo.
+func _monta_marcos() -> void:
+	var trilho_vazio: ColorRect = _retangulo(Vector2(_marco_x(1), TRILHO_Y), Vector2(_marco_x(5) - _marco_x(1), TRILHO_ALTURA), COR_MARCO_FUTURO)
+	trilho_vazio.name = "VinculoTrilho"
+	_vinculo_trilho_cheio = _retangulo(Vector2(_marco_x(1), TRILHO_Y), Vector2(0.0, TRILHO_ALTURA), COR_MARCO_PASSADO)
+	_vinculo_trilho_cheio.name = "VinculoBarra"
+	for nivel: int in range(1, Conexao.NIVEL_DESPERTAR + 1):
+		var x: float = _marco_x(nivel) - MARCO_LARGURA / 2.0
+		var nome: String = Conexao.nome(nivel)
+		var destaque: Panel = PecasUI.faixa(self, Rect2(x, MARCO_Y_NOME - 1.0, MARCO_LARGURA, MARCO_ALTURA_NOME + 2.0), COR_MARCO_PASSADO)
+		destaque.name = "VinculoDestaque%d" % nivel
+		destaque.visible = false
+		var rotulo: Label = PecasUI.rotulo_placa(self, nome, Rect2(x, MARCO_Y_NOME, MARCO_LARGURA, MARCO_ALTURA_NOME), false)
+		rotulo.name = "VinculoMarco%d" % nivel
+		rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_vinculo_marcos.append(rotulo)
+		var bolinha: ColorRect = _retangulo(
+			Vector2(_marco_x(nivel) - MARCO_LADO_BOLINHA / 2.0, MARCO_Y_BOLINHA), Vector2(MARCO_LADO_BOLINHA, MARCO_LADO_BOLINHA), COR_MARCO_FUTURO
+		)
+		bolinha.name = "VinculoBolinha%d" % nivel
+		_vinculo_bolinhas.append(bolinha)
+	_vinculo_faltam = PecasUI.rotulo_placa(self, "", Rect2(0.0, MARCO_Y_FALTAM, MARCO_LARGURA + 20.0, 12.0), false)
+	_vinculo_faltam.name = "VinculoFaltam"
+	_vinculo_faltam.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for no: Control in _vinculo_marcos:
+		_vinculo_nos.append(no)
+	for bolinha_no: Control in _vinculo_bolinhas:
+		_vinculo_nos.append(bolinha_no)
+	_vinculo_nos.append(trilho_vazio)
+	_vinculo_nos.append(_vinculo_trilho_cheio)
+	_vinculo_nos.append(_vinculo_faltam)
+	for destaque_no: Node in get_children():
+		if destaque_no is Panel and destaque_no.name.begins_with("VinculoDestaque"):
+			_vinculo_nos.append(destaque_no as Control)
+
+
+## Centro x do marco `nivel` (1..5) na linha da Conexao.
+func _marco_x(nivel: int) -> float:
+	return MARCO_X0 + MARCO_PASSO * float(nivel - 1)
+
+
+func _retangulo(posicao: Vector2, medida: Vector2, cor: Color) -> ColorRect:
+	var no: ColorRect = ColorRect.new()
+	no.position = posicao
+	no.size = medida
+	no.color = cor
+	no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(no)
+	return no
+
+
+## Tres cartas (Gosto, Dom, Canto): cada uma tem icone, nome e efeito; Dom e Canto travados ficam apagados com cadeado.
+func _monta_cartas() -> void:
+	for indice: int in range(3):
+		var chave: String = ["gosto", "dom", "canto"][indice]
+		var x: float = CARTA_X0 + CARTA_PASSO * float(indice)
+		var carta: Panel = PecasUI.placa(self, Rect2(x, CARTA_Y, CARTA_LARGURA, CARTA_ALTURA))
+		carta.name = "VinculoCarta" + chave.capitalize()
+		var icone: TextureRect = PecasUI.imagem(
+			self, null, Vector2(x + (CARTA_LARGURA - LADO_ICONE_CARTA) / 2.0, CARTA_Y + 4.0), Vector2(LADO_ICONE_CARTA, LADO_ICONE_CARTA)
+		)
+		icone.name = "VinculoIcone" + chave.capitalize()
+		var titulo: Label = PecasUI.rotulo_placa(self, chave.capitalize(), Rect2(x, CARTA_Y + 38.0, CARTA_LARGURA, 12.0), false)
+		titulo.name = "VinculoTitulo" + chave.capitalize()
+		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titulo.add_theme_font_size_override("font_size", TAMANHO_TEXTO_CARTA + 1)
+		var texto: Label = PecasUI.rotulo_placa(self, "", Rect2(x + 4.0, CARTA_Y + 50.0, CARTA_LARGURA - 8.0, CARTA_ALTURA - 52.0), true)
+		texto.name = "Vinculo" + chave.capitalize()
+		texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		texto.add_theme_font_size_override("font_size", TAMANHO_TEXTO_CARTA)
+		_vinculo_cartas[chave] = {"carta": carta, "icone": icone, "texto": texto, "titulo": titulo}
+		for no: Control in [carta, icone, titulo, texto]:
+			_vinculo_nos.append(no)
+
+
+func vinculo_aberto() -> bool:
+	return not _vinculo_nos.is_empty() and _vinculo_nos[0].visible
+
+
+func alternar_vinculo() -> void:
+	_mostra_vinculo(not vinculo_aberto())
+
+
+func _mostra_vinculo(aberto: bool) -> void:
+	for no: Control in _vinculo_nos:
+		no.visible = aberto
+	if aberto:
+		atualiza_vinculo()
+	_atualiza_indicio()
+
+
+## Aviso curto dentro da caixa do Vinculo (motivo de nao poder dividir o milho, ou o que ele comeu).
+func mostrar_aviso(texto: String) -> void:
+	if _vinculo_aviso != null:
+		_vinculo_aviso.text = texto
+
+
+## Reescreve a caixa do Vinculo com o Galo da ficha: nivel, faltam, barra, gosto, Dom e Canto.
+func atualiza_vinculo() -> void:
+	if _vinculo_nos.is_empty() or _galo == null:
+		return
+	var textos: Dictionary = textos_do_vinculo(_galo)
+	var nivel: int = int(textos["nivel_numero"])
+	for indice: int in range(_vinculo_marcos.size()):
+		var marco: int = indice + 1
+		var atual: bool = marco == nivel
+		(get_node("VinculoDestaque%d" % marco) as Panel).visible = vinculo_aberto() and atual
+		_vinculo_marcos[indice].add_theme_color_override("font_color", PecasUI.COR_TEXTO if atual else PecasUI.COR_CONTORNO)
+		_vinculo_bolinhas[indice].color = COR_MARCO_PASSADO if marco <= nivel else COR_MARCO_FUTURO
+	_vinculo_faltam.text = str(textos["faltam"])
+	_vinculo_faltam.position.x = _marco_x(mini(nivel + 1, Conexao.NIVEL_DESPERTAR)) - (MARCO_LARGURA + 20.0) / 2.0
+	_vinculo_trilho_cheio.size.x = roundf(_marco_x(nivel) - _marco_x(1) + float(textos["fracao"]) * MARCO_PASSO) if nivel < Conexao.NIVEL_DESPERTAR else _marco_x(5) - _marco_x(1)
+	for chave: String in ["gosto", "dom", "canto"]:
+		_preenche_carta(chave, textos["cartas"][chave] as Dictionary)
+
+
+## Uma carta: icone, nome e efeito; travada = apagada, cadeado e "Conexao N" no lugar do efeito.
+func _preenche_carta(chave: String, dados: Dictionary) -> void:
+	var partes: Dictionary = _vinculo_cartas[chave]
+	var carta: Panel = partes["carta"]
+	var icone: TextureRect = partes["icone"]
+	var texto: Label = partes["texto"]
+	var travada: bool = bool(dados["travada"])
+	var arte: Texture2D = _arte_hud("ic_cadeado_16") if travada else _arte_do_icone(str(dados["icone"]))
+	# Escala inteira da arte (2x ou 1/2 para o toque de 48 px): o pixel fica nitido
+	var lado: float = float(LADO_ICONE_CARTA) if travada else float(dados["lado"])
+	var x_carta: float = carta.position.x
+	icone.texture = arte
+	icone.size = Vector2(lado, lado)
+	icone.position = Vector2(x_carta + (CARTA_LARGURA - lado) / 2.0, CARTA_Y + (LADO_ICONE_CARTA - lado) / 2.0 + 4.0)
+	texto.text = str(dados["texto"])
+	carta.modulate = COR_CARTA_TRAVADA if travada else Color(1.0, 1.0, 1.0, 1.0)
+	(partes["titulo"] as Label).text = str(dados["titulo"])
+
+
+static func _arte_do_icone(nome: String) -> Texture2D:
+	return load("res://assets/hud_luta/%s.png" % nome) as Texture2D
+
+
+func _arte_hud(nome: String) -> Texture2D:
+	return _arte_do_icone(nome)
+
+
+## Textos do Vinculo de um Galo (puro, para o GUT). Cada carta traz titulo, icone, texto e se esta travada; Dom ou Canto
+## travados dizem em que Conexao destravam; raca sem Dom na tabela (especiais) deixa o Dom sem efeito.
+static func textos_do_vinculo(galo: Galo) -> Dictionary:
+	var conexao: int = galo.conexao
+	var nivel: int = galo.nivel_de_conexao()
+	var falta: int = Conexao.falta(conexao)
+	var gosto: String = Gosto.do_temperamento(galo.temperamento)
+	var canto: String = Canto.do_temperamento(galo.temperamento)
+	var cartas: Dictionary = {
+		"gosto": {
+			"titulo": "Gosto",
+			"icone": "toque_esquiva" if gosto == Gosto.ESQUIVA else "toque_ataque",
+			"lado": 24.0,
+			"texto": _primeira_letra_maiuscula(str(Gosto.SINGULAR.get(gosto, ""))),
+			"travada": false,
+		},
+		"dom": _carta_do_dom(galo, nivel),
+		"canto": _carta_do_canto(canto, nivel),
+	}
+	return {
+		"nivel_numero": nivel,
+		"nivel": "Conexão: %s" % Conexao.nome(nivel),
+		"faltam": "faltam %d" % falta if falta > 0 else "",
+		"fracao": Conexao.fracao_do_nivel(conexao),
+		"cartas": cartas,
+	}
+
+
+static func _carta_do_dom(galo: Galo, nivel: int) -> Dictionary:
+	if not Dom.tem(galo.raca):
+		return {"titulo": "Dom", "icone": "ic_garra_12", "lado": 24.0, "texto": "", "travada": false}
+	var travada: bool = not Conexao.tem_dom(nivel)
+	return {
+		"titulo": "Dom",
+		"icone": "ic_garra_12",
+		"lado": 24.0,
+		"texto": "Conexão %d" % Conexao.NIVEL_DOM if travada else "%s\n%s" % [Dom.nome(galo.raca), Dom.texto(galo.raca)],
+		"travada": travada,
+	}
+
+
+static func _carta_do_canto(canto: String, nivel: int) -> Dictionary:
+	var travada: bool = not Conexao.tem_garra(nivel)
+	return {
+		"titulo": "Canto",
+		"icone": "ic_canto_16",
+		"lado": 32.0,
+		"texto": "Conexão %d" % Conexao.NIVEL_GARRA if travada else "%s\n%s" % [Canto.nome(canto), Canto.descricao(canto)],
+		"travada": travada,
+	}
+
+
+static func _primeira_letra_maiuscula(texto: String) -> String:
+	return texto.substr(0, 1).to_upper() + texto.substr(1)
 
 
 # Retrato da composicao (quadro 96x96 de `<raca>_retrato_galo.png`); raca sem retrato cai no quadro de frente do sprite do

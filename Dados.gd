@@ -192,8 +192,9 @@ func marca_introducao_vista(id_bairro: String) -> void:
 	introducoes_vistas.append(id_bairro)
 	salva()
 
-## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela.
-func registra_vitoria_campanha(luta: LutaDef) -> bool:
+## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela. Vitoria por
+## saida do ringue soma a fama extra (`Balanceamento.fama_saida_do_ringue`) so nessa primeira vitoria.
+func registra_vitoria_campanha(luta: LutaDef, saiu_do_ringue: bool = false) -> bool:
 	if luta == null:
 		return false
 	derrotas_seguidas.erase(luta.id)
@@ -204,7 +205,7 @@ func registra_vitoria_campanha(luta: LutaDef) -> bool:
 	var indice: int = lutas_passadas.find(luta.id)
 	if indice >= 0:
 		lutas_passadas.remove_at(indice)
-	fama += luta.fama
+	fama += luta.fama + (Balanceamento.padrao().fama_saida_do_ringue if saiu_do_ringue else 0)
 	if luta.premio_raca != "" and not racas_do_plantel().has(luta.premio_raca):
 		var premio: Galo = GaloManager.get_galo_por_raca(luta.premio_raca)
 		if premio != null:
@@ -296,3 +297,44 @@ func melhora_estrutura(def: EstruturaDef) -> String:
 func define_trabalhando(quantos: int) -> void:
 	granja = GranjaRegras.definir_trabalhando(granja, EstruturaDef.catalogo(), quantos, galos.size(), agora())
 	salva()
+
+# --- Conexao (M2) ---
+
+## Dia de hoje (`Conexao.dia`) no fuso do aparelho; o relogio injetavel vale aqui.
+func dia_de_hoje() -> int:
+	return Conexao.dia(agora(), Time.get_time_zone_from_system().bias)
+
+## Soma a Conexao do Galo numa luta terminada (campanha, rua ou Rei): uma vez por luta, vitoria, derrota ou empate.
+## Devolve {pontos, nivel_antes, nivel_depois, primeira_do_dia}. A Conexao nunca desce.
+func registra_conexao_da_luta(galo: Galo, venceu: bool, feitos_do_gosto: int) -> Dictionary:
+	if galo == null:
+		return {"pontos": 0, "nivel_antes": Conexao.NIVEL_MINIMO, "nivel_depois": Conexao.NIVEL_MINIMO, "primeira_do_dia": false}
+	var hoje: int = dia_de_hoje()
+	var primeira: bool = galo.dia_da_ultima_luta != hoje
+	var antes: int = galo.nivel_de_conexao()
+	var pontos: int = Conexao.pontos_da_luta(venceu, feitos_do_gosto, primeira)
+	galo.conexao = mini(galo.conexao + pontos, SaveUsuario.MAX_ATRIBUTO)
+	galo.dia_da_ultima_luta = hoje
+	salva()
+	return {
+		"pontos": pontos,
+		"nivel_antes": antes,
+		"nivel_depois": galo.nivel_de_conexao(),
+		"primeira_do_dia": primeira,
+	}
+
+## "Dividir o milho" com o Galo: uma vez por dia por Galo, custa `Conexao.CUSTO_MILHO` de milho da granja e soma
+## `Conexao.PONTOS_MILHO`. Devolve o motivo de nao poder; vazio = dividiu.
+func divide_o_milho(galo: Galo) -> String:
+	if galo == null:
+		return "Escolha um galo."
+	var hoje: int = dia_de_hoje()
+	if galo.dia_do_milho == hoje:
+		return "Hoje ele já comeu com você."
+	if float(granja["milho"]) < Conexao.CUSTO_MILHO:
+		return GranjaRegras.MOTIVO_MILHO
+	granja = GranjaRegras.gasta_milho(granja, Conexao.CUSTO_MILHO)
+	galo.conexao = mini(galo.conexao + Conexao.PONTOS_MILHO, SaveUsuario.MAX_ATRIBUTO)
+	galo.dia_do_milho = hoje
+	salva()
+	return ""

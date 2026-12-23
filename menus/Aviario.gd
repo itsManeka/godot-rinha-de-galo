@@ -13,6 +13,9 @@ func _ready() -> void:
 	PecasUI.cenario(self, "fundo_aviario")
 	_monta_rodape()
 	painel_galo.ativar_resumo()
+	# Vinculo (Conexao) com "Dividir o milho": aqui o milho da granja e que alimenta o Galo
+	painel_galo.ativar_vinculo(true)
+	painel_galo.dividir_milho_pedido.connect(_on_dividir_milho)
 	grid_galos.preenche(Dados.get_galos())
 	atualiza_quantidade_racao()
 	# Ponte do smoke: fase `aviario` (padrao de Loja.gd)
@@ -42,6 +45,15 @@ func _on_Melhorar_button_down() -> void:
 	if Dados.melhora_galo(galo_selecionado):
 		atualiza_quantidade_racao()
 		painel_galo.preenche(galo_selecionado)
+
+## "Dividir o milho" com o Galo da ficha: o motivo escrito quando nao pode; senao, o que ele ganhou e a barra sobe.
+func _on_dividir_milho() -> void:
+	var motivo: String = Dados.divide_o_milho(galo_selecionado)
+	if motivo != "":
+		painel_galo.mostrar_aviso(motivo)
+	else:
+		painel_galo.mostrar_aviso("Ele comeu o milho: +%d de Conexão." % Conexao.PONTOS_MILHO)
+	painel_galo.atualiza_vinculo()
 
 func atualiza_quantidade_racao() -> void:
 	var racao: int = Dados.get_qtd_racao()

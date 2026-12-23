@@ -198,7 +198,19 @@ func abrir_painel(id: String) -> void:
 	# O aviso fica por cima do painel
 	move_child(rotulo_mensagem, -1)
 	var foco: Button = painel.botao_fechar if painel.botao_melhorar.disabled else painel.botao_melhorar
+	_atualiza_etiquetas()
 	_focar.call_deferred(foco)
+
+
+# As etiquetas do terreno (construcoes e chocadeira) somem com qualquer painel aberto: o painel corta a etiqueta da borda.
+func _atualiza_etiquetas() -> void:
+	var aberto: bool = painel != null or painel_chocadeira != null
+	if _etiqueta_chocadeira != null:
+		_etiqueta_chocadeira.visible = not aberto
+	for id: String in construcoes:
+		var etiqueta: Label = construcoes[id]["etiqueta"] as Label
+		if etiqueta != null:
+			etiqueta.visible = not aberto
 
 
 # Os botoes de destino somem com o painel aberto: ele ocupa a faixa de baixo e os cortaria.
@@ -220,6 +232,7 @@ func fechar_painel() -> void:
 	painel.queue_free()
 	painel = null
 	_veu.visible = false
+	_atualiza_etiquetas()
 	_mostrar_destinos(true)
 	_focar_terreno(true)
 	if alvo.is_inside_tree():
@@ -424,6 +437,7 @@ func abrir_chocadeira() -> void:
 	painel_chocadeira.fechar_pedido.connect(fechar_painel)
 	move_child(rotulo_mensagem, -1)
 	_atualizar_chocadeira()
+	_atualiza_etiquetas()
 	_focar.call_deferred(painel_chocadeira.botao_fechar)
 
 
@@ -432,6 +446,7 @@ func _fechar_chocadeira() -> void:
 	painel_chocadeira.queue_free()
 	painel_chocadeira = null
 	_veu.visible = false
+	_atualiza_etiquetas()
 	_mostrar_destinos(true)
 	_focar_terreno(true)
 	if alvo_chocadeira.is_inside_tree():

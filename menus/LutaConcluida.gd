@@ -27,6 +27,17 @@ const CENTRO_DA_FAIXA: Vector2 = Vector2(240.0, 36.0)
 ## Faixa do ovo ganho (entre o titulo e a placa) e onde o desenho dele fica em relacao a ela.
 const AREA_OVO: Rect2 = Rect2(150.0, 78.0, 212.0, 26.0)
 const DESVIO_ICONE_OVO: Vector2 = Vector2(-34.0, -3.0)
+## Conexao (M2): uma placa so na coluna livre da direita (fora da placa central 112..368, do ovo e dos botoes). De cima
+## para baixo: icone e "Ele gostou", o feito e o "+N" destacado, a barra da Conexao (anima de antes para depois), "+N"
+## com o nome do nivel e, na subida de nivel, o destaque dourado com o que destravou.
+const AREA_PLACA_CONEXAO: Rect2 = Rect2(376.0, 68.0, 96.0, 140.0)
+## Recuo dos blocos dentro da placa (px logicos), a partir do canto dela.
+const RECUO_PLACA: Vector2 = Vector2(6.0, 6.0)
+const LADO_ICONE_GOSTO: float = 24.0
+const LARGURA_BARRA_CONEXAO: float = 84.0
+const ALTURA_BARRA_CONEXAO: float = 6.0
+const DURACAO_BARRA_CONEXAO: float = 0.6
+const COR_TRILHO_CONEXAO: Color = Color(0.2, 0.15, 0.1, 0.35)
 
 ## Cena que o botao abre.
 var destino: String = Global.CENA_MENU
@@ -47,6 +58,13 @@ func _ready() -> void:
 		or Global.get_resultado_luta() == Global.resultado.REI_DOS_GALOS
 	)
 	PecasUI.cenario(self, "fundo_resultado_vitoria" if venceu else "fundo_resultado_derrota")
+	# Conexao do Galo do jogador: uma vez por luta terminada (esta tela e uma vez por luta; revanche e outra luta)
+	var galo: Galo = Global.get_galo_selecionado()
+	var gosto: Dictionary = gosto_da_luta(galo, Global.feitos_luta)
+	var conexao: Dictionary = Dados.registra_conexao_da_luta(galo, venceu, int(gosto["feitos"])) if galo != null else {}
+	if galo != null and not conexao.is_empty():
+		# Total da Conexao depois da luta: a barra parte do total menos o ganho
+		conexao["pontos_depois"] = galo.conexao
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		var bal: Balanceamento = Balanceamento.padrao()
 		var feitos: Dictionary = Global.feitos_luta
@@ -82,6 +100,7 @@ func _ready() -> void:
 			titulo.text = "Derrota! Volte quando estiver mais forte."
 
 	_mostrar_faixa()
+	_mostra_conexao(gosto, conexao)
 	_monta_botoes()
 	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final
 	GameState.publicar(PonteEstado.FASE_RESULTADO)
@@ -266,11 +285,13 @@ func _conclui_campanha() -> void:
 		detalhe.text = texto_detalhe(pagamento, feitos, bal)
 		Dados.soma_dinheiro(total)
 		var ja_feita: bool = Dados.lutas_feitas().has(luta.id)
-		if Dados.registra_vitoria_campanha(luta):
+		var saiu: bool = bool(feitos.get("saiu_do_ringue", false))
+		if Dados.registra_vitoria_campanha(luta, saiu):
 			fechou_agora = not ja_feita
 			var extras: PackedStringArray = []
-			if luta.fama > 0:
-				extras.append("Fama +%d" % luta.fama)
+			var fama_ganha: int = luta.fama + (bal.fama_saida_do_ringue if saiu else 0)
+			if fama_ganha > 0:
+				extras.append("Fama +%d" % fama_ganha)
 			if luta.premio_ovo != "":
 				mostrar_ovo(luta.premio_ovo)
 			if not extras.is_empty():
@@ -320,6 +341,106 @@ static func texto_detalhe(pagamento: Dictionary, feitos: Dictionary, bal: Balanc
 		if not lista.is_empty():
 			texto += "\n" + ", ".join(lista)
 	return texto
+
+
+## Gosto e feitos do gosto desta luta: as chaves do contrato (`feitos.gosto`, `feitos.feitos_do_gosto`) quando a luta as
+## publica; sem elas, o gosto do temperamento e os feitos antigos (`Gosto.feitos_antigos`).
+static func gosto_da_luta(galo: Galo, feitos: Dictionary) -> Dictionary:
+	var temperamento: String = galo.temperamento if galo != null else ""
+	return {
+		"gosto": str(feitos.get("gosto", Gosto.do_temperamento(temperamento))),
+		"feitos": int(feitos.get("feitos_do_gosto", Gosto.feitos_antigos(temperamento, feitos))),
+	}
+
+
+## As linhas da Conexao: "Ele gostou" e "Conexão +N" na coluna da direita; o destaque de subida de nivel na da esquerda.
+func _mostra_conexao(gosto: Dictionary, conexao: Dictionary) -> void:
+	if conexao.is_empty():
+		return
+	var origem: Vector2 = AREA_PLACA_CONEXAO.position
+	PecasUI.placa(self, AREA_PLACA_CONEXAO).name = "ConexaoPlaca"
+	var feitos: int = int(gosto["feitos"])
+	var gosto_id: String = str(gosto["gosto"])
+	# Bloco do gosto: icone, "Ele gostou" e, se houve feito, o texto do feito com o "+N" destacado.
+	var icone: TextureRect = PecasUI.imagem(
+		self, _arte_do_gosto(gosto_id), origem + Vector2((AREA_PLACA_CONEXAO.size.x - LADO_ICONE_GOSTO) / 2.0, RECUO_PLACA.y),
+		Vector2(LADO_ICONE_GOSTO, LADO_ICONE_GOSTO)
+	)
+	icone.name = "GostoIcone"
+	var texto_titulo: String = "Ele gostou" if feitos > 0 else "Ele não gostou"
+	var rotulo_titulo: Label = PecasUI.rotulo_placa(self, texto_titulo, Rect2(origem.x + 2.0, origem.y + 32.0, 92.0, 12.0))
+	rotulo_titulo.name = "Gostou"
+	rotulo_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if feitos > 0:
+		var feito: Label = PecasUI.rotulo_placa(self, Gosto.texto(gosto_id, feitos), Rect2(origem.x + 6.0, origem.y + 46.0, 84.0, 20.0), true)
+		feito.name = "GostouFeito"
+		feito.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		PecasUI.faixa(self, Rect2(origem.x + 30.0, origem.y + 68.0, 36.0, 12.0))
+		var pontos_gosto: Label = PecasUI.rotulo(self, "+%d" % Conexao.pontos_dos_feitos(feitos), Rect2(origem.x + 30.0, origem.y + 68.0, 36.0, 12.0), HORIZONTAL_ALIGNMENT_CENTER)
+		pontos_gosto.name = "GostouPontos"
+		pontos_gosto.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
+	# Bloco da Conexao: "+N" ganho, barra de antes para depois e o nome do nivel.
+	var depois: int = int(conexao["nivel_depois"])
+	var pontos_depois: int = int(conexao.get("pontos_depois", 0))
+	var ganho: int = int(conexao["pontos"])
+	var pontos_antes: int = maxi(0, pontos_depois - ganho)
+	var linha_conexao: ColorRect = ColorRect.new()
+	linha_conexao.color = Color(PecasUI.COR_CONTORNO, 0.45)
+	linha_conexao.position = origem + Vector2(RECUO_PLACA.x, 86.0)
+	linha_conexao.size = Vector2(LARGURA_BARRA_CONEXAO, 1.0)
+	linha_conexao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(linha_conexao)
+	var nome_nivel: String = Conexao.nome(depois)
+	var texto_ganho: Label = PecasUI.rotulo_placa(self, "+%d  %s" % [ganho, nome_nivel], Rect2(origem.x + 2.0, origem.y + 90.0, 92.0, 12.0))
+	texto_ganho.name = "Conexao"
+	texto_ganho.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var trilho: ColorRect = _retangulo_resultado(origem + Vector2(RECUO_PLACA.x, 106.0), COR_TRILHO_CONEXAO)
+	trilho.name = "ConexaoTrilho"
+	var barra: ColorRect = _retangulo_resultado(origem + Vector2(RECUO_PLACA.x, 106.0), PecasUI.COR_DESTAQUE)
+	barra.name = "ConexaoBarra"
+	barra.size.x = roundf(Conexao.fracao_do_nivel(pontos_antes) * LARGURA_BARRA_CONEXAO)
+	var alvo: float = Conexao.fracao_do_nivel(pontos_depois)
+	var subiu: bool = depois > int(conexao["nivel_antes"])
+	# Na subida a barra enche ate o fim do nivel antigo e so depois mostra o novo; sem subida, anda de antes para depois.
+	var tween: Tween = create_tween()
+	if subiu:
+		tween.tween_property(barra, "size:x", LARGURA_BARRA_CONEXAO, DURACAO_BARRA_CONEXAO)
+		tween.tween_property(barra, "size:x", roundf(alvo * LARGURA_BARRA_CONEXAO), 0.0)
+	else:
+		tween.tween_property(barra, "size:x", roundf(alvo * LARGURA_BARRA_CONEXAO), DURACAO_BARRA_CONEXAO)
+	# Subida de nivel: destaque dourado com o que destravou (texto curto, sem quebra no meio da frase).
+	if subiu:
+		# Abaixo do trilho (origem.y + 106, altura 3): a faixa nao cobre a barra
+		PecasUI.faixa(self, Rect2(origem.x + 4.0, origem.y + 112.0, 88.0, 26.0), PecasUI.COR_DESTAQUE).name = "SubiuPlaca"
+		var destravou: Label = PecasUI.rotulo_placa(self, _texto_destravou(depois), Rect2(origem.x + 7.0, origem.y + 112.0, 82.0, 26.0), true)
+		destravou.name = "Subiu"
+		destravou.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		destravou.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		destravou.add_theme_color_override("font_color", PecasUI.COR_CONTORNO)
+
+
+## Texto curto da subida: o nome do Dom (marco 2) ou do Canto (marco 3) do galo da luta; o resto cai na tabela.
+static func _texto_destravou(nivel: int) -> String:
+	var galo: Galo = Global.get_galo_selecionado()
+	if galo != null and nivel == Conexao.NIVEL_DOM and Dom.tem(galo.raca):
+		return "Dom: %s" % Dom.nome(galo.raca)
+	if galo != null and nivel == Conexao.NIVEL_GARRA:
+		return "Canto: %s" % Canto.nome(Canto.do_temperamento(galo.temperamento))
+	return "Destravou: %s" % Conexao.destrava(nivel)
+
+
+func _retangulo_resultado(posicao: Vector2, cor: Color) -> ColorRect:
+	var no: ColorRect = ColorRect.new()
+	no.position = posicao
+	no.size = Vector2(LARGURA_BARRA_CONEXAO, ALTURA_BARRA_CONEXAO)
+	no.color = cor
+	no.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(no)
+	return no
+
+
+static func _arte_do_gosto(gosto: String) -> Texture2D:
+	return load("res://assets/hud_luta/%s.png" % ("toque_esquiva" if gosto == Gosto.ESQUIVA else "toque_ataque")) as Texture2D
 
 
 ## O ovo ganho na luta: o desenho dele e o nome, numa faixa propria entre o titulo e a placa do premio (a linha do

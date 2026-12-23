@@ -34,6 +34,8 @@ const INTERVALO_AVISO: float = 1.0
 const PISCA_RITMO: float = 12.0
 const PROFUNDIDADE: int = 998
 const DICA_TECLADO: String = "Espaço: bicada (segure: golpe forte)   X ou Shift: esquiva"
+## Tecla do Canto (ação `canto`, E): so entra na legenda quando o galo do jogador tem Garra.
+const DICA_CANTO: String = "   E: canto"
 const DICA_DURACAO: float = 6.0
 
 var lutadores: Array[Lutador] = []
@@ -171,7 +173,13 @@ func _acima(galo: Lutador, altura: float) -> Vector2:
 	return pe - Vector2(0.0, altura * galo.tamanho)
 
 
-## Lembrete dos comandos no pé da tela, para quem joga no teclado (no toque os botões já dizem). Some sozinho.
+## Texto da legenda do teclado: a Garra cheia acrescenta a tecla do Canto.
+static func texto_da_dica(com_canto: bool) -> String:
+	return DICA_TECLADO + (DICA_CANTO if com_canto else "")
+
+
+## Lembrete dos comandos no pe da tela, para quem joga no teclado (no toque os botoes ja dizem). Some sozinho. Fica numa
+## placa escura translucida (como os outros textos do HUD), centralizada e so da largura do proprio texto.
 func mostrar_dica(texto: String = DICA_TECLADO, duracao: float = DICA_DURACAO) -> Label:
 	if Lutador.sem_visual or not is_inside_tree():
 		return null
@@ -183,12 +191,13 @@ func mostrar_dica(texto: String = DICA_TECLADO, duracao: float = DICA_DURACAO) -
 	rotulo.add_theme_font_size_override("font_size", TAMANHO_FONTE)
 	rotulo.add_theme_color_override("font_color", COR_CARGA_CHEIA)
 	rotulo.add_theme_color_override("font_outline_color", COR_CONTORNO)
-	rotulo.add_theme_constant_override("outline_size", 3)
+	rotulo.add_theme_constant_override("outline_size", 0)
+	rotulo.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 	add_child(rotulo)
 	var quadro: Vector2 = Quadro.logico()
 	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
-	rotulo.size = Vector2(quadro.x, tamanho.y)
-	rotulo.position = Vector2(0.0, quadro.y - tamanho.y - 6.0)
+	rotulo.size = tamanho
+	rotulo.position = Vector2(roundf((quadro.x - tamanho.x) / 2.0), quadro.y - tamanho.y - 6.0)
 	var animacao: Tween = rotulo.create_tween()
 	animacao.tween_property(rotulo, "modulate:a", 0.0, 0.6).set_delay(duracao)
 	animacao.tween_callback(rotulo.queue_free)

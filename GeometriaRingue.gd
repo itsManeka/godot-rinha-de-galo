@@ -58,8 +58,40 @@ static func tela_para_plano(ponto_tela: Vector2) -> Vector2:
 	return ProjecaoChao.tela_para_plano(ponto_tela - deslocamento) + deslocamento
 
 
+## Fracao do raio vigente (1 = ringue inteiro). O minuto final encolhe o ringue por aqui.
+static var _fator_raio: float = 1.0
+
+
+static func fator_raio() -> float:
+	return _fator_raio
+
+
+static func definir_fator_raio(fator: float) -> void:
+	_fator_raio = clampf(fator, 0.0, 1.0)
+
+
+## Fracao do raio no tempo `decorrido` (s) de uma luta de `total` s: 1 ate o minuto final; depois encolhe
+## `minuto_final_encolhe` em `minuto_final_duracao` s e fica la.
+static func fator_minuto_final(decorrido: float, total: float, bal: Balanceamento) -> float:
+	var inicio: float = total - bal.minuto_final_segundos
+	if decorrido <= inicio:
+		return 1.0
+	var progresso: float = clampf((decorrido - inicio) / maxf(bal.minuto_final_duracao, 0.001), 0.0, 1.0)
+	return 1.0 - bal.minuto_final_encolhe * progresso
+
+
+## Trena do Fiscal no fim do tempo: 1 se A vence, -1 se B vence, 0 sem vencedor. So vale com diferenca de tontura menor
+## que `trena_diferenca`; vence quem esta mais perto do centro, e empate so se a distancia tambem empatar.
+static func decide_trena(tontura_a: float, tontura_b: float, dist_a: float, dist_b: float, bal: Balanceamento) -> int:
+	if absf(tontura_a - tontura_b) >= bal.trena_diferenca:
+		return 0
+	if absf(dist_a - dist_b) < bal.trena_empate_px:
+		return 0
+	return 1 if dist_a < dist_b else -1
+
+
 static func raio_colisao() -> float:
-	return RAIO_COLISAO
+	return RAIO_COLISAO * _fator_raio
 
 
 static func raio_limite_ia() -> float:
