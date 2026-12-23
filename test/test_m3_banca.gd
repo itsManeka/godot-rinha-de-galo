@@ -23,26 +23,26 @@ func test_sem_nada_apresentado_todas_as_familias_estao_em_breve() -> void:
 
 func test_familia_com_raca_apresentada_e_nao_possuida_esta_a_venda() -> void:
 	var raca: String = BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, _vazio(), _comuns(), _catalogo())
-	assert_eq(raca, "Rhode Island Red", "primeira da familia na ordem do catalogo")
+	assert_eq(raca, "Índio Combatente", "primeira da familia na ordem do catalogo")
 	assert_eq(BancaRegras.situacao(Familias.PRATA_DA_CASA, _vazio(), _comuns(), _catalogo()), BancaRegras.SITUACAO_A_VENDA, "a venda")
 
 
 func test_nao_repete_raca_que_o_jogador_ja_tem() -> void:
-	var possuidas: PackedStringArray = PackedStringArray(["Rhode Island Red"])
-	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()), "Leghorn",
+	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente"])
+	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()), "Canela-Preta",
 		"pula a que ja tem e oferece a proxima")
 
 
 func test_familia_esgotada_mostra_voce_tem_todas() -> void:
-	var possuidas: PackedStringArray = PackedStringArray(["Rhode Island Red", "Leghorn"])
+	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente", "Canela-Preta"])
 	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()), "", "nada a vender")
 	assert_eq(BancaRegras.situacao(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()),
 		BancaRegras.SITUACAO_TEM_TODAS, "voce ja tem todas")
 
 
 func test_raca_nao_apresentada_nao_entra_na_venda() -> void:
-	var apresentadas: PackedStringArray = PackedStringArray(["Leghorn"])
-	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, _vazio(), apresentadas, _catalogo()), "Leghorn",
+	var apresentadas: PackedStringArray = PackedStringArray(["Canela-Preta"])
+	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, _vazio(), apresentadas, _catalogo()), "Canela-Preta",
 		"so a apresentada")
 	assert_eq(BancaRegras.situacao(Familias.DA_GRANJA, _vazio(), apresentadas, _catalogo()), BancaRegras.SITUACAO_EM_BREVE,
 		"familia sem raca apresentada: em breve")

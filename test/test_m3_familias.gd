@@ -3,9 +3,33 @@ extends GutTest
 # M3: familias da granja (`Familias`) e a familia de cada raca do catalogo (`Galo.familia`). Dados puros: sem cena, sem save.
 
 
-func test_toda_raca_do_catalogo_tem_uma_familia_valida() -> void:
+func test_toda_raca_comum_do_catalogo_tem_uma_familia_valida() -> void:
 	for galo: Galo in GaloManager.catalogo:
+		if galo.especial or galo.fora_do_plantel:
+			continue
 		assert_true(Familias.valida(galo.familia), "%s tem familia valida (%s)" % [galo.get_raca(), galo.familia])
+
+
+func test_especial_e_fora_do_plantel_nao_tem_familia() -> void:
+	# 04-galos.md: os "Galos" especiais e de chefe nao estao em familia nenhuma (ficam fora da banca).
+	for galo: Galo in GaloManager.catalogo:
+		if galo.especial or galo.fora_do_plantel:
+			assert_eq(galo.familia, "", "%s (especial) sem familia" % galo.get_raca())
+
+
+func test_contagem_de_racas_comuns_por_familia_segue_o_doc() -> void:
+	# 04-galos.md, tabela de familias, so as racas que ja estao no catalogo.
+	var esperado: Dictionary = {
+		Familias.PRATA_DA_CASA: 2, Familias.DA_GRANJA: 3, Familias.PESOS_PESADOS: 2,
+		Familias.MESTRES_DO_ORIENTE: 2, Familias.TURMA_DO_ESPORTE: 1, Familias.CORTE_DOS_PENACHOS: 1,
+		Familias.OCULTAS: 0,
+	}
+	for familia: String in esperado:
+		var total: int = 0
+		for galo: Galo in GaloManager.catalogo:
+			if not galo.especial and not galo.fora_do_plantel and galo.familia == familia:
+				total += 1
+		assert_eq(total, int(esperado[familia]), "racas comuns de %s" % familia)
 
 
 func test_sao_sete_familias_na_ordem_da_granja() -> void:

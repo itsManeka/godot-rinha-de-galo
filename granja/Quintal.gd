@@ -47,7 +47,7 @@ func povoar(galos: Array[Galo], trabalhando: int) -> void:
 		)
 		var bicho: Dictionary = {
 			"visual": visual, "pos": partida, "alvo": partida, "espera": rng.randf_range(0.2, ESPERA_MAXIMA),
-			"trabalha": false, "ciscando": 0.0,
+			"trabalha": false, "ciscando": 0.0, "raca": galo.get_raca(),
 		}
 		bichos.append(bicho)
 		visual.girar(GaloVisual.yaw_do_angulo(rng.randf_range(0.0, PI)))
@@ -72,6 +72,12 @@ func definir_trabalhando(quantos: int, ja_la: bool = false) -> void:
 		_desenhar(bicho)
 
 
+## Galos ocupados fora do quintal (lotes de mato) somem do passeio ate voltarem.
+func definir_fora(racas: PackedStringArray) -> void:
+	for bicho: Dictionary in bichos:
+		(bicho["visual"] as GaloVisual).visible = not racas.has(str(bicho["raca"]))
+
+
 func trabalhadores() -> int:
 	var total: int = 0
 	for bicho: Dictionary in bichos:
@@ -82,7 +88,8 @@ func trabalhadores() -> int:
 
 func _process(delta: float) -> void:
 	for bicho: Dictionary in bichos:
-		_passo(bicho, delta)
+		if (bicho["visual"] as GaloVisual).visible:
+			_passo(bicho, delta)
 
 
 func _passo(bicho: Dictionary, delta: float) -> void:

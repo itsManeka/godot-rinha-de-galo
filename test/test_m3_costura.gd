@@ -71,7 +71,7 @@ func test_comprar_ovo_de_familia_poe_o_ovo_no_estoque_e_cobra() -> void:
 	Dados.dinheiro = 1000.0
 	var motivo: String = Dados.compra_ovo_familia(Familias.PRATA_DA_CASA)
 	assert_eq(motivo, "", "comprou")
-	assert_eq(Dados.ovos, PackedStringArray(["familia:prata_da_casa:Rhode Island Red"]), "o ovo leva a raca que nasce")
+	assert_eq(Dados.ovos, PackedStringArray(["familia:prata_da_casa:Canela-Preta"]), "o ovo leva a raca que nasce")
 	assert_eq(Dados.dinheiro, 1000.0 - BancaRegras.PRECO_OVO_FAMILIA, "cobrou o preco do ovo")
 
 
@@ -84,8 +84,8 @@ func test_compra_sem_dinheiro_nao_poe_ovo_no_estoque() -> void:
 
 func test_familia_esgotada_nao_vende_mais_ovo() -> void:
 	Dados.dinheiro = 9999.0
-	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Rhode Island Red"))
-	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Leghorn"))
+	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Índio Combatente"))
+	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Canela-Preta"))
 	assert_eq(Dados.compra_ovo_familia(Familias.PRATA_DA_CASA), BancaRegras.MOTIVO_SEM_OVO, "voce ja tem todas")
 
 
@@ -98,17 +98,17 @@ func test_ovo_comprado_choca_e_o_galo_vai_para_o_plantel() -> void:
 	_t = AGORA + 3600
 	var nascido: Galo = Dados.recolhe_da_chocadeira()
 	assert_not_null(nascido, "o galo nasceu")
-	assert_eq(nascido.get_raca(), "Rhode Island Red", "nasce a raca do ovo")
-	assert_true(Dados.racas_do_plantel().has("Rhode Island Red"), "entrou no plantel")
+	assert_eq(nascido.get_raca(), "Canela-Preta", "nasce a raca do ovo")
+	assert_true(Dados.racas_do_plantel().has("Canela-Preta"), "entrou no plantel")
 
 
 func test_costura_rocar_ciscar_recolher_soma_o_recurso_e_grava() -> void:
 	_abre_a_granja()
 	Dados.fama = 0
-	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Rhode Island Red"))
-	assert_eq(Dados.roca_lote("lote_01", "Índio Combatente"), "", "o galo de Fôlego roça o lote 1")
+	Dados.adiciona_galo(GaloManager.get_galo_por_raca("American Game"))
+	assert_eq(Dados.roca_lote("lote_01", "American Game"), "", "o galo de Fôlego roça o lote 1")
 	_t = AGORA + FOLEGO_ROCAR_LOTE_1
-	assert_eq(Dados.cisca_lote("lote_01", "Rhode Island Red"), "", "o galo com Faro cisca o lote limpo")
+	assert_eq(Dados.cisca_lote("lote_01", "Índio Combatente"), "", "o galo com Faro cisca o lote limpo")
 	_t += 7200
 	var antes: float = Dados.dinheiro
 	var achado: Dictionary = Dados.recolhe_achado("lote_01")
@@ -126,13 +126,13 @@ func test_costura_rocar_ciscar_recolher_soma_o_recurso_e_grava() -> void:
 func test_achado_de_bugiganga_vai_para_os_enfeites_do_save() -> void:
 	_abre_a_granja()
 	Dados.fama = 0
-	Dados.adiciona_galo(GaloManager.get_galo_por_raca("Rhode Island Red"))
-	Dados.roca_lote("lote_01", "Índio Combatente")
+	Dados.adiciona_galo(GaloManager.get_galo_por_raca("American Game"))
+	Dados.roca_lote("lote_01", "American Game")
 	_t = AGORA + FOLEGO_ROCAR_LOTE_1
-	Dados.cisca_lote("lote_01", "Rhode Island Red")
+	Dados.cisca_lote("lote_01", "Índio Combatente")
 	_t += 7200
 	Dados.recolhe_achado("lote_01")
-	Dados.cisca_lote("lote_01", "Rhode Island Red")
+	Dados.cisca_lote("lote_01", "Índio Combatente")
 	_t += 7200
 	var segundo: Dictionary = Dados.recolhe_achado("lote_01")
 	assert_eq(str(segundo["achado"]), "bugiganga:pedra_pintada", "o segundo achado da lista")
