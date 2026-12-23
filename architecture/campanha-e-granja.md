@@ -134,6 +134,18 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 
 - Ao subir de nível, o resultado da luta mostra o destaque "Subiu!" com o que foi destravado.
 
+### Famílias, lotes e banca (M3)
+
+- Cada raça do catálogo tem `Galo.familia` (sete famílias, `Familias`). O Dom de granja vem da família, desde a Conexão 1.
+  Mapeamento raça→família provisório (`dados/galos/*.tres`): falta a fonte `04-galos.md`.
+- Lotes (`LotesRegras`): doze lotes além do espaço inicial, com distância (1 a 12) e fama mínima (0 a 10). Roçar leva
+  30 min (lote mais perto) a 8 h (mais longe); Roçado (x0,75) e Fôlego (x0,9) encurtam. Ciscar (só Faro, lote limpo) leva
+  2 h a 8 h; Fôlego encurta. O galo com tarefa fica indisponível para outra tarefa de lote.
+- Achados: cada lote tem lista fixa e ordenada (moedas, saco de milho, ovo enterrado, bugiganga, reliquia). Cada ciscagem
+  tira o proximo; lista acabada = lote esgotado. Moedas 40, saco de milho 25.
+- Banca (`BancaRegras`): familia a venda quando tem raca comum apresentada e ainda nao possuida; a raca que nasce e a
+  primeira dessas no catalogo e vai no id do ovo. Ovo de familia custa 250. Racao segue na mesma banca.
+
 ## Integração
 
 - `Dados` (autoload) guarda `fama`, `lutas_vencidas`, `lutas_passadas`, `introducoes_vistas`, `ovos`,

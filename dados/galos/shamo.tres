@@ -12,5 +12,6 @@ velocidade_maxima = 75
 forca = 70
 resistencia = 25
 raca = "Shamo"
+familia = "mestres_do_oriente"
 temperamento = "agressivo"
 descricao = "Shamo ou Ko-Shamo é uma raça de galinha do Japão que se originou na Tailândia. São muito musculosos com plumagem pegajosa e curta, e olhar agressivo e cruel."

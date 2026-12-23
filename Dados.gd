@@ -321,6 +321,99 @@ func define_trabalhando(quantos: int) -> void:
 	granja = GranjaRegras.definir_trabalhando(granja, EstruturaDef.catalogo(), quantos, galos.size(), agora())
 	salva()
 
+# --- Lotes de mato, achados e banca (M3) ---
+
+## Galo do plantel com essa raca, ou null.
+func _galo_do_plantel(raca: String) -> Galo:
+	for galo: Galo in galos:
+		if galo.get_raca() == raca:
+			return galo
+	return null
+
+## Estado dos lotes em `agora` (tarefa que terminou ja conta como espera).
+func lotes() -> Dictionary:
+	return LotesRegras.atualizar(granja["lotes"], agora())
+
+## Manda o galo `raca` roçar o lote `id`. Devolve o motivo de nao poder; vazio = comecou.
+func roca_lote(id: String, raca: String) -> String:
+	var galo: Galo = _galo_do_plantel(raca)
+	if galo == null:
+		return LotesRegras.MOTIVO_SEM_GALO
+	var resultado: Dictionary = LotesRegras.rocar(granja["lotes"], id, raca, galo.familia, fama, agora())
+	if str(resultado["motivo"]) != "":
+		return str(resultado["motivo"])
+	granja["lotes"] = resultado["lotes"]
+	salva()
+	return ""
+
+## Manda o galo `raca` (com Faro) ciscar o lote limpo `id`. Devolve o motivo de nao poder; vazio = comecou.
+func cisca_lote(id: String, raca: String) -> String:
+	var galo: Galo = _galo_do_plantel(raca)
+	if galo == null:
+		return LotesRegras.MOTIVO_SEM_GALO
+	var resultado: Dictionary = LotesRegras.ciscar(granja["lotes"], id, raca, galo.familia, fama, agora())
+	if str(resultado["motivo"]) != "":
+		return str(resultado["motivo"])
+	granja["lotes"] = resultado["lotes"]
+	salva()
+	return ""
+
+## Recolhe o achado pronto do lote `id`, aplica o efeito (dinheiro, milho, ovo, enfeite, reliquia) e grava.
+## Devolve {motivo, achado}; motivo vazio = recolheu e `achado` e o item (ex.: "moedas").
+func recolhe_achado(id: String) -> Dictionary:
+	var resultado: Dictionary = LotesRegras.recolher(granja["lotes"], id, agora())
+	if str(resultado["motivo"]) != "":
+		return {"motivo": str(resultado["motivo"]), "achado": ""}
+	var item: String = str(resultado["achado"])
+	granja["lotes"] = resultado["lotes"]
+	_aplica_achado(item)
+	salva()
+	return {"motivo": "", "achado": item}
+
+func _aplica_achado(item: String) -> void:
+	var efeito: Dictionary = LotesRegras.efeito(item)
+	dinheiro += float(efeito["dinheiro"])
+	var milho: float = float(efeito["milho"])
+	if milho > 0.0:
+		granja["milho"] = minf(float(granja["milho"]) + milho, GranjaRegras.capacidade_milho(granja, EstruturaDef.catalogo()))
+	var ovo: String = str(efeito["ovo"])
+	if ovo != "" and ovos.size() < Ovos.MAX_GUARDADOS:
+		ovos.append(ovo)
+	var enfeite: String = str(efeito["enfeite"])
+	if enfeite != "" and not (granja["enfeites"] as Array).has(enfeite):
+		(granja["enfeites"] as Array).append(enfeite)
+	var reliquia: String = str(efeito["reliquia"])
+	if reliquia != "" and not (granja["reliquias"] as Array).has(reliquia):
+		(granja["reliquias"] as Array).append(reliquia)
+
+## Compra um ovo da familia na banca: a raca que nasce e a primeira ainda nao possuida e apresentada (`BancaRegras`).
+## Devolve o motivo de nao poder; vazio = comprou e o ovo foi para o estoque.
+func compra_ovo_familia(familia: String) -> String:
+	var possuidas: PackedStringArray = racas_do_plantel()
+	var apresentadas: PackedStringArray = GaloManager.racas_comuns()
+	var raca: String = BancaRegras.raca_da_familia(familia, possuidas, apresentadas, GaloManager.catalogo)
+	var preco: float = preco_na_banca(BancaRegras.PRECO_OVO_FAMILIA)
+	var situacao: String = BancaRegras.situacao(familia, possuidas, apresentadas, GaloManager.catalogo)
+	var motivo: String = BancaRegras.motivo_compra_ovo(situacao, dinheiro, preco)
+	if motivo != "":
+		return motivo
+	if ovos.size() >= Ovos.MAX_GUARDADOS:
+		return "Não cabe mais ovo guardado."
+	dinheiro -= preco
+	ovos.append(Ovos.de_familia(familia, raca))
+	salva()
+	return ""
+
+## Compra uma racao na banca, com o desconto da granja. Devolve o motivo de nao poder; vazio = comprou.
+func compra_racao() -> String:
+	var preco: float = preco_na_banca(Balanceamento.padrao().preco_racao)
+	var motivo: String = BancaRegras.motivo_compra_racao(dinheiro, preco)
+	if motivo != "":
+		return motivo
+	dinheiro -= preco
+	add_racao()
+	return ""
+
 # --- Conexao (M2) ---
 
 ## Dia de hoje (`Conexao.dia`) no fuso do aparelho; o relogio injetavel vale aqui.

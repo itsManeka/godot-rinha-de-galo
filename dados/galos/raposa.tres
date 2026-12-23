@@ -10,6 +10,7 @@ velocidade_maxima = 92
 forca = 85
 resistencia = 20
 raca = "Raposa"
+familia = "ocultas"
 temperamento = "veloz"
 descricao = "Ladra de ovo. Não tem crista, tem orelha em pé. O Fiscal disse que serve."
 especial = true

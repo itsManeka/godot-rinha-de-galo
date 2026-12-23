@@ -106,6 +106,15 @@ tem versao propria (`"versao": 2`, a atual):
 - `granja.chocadeira` (opcional): `{ "ovo": <id de ovo>, "pronto_em": <segundos unix> }`, o ovo que esta chocando. Ausente,
   ovo invalido ou `pronto_em` que nao e numero = chocadeira vazia. `pronto_em` nunca passa da leitura mais o tempo do ovo
   (1 h para o misterioso, 2 h para o de chefe).
+- `granja.lotes` (opcional, M3): um objeto por `id` de lote (`lote_01` a `lote_12`): `{ "estado": "mato" | "rocando" |
+  "ciscando" | "limpo" | "achado", "galo": <raca>, "fim": <segundos unix>, "achados": <int> }`. `fim` e o fim da tarefa
+  (roçar ou ciscar), o estado de espera vira sozinho depois dele, offline. `achados` = quantos da lista do lote ja saiu.
+  Ausente, estado fora da lista ou tarefa sem galo = mato. `fim` nunca passa de agora mais 8 h.
+- `granja.enfeites` (opcional, lista de texto): bugigangas recolhidas (`bugiganga:<nome>`). Sem repetir; ausente = vazia.
+- `granja.reliquias` (opcional, lista de texto): reliquias da Lenora recolhidas (`reliquia:r01` a `reliquia:r12`). Ausente = vazia.
+- Ovos da banca entram em `campanha.ovos` como `familia:<familia>:<raca>` (ex.: `familia:prata_da_casa:Leghorn`); a raca
+  ja esta no id. Ovo com raca de outra familia ou especial e invalido e nao chega ao estoque.
+- Save antigo (sem `lotes`, `enfeites` ou `reliquias`) migra sem perda: doze lotes em mato, listas vazias.
 - Bloco ausente ou invalido = campanha zerada e granja inicial; nunca invalida o save.
 - `Dados.salva` grava os dois blocos junto com o resto. Validacao: `Campanha.progresso_de_dicionario` e
   `GranjaRegras.de_dicionario`.

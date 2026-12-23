@@ -10,5 +10,6 @@ velocidade_maxima = 95
 forca = 70
 resistencia = 15
 raca = "Leghorn"
+familia = "prata_da_casa"
 temperamento = "veloz"
 descricao = "Branca, elétrica e de crista caída. Trabalha em linha de produção e luta do mesmo jeito: sem parar."

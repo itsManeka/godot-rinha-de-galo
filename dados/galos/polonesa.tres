@@ -10,5 +10,6 @@ velocidade_maxima = 88
 forca = 76
 resistencia = 18
 raca = "Polonesa"
+familia = "corte_dos_penachos"
 temperamento = "veloz"
 descricao = "O topete cobre os olhos. Ela não vê para onde vai, e o rival também não."

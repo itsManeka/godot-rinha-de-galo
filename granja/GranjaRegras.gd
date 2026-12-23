@@ -22,7 +22,10 @@ static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Diction
 	var niveis: Dictionary = {}
 	for def: EstruturaDef in catalogo:
 		niveis[def.id] = def.nivel_inicial
-	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false}
+	return {
+		"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false,
+		"lotes": LotesRegras.inicial(), "enfeites": [], "reliquias": [],
+	}
 
 
 ## Estado valido a partir do bloco do save. Ausente ou invalido = estado inicial; nivel fora da tabela e ajustado; o
@@ -60,6 +63,10 @@ static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: 
 		if typeof(ovo) == TYPE_STRING and Ovos.valido(ovo) and (typeof(pronto) == TYPE_INT or typeof(pronto) == TYPE_FLOAT):
 			# Nunca mais longe que o ovo mais demorado: relogio adulterado nao prende o ovo
 			estado["chocadeira"] = {"ovo": ovo, "pronto_em": clampi(int(pronto), 0, agora + Ovos.segundos(ovo))}
+	# M3: lotes de mato (carimbo de tempo por lote), bugigangas e reliquias. Ausentes no save antigo = iniciais.
+	estado["lotes"] = LotesRegras.de_dicionario(d.get("lotes"), agora)
+	estado["enfeites"] = LotesRegras.enfeites_de(d.get("enfeites"))
+	estado["reliquias"] = LotesRegras.reliquias_de(d.get("reliquias"))
 	return estado
 
 

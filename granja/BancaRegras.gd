@@ -1,0 +1,72 @@
+class_name BancaRegras
+extends RefCounted
+
+## Banca da Dona Neide (M3): vende ovos das familias e a racao, em dinheiro do jogo. Regra pura: recebe o plantel, as
+## racas "apresentadas na historia" e o catalogo, e devolve a vitrine. Nenhuma funcao le save ou relogio.
+##
+## Ovo de familia: a familia esta a venda quando alguma raca comum dela, apresentada na historia, ainda nao esta no
+## plantel. A raca que nasce e a primeira dessas na ordem do catalogo (determinística, sem sorteio); a ficha do ovo mostra
+## a silhueta dela. Familia sem raca disponivel: "voce ja tem todas" (tem raca apresentada, mas o plantel ja a tem) ou
+## "em breve" (nenhuma raca apresentada na familia ainda).
+
+const PRECO_OVO_FAMILIA: float = 250.0
+
+const SITUACAO_A_VENDA: String = "a_venda"
+const SITUACAO_TEM_TODAS: String = "voce_tem_todas"
+const SITUACAO_EM_BREVE: String = "em_breve"
+
+const MOTIVO_SEM_OVO: String = "Essa família não tem ovo para você agora."
+const MOTIVO_DINHEIRO: String = "Falta dinheiro."
+
+
+## Raca comum (nao especial, no plantel) da familia que ainda nao esta no plantel e ja foi apresentada; "" se nao ha.
+static func raca_da_familia(
+	familia: String, possuidas: PackedStringArray, apresentadas: PackedStringArray, catalogo: Array
+) -> String:
+	for galo: Galo in catalogo:
+		if _e_comum_da_familia(galo, familia) and apresentadas.has(galo.get_raca()) and not possuidas.has(galo.get_raca()):
+			return galo.get_raca()
+	return ""
+
+
+## Situacao da familia na vitrine: a_venda, voce_tem_todas ou em_breve.
+static func situacao(
+	familia: String, possuidas: PackedStringArray, apresentadas: PackedStringArray, catalogo: Array
+) -> String:
+	if raca_da_familia(familia, possuidas, apresentadas, catalogo) != "":
+		return SITUACAO_A_VENDA
+	for galo: Galo in catalogo:
+		if _e_comum_da_familia(galo, familia) and apresentadas.has(galo.get_raca()):
+			return SITUACAO_TEM_TODAS
+	return SITUACAO_EM_BREVE
+
+
+## Vitrine completa, na ordem de `Familias.TODAS`: [{familia, situacao, raca}]. `raca` so vem preenchida a venda.
+static func vitrine(possuidas: PackedStringArray, apresentadas: PackedStringArray, catalogo: Array) -> Array:
+	var linhas: Array = []
+	for familia: String in Familias.TODAS:
+		var raca: String = raca_da_familia(familia, possuidas, apresentadas, catalogo)
+		linhas.append({
+			"familia": familia,
+			"situacao": situacao(familia, possuidas, apresentadas, catalogo),
+			"raca": raca,
+		})
+	return linhas
+
+
+## Motivo de nao poder comprar o ovo; vazio = pode.
+static func motivo_compra_ovo(situacao_atual: String, dinheiro: float, preco: float) -> String:
+	if situacao_atual != SITUACAO_A_VENDA:
+		return MOTIVO_SEM_OVO
+	if dinheiro < preco:
+		return MOTIVO_DINHEIRO
+	return ""
+
+
+## Motivo de nao poder comprar a racao; vazio = pode.
+static func motivo_compra_racao(dinheiro: float, preco: float) -> String:
+	return MOTIVO_DINHEIRO if dinheiro < preco else ""
+
+
+static func _e_comum_da_familia(galo: Galo, familia: String) -> bool:
+	return galo.familia == familia and not galo.especial and not galo.fora_do_plantel
