@@ -25,6 +25,8 @@ signal esquivou_de_golpe
 signal esquiva_iniciada
 ## O comando pedia golpe ou esquiva e não havia fôlego (repete enquanto o pedido dura).
 signal faltou_folego
+## O golpe de `de` passou por este galo sem efeito (truque do chefe).
+signal golpe_atravessou(de: Lutador)
 
 enum Estado { LIVRE, PREPARANDO, CARREGANDO, ATIVO, RECUPERANDO, ESQUIVANDO, ATORDOADO }
 
@@ -77,6 +79,11 @@ var esquivas_boas: int = 0
 var maior_tontura: float = 0.0
 
 var visual: GaloVisual = null
+## Truque do chefe (`TruqueChefe`); null na luta comum.
+var truque: TruqueChefe = null
+## Opacidade pedida pela regra do ringue (borda de mato): multiplica a do truque.
+var opacidade_regra: float = 1.0
+var _modelo_mostrado: String = ""
 
 var _t_estado: float = 0.0
 var _pesado: bool = false
@@ -205,6 +212,8 @@ func _physics_process(delta: float) -> void:
 ## Um tick da luta com o comando dado. Publico para a simulacao e os testes dirigirem o lutador sem `Input`.
 func passo(cmd: Comando, delta: float) -> void:
 	_t_estado += delta
+	if truque != null:
+		truque.ao_passo(self, delta)
 	_recuperar_folego(delta)
 	var apertou: bool = cmd.atacar and not _atacar_antes
 	_atacar_antes = cmd.atacar
@@ -272,8 +281,11 @@ func passo(cmd: Comando, delta: float) -> void:
 
 
 ## Leva um golpe de `de`. Devolve false se esquivou (invulneravel). `tontura_base` antes da resistencia.
-func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float) -> bool:
+func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: bool = false) -> bool:
 	if terminou:
+		return false
+	if truque != null and truque.atravessa(self):
+		golpe_atravessou.emit(de)
 		return false
 	if invulneravel():
 		esquivas_boas += 1
@@ -286,6 +298,8 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float) -> bool:
 		direcao = Vector2.from_angle(de.rotation)
 	velocidade = direcao * RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
 	_trocar(Estado.ATORDOADO)
+	if truque != null:
+		truque.ao_levar_golpe(self, pesado)
 	foi_atacado.emit()
 	return true
 
@@ -317,7 +331,7 @@ func _tentar_acertar() -> void:
 	_acertou = true
 	var mult: float = RegrasLuta.mult_pesado(_carga, bal) if _pesado else 1.0
 	var base: float = RegrasLuta.tontura_pesado(_carga, bal) if _pesado else bal.tontura_leve
-	if oponente.receber_golpe(self, mult, base):
+	if oponente.receber_golpe(self, mult, base, _pesado):
 		golpes_acertados += 1
 		if _pesado:
 			pesados_acertados += 1
@@ -443,5 +457,22 @@ func _sincronizar_visual(delta: float) -> void:
 		if duracao_clipe > 0.0:
 			escala_do_tempo = GaloVisual.escala_tempo_ataque(duracao_clipe, janela)
 	visual.avancar(delta * escala_do_tempo)
+	_aplicar_truque_no_visual()
 	visual.girar(GaloVisual.yaw_do_angulo(global_rotation))
 	visual.posicionar(global_position)
+
+
+## Opacidade com que o galo e desenhado: a do truque do chefe vezes a da regra do ringue.
+func opacidade() -> float:
+	return (truque.opacidade(self) if truque != null else 1.0) * opacidade_regra
+
+
+func _aplicar_truque_no_visual() -> void:
+	visual.modulate.a = opacidade()
+	if truque == null:
+		return
+	var pedido: String = truque.modelo(self)
+	if pedido == _modelo_mostrado or (pedido != "" and not ResourceLoader.exists(pedido)):
+		return
+	_modelo_mostrado = pedido
+	visual.trocar_modelo(pedido if pedido != "" else dados_galo.modelo)

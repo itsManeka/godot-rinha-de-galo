@@ -1,8 +1,9 @@
 class_name Campanha
 extends RefCounted
 
-## Regras puras da campanha sobre o dado (`CampanhaDef`) e o progresso do jogador (lista dos `id` de luta vencidos).
-## A ordem e linear: a proxima luta e a primeira ainda nao vencida; um bairro abre quando o chefe do anterior cai.
+## Regras puras da campanha sobre o dado (`CampanhaDef`) e o progresso do jogador (listas de `id` de luta).
+## A ordem e linear: a proxima luta e a primeira ainda nao feita; uma fase abre quando as anteriores foram feitas.
+## Os parametros `vencidas` das funcoes de ordem recebem as lutas FEITAS (`feitas`): vencidas e passadas.
 
 ## Proxima luta a vencer; null quando todas as lutas disponiveis foram vencidas.
 static func proxima_luta(campanha: CampanhaDef, vencidas: PackedStringArray) -> LutaDef:
@@ -34,11 +35,11 @@ static func luta_por_id(campanha: CampanhaDef, id_luta: String) -> LutaDef:
 
 ## Lutas vencidas e total de lutas do bairro: Vector2i(vencidas, total).
 static func progresso_do_bairro(bairro: BairroDef, vencidas: PackedStringArray) -> Vector2i:
-	var feitas: int = 0
+	var contadas: int = 0
 	for luta: LutaDef in bairro.lutas:
 		if vencidas.has(luta.id):
-			feitas += 1
-	return Vector2i(feitas, bairro.lutas.size())
+			contadas += 1
+	return Vector2i(contadas, bairro.lutas.size())
 
 
 ## O bairro esta aberto: e o primeiro, ou todas as lutas dos anteriores foram vencidas.
@@ -56,24 +57,156 @@ static func concluida(campanha: CampanhaDef, vencidas: PackedStringArray) -> boo
 	return proxima_luta(campanha, vencidas) == null
 
 
-## Progresso valido a partir do bloco `campanha` do save: {vencidas: PackedStringArray, fama: int, prologo_visto: bool,
-## protagonista: String ("" sem escolha, "m" ou "f")}.
+## O que uma fase abre ao ser concluida (`BairroDef.abre`).
+const ABRE_GRANJA: String = "granja"
+const ABRE_MAPA: String = "mapa"
+const ABRE_CHOCADEIRA: String = "chocadeira"
+## Versao do bloco `campanha` do save. A 2 trouxe as fases antes da Vila Pintinho (prologo jogavel, Sarjeta, Granja).
+const VERSAO_PROGRESSO: int = 2
+## Derrotas seguidas na mesma luta a partir das quais o adversario fica um nivel de IA mais facil.
+const DERROTAS_PARA_AJUDA: int = 3
+const MAX_DERROTAS: int = 99
+
+
+## Lutas que ja nao seguram a historia: as vencidas e as passadas (perdidas que seguem na derrota, ou puladas na
+## migracao de um save antigo). E o que decide a proxima luta e a fase aberta.
+static func feitas(vencidas: PackedStringArray, passadas: PackedStringArray) -> PackedStringArray:
+	var todas: PackedStringArray = vencidas.duplicate()
+	for id_luta: String in passadas:
+		if not todas.has(id_luta):
+			todas.append(id_luta)
+	return todas
+
+
+## Todas as lutas da fase ja foram feitas (vencidas ou passadas).
+static func bairro_concluido(bairro: BairroDef, lutas_feitas: PackedStringArray) -> bool:
+	var p: Vector2i = progresso_do_bairro(bairro, lutas_feitas)
+	return p.x >= p.y
+
+
+## Alguma fase concluida abre `o_que` (`ABRE_*`).
+static func desbloqueado(campanha: CampanhaDef, lutas_feitas: PackedStringArray, o_que: String) -> bool:
+	for bairro: BairroDef in campanha.bairros:
+		if bairro.abre.has(o_que) and bairro_concluido(bairro, lutas_feitas):
+			return true
+	return false
+
+
+static func bairro_por_id(campanha: CampanhaDef, id_bairro: String) -> BairroDef:
+	for bairro: BairroDef in campanha.bairros:
+		if bairro.id == id_bairro:
+			return bairro
+	return null
+
+
+## Primeira luta da fase que o jogador ainda nao venceu de verdade (a revanche de uma luta passada); null = todas.
+static func pendente_do_bairro(bairro: BairroDef, vencidas: PackedStringArray) -> LutaDef:
+	for luta: LutaDef in bairro.lutas:
+		if not vencidas.has(luta.id):
+			return luta
+	return null
+
+
+## Fase seguinte a `bairro` na ordem da campanha; null na ultima.
+static func bairro_seguinte(campanha: CampanhaDef, bairro: BairroDef) -> BairroDef:
+	for i: int in campanha.bairros.size() - 1:
+		if campanha.bairros[i].id == bairro.id:
+			return campanha.bairros[i + 1]
+	return null
+
+
+## A fase tem introducao que o jogador ainda nao viu.
+static func introducao_pendente(bairro: BairroDef, vistas: PackedStringArray) -> bool:
+	return bairro != null and not bairro.introducao.is_empty() and not vistas.has(bairro.id)
+
+
+## Falas da introducao da fase, comecando no fundo dela.
+static func falas_da_introducao(bairro: BairroDef) -> PackedStringArray:
+	var falas: PackedStringArray = []
+	if bairro.fundo != "":
+		falas.append(DIRETIVA_FUNDO + bairro.fundo)
+	falas.append_array(bairro.introducao)
+	return falas
+
+
+## O que acontece depois de uma luta da campanha, ja com o progresso atualizado (`lutas_feitas` inclui esta luta
+## quando ela foi vencida ou passada): {falas, intro}. `falas` junta as do adversario (so na vitoria), o encerramento
+## da fase que fechou, o fim de conteudo e a introducao da fase seguinte; `intro` e o id da fase cuja introducao
+## entrou nas falas ("" = nenhuma). `com_base` = o jogador ja tem a granja: a introducao seguinte fica para quando
+## ele for ate a fase.
+static func roteiro_apos_luta(
+	campanha: CampanhaDef,
+	luta: LutaDef,
+	venceu: bool,
+	fechou_agora: bool,
+	lutas_feitas: PackedStringArray,
+	vistas: PackedStringArray,
+	com_base: bool
+) -> Dictionary:
+	var falas: PackedStringArray = []
+	var intro: String = ""
+	var bairro: BairroDef = bairro_da_luta(campanha, luta)
+	if venceu:
+		falas.append_array(luta.falas_depois)
+	if bairro != null and fechou_agora and bairro_concluido(bairro, lutas_feitas):
+		var encerramento: PackedStringArray = bairro.encerramento_vitoria if venceu else bairro.encerramento_derrota
+		if not encerramento.is_empty():
+			if bairro.fundo_encerramento != "":
+				falas.append(DIRETIVA_FUNDO + bairro.fundo_encerramento)
+			falas.append_array(encerramento)
+		if concluida(campanha, lutas_feitas):
+			falas.append_array(campanha.fim_por_enquanto)
+		var seguinte: BairroDef = bairro_seguinte(campanha, bairro)
+		if not com_base and introducao_pendente(seguinte, vistas):
+			falas.append_array(falas_da_introducao(seguinte))
+			intro = seguinte.id
+	return {"falas": falas, "intro": intro}
+
+
+## Nivel da IA da luta para quem ja perdeu `derrotas` vezes seguidas nela: um nivel a menos a partir da terceira.
+static func nivel_com_ajuda(nivel: int, derrotas: int) -> int:
+	return maxi(nivel - 1, 1) if derrotas >= DERROTAS_PARA_AJUDA else nivel
+
+
+## Progresso valido a partir do bloco `campanha` do save: {vencidas, passadas, vistas: PackedStringArray, fama: int,
+## prologo_visto: bool, protagonista: String ("" sem escolha, "m" ou "f"), ovos: PackedStringArray,
+## derrotas: Dictionary (id da luta -> derrotas seguidas), migrado: bool}.
 ## Campo ausente ou invalido cai no padrao; `id` desconhecido e descartado; a fama nunca e negativa.
+## Bloco sem `versao` e de antes das fases novas: quem ja jogava (prologo visto ou luta vencida) tem as fases
+## `campanha.fases_novas_v2` dadas como passadas e vistas, para nao voltar ao comeco nem perder a granja e o mapa
+## (`migrado` = true; as lutas seguem abertas para vencer de verdade).
 static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Dictionary:
 	var vencidas: PackedStringArray = []
+	var passadas: PackedStringArray = []
+	var vistas: PackedStringArray = []
+	var ovos: PackedStringArray = []
+	var derrotas: Dictionary = {}
 	var fama: int = 0
 	var prologo_visto: bool = false
 	var protagonista: String = ""
+	var migrado: bool = false
 	if typeof(bruto) == TYPE_DICTIONARY:
 		var d: Dictionary = bruto
-		var lista: Variant = d.get("vencidas")
-		if typeof(lista) == TYPE_ARRAY:
-			for item: Variant in lista as Array:
-				if typeof(item) != TYPE_STRING:
+		vencidas = _ids_de_luta(d.get("vencidas"), campanha, PackedStringArray())
+		passadas = _ids_de_luta(d.get("passadas"), campanha, vencidas)
+		var lista_vistas: Variant = d.get("vistas")
+		if typeof(lista_vistas) == TYPE_ARRAY:
+			for item: Variant in lista_vistas as Array:
+				if typeof(item) == TYPE_STRING and bairro_por_id(campanha, item) != null and not vistas.has(item):
+					vistas.append(item)
+		var lista_ovos: Variant = d.get("ovos")
+		if typeof(lista_ovos) == TYPE_ARRAY:
+			for item: Variant in lista_ovos as Array:
+				if typeof(item) == TYPE_STRING and Ovos.valido(item) and ovos.size() < Ovos.MAX_GUARDADOS:
+					ovos.append(item)
+		var mapa_derrotas: Variant = d.get("derrotas")
+		if typeof(mapa_derrotas) == TYPE_DICTIONARY:
+			for chave: Variant in mapa_derrotas as Dictionary:
+				var valor: Variant = (mapa_derrotas as Dictionary)[chave]
+				if typeof(chave) != TYPE_STRING or luta_por_id(campanha, chave) == null:
 					continue
-				var id_luta: String = item
-				if luta_por_id(campanha, id_luta) != null and not vencidas.has(id_luta):
-					vencidas.append(id_luta)
+				if typeof(valor) == TYPE_INT or typeof(valor) == TYPE_FLOAT:
+					derrotas[chave] = clampi(int(valor), 0, MAX_DERROTAS)
 		var fama_lida: Variant = d.get("fama")
 		if typeof(fama_lida) == TYPE_INT or typeof(fama_lida) == TYPE_FLOAT:
 			fama = maxi(int(fama_lida), 0)
@@ -81,13 +214,64 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 			prologo_visto = d["prologo_visto"]
 		if typeof(d.get("protagonista")) == TYPE_STRING and PROTAGONISTAS.has(d["protagonista"]):
 			protagonista = d["protagonista"]
-	return {"vencidas": vencidas, "fama": fama, "prologo_visto": prologo_visto, "protagonista": protagonista}
+		if not d.has("versao") and (prologo_visto or not vencidas.is_empty()):
+			migrado = true
+			for id_bairro: String in campanha.fases_novas_v2:
+				var bairro: BairroDef = bairro_por_id(campanha, id_bairro)
+				if bairro == null:
+					continue
+				if not vistas.has(id_bairro):
+					vistas.append(id_bairro)
+				for luta: LutaDef in bairro.lutas:
+					if not vencidas.has(luta.id) and not passadas.has(luta.id):
+						passadas.append(luta.id)
+	return {
+		"vencidas": vencidas,
+		"passadas": passadas,
+		"vistas": vistas,
+		"ovos": ovos,
+		"derrotas": derrotas,
+		"fama": fama,
+		"prologo_visto": prologo_visto,
+		"protagonista": protagonista,
+		"migrado": migrado,
+	}
+
+
+static func _ids_de_luta(lista: Variant, campanha: CampanhaDef, fora: PackedStringArray) -> PackedStringArray:
+	var ids: PackedStringArray = []
+	if typeof(lista) != TYPE_ARRAY:
+		return ids
+	for item: Variant in lista as Array:
+		if typeof(item) != TYPE_STRING:
+			continue
+		var id_luta: String = item
+		if luta_por_id(campanha, id_luta) != null and not ids.has(id_luta) and not fora.has(id_luta):
+			ids.append(id_luta)
+	return ids
 
 
 static func progresso_para_dicionario(
-	vencidas: PackedStringArray, fama: int, prologo_visto: bool, protagonista: String = ""
+	vencidas: PackedStringArray,
+	fama: int,
+	prologo_visto: bool,
+	protagonista: String = "",
+	passadas: PackedStringArray = PackedStringArray(),
+	vistas: PackedStringArray = PackedStringArray(),
+	ovos: PackedStringArray = PackedStringArray(),
+	derrotas: Dictionary = {}
 ) -> Dictionary:
-	return {"vencidas": Array(vencidas), "fama": fama, "prologo_visto": prologo_visto, "protagonista": protagonista}
+	return {
+		"versao": VERSAO_PROGRESSO,
+		"vencidas": Array(vencidas),
+		"passadas": Array(passadas),
+		"vistas": Array(vistas),
+		"ovos": Array(ovos),
+		"derrotas": derrotas,
+		"fama": fama,
+		"prologo_visto": prologo_visto,
+		"protagonista": protagonista,
+	}
 
 
 ## Linha especial das falas que troca o lugar ao fundo (`@fundo:rua_noite`); nunca aparece como texto.
@@ -106,3 +290,11 @@ static func fala(bruta: String) -> Dictionary:
 	if corte > 0 and corte <= 24 and bruta.substr(0, corte) == bruta.substr(0, corte).to_upper():
 		return {"quem": bruta.substr(0, corte), "texto": bruta.substr(corte + 2)}
 	return {"quem": "", "texto": bruta}
+
+
+## `fundo_<id>.png` (lugares) ou `<id>.png` (ilustracoes de tela cheia, como `abertura_ovo`), em `assets/campanha/`.
+static func caminho_do_fundo(id: String) -> String:
+	var lugar: String = "res://assets/campanha/fundo_" + id + ".png"
+	if ResourceLoader.exists(lugar):
+		return lugar
+	return "res://assets/campanha/" + id + ".png"

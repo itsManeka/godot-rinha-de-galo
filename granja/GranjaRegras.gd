@@ -49,7 +49,47 @@ static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: 
 	var trabalhando: Variant = d.get("trabalhando")
 	if typeof(trabalhando) == TYPE_INT or typeof(trabalhando) == TYPE_FLOAT:
 		estado["trabalhando"] = clampi(int(trabalhando), 0, vagas_de_trabalho(estado, catalogo))
+	var chocadeira: Variant = d.get("chocadeira")
+	if typeof(chocadeira) == TYPE_DICTIONARY:
+		var ovo: Variant = (chocadeira as Dictionary).get("ovo")
+		var pronto: Variant = (chocadeira as Dictionary).get("pronto_em")
+		if typeof(ovo) == TYPE_STRING and Ovos.valido(ovo) and (typeof(pronto) == TYPE_INT or typeof(pronto) == TYPE_FLOAT):
+			# Nunca mais longe que o ovo mais demorado: relogio adulterado nao prende o ovo
+			estado["chocadeira"] = {"ovo": ovo, "pronto_em": clampi(int(pronto), 0, agora + Ovos.segundos(ovo))}
 	return estado
+
+
+# --- Chocadeira: um ovo por vez, em tempo real. Estado: `chocadeira` = {ovo: id, pronto_em: unix s}; ausente = vazia.
+
+## Id do ovo na chocadeira ("" = vazia).
+static func chocando(estado: Dictionary) -> String:
+	var chocadeira: Variant = estado.get("chocadeira")
+	if typeof(chocadeira) != TYPE_DICTIONARY:
+		return ""
+	return str((chocadeira as Dictionary).get("ovo", ""))
+
+
+static func por_para_chocar(estado: Dictionary, ovo: String, segundos: int, agora: int) -> Dictionary:
+	var novo: Dictionary = estado.duplicate(true)
+	novo["chocadeira"] = {"ovo": ovo, "pronto_em": agora + maxi(segundos, 0)}
+	return novo
+
+
+## Segundos que faltam para o ovo chocar (0 = pronto ou chocadeira vazia).
+static func segundos_para_chocar(estado: Dictionary, agora: int) -> int:
+	if chocando(estado) == "":
+		return 0
+	return maxi(int((estado["chocadeira"] as Dictionary).get("pronto_em", 0)) - agora, 0)
+
+
+static func ovo_pronto(estado: Dictionary, agora: int) -> bool:
+	return chocando(estado) != "" and segundos_para_chocar(estado, agora) == 0
+
+
+static func esvaziar_chocadeira(estado: Dictionary) -> Dictionary:
+	var novo: Dictionary = estado.duplicate(true)
+	novo.erase("chocadeira")
+	return novo
 
 
 static func nivel(estado: Dictionary, id: String) -> int:

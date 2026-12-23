@@ -246,10 +246,12 @@ func test_C380_cadeia_de_foco_do_menu_iniciar_cobre_modos_e_engrenagem() -> void
 	var vencidas: PackedStringArray = Dados.lutas_vencidas
 	Dados.lutas_vencidas = PackedStringArray()
 	var menu: Control = await _cena(CENA_MENU)
-	var conjunto: Array[Control] = _confere_cadeia(
-		menu, "MenuIniciar", ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Opcoes", "Campanha"]
-	)
-	assert_eq(conjunto.size(), 6, "C380: 4 modos + Opcoes + Campanha sao os unicos focaveis no menu")
+	# M1: a fileira de modos e a engrenagem Opcoes ficam escondidas; so "Novo jogo"/"Continuar" e "Configuracoes" focam
+	var conjunto: Array[Control] = _confere_cadeia(menu, "MenuIniciar", ["Campanha", "Configuracoes"])
+	assert_eq(conjunto.size(), 2, "C380: so Campanha e Configuracoes sao focaveis no menu (modos e engrenagem escondidos)")
+	for escondido: String in ["GridContainer/Aviario", "GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "Opcoes"]:
+		var no: Control = menu.get_node_or_null(escondido) as Control
+		assert_true(no == null or not no.is_visible_in_tree(), "C380: %s escondido no menu novo" % escondido)
 	Dados.lutas_vencidas = vencidas
 
 

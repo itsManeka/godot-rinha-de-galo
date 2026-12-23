@@ -240,6 +240,95 @@
         24,
         33
       ]
+    },
+    "chocadeira_vazia.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "chocadeira_chocando.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "chocadeira_pronta.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "caixote.png": {
+      "tamanho": [
+        28,
+        27
+      ],
+      "ancora": [
+        14,
+        19
+      ],
+      "posicao_480x270": [
+        204,
+        150
+      ]
+    },
+    "ovo_comum.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
+    },
+    "ovo_misterioso.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
+    },
+    "ovo_chefe.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
     }
   }
 }

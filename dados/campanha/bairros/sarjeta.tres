@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "sarjeta_latinha"
+adversario = "Zé Latinha"
+raca = "Plymouth Rock"
+nivel_ia = 1
+cache = 10.0
+fama = 1
+chefe = false
+premio_raca = ""
+dica = "Bicada e distância: bata e saia do alcance antes do troco."
+falas_antes = PackedStringArray("ZÉ LATINHA: Sou do ramo do alumínio. Meu Galo amassa igual.")
+falas_depois = PackedStringArray("ZÉ LATINHA: Amassou o meu. Vou reciclar a estratégia.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "sarjeta_jornal"
+adversario = "Professor Jornal"
+raca = "Leghorn"
+nivel_ia = 1
+cache = 12.0
+fama = 1
+chefe = false
+premio_raca = ""
+dica = "Segure o ataque e solte perto: o golpe carregado empurra muito. Errar deixa aberto."
+falas_antes = PackedStringArray("PROFESSOR JORNAL: Li no jornal que você perde. É de ontem, mas vale.")
+falas_depois = PackedStringArray("PROFESSOR JORNAL: Aguardo a edição de amanhã para comentar.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "sarjeta_sombrinha"
+adversario = "Madame Sombrinha"
+raca = "Polonesa"
+nivel_ia = 1
+cache = 14.0
+fama = 1
+chefe = false
+premio_raca = ""
+dica = "Esquive quando ela armar o golpe e revide. Tudo gasta fôlego: não aperte à toa."
+falas_antes = PackedStringArray("MADAME SOMBRINHA: Só vendo guarda-chuva em dia de sol. Chama-se visão.")
+falas_depois = PackedStringArray("MADAME SOMBRINHA: Hoje choveu. No meu Galo.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "sarjeta_flanelinha"
+adversario = "Flanelinha Supremo"
+raca = "Brahma"
+nivel_ia = 2
+cache = 16.0
+fama = 2
+chefe = false
+premio_raca = ""
+dica = "Galo pesado não voa com bicada. Deixe ele tonto e leve até a borda no golpe carregado."
+falas_antes = PackedStringArray("FLANELINHA SUPREMO: Essa vaga é minha. O ringue também. São dez reais.")
+falas_depois = PackedStringArray("FLANELINHA SUPREMO: Pode deixar que eu olho o seu Galo. De longe.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "sarjeta_estatua"
+adversario = "Estátua Viva"
+raca = "Asil"
+nivel_ia = 2
+cache = 18.0
+fama = 2
+chefe = false
+premio_raca = ""
+dica = "Ele espera você errar. Guarde o fôlego e só ataque quando o golpe dele passar."
+falas_antes = PackedStringArray("Ele não se mexe. O Galo dele também não. Faz doze minutos.")
+falas_depois = PackedStringArray("ESTÁTUA VIVA: Eu pisquei. Foi isso. Eu pisquei.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "sarjeta_rei"
+adversario = "Rei dos Mendigos"
+raca = "Galo Esquisito"
+nivel_ia = 2
+cache = 40.0
+fama = 4
+chefe = true
+premio_raca = ""
+dica = "Chefe. Ele corre em volta. Guarde o golpe carregado: é ele que arranca a fantasia."
+truque = "fantasia"
+premio_ovo = "chefe:Galo Esquisito"
+falas_antes = PackedStringArray("TIÃO MARMITA: Todos de pé para Sua Majestade Papelão Primeiro!", "Ninguém estava sentado. Todos fazem que se levantam assim mesmo.", "REI DOS MENDIGOS: Súdito novo. Vejo que traz um Galo. Eu trago a realeza.", "REI DOS MENDIGOS: Apresento Sir Bigodes. Galo de linhagem. Não repare no rabo.", "FISCAL GALDINO: Tem bico? De papelão. Tem crista? De luva. Tem ficha? Tem. É Galo.", "GALO: CÓ?!")
+falas_depois = PackedStringArray("A fantasia cai. Sir Bigodes é um rato. Todo mundo já sabia.", "REI DOS MENDIGOS: Um rei sabe perder. Eu, por exemplo, perdi tudo. Com elegância.", "REI DOS MENDIGOS: O prêmio é seu. E um decreto: o beco é sua casa, não o seu lugar.", "REI DOS MENDIGOS: Vá. É uma ordem real. Só volte para visitar.", "REI DOS MENDIGOS: E leve este ovo de Sir Bigodes. Sim, é uma batata pintada. Choca.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "sarjeta"
+nome = "A Sarjeta"
+descricao = "A Copa Papelão: cinco lutas no risco de giz e, no fim, o Rei."
+fundo = "beco"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("TIÃO MARMITA: São cinco lutas. Quem passar pelas cinco enfrenta o Rei.", "TIÃO MARMITA: Rei mesmo. Tem coroa. É de papelão, mas ninguém aqui tem melhor.", "FISCAL GALDINO: Inscrição gratuita. Nome do Galo e número da ficha. Não tem ficha? Faço uma.")
+encerramento_vitoria = PackedStringArray("DONA LENORA: Você. O do Galo que bica canela.", "DONA LENORA: Tenho uma granja. Raposa e gambá levam meus ovos toda noite.", "DONA LENORA: Procuro um lutador que tome conta. Você serve. Mal, mas serve.", "DONA LENORA: Engraçado. Esse Galo olha para você como quem já te conhece.", "O Galo não sai do beco sem o caixote. Você carrega.")
+encerramento_derrota = PackedStringArray()
+em_sequencia = true
+ringue = "giz"

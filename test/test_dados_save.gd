@@ -106,7 +106,8 @@ func _confere_estado_inicial(contexto: String) -> void:
 	assert_eq(Dados.qtd_racao_especial, 0, "%s: racao 0" % contexto)
 	assert_eq(Dados.galos.size(), 1, "%s: 1 galo" % contexto)
 	if Dados.galos.size() == 1:
-		assert_eq(Dados.galos[0].get_raca(), RACA, "%s: galo inicial" % contexto)
+		# Estado inicial de Dados: o Galo do protagonista (Dados.RACA_INICIAL, M1), nao a RACA deste arquivo de teste
+		assert_eq(Dados.galos[0].get_raca(), Dados.RACA_INICIAL, "%s: galo inicial" % contexto)
 
 
 func test_adiciona_galo_grava_o_galo_novo_no_arquivo() -> void:

@@ -41,5 +41,30 @@
     "id": "wendel",
     "nome": "WENDEL",
     "quadros": 2
+  },
+  {
+    "id": "tiao_marmita",
+    "nome": "TIÃO MARMITA",
+    "quadros": 2
+  },
+  {
+    "id": "fiscal_galdino",
+    "nome": "FISCAL GALDINO",
+    "quadros": 2
+  },
+  {
+    "id": "estranho",
+    "nome": "ESTRANHO",
+    "quadros": 2
+  },
+  {
+    "id": "rei_dos_mendigos",
+    "nome": "REI DOS MENDIGOS",
+    "quadros": 2
+  },
+  {
+    "id": "dona_lenora",
+    "nome": "DONA LENORA",
+    "quadros": 2
   }
 ]

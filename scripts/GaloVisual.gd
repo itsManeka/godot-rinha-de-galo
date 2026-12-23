@@ -74,6 +74,23 @@ func _ready() -> void:
 	_montar()
 
 
+## Troca o modelo no meio da luta (truque do chefe), mantendo clipe, tempo e giro.
+func trocar_modelo(caminho: String) -> void:
+	if caminho == modelo:
+		return
+	var clipe: String = clipe_atual
+	var tempo: float = tempo_clipe
+	var yaw: float = _yaw
+	var posicao: Vector2 = position
+	modelo = caminho
+	_montar()
+	position = posicao
+	if quadro != null:
+		tocar(clipe if clipe != "" else "idle")
+		avancar(tempo)
+		girar(yaw)
+
+
 func _montar() -> void:
 	if sprite != null:
 		sprite.queue_free()

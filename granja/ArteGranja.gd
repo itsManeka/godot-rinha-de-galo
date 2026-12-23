@@ -51,3 +51,21 @@ static func nome_do_desenho(id: String, nivel: int) -> String:
 
 static func posicao(id: String) -> Vector2:
 	return POSICOES.get(id, POSICAO_SEM_ARTE)
+
+
+## Chocadeira (abre com a fase que a entrega): um desenho por estado, todos com a mesma ancora.
+const CHOCADEIRA_POSICAO: Vector2 = Vector2(240.0, 190.0)
+const CHOCADEIRA_ANCORA: Vector2 = Vector2(25.0, 48.0)
+const CHOCADEIRA_VAZIA: String = "chocadeira_vazia"
+const CHOCADEIRA_CHOCANDO: String = "chocadeira_chocando"
+const CHOCADEIRA_PRONTA: String = "chocadeira_pronta"
+## O caixote do Galo: enfeite fixo, nao faz nada.
+const CAIXOTE_POSICAO: Vector2 = Vector2(204.0, 150.0)
+const CAIXOTE_ANCORA: Vector2 = Vector2(14.0, 19.0)
+
+
+## Desenho da chocadeira para o estado da granja.
+static func desenho_da_chocadeira(estado: Dictionary, agora: int) -> String:
+	if GranjaRegras.ovo_pronto(estado, agora):
+		return CHOCADEIRA_PRONTA
+	return CHOCADEIRA_CHOCANDO if GranjaRegras.chocando(estado) != "" else CHOCADEIRA_VAZIA

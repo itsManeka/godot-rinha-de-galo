@@ -3,7 +3,8 @@ extends Node
 # Estado do usuario (dinheiro, galos, racao) com autosave em JSON (f639). Cada mudanca chama salva(); o _ready so le.
 # Nada de Global/GameState no save: so o que SaveUsuario guarda.
 const CAMINHO_SAVE_PADRAO: String = "user://save.json"
-const RACA_INICIAL: String = "Rhode Island Red"
+## O Galo do protagonista (o que nasce do ovo do prologo).
+const RACA_INICIAL: String = "Índio Combatente"
 const BLOCO_CAMPANHA: String = "campanha"
 const BLOCO_GRANJA: String = "granja"
 
@@ -15,6 +16,15 @@ var qtd_racao_especial: int = 0
 # Campanha e granja (ADR 0013): blocos opcionais `campanha` e `granja` do mesmo arquivo de save.
 var fama: int = 0
 var lutas_vencidas: PackedStringArray = []
+## Lutas que ja nao seguram a historia sem terem sido vencidas: perdidas que seguem na derrota e as puladas na
+## migracao de um save antigo. Seguem abertas para a revanche.
+var lutas_passadas: PackedStringArray = []
+## Fases cuja introducao o jogador ja viu.
+var introducoes_vistas: PackedStringArray = []
+## Ovos guardados (`Ovos`), a espera da chocadeira.
+var ovos: PackedStringArray = []
+## Derrotas seguidas por luta da campanha (id -> quantas); zera na vitoria.
+var derrotas_seguidas: Dictionary = {}
 var prologo_visto: bool = false
 ## Quem o jogador escolheu ser: "" (ainda nao escolheu), "m" ou "f". Decide o retrato de "VOCÊ" nas falas.
 var protagonista: String = ""
@@ -42,10 +52,19 @@ func _ready() -> void:
 		SaveUsuario.bloco(caminho_save, BLOCO_CAMPANHA), CampanhaDef.padrao()
 	)
 	lutas_vencidas = progresso["vencidas"]
+	lutas_passadas = progresso["passadas"]
+	introducoes_vistas = progresso["vistas"]
+	ovos = progresso["ovos"]
+	derrotas_seguidas = progresso["derrotas"]
 	fama = progresso["fama"]
 	prologo_visto = progresso["prologo_visto"]
 	protagonista = progresso["protagonista"]
 	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
+	# Save de antes do Galo do protagonista: ele entra no plantel (as lutas de historia marcadas pedem por ele)
+	if bool(progresso["migrado"]) and not racas_do_plantel().has(RACA_INICIAL):
+		var parceiro: Galo = GaloManager.get_galo_por_raca(RACA_INICIAL)
+		if parceiro != null:
+			galos.append(parceiro)
 
 # Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e caminho fora de `user://` (regra de `SaveUsuario.caminho_valido`) nao substituem o save.
 func caminho_do_arg(is_web: bool, is_debug: bool, args: PackedStringArray) -> Variant:
@@ -62,6 +81,10 @@ func _estado_inicial() -> void:
 	galos.append(GaloManager.get_galo_por_raca(RACA_INICIAL))
 	fama = 0
 	lutas_vencidas = PackedStringArray()
+	lutas_passadas = PackedStringArray()
+	introducoes_vistas = PackedStringArray()
+	ovos = PackedStringArray()
+	derrotas_seguidas = {}
 	prologo_visto = false
 	protagonista = ""
 	granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), agora())
@@ -75,7 +98,9 @@ func agora() -> int:
 # Grava o estado atual. Falha de escrita nao derruba o jogo: avisa e segue com o valor em memoria.
 func salva() -> void:
 	var d: Dictionary = SaveUsuario.para_dicionario(dinheiro, galos, qtd_racao_especial)
-	d[BLOCO_CAMPANHA] = Campanha.progresso_para_dicionario(lutas_vencidas, fama, prologo_visto, protagonista)
+	d[BLOCO_CAMPANHA] = Campanha.progresso_para_dicionario(
+		lutas_vencidas, fama, prologo_visto, protagonista, lutas_passadas, introducoes_vistas, ovos, derrotas_seguidas
+	)
 	d[BLOCO_GRANJA] = granja
 	var erro: Error = SaveUsuario.grava(caminho_save, d)
 	if erro != OK:
@@ -147,18 +172,93 @@ func marca_prologo_visto() -> void:
 	prologo_visto = true
 	salva()
 
+## Lutas que ja nao seguram a historia (vencidas e passadas): decidem a proxima luta e o que esta aberto.
+func lutas_feitas() -> PackedStringArray:
+	return Campanha.feitas(lutas_vencidas, lutas_passadas)
+
+## A granja ja e do jogador (a fase que a entrega foi concluida).
+func granja_aberta() -> bool:
+	return Campanha.desbloqueado(CampanhaDef.padrao(), lutas_feitas(), Campanha.ABRE_GRANJA)
+
+func mapa_aberto() -> bool:
+	return Campanha.desbloqueado(CampanhaDef.padrao(), lutas_feitas(), Campanha.ABRE_MAPA)
+
+func chocadeira_aberta() -> bool:
+	return Campanha.desbloqueado(CampanhaDef.padrao(), lutas_feitas(), Campanha.ABRE_CHOCADEIRA)
+
+func marca_introducao_vista(id_bairro: String) -> void:
+	if id_bairro == "" or introducoes_vistas.has(id_bairro):
+		return
+	introducoes_vistas.append(id_bairro)
+	salva()
+
 ## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela.
 func registra_vitoria_campanha(luta: LutaDef) -> bool:
-	if luta == null or lutas_vencidas.has(luta.id):
+	if luta == null:
+		return false
+	derrotas_seguidas.erase(luta.id)
+	if lutas_vencidas.has(luta.id):
+		salva()
 		return false
 	lutas_vencidas.append(luta.id)
+	var indice: int = lutas_passadas.find(luta.id)
+	if indice >= 0:
+		lutas_passadas.remove_at(indice)
 	fama += luta.fama
 	if luta.premio_raca != "" and not racas_do_plantel().has(luta.premio_raca):
 		var premio: Galo = GaloManager.get_galo_por_raca(luta.premio_raca)
 		if premio != null:
 			galos.append(premio)
+	if luta.premio_ovo != "" and Ovos.valido(luta.premio_ovo) and ovos.size() < Ovos.MAX_GUARDADOS:
+		ovos.append(luta.premio_ovo)
 	salva()
 	return true
+
+## Registra a derrota (ou o empate) numa luta da campanha. Devolve true quando a luta `segue_na_derrota` e passou
+## agora: a historia anda mesmo assim, e a luta continua aberta para a revanche.
+func registra_derrota_campanha(luta: LutaDef) -> bool:
+	if luta == null:
+		return false
+	derrotas_seguidas[luta.id] = mini(int(derrotas_seguidas.get(luta.id, 0)) + 1, Campanha.MAX_DERROTAS)
+	var passou: bool = luta.segue_na_derrota and not lutas_feitas().has(luta.id)
+	if passou:
+		lutas_passadas.append(luta.id)
+	salva()
+	return passou
+
+## Derrotas seguidas do jogador nesta luta.
+func derrotas_na_luta(luta: LutaDef) -> int:
+	return int(derrotas_seguidas.get(luta.id, 0)) if luta != null else 0
+
+# --- Ovos e chocadeira ---
+
+## Poe o ovo `indice` da lista na chocadeira. Devolve o motivo de nao poder; vazio = esta chocando.
+func poe_para_chocar(indice: int) -> String:
+	if not chocadeira_aberta():
+		return "A chocadeira ainda não é sua."
+	if indice < 0 or indice >= ovos.size():
+		return "Não há ovo para chocar."
+	if GranjaRegras.chocando(granja) != "":
+		return "A chocadeira já está ocupada."
+	var id: String = ovos[indice]
+	granja = GranjaRegras.por_para_chocar(granja, id, Ovos.segundos(id), agora())
+	ovos.remove_at(indice)
+	salva()
+	return ""
+
+## Tira da chocadeira o Galo que nasceu e o poe no plantel. Devolve o Galo, ou null se nada esta pronto, se o plantel
+## esta cheio (o ovo espera: ninguem e descartado) ou se a raca nao existe.
+func recolhe_da_chocadeira() -> Galo:
+	if not GranjaRegras.ovo_pronto(granja, agora()) or plantel_cheio():
+		return null
+	var raca: String = Ovos.raca_que_nasce(GranjaRegras.chocando(granja), racas_do_plantel())
+	var nascido: Galo = GaloManager.get_galo_por_raca(raca)
+	if nascido == null:
+		return null
+	granja = GranjaRegras.esvaziar_chocadeira(granja)
+	galos.append(nascido)
+	salva()
+	return nascido
 
 # --- Granja ---
 

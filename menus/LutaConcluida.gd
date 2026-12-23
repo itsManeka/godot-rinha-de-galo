@@ -24,6 +24,10 @@ const CENTRO_DA_FAIXA: Vector2 = Vector2(240.0, 36.0)
 @onready var detalhe: Label = $Detalhe
 @onready var botao_voltar: Button = $VoltarMenu
 
+## Faixa do ovo ganho (entre o titulo e a placa) e onde o desenho dele fica em relacao a ela.
+const AREA_OVO: Rect2 = Rect2(150.0, 78.0, 212.0, 26.0)
+const DESVIO_ICONE_OVO: Vector2 = Vector2(-34.0, -3.0)
+
 ## Cena que o botao abre.
 var destino: String = Global.CENA_MENU
 ## Troca de cena injetavel (teste); vazio = engine
@@ -237,32 +241,60 @@ func _vai_para(cena: String) -> void:
 
 
 # Fim de uma luta da campanha: vitoria paga o cache da luta e a gorjeta da torcida, registra o progresso (fama e
-# premio so na primeira vez) e segue pelas falas do adversario; derrota e empate voltam para a tela da campanha.
+# premio so na primeira vez) e segue pelas falas (`Campanha.roteiro_apos_luta`); derrota e empate voltam para a tela da
+# campanha, a nao ser na luta que segue na derrota (a historia anda com o encerramento de derrota da fase).
 func _conclui_campanha() -> void:
 	var luta: LutaDef = Global.luta_campanha
 	var bal: Balanceamento = Balanceamento.padrao()
 	var feitos: Dictionary = Global.feitos_luta
-	if Global.get_resultado_luta() != Global.resultado.GANHOU:
+	var venceu: bool = Global.get_resultado_luta() == Global.resultado.GANHOU
+	var fechou_agora: bool = false
+	if not venceu:
 		titulo.text = "Empate!" if Global.get_resultado_luta() == Global.resultado.EMPATE else "Derrota!"
 		valor.text = Formato.dinheiro(0.0)
 		detalhe.text = "Sem cachê. %s continua esperando." % luta.adversario
 		destino = Global.CENA_CAMPANHA
-		return
-	titulo.text = "Vitória!"
-	var pagamento: Dictionary = pagamento_da_campanha(luta, Global.get_valor_aposta(), feitos, bal)
-	var total: float = pagamento["total"]
-	valor.text = Formato.dinheiro(total)
-	detalhe.text = texto_detalhe(pagamento, feitos, bal)
-	var era_a_primeira: bool = Dados.lutas_vencidas.is_empty()
-	Dados.soma_dinheiro(total)
-	if Dados.registra_vitoria_campanha(luta) and luta.fama > 0:
-		# Na linha do cache: a caixa do detalhe so comporta duas linhas
-		var linhas: PackedStringArray = detalhe.text.split("\n")
-		linhas[0] += "   Fama +%d" % luta.fama
-		detalhe.text = "\n".join(linhas)
-	destino = Global.cena_com_falas(
-		falas_apos_vitoria(luta, era_a_primeira), Global.CENA_GRANJA, CampanhaDef.padrao().fundo_granja
+		fechou_agora = Dados.registra_derrota_campanha(luta)
+		if not fechou_agora:
+			return
+		detalhe.text = "Sem cachê. Mas a história segue."
+	else:
+		titulo.text = "Vitória!"
+		var pagamento: Dictionary = pagamento_da_campanha(luta, Global.get_valor_aposta(), feitos, bal)
+		var total: float = pagamento["total"]
+		valor.text = Formato.dinheiro(total)
+		detalhe.text = texto_detalhe(pagamento, feitos, bal)
+		Dados.soma_dinheiro(total)
+		var ja_feita: bool = Dados.lutas_feitas().has(luta.id)
+		if Dados.registra_vitoria_campanha(luta):
+			fechou_agora = not ja_feita
+			var extras: PackedStringArray = []
+			if luta.fama > 0:
+				extras.append("Fama +%d" % luta.fama)
+			if luta.premio_ovo != "":
+				mostrar_ovo(luta.premio_ovo)
+			if not extras.is_empty():
+				# Na linha do cache: a caixa do detalhe so comporta duas linhas
+				var linhas: PackedStringArray = detalhe.text.split("\n")
+				linhas[0] += "   " + "  ".join(extras)
+				detalhe.text = "\n".join(linhas)
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var com_base: bool = Dados.granja_aberta()
+	var roteiro: Dictionary = Campanha.roteiro_apos_luta(
+		campanha, luta, venceu, fechou_agora, Dados.lutas_feitas(), Dados.introducoes_vistas, com_base
 	)
+	Global.introducao_a_marcar = roteiro["intro"]
+	var bairro: BairroDef = Campanha.bairro_da_luta(campanha, luta)
+	var fundo: String = bairro.fundo if bairro != null and bairro.fundo != "" else campanha.fundo_granja
+	var final: String = Global.CENA_GRANJA if com_base else Global.CENA_CAMPANHA
+	# Fase vencida agora com oferta do tigrinho: a notificacao vem depois das falas, e so se recusa
+	if venceu and fechou_agora and bairro != null and not bairro.oferta_tigrinho.is_empty() and (
+		Campanha.bairro_concluido(bairro, Dados.lutas_feitas())
+	):
+		Global.oferta_pendente = bairro.oferta_tigrinho
+		Global.cena_apos_oferta = final
+		final = Global.CENA_NOTIFICACAO
+	destino = Global.cena_com_falas(roteiro["falas"], final, fundo)
 
 
 ## Cache da luta da campanha mais a gorjeta da torcida: {cache, gorjeta, total}.
@@ -271,18 +303,6 @@ static func pagamento_da_campanha(luta: LutaDef, pote: float, feitos: Dictionary
 	com_vitoria["vitoria"] = true
 	var gorjeta: float = pote * RegrasLuta.fracao_gorjeta(com_vitoria, bal)
 	return {"cache": luta.cache, "gorjeta": gorjeta, "total": luta.cache + gorjeta}
-
-
-## Falas depois de vencer: as do adversario, as da abertura da granja (primeira vitoria) e as de fim de conteudo.
-## Chamar depois de registrar a vitoria (o fim de conteudo olha o progresso ja atualizado).
-static func falas_apos_vitoria(luta: LutaDef, era_a_primeira: bool) -> PackedStringArray:
-	var campanha: CampanhaDef = CampanhaDef.padrao()
-	var falas: PackedStringArray = luta.falas_depois.duplicate()
-	if era_a_primeira:
-		falas.append_array(campanha.apos_primeira_vitoria)
-	if Campanha.concluida(campanha, Dados.lutas_vencidas):
-		falas.append_array(campanha.fim_por_enquanto)
-	return falas
 
 
 ## Linha de onde veio o dinheiro: cache e gorjeta da torcida com os feitos que ela premiou. Vazio sem pagamento.
@@ -300,6 +320,18 @@ static func texto_detalhe(pagamento: Dictionary, feitos: Dictionary, bal: Balanc
 		if not lista.is_empty():
 			texto += "\n" + ", ".join(lista)
 	return texto
+
+
+## O ovo ganho na luta: o desenho dele e o nome, numa faixa propria entre o titulo e a placa do premio (a linha do
+## cache nao comporta mais texto).
+func mostrar_ovo(id: String) -> void:
+	var rotulo: Label = PecasUI.rotulo(self, "Ganhou: %s" % Ovos.nome(id), AREA_OVO, HORIZONTAL_ALIGNMENT_CENTER)
+	rotulo.name = "Ovo"
+	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rotulo.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
+	rotulo.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
+	var icone: TextureRect = PecasUI.imagem(self, PainelChocadeira.textura_do_ovo(id), AREA_OVO.position + DESVIO_ICONE_OVO)
+	icone.name = "OvoIcone"
 
 
 # Foco inicial no `cta`

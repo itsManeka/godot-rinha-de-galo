@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/leghorn/leghorn.glb"
+tamanho = 0.8
+velocidade_maxima = 95
+forca = 70
+resistencia = 15
+raca = "Leghorn"
+temperamento = "veloz"
+descricao = "Branca, elétrica e de crista caída. Trabalha em linha de produção e luta do mesmo jeito: sem parar."

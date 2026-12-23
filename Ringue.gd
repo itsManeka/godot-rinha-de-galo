@@ -207,6 +207,9 @@ var _reparentando: bool = false
 # Galos e campanha, com folha em assets/composicao/) nasce no _ready, fora de Pessoas (a contagem dos torcedores nao muda).
 var figuras_torcida: Array[FiguraTorcida] = []
 var mestre: FiguraTorcida = null
+## Regra do ringue da fase (`RegraRingue`); "" = nenhuma.
+var regra_ringue: String = ""
+const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
 const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
@@ -276,6 +279,7 @@ func _ready() -> void:
 	label_tempo.text = ("%02d" % tempo)
 	jogador.inicia(self)
 	inimigo.inicia(self)
+	_aplicar_fase()
 	jogador.golpe_acertou.connect(_ao_acertar_golpe)
 	inimigo.golpe_acertou.connect(_ao_acertar_golpe)
 	hud_luta.ligar(
@@ -595,6 +599,7 @@ func _process(delta: float) -> void:
 		if tutorial != null:
 			tutorial.passar(delta)
 		duracao_luta += delta
+		_aplicar_regra()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
 	if _pausa_impacto > 0.0:
@@ -632,6 +637,53 @@ func _preparar_torcida() -> void:
 		figura.configurar(figura.texture.resource_path.get_basename() + ".json", "", indice)
 		figuras_torcida.append(figura)
 		indice += 1
+
+# Fase da luta da campanha: a arte do ringue, a regra dele e o truque do chefe. Fora da campanha, tudo no padrao.
+func _aplicar_fase() -> void:
+	var luta: LutaDef = Global.luta_campanha if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA else null
+	var bairro: BairroDef = Campanha.bairro_da_luta(CampanhaDef.padrao(), luta)
+	if bairro != null:
+		regra_ringue = bairro.regra_ringue
+		_vestir_ringue(bairro.ringue)
+	if luta != null and luta.truque != "":
+		inimigo.truque = TruqueChefe.criar(luta.truque)
+		if inimigo.truque != null:
+			inimigo.truque.avisou.connect(_ao_avisar_truque)
+			inimigo.golpe_atravessou.connect(_ao_atravessar)
+
+
+func _vestir_ringue(id: String) -> void:
+	if ArteRingue.e_padrao(id):
+		return
+	var ladrilho: Texture2D = ArteRingue.chao(id)
+	for no: Node in get_node("Chao").get_children():
+		if no is Sprite2D:
+			(no as Sprite2D).texture = ladrilho
+	gramado.definir_textura(ladrilho)
+	(get_node("Ringue/RingueSprite") as Sprite2D).texture = ArteRingue.circulo(id)
+	# A faixa extra e um recorte do chao padrao: com outro chao, o gramado cobre a area inteira
+	faixa_extra.visible = false
+
+
+func _ao_avisar_truque(texto: String) -> void:
+	if leitura != null:
+		leitura.faixa(texto)
+
+
+func _ao_atravessar(_de: Lutador) -> void:
+	if leitura != null:
+		leitura.soltar_texto(TEXTO_ATRAVESSOU, inimigo, LeituraLuta.COR_ESQUIVA)
+
+
+# Regra do ringue da fase aplicada aos dois galos (a borda de mato esconde quem entra nela).
+func _aplicar_regra() -> void:
+	if regra_ringue == "":
+		return
+	var centro: Vector2 = GeometriaRingue.centro()
+	var raio: float = GeometriaRingue.raio_colisao()
+	for galo: Lutador in [jogador, inimigo]:
+		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, galo.global_position.distance_to(centro), raio)
+
 
 # Mestre do galo rival, em pe na beira do ringue (lado direito, acima dos controles): so com folha do campeao ou do
 # adversario da campanha; sem ela nao ha mestre.

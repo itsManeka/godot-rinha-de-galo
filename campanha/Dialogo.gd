@@ -139,6 +139,9 @@ func concluir() -> void:
 	if Global.marcar_prologo_ao_concluir:
 		Global.marcar_prologo_ao_concluir = false
 		Dados.marca_prologo_visto()
+	if Global.introducao_a_marcar != "":
+		Dados.marca_introducao_vista(Global.introducao_a_marcar)
+		Global.introducao_a_marcar = ""
 	Global.falas_pendentes = PackedStringArray()
 	Global.fundo_falas = ""
 	set_process(false)
@@ -220,9 +223,5 @@ func _trocar_fundo(id: String) -> void:
 		_passeio.tween_property(cenario, "position:x", -PecasUI.SOBRA_DO_CENARIO, PASSEIO_SEGUNDOS)
 
 
-## `fundo_<id>.png` (lugares) ou `<id>.png` (ilustracoes de tela cheia, como `abertura_ovo`), em `assets/campanha/`.
 static func caminho_do_fundo(id: String) -> String:
-	var lugar: String = PASTA_FUNDOS + id + ".png"
-	if ResourceLoader.exists(lugar):
-		return lugar
-	return PASTA_CAMPANHA + id + ".png"
+	return Campanha.caminho_do_fundo(id)

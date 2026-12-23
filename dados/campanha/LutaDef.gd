@@ -24,5 +24,15 @@ extends Resource
 @export var premio_raca: String = ""
 ## Dica de como lutar, mostrada antes da luta (vazio = sem dica).
 @export_multiline var dica: String = ""
+## Perder tambem avanca a historia (com o encerramento de derrota da fase). A luta segue aberta para a revanche.
+@export var segue_na_derrota: bool = false
+## Truque do chefe (`TruqueChefe`): "" = nenhum.
+@export var truque: String = ""
+## Raca com que o jogador tem de lutar (vazio = escolhe do plantel).
+@export var galo_obrigatorio: String = ""
+## Ovo entregue na primeira vitoria (`Ovos`: "misterioso" ou "chefe:<raca>"; vazio = nenhum).
+@export var premio_ovo: String = ""
+## Adversario sem mestre (raposa, gamba): ninguem a beira do ringue; quem fala e o Fiscal.
+@export var criatura: bool = false
 @export var falas_antes: PackedStringArray = []
 @export var falas_depois: PackedStringArray = []

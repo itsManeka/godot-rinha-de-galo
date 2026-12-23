@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "beco_tiao"
+adversario = "Tião Marmita"
+raca = "Rhode Island Red"
+nivel_ia = 1
+cache = 10.0
+fama = 1
+chefe = false
+tutorial = true
+premio_raca = ""
+dica = "Chegue perto e bata: sair do risco perde. Rival tonto voa mais longe."
+falas_antes = PackedStringArray("TIÃO MARMITA: Esta é a Quentinha. Galinha, sim. E nunca perdeu um almoço.")
+falas_depois = PackedStringArray("TIÃO MARMITA: Perdi. Mas perdi alimentado, que é outra coisa.", "TIÃO MARMITA: Tem torneio aqui no beco. A Copa Papelão. É de graça e paga em dinheiro.", "TIÃO MARMITA: Eu fico no seu canto. Todo campeão tem alguém que segura a marmita.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "beco"
+nome = "Beco do Papelão"
+descricao = "O seu canto do beco. Tem dono, e o dono tem Galo também."
+fundo = "beco"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0")])
+introducao = PackedStringArray()
+encerramento_vitoria = PackedStringArray("@fundo:abertura_titulo", "Um Galo, três moedas e uma cidade inteira para reconquistar.")
+encerramento_derrota = PackedStringArray()
+em_sequencia = true
+ringue = "giz"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/galo_esquisito/galo_esquisito.glb"
+tamanho = 0.7
+velocidade_maxima = 90
+forca = 85
+resistencia = 30
+raca = "Galo Esquisito"
+temperamento = "veloz"
+descricao = "Sir Bigodes. Bico de papelão, crista de luva e ficha no Sindicato. Não repare no rabo."
+especial = true

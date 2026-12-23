@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/raposa/raposa.glb"
+tamanho = 0.9
+velocidade_maxima = 92
+forca = 85
+resistencia = 20
+raca = "Raposa"
+temperamento = "veloz"
+descricao = "Ladra de ovo. Não tem crista, tem orelha em pé. O Fiscal disse que serve."
+especial = true
+fora_do_plantel = true

@@ -23,7 +23,8 @@ static func lutar(
 	nivel_b: int,
 	semente: int,
 	bal: Balanceamento = null,
-	controlador_a: Controlador = null
+	controlador_a: Controlador = null,
+	truque_b: String = ""
 ) -> Dictionary:
 	var regras: Balanceamento = bal if bal != null else Balanceamento.padrao()
 	var centro: Vector2 = Vector2.ZERO
@@ -40,6 +41,7 @@ static func lutar(
 		dirige_a = _ia(galo_a, nivel_a, rng_a, centro)
 	a.configurar(galo_a, dirige_a, regras)
 	b.configurar(galo_b, _ia(galo_b, nivel_b, rng_b, centro), regras)
+	b.truque = TruqueChefe.criar(truque_b)
 	a.fisica_manual = true
 	b.fisica_manual = true
 	a.centro_do_ringue = centro
@@ -90,7 +92,8 @@ static func lutar(
 
 ## Resumo de `quantas` lutas do mesmo confronto: {lutas, vitorias_a, vitorias_b, empates, saidas_sozinho, duracao_media, duracao_min, duracao_max}.
 static func serie(
-	galo_a: Galo, galo_b: Galo, nivel_a: int, nivel_b: int, quantas: int, semente: int, bal: Balanceamento = null
+	galo_a: Galo, galo_b: Galo, nivel_a: int, nivel_b: int, quantas: int, semente: int, bal: Balanceamento = null,
+	truque_b: String = ""
 ) -> Dictionary:
 	var resumo: Dictionary = {
 		"lutas": quantas, "vitorias_a": 0, "vitorias_b": 0, "empates": 0, "saidas_sozinho": 0,
@@ -98,7 +101,7 @@ static func serie(
 	}
 	var soma: float = 0.0
 	for i: int in quantas:
-		var r: Dictionary = lutar(galo_a, galo_b, nivel_a, nivel_b, semente + i * 104729, bal)
+		var r: Dictionary = lutar(galo_a, galo_b, nivel_a, nivel_b, semente + i * 104729, bal, null, truque_b)
 		match r["fim"] as Fim:
 			Fim.A_VENCEU:
 				resumo["vitorias_a"] = int(resumo["vitorias_a"]) + 1

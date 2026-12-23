@@ -24,6 +24,10 @@ const TEXTO_SUBIDA: float = 16.0
 const TEXTO_DURACAO: float = 1.1
 const TAMANHO_FONTE: int = 10
 const TAMANHO_FONTE_FORTE: int = 14
+const TAMANHO_FONTE_FAIXA: int = 16
+## Altura da faixa de aviso (abaixo do relogio) e quanto ela fica na tela.
+const FAIXA_Y: float = 30.0
+const FAIXA_DURACAO: float = 1.6
 const COR_ACERTO: Color = Color("fffdf5")
 ## Intervalo mínimo entre dois avisos de falta de fôlego (o sinal repete enquanto o botão fica apertado).
 const INTERVALO_AVISO: float = 1.0
@@ -52,6 +56,8 @@ static func cor_da_carga(fracao: float, tempo: float) -> Color:
 		return COR_CARGA
 	return COR_CARGA_CHEIA if int(tempo * PISCA_RITMO) % 2 == 0 else COR_CARGA
 
+
+var _faixa: Label = null
 
 func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
 	jogador = galo_jogador
@@ -127,6 +133,36 @@ func soltar_texto(texto: String, galo: Lutador, cor: Color) -> Label:
 	animacao.tween_property(rotulo, "position:y", rotulo.position.y - TEXTO_SUBIDA, TEXTO_DURACAO)
 	animacao.parallel().tween_property(rotulo, "modulate:a", 0.0, TEXTO_DURACAO * 0.4).set_delay(TEXTO_DURACAO * 0.6)
 	animacao.tween_callback(rotulo.queue_free)
+	return rotulo
+
+
+## Aviso grande no alto do ringue (truque do chefe, regra da fase): nao disputa lugar com os textos dos galos.
+func faixa(texto: String, cor: Color = COR_CARGA) -> Label:
+	if Lutador.sem_visual or not is_inside_tree():
+		return null
+	if _faixa != null and is_instance_valid(_faixa):
+		_faixa.queue_free()
+	var rotulo: Label = Label.new()
+	rotulo.name = "Faixa"
+	rotulo.text = texto
+	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rotulo.add_theme_font_size_override("font_size", TAMANHO_FONTE_FAIXA)
+	rotulo.add_theme_color_override("font_color", cor)
+	rotulo.add_theme_color_override("font_outline_color", COR_CONTORNO)
+	rotulo.add_theme_constant_override("outline_size", 4)
+	add_child(rotulo)
+	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
+	rotulo.size = tamanho
+	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, FAIXA_Y).round()
+	rotulo.pivot_offset = tamanho / 2.0
+	rotulo.scale = Vector2(1.4, 1.4)
+	var animacao: Tween = rotulo.create_tween()
+	animacao.tween_property(rotulo, "scale", Vector2.ONE, 0.18)
+	animacao.tween_interval(FAIXA_DURACAO)
+	animacao.tween_property(rotulo, "modulate:a", 0.0, 0.4)
+	animacao.tween_callback(rotulo.queue_free)
+	_faixa = rotulo
 	return rotulo
 
 
