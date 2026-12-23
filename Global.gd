@@ -32,6 +32,9 @@ var campeao: int = -1
 var nivel_ia: int = NivelIA.PADRAO
 ## Feitos de estilo da ultima luta (`Ringue.feitos`), lidos pela tela de resultado para a gorjeta da torcida.
 var feitos_luta: Dictionary = {}
+## Resultado da Conexao da luta publicada (`Dados.registra_conexao_da_luta`): registrado uma vez; reabrir a tela de
+## resultado le este valor e nao soma de novo. Zera quando a proxima luta termina (`Ringue.prepara_destino`).
+var conexao_da_luta: Dictionary = {}
 ## Luta da campanha em curso (tipo CAMPANHA); null fora dela.
 var luta_campanha: LutaDef = null
 ## Falas que a cena de dialogo mostra e a cena que abre depois da ultima.

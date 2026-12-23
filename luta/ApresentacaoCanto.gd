@@ -47,8 +47,6 @@ const DURACAO_CARTAO_TRENA: float = 1.2
 ## Tempo (s) que o cartao do grito fica na tela para ser lido. Maior que o congelamento da regra (`Canto.CONGELA`): a luta
 ## volta enquanto o cartao ainda sai de cena.
 const DURACAO_CARTAO_GRITO: float = 1.0
-## Rival que usa os gritos proprios de `Canto.GRITOS_DA_LENORA`.
-const RIVAL_QUE_RESMUNGA: String = "DONA LENORA"
 
 
 ## Nome do arquivo de efeito do Canto `id` (`rasante`, `pisao`, ...): `fx_canto_<id>`, o mesmo do manifesto.

@@ -61,7 +61,11 @@ func _ready() -> void:
 	# Conexao do Galo do jogador: uma vez por luta terminada (esta tela e uma vez por luta; revanche e outra luta)
 	var galo: Galo = Global.get_galo_selecionado()
 	var gosto: Dictionary = gosto_da_luta(galo, Global.feitos_luta)
-	var conexao: Dictionary = Dados.registra_conexao_da_luta(galo, venceu, int(gosto["feitos"])) if galo != null else {}
+	# Uma vez por luta: reabrir esta tela le o resultado ja registrado (`Global.conexao_da_luta`), sem somar de novo.
+	var conexao: Dictionary = Global.conexao_da_luta
+	if galo != null and conexao.is_empty():
+		conexao = Dados.registra_conexao_da_luta(galo, venceu, int(gosto["feitos"]))
+		Global.conexao_da_luta = conexao
 	if galo != null and not conexao.is_empty():
 		# Total da Conexao depois da luta: a barra parte do total menos o ganho
 		conexao["pontos_depois"] = galo.conexao

@@ -1,0 +1,108 @@
+extends SceneTree
+
+## Medicao da campanha como ela e jogada (rodada de calibracao): cada luta de cada fase (`dados/campanha/bairros/*.tres`),
+## a luta de rua (uma amostra por raca comum) e os 5 campeoes do Rei dos Galos. Em cada uma, a taxa de vitoria do
+## jogador em tres condicoes de Conexao: 1 (sem nada), 2 (Dom), 4 (Dom reforcado + Garra + Canto).
+## Jogador = IA nivel 3 com o Indio Combatente de catalogo (o galo nao tem progressao alem da Conexao). Rival = galo da
+## luta, com o nivel e o truque dela e as flags de Dom/Canto da `LutaDef` (mesma regra do `Inimigo`).
+## Uso: <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_campanha.gd -- [--lutas=N] [--seed=N]
+##      [--varre=1] [--dom=1] [--canto=1]
+## `--varre=1`: so as lutas da campanha, nos niveis 1 a 5 do rival (sem rua e Rei). `--dom=1` / `--canto=1`: forca a
+## flag no rival de todas as lutas da campanha (experimento; a `LutaDef` nao muda).
+## Saida: uma linha `CAMP` por luta (e nivel), com a taxa (%) e o total nas tres condicoes.
+
+const LUTAS_PADRAO: int = 100
+const SEMENTE_PADRAO: int = 4242
+const NIVEL_JOGADOR: int = 3
+const RACA_JOGADOR: String = "Índio Combatente"
+const CONEXOES: PackedInt32Array = [1, 2, 4]
+
+## Catalogo de racas (autoload): lido por `root` porque o autoload nao existe na compilacao do `-s`.
+var _gerente: Node = null
+
+
+func _catalogo_galo(raca: String) -> Galo:
+	return _gerente.call("get_galo_por_raca", raca) as Galo
+
+
+func _initialize() -> void:
+	var lutas: int = _arg_int("lutas", LUTAS_PADRAO)
+	var semente: int = _arg_int("seed", SEMENTE_PADRAO)
+	_gerente = root.get_node("GaloManager")
+	print("CAMP cabecalho lutas_por_condicao=%d seed=%d jogador=%s nivel_jogador=%d conexoes=1,2,4 varre=%d dom=%d canto=%d"
+		% [lutas, semente, RACA_JOGADOR, NIVEL_JOGADOR, _arg_int("varre", 0), _arg_int("dom", 0), _arg_int("canto", 0)])
+	var varre: bool = _arg_int("varre", 0) == 1
+	var forca_dom: bool = _arg_int("dom", 0) == 1
+	var forca_canto: bool = _arg_int("canto", 0) == 1
+	# `--fase=<id>`: so uma fase (ex.: sarjeta), sem rua nem Rei. Sem ele, tudo.
+	var fase_alvo: String = _arg("fase", "")
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	for bairro: BairroDef in campanha.bairros:
+		if fase_alvo != "" and bairro.id != fase_alvo:
+			continue
+		for luta: LutaDef in bairro.lutas:
+			var rival: Galo = _catalogo_galo(luta.raca)
+			var flags: Dictionary = {"dom": luta.rival_com_dom or forca_dom, "canto": luta.rival_com_canto or forca_canto}
+			var niveis: PackedInt32Array = [1, 2, 3, 4, 5] if varre else [luta.nivel_ia]
+			for nivel: int in niveis:
+				_linha("%s/%s" % [bairro.id, luta.id], luta.raca, nivel, luta.truque, rival, flags, lutas, semente)
+	if varre or fase_alvo != "":
+		quit(0)
+		return
+	var racas: PackedStringArray = _gerente.call("racas_comuns") as PackedStringArray
+	for raca: String in racas:
+		var rival_rua: Galo = _catalogo_galo(raca)
+		_linha("rua", raca, NivelIA.PADRAO, "", rival_rua, {"dom": false, "canto": false}, lutas, semente)
+	var global: Node = root.get_node("Global")
+	var rei: GDScript = load("res://menus/ReiDosGalos.gd") as GDScript
+	var campeao_antes: Variant = global.get("campeao")
+	for indice: int in 5:
+		global.set("campeao", indice)
+		var rival_rei: Galo = global.call("get_galo_campeao") as Galo
+		var nivel_rei: int = int(rei.call("nivel_do_campeao", indice))
+		var nome_rei: String = str(global.call("get_nome_campeao"))
+		_linha("rei/%s" % nome_rei, rival_rei.get_raca(), nivel_rei, "", rival_rei, {"dom": false, "canto": false}, lutas, semente)
+	global.set("campeao", campeao_antes)
+	quit(0)
+
+
+## Uma linha de medicao: a taxa do jogador nas tres condicoes, contra o mesmo rival e a mesma semente.
+func _linha(
+	rotulo: String, raca: String, nivel_rival: int, truque: String, rival: Galo, flags: Dictionary, lutas: int, semente: int
+) -> void:
+	var partes: PackedStringArray = []
+	for conexao: int in CONEXOES:
+		var serie: Dictionary = _serie(rival, nivel_rival, truque, flags, conexao, lutas, semente)
+		var taxa: float = 100.0 * float(serie["vitorias_a"]) / maxf(float(lutas), 1.0)
+		partes.append("C%d %5.1f%% (%d/%d)" % [conexao, taxa, int(serie["vitorias_a"]), lutas])
+	print("CAMP %s raca=%s nivel=%d truque=%s | %s" % [rotulo, raca, nivel_rival, truque if truque != "" else "-", " | ".join(partes)])
+
+
+func _serie(
+	rival: Galo, nivel_rival: int, truque: String, flags: Dictionary, conexao: int, lutas: int, semente: int
+) -> Dictionary:
+	var jogador: Galo = _catalogo_galo(RACA_JOGADOR)
+	var opcoes: Dictionary = {}
+	if conexao > 1:
+		opcoes["conexao_a"] = conexao
+	if bool(flags["dom"]) or bool(flags["canto"]):
+		var canto: bool = bool(flags["canto"])
+		opcoes["conexao_b"] = 4 if canto else 2
+		opcoes["dom_b"] = true
+		opcoes["canto_b"] = canto
+	# `load` em tempo de execucao (como o `mede_racas.gd`): `class_name` compilaria o `Lutador`, que usa o autoload `Global`.
+	var simulador: GDScript = load("res://luta/SimuladorLuta.gd") as GDScript
+	return simulador.call("serie", jogador, rival, NIVEL_JOGADOR, nivel_rival, lutas, semente, null, truque, opcoes) as Dictionary
+
+
+func _arg(nome: String, padrao: String) -> String:
+	var prefixo: String = "--%s=" % nome
+	for bruto: String in OS.get_cmdline_user_args():
+		if bruto.begins_with(prefixo):
+			return bruto.substr(prefixo.length())
+	return padrao
+
+
+func _arg_int(nome: String, padrao: int) -> int:
+	var texto: String = _arg(nome, "")
+	return texto.to_int() if texto.is_valid_int() else padrao

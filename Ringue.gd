@@ -817,13 +817,10 @@ func _ao_cantar(id: String, quem: Lutador) -> void:
 		)
 
 
-## Grito do cartao: o Tiao berra pelo Galo do jogador; a Dona Lenora resmunga os dela; qualquer outro rival grita so o
-## nome do Canto (as comidas sao do Tiao).
+## Grito do cartao: o Tiao berra pelo Galo do jogador (as comidas sao dele); o rival grita so o nome do Canto.
 func _grito_de_quem_canta(id: String, quem: Lutador) -> String:
 	if quem == jogador:
 		return Canto.grito(id, rng.randi(), true)
-	if nome_adversario.to_upper().begins_with(ApresentacaoCanto.RIVAL_QUE_RESMUNGA):
-		return Canto.grito(id, rng.randi(), false)
 	return Canto.nome(id).to_upper() + "!"
 
 
@@ -1078,10 +1075,12 @@ func prepara_destino() -> String:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, pote.get_total_aposta())
 		Global.feitos_luta = feitos()
+		Global.conexao_da_luta = {}
 		return CENA_RESULTADO
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
 		Global.set_dados_luta(resultado_luta, pote.get_total_aposta())
 		Global.feitos_luta = feitos()
+		Global.conexao_da_luta = {}
 		return CENA_RESULTADO
 	if resultado_luta == Global.resultado.PERDEU:
 		Global.set_dados_luta(resultado_luta, 0)

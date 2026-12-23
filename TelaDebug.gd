@@ -398,6 +398,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			Global.get_galo_selecionado().conexao = CONEXAO_ANTES_DA_SUBIDA
 		Global.set_dados_luta(Global.resultado.GANHOU, RESULTADO_POTE)
 		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
+		Global.conexao_da_luta = {}
 	elif TIPOS_DE_RESULTADO.has(tipo):
 		_prepara_luta(Global.tipo_luta.RINHA)
 		var resultados: Dictionary = {
@@ -407,6 +408,7 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		}
 		Global.set_dados_luta(resultados[tipo], RESULTADO_POTE)
 		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
+		Global.conexao_da_luta = {}
 	trocar.call(cena)
 
 
