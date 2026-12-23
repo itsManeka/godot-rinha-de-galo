@@ -11,5 +11,5 @@ tamanho = 0.8
 velocidade_maxima = 70
 resistencia = 18
 raca = "American Game"
-temperamento = "veloz"
+temperamento = "contra_atacador"
 descricao = "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos."

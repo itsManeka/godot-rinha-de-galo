@@ -44,6 +44,11 @@ func ao_passo(_dono: Lutador, _delta: float) -> void:
 	pass
 
 
+## Carga (0 a 1) do golpe carregado do rival a cada tick da luta: o truque pode avisar antes do golpe que o afeta.
+func ao_carga_do_rival(_fracao: float) -> void:
+	pass
+
+
 ## Opacidade com que `dono` e desenhado (1 = normal).
 func opacidade(_dono: Lutador) -> float:
 	return 1.0
@@ -58,6 +63,9 @@ class Fantasia:
 	extends TruqueChefe
 
 	const TEXTO: String = "A FANTASIA CAIU!"
+	const TEXTO_BALANCA: String = "A FANTASIA BALANÇA!"
+	## A carga do rival passa deste ponto: falta 25% para o golpe carregado, o que pode derrubar a fantasia.
+	const LIMIAR_BALANCA: float = 0.75
 	## Sem a fantasia: mais rapido, e a resistencia cai (voa mais longe com o mesmo golpe).
 	const FATOR_VELOCIDADE: float = 1.25
 	const FATOR_RESISTENCIA: float = 0.5
@@ -65,9 +73,19 @@ class Fantasia:
 	const SUFIXO_SEM: String = "_sem"
 
 	var caiu: bool = false
+	var balancou: bool = false
 
 	func _init() -> void:
 		id = FANTASIA
+
+	func ao_carga_do_rival(fracao: float) -> void:
+		if caiu:
+			return
+		if fracao < LIMIAR_BALANCA:
+			balancou = false
+		elif not balancou:
+			balancou = true
+			avisou.emit(TEXTO_BALANCA)
 
 	func ao_levar_golpe(dono: Lutador, pesado: bool) -> void:
 		if caiu or not pesado:

@@ -34,6 +34,8 @@ extends Resource
 @export var premio_ovo: String = ""
 ## Adversario sem mestre (raposa, gamba): ninguem a beira do ringue; quem fala e o Fiscal.
 @export var criatura: bool = false
+## Finta do rival a cada N s (0 = nenhuma): comeca um golpe e desfaz no preparo, para atrair a esquiva (`ControladorIA`).
+@export var finta_a_cada: float = 0.0
 ## Rival com o Dom da raca (so vale se o rival tem Dom na tabela de `Dom`).
 @export var rival_com_dom: bool = false
 ## Rival com Canto (`Canto`): so ele usa o golpe especial da garra.

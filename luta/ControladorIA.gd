@@ -17,6 +17,8 @@ const BORDA_ALVO: float = 0.6
 ## Faixa em torno da distancia preferida em que a IA so circula.
 const FAIXA: float = 0.15
 const RECUO_APOS_GOLPE: float = 0.45
+## Finta (Gambá Fingido): o preparo do golpe leve e desfeito este tempo depois de comecar (o preparo leve dura 0,16 s).
+const FINTA_CANCELA_EM: float = 0.08
 
 var temperamento: Temperamento = null
 var nivel: NivelIA = null
@@ -27,6 +29,10 @@ var parada: bool = false
 var fator_intervalo: float = 1.0
 ## Centro e raio do ringue; vazio usa `GeometriaRingue`.
 var centro_do_ringue: Variant = null
+## Finta a cada N s (0 = nenhuma): comeca um golpe leve e o desfaz logo no preparo, para atrair a esquiva do rival.
+var finta_intervalo: float = 0.0
+var _proxima_finta: float = 0.0
+var _finta_em: float = 0.0
 
 var _relogio: float = 0.0
 var _proxima_decisao: float = 0.0
@@ -72,6 +78,26 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	var raio: float = GeometriaRingue.raio_colisao()
 	var minha_borda: float = eu.global_position.distance_to(centro) / raio
 	var borda_do_outro: float = outro.global_position.distance_to(centro) / raio
+
+	# (0) Finta: comeca um golpe leve e o desfaz no comeco do preparo (ver `FINTA_CANCELA_EM`)
+	if _finta_em > 0.0:
+		if eu.estado == Lutador.Estado.PREPARANDO:
+			if _relogio >= _finta_em:
+				_finta_em = 0.0
+				eu.cancelar_preparo()
+			return cmd
+		_finta_em = 0.0
+	elif (
+		finta_intervalo > 0.0
+		and _relogio >= _proxima_finta
+		and eu.estado == Lutador.Estado.LIVRE
+		and not _quer_atacar
+		and distancia <= alcance * 0.92
+	):
+		_proxima_finta = _relogio + finta_intervalo
+		_finta_em = _relogio + FINTA_CANCELA_EM
+		cmd.atacar = true
+		return cmd
 
 	# (1) Golpe em curso: segura o botao pelo preparo se quer carregar e solta na hora marcada
 	if eu.estado == Lutador.Estado.PREPARANDO:

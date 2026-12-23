@@ -118,7 +118,8 @@ func test_progresso_e_granja_sobrevivem_ao_save() -> void:
 	Dados.marca_prologo_visto()
 	Dados.registra_vitoria_campanha(_luta(0))
 	Dados.soma_dinheiro(500.0)
-	assert_eq(Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL)), "")
+	Dados.fama = 10
+	assert_eq(Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL)), "", "o milharal ja nasce no nivel 1: melhora ao 2")
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	var dinheiro: float = Dados.dinheiro
@@ -126,10 +127,10 @@ func test_progresso_e_granja_sobrevivem_ao_save() -> void:
 	assert_eq(Dados.fama, 0, "zerado antes de reler")
 	Dados._ready()
 	assert_eq(Dados.lutas_vencidas, PackedStringArray([_luta(0).id]))
-	assert_eq(Dados.fama, _luta(0).fama)
+	assert_eq(Dados.fama, 10, "a fama gravada e a que o teste fixou (o milharal melhorado a 2 pede 5)")
 	assert_true(Dados.prologo_visto)
 	assert_eq(Dados.dinheiro, dinheiro)
-	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 1)
+	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 2, "a melhoria sobrevive ao save")
 	assert_eq(int(Dados.granja["trabalhando"]), 1)
 
 
@@ -145,7 +146,6 @@ func test_save_antigo_sem_os_blocos_abre_com_campanha_zerada() -> void:
 
 func test_milho_produzido_com_o_jogo_fechado() -> void:
 	Dados.soma_dinheiro(500.0)
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	_agora = AGORA + 2 * 3600
@@ -392,20 +392,21 @@ func _abre_painel(tela: Control, id: String) -> Node:
 	return tela.get("painel")
 
 
-func test_granja_constroi_o_milharal_pelo_painel() -> void:
-	Dados.dinheiro = 100.0
+func test_granja_melhora_o_milharal_pelo_painel() -> void:
+	Dados.dinheiro = 300.0
+	Dados.fama = 10
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var sprite: Sprite2D = tela.get("construcoes")[EstruturaDef.MILHARAL]["sprite"]
-	assert_string_ends_with(sprite.texture.resource_path, "milharal_0.png")
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "o milharal vem no nivel 1")
 	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
 	var botao: Button = _botao(painel, "Melhorar")
-	assert_eq(botao.text, "Construir")
 	assert_false(botao.disabled)
-	assert_false(_botao(painel, "Mais").visible, "sem milharal nao ha vaga para mexer")
+	assert_true(_botao(painel, "Mais").visible, "com o milharal ha vaga para mexer")
 	botao.pressed.emit()
-	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 1)
-	assert_eq(Dados.dinheiro, 20.0)
-	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "a construcao troca de estagio")
+	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 2)
+	assert_eq(Dados.dinheiro, 100.0)
+	# Estagio visual: niveis 1 e 2 usam o mesmo desenho (`ArteGranja.estagio`); o 3 troca
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "nivel 2 ainda e o estagio 1")
 	assert_true(_botao(painel, "Mais").visible)
 	assert_true(botao.disabled, "sem dinheiro para o proximo nivel")
 	assert_ne(botao.tooltip_text, "")
@@ -430,7 +431,6 @@ func test_granja_desenha_os_galos_do_plantel_ate_seis() -> void:
 	for i: int in 8:
 		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.define_trabalhando(1)
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var quintal: Quintal = tela.get("quintal")
@@ -455,7 +455,6 @@ func test_arte_da_granja_espelha_o_manifesto() -> void:
 
 func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
 	var mais: Button = _botao(painel, "Mais")
@@ -476,7 +475,6 @@ func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 
 func test_granja_avisa_do_milho_colhido_ao_abrir() -> void:
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	_agora = AGORA + 3600
@@ -685,7 +683,8 @@ func test_ringue_da_campanha_manda_o_resultado_com_os_feitos() -> void:
 	assert_eq(ringue.get_script().call("cena_de_saida"), Global.CENA_CAMPANHA)
 
 
-func test_loja_nao_vende_galo_com_o_poleiro_cheio_e_aplica_o_desconto_da_banca() -> void:
+func test_loja_so_vende_racao_com_o_desconto_da_banca_e_poleiro_cheio_nao_muda_nada() -> void:
+	# Decisao 9 do roteiro: a loja nao vende galo pronto (ele choca de ovo); a racao segue com o desconto da banca
 	while not Dados.plantel_cheio():
 		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.dinheiro = 99999.0
@@ -694,8 +693,7 @@ func test_loja_nao_vende_galo_com_o_poleiro_cheio_e_aplica_o_desconto_da_banca()
 	add_child_autofree(loja)
 	var bal: Balanceamento = Balanceamento.padrao()
 	assert_eq(loja.get("valor_racao"), Dados.preco_na_banca(bal.preco_racao))
-	assert_lt(float(loja.get("valor_galo_normal")), bal.preco_galo)
 	var antes: int = Dados.galos.size()
-	loja.call("_on_Galo_button_down")
-	assert_eq(Dados.galos.size(), antes, "poleiro cheio nao compra")
+	assert_false(loja.has_method("_on_Galo_button_down"), "sem compra de galo pronto")
+	assert_eq(Dados.galos.size(), antes, "poleiro cheio: nada muda")
 	assert_eq(Dados.dinheiro, 99999.0)

@@ -39,6 +39,9 @@ var _frame_ms: Array = []
 var _yaw: float = YAW_INICIAL_GRAUS
 var _viewports: Array[SubViewport] = []
 var _ultimo_render: Dictionary = {}
+var _tremor_px: float = 0.0
+var _tremor_total: float = 0.001
+var _tremor_resto: float = 0.0
 
 
 static func lado_do_quadro(porte: float) -> int:
@@ -165,6 +168,8 @@ func tocar(clipe: String) -> void:
 
 ## Avanca o clipe `dt` s: idle/walk repetem; os demais ficam no ultimo quadro. Pousa a pose no quadro.
 func avancar(dt: float) -> void:
+	if _tremor_resto > 0.0:
+		_tremor_resto = maxf(_tremor_resto - dt, 0.0)
 	if quadro == null or clipe_atual == "":
 		return
 	tempo_clipe += dt
@@ -274,5 +279,19 @@ func posicionar(ponto_plano: Vector2) -> void:
 	if sprite == null:
 		return
 	var ponto: Vector2 = GeometriaRingue.plano_para_tela(ponto_plano)
-	sprite.position = (ponto - apoio()).round()
+	sprite.position = (ponto - apoio()).round() + _deslocamento_do_tremor()
 	z_index = roundi(ponto.y)
+
+
+## Tremor curto do sprite (so visual, aviso do truque): sacode em x com amplitude que cai ate zero em `segundos`.
+func tremer(px: float, segundos: float) -> void:
+	_tremor_px = px
+	_tremor_total = maxf(segundos, 0.001)
+	_tremor_resto = segundos
+
+
+func _deslocamento_do_tremor() -> Vector2:
+	if _tremor_resto <= 0.0:
+		return Vector2.ZERO
+	var lado: float = 1.0 if int(_tremor_resto * 60.0) % 2 == 0 else -1.0
+	return Vector2(lado * _tremor_px * _tremor_resto / _tremor_total, 0.0).round()

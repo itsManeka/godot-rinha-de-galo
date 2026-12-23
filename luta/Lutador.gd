@@ -301,6 +301,12 @@ func sem_mira() -> bool:
 
 
 ## Troca o visual (teste com espiao). Libera o anterior; o novo vira filho `top_level` se ainda nao tiver pai.
+## Tremor curto do sprite, so visual (aviso do truque): `px` de amplitude por `segundos`. Sem visual, nao faz nada.
+func tremer_visual(px: float, segundos: float) -> void:
+	if visual != null:
+		visual.tremer(px, segundos)
+
+
 func injetar_visual(novo: GaloVisual) -> void:
 	if visual != null and visual != novo:
 		visual.queue_free()
@@ -530,6 +536,14 @@ func _iniciar_golpe() -> void:
 	if _tempo_total - _ultimo_acerto <= Dom.JANELA_DA_SEQUENCIA:
 		_preparo_atual *= valor_do_dom(Dom.PREPARO_EM_SEQUENCIA)
 	_trocar(Estado.PREPARANDO)
+
+
+## Finta da IA: desfaz um golpe leve ainda no preparo (volta ao LIVRE, sem acerto). So vale no preparo leve.
+func cancelar_preparo() -> bool:
+	if estado != Estado.PREPARANDO or _pesado:
+		return false
+	_trocar(Estado.LIVRE)
+	return true
 
 
 func _iniciar_esquiva(direcao_pedida: Vector2) -> void:

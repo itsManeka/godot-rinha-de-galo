@@ -22,7 +22,7 @@ static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Diction
 	var niveis: Dictionary = {}
 	for def: EstruturaDef in catalogo:
 		niveis[def.id] = def.nivel_inicial
-	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0}
+	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false}
 
 
 ## Estado valido a partir do bloco do save. Ausente ou invalido = estado inicial; nivel fora da tabela e ajustado; o
@@ -46,6 +46,10 @@ static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: 
 	var coletado: Variant = d.get("coletado_em")
 	if typeof(coletado) == TYPE_INT or typeof(coletado) == TYPE_FLOAT:
 		estado["coletado_em"] = clampi(int(coletado), 0, agora)
+	# Campo opcional (save antigo nao tem): ausente = tutorial ainda nao visto
+	var visto: Variant = d.get(TutorialGranja.CHAVE_VISTO)
+	if typeof(visto) == TYPE_BOOL:
+		estado[TutorialGranja.CHAVE_VISTO] = visto
 	var trabalhando: Variant = d.get("trabalhando")
 	if typeof(trabalhando) == TYPE_INT or typeof(trabalhando) == TYPE_FLOAT:
 		estado["trabalhando"] = clampi(int(trabalhando), 0, vagas_de_trabalho(estado, catalogo))

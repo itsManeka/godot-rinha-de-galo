@@ -5,6 +5,8 @@ extends Node
 const CAMINHO_SAVE_PADRAO: String = "user://save.json"
 ## O Galo do protagonista (o que nasce do ovo do prologo).
 const RACA_INICIAL: String = "Índio Combatente"
+## Nome padrao do Galo do protagonista (`01-universo.md`: o jogador pode trocar; por ora so o padrao).
+const NOME_INICIAL: String = "Treze"
 const BLOCO_CAMPANHA: String = "campanha"
 const BLOCO_GRANJA: String = "granja"
 
@@ -47,7 +49,11 @@ func _ready() -> void:
 	galos.clear()
 	var lista: Array = estado["galos"]
 	for item: Variant in lista:
-		galos.append(item as Galo)
+		var galo_lido: Galo = item as Galo
+		# Save antigo: o Galo do protagonista sem nome ganha o padrao
+		if galo_lido.get_raca() == RACA_INICIAL and galo_lido.nome == "":
+			galo_lido.nome = NOME_INICIAL
+		galos.append(galo_lido)
 	var progresso: Dictionary = Campanha.progresso_de_dicionario(
 		SaveUsuario.bloco(caminho_save, BLOCO_CAMPANHA), CampanhaDef.padrao()
 	)
@@ -62,9 +68,17 @@ func _ready() -> void:
 	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
 	# Save de antes do Galo do protagonista: ele entra no plantel (as lutas de historia marcadas pedem por ele)
 	if bool(progresso["migrado"]) and not racas_do_plantel().has(RACA_INICIAL):
-		var parceiro: Galo = GaloManager.get_galo_por_raca(RACA_INICIAL)
+		var parceiro: Galo = _galo_inicial()
 		if parceiro != null:
 			galos.append(parceiro)
+
+## Copia do Galo do protagonista com o nome padrao ("Treze", roteiro fase 0/1). Galo sem nome de save antigo
+## da mesma raca tambem ganha o padrao ao carregar.
+func _galo_inicial() -> Galo:
+	var galo: Galo = GaloManager.get_galo_por_raca(RACA_INICIAL)
+	if galo != null and galo.nome == "":
+		galo.nome = NOME_INICIAL
+	return galo
 
 # Caminho pedido por `--save=<caminho>` ou null. Web, release, ausente, vazio e caminho fora de `user://` (regra de `SaveUsuario.caminho_valido`) nao substituem o save.
 func caminho_do_arg(is_web: bool, is_debug: bool, args: PackedStringArray) -> Variant:
@@ -78,7 +92,9 @@ func _estado_inicial() -> void:
 	dinheiro = Balanceamento.padrao().dinheiro_inicial
 	qtd_racao_especial = 0
 	galos.clear()
-	galos.append(GaloManager.get_galo_por_raca(RACA_INICIAL))
+	var inicial: Galo = _galo_inicial()
+	if inicial != null:
+		galos.append(inicial)
 	fama = 0
 	lutas_vencidas = PackedStringArray()
 	lutas_passadas = PackedStringArray()
@@ -175,6 +191,13 @@ func marca_prologo_visto() -> void:
 ## Lutas que ja nao seguram a historia (vencidas e passadas): decidem a proxima luta e o que esta aberto.
 func lutas_feitas() -> PackedStringArray:
 	return Campanha.feitas(lutas_vencidas, lutas_passadas)
+
+## Marca o tutorial da granja como visto (uma vez: o save guarda, e a tela nao repete).
+func marca_tutorial_granja_visto() -> void:
+	if bool(granja.get(TutorialGranja.CHAVE_VISTO, false)):
+		return
+	granja[TutorialGranja.CHAVE_VISTO] = true
+	salva()
 
 ## A granja ja e do jogador (a fase que a entrega foi concluida).
 func granja_aberta() -> bool:

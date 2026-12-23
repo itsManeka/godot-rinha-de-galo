@@ -2,6 +2,12 @@ extends Node2D
 
 class_name Ringue
 
+# Regra do gosto da Conexao (`gosto_da_luta`) mora na tela de fim de luta; o Rei a usa sem abrir a tela.
+const LUTA_CONCLUIDA: GDScript = preload("res://menus/LutaConcluida.gd")
+## Tremor curto do sprite do chefe no aviso do truque (px de amplitude e segundos).
+const TREMOR_AVISO_PX: float = 2.0
+const TREMOR_AVISO_SEGUNDOS: float = 0.3
+
 ## Camada dos botoes de toque: o Ringue a move para o pai da montagem, entao a referencia e guardada ja no `_ready`.
 @onready var camada_toque: CanvasLayer = $CamadaToque
 @onready var jogador: Jogador = $Jogador
@@ -627,6 +633,7 @@ func _process(delta: float) -> void:
 		duracao_luta += delta
 		_aplicar_regra()
 		_aplicar_minuto_final()
+		_avisa_truque_da_carga()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
 	if _pausa_impacto > 0.0:
@@ -672,6 +679,8 @@ func _aplicar_fase() -> void:
 	if bairro != null:
 		regra_ringue = bairro.regra_ringue
 		_vestir_ringue(bairro.ringue)
+	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
+		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
 		inimigo.truque = TruqueChefe.criar(luta.truque)
 		if inimigo.truque != null:
@@ -692,9 +701,16 @@ func _vestir_ringue(id: String) -> void:
 	faixa_extra.visible = false
 
 
+## Aviso do truque do chefe: a faixa de sempre e um tremor curto no sprite do chefe (o dono do truque).
 func _ao_avisar_truque(texto: String) -> void:
 	if leitura != null:
 		leitura.faixa(texto)
+	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
+
+## Carga do jogador a cada tick: o truque do chefe pode avisar antes do golpe que o afeta.
+func _avisa_truque_da_carga() -> void:
+	if inimigo.truque != null:
+		inimigo.truque.ao_carga_do_rival(jogador.fracao_carga())
 
 
 func _ao_atravessar(_de: Lutador) -> void:
@@ -719,6 +735,9 @@ func _montar_mestre() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		caminho = Torcida.caminho_retrato(str(Global.get_nome_campeao()))
 	elif Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA and Global.luta_campanha != null:
+		# Criatura (raposa, gamba) nao tem mestre: quem fala na beira do ringue e o Fiscal
+		if Global.luta_campanha.criatura:
+			return
 		caminho = Torcida.caminho_retrato(Global.luta_campanha.adversario)
 	if caminho == "":
 		return
@@ -790,6 +809,9 @@ func _sentido_da_trena() -> int:
 ## Minuto final: o raio encolhe no fim da luta (`GeometriaRingue.fator_minuto_final`); o aviso sai uma vez. A borda
 ## desenhada e o shape de saida acompanham o mesmo fator.
 func _aplicar_minuto_final() -> void:
+	# Rei dos Galos nao tem relogio nem fim por tempo (`_on_TimerAposta_timeout`): sem minuto final, o ringue fica inteiro
+	if is_rei_dos_galos:
+		return
 	var total: float = float(balanceamento.tempo_rinha)
 	var fator: float = GeometriaRingue.fator_minuto_final(duracao_luta, total, balanceamento)
 	if not _minuto_anunciado and duracao_luta >= total - balanceamento.minuto_final_segundos:
@@ -1088,5 +1110,18 @@ func prepara_destino() -> String:
 	if Global.get_campeao() == 4:
 		Global.set_dados_luta(Global.resultado.REI_DOS_GALOS, 0)
 		return CENA_RESULTADO
+	_registra_conexao_intermediaria()
 	Global.proximo_campeao()
 	return "res://menus/ReiDosGalos.tscn"
+
+## Vitoria intermediaria do Rei dos Galos vai direto a proxima luta (sem `LutaConcluida`): a Conexao soma aqui, uma
+## vez, como luta normal. `Global.conexao_da_luta` fica zerado para a luta final registrar a sua.
+func _registra_conexao_intermediaria() -> void:
+	if resultado_luta != Global.resultado.GANHOU:
+		return
+	var galo: Galo = Global.get_galo_selecionado()
+	if galo == null:
+		return
+	var gosto: Dictionary = LUTA_CONCLUIDA.gosto_da_luta(galo, feitos())
+	Dados.registra_conexao_da_luta(galo, true, int(gosto["feitos"]))
+	Global.conexao_da_luta = {}

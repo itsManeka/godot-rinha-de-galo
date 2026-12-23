@@ -24,6 +24,8 @@ class_name Galo
 ## Dia (`Conexao.dia`) da ultima luta e do ultimo milho dividido com ele; -1 = nunca.
 @export var dia_da_ultima_luta: int = -1
 @export var dia_do_milho: int = -1
+## Nome dado pelo jogador (o primeiro galo nasce "Treze"); vazio = so a raca aparece.
+@export var nome: String = ""
 
 func get_sprite() -> Texture2D:
 	return sprite

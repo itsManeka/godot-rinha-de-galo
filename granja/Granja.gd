@@ -34,6 +34,8 @@ var painel: PainelEstrutura = null
 ## Painel da chocadeira (aberto no lugar do de estrutura); null fechado.
 var painel_chocadeira: PainelChocadeira = null
 var alvo_chocadeira: Button = null
+var tutorial: TutorialGranja = null
+var guia: GuiaGranja = null
 var _sprite_chocadeira: Sprite2D = null
 var _etiqueta_chocadeira: Label = null
 var _relogio_chocadeira: float = 0.0
@@ -73,6 +75,8 @@ func _ready() -> void:
 	atualizar()
 	if colhido >= 1.0:
 		avisar("Seus galos ciscaram %d de milho enquanto você estava fora." % int(colhido))
+	if TutorialGranja.deve_ensinar(Dados.granja, Dados.granja_aberta()):
+		_inicia_tutorial()
 	GameState.publicar(PonteEstado.FASE_GRANJA)
 
 
@@ -195,6 +199,8 @@ func abrir_painel(id: String) -> void:
 	painel.destino_pedido.connect(_ao_escolher_destino)
 	painel.fechar_pedido.connect(fechar_painel)
 	painel.atualizar(Dados.granja, Dados.get_dinheiro(), Dados.fama)
+	if id == EstruturaDef.MILHARAL:
+		_avanca_tutorial(TutorialGranja.Passo.MILHARAL)
 	# O aviso fica por cima do painel
 	move_child(rotulo_mensagem, -1)
 	var foco: Button = painel.botao_fechar if painel.botao_melhorar.disabled else painel.botao_melhorar
@@ -305,6 +311,8 @@ func _ao_mudar_trabalhando(passo: int) -> void:
 		avisar(motivo_sem_vaga())
 	else:
 		avisar("%d galo(s) no milharal." % depois)
+	if depois > antes:
+		_avanca_tutorial(TutorialGranja.Passo.MAIS)
 
 
 ## Por que nao da para por mais um galo no milharal.
@@ -459,7 +467,58 @@ func _ao_chocar(indice: int) -> void:
 		avisar(motivo)
 	else:
 		avisar("O ovo está na chocadeira.")
+		_avanca_tutorial(TutorialGranja.Passo.CHOCAR)
 	_atualizar_chocadeira()
+
+
+# --- Tutorial da granja: na primeira visita depois de ganha-la (`TutorialGranja`); pode pular ---
+func _inicia_tutorial() -> void:
+	tutorial = TutorialGranja.new()
+	guia = GuiaGranja.new()
+	guia.name = "GuiaTutorial"
+	add_child(guia)
+	guia.pular_pedido.connect(_encerra_tutorial.bind(true))
+	_mostra_passo_do_tutorial()
+
+
+func _avanca_tutorial(feito: TutorialGranja.Passo) -> void:
+	if tutorial == null or not tutorial.avanca(feito):
+		return
+	if tutorial.concluido():
+		_encerra_tutorial(false)
+	else:
+		_mostra_passo_do_tutorial()
+
+
+func _mostra_passo_do_tutorial() -> void:
+	guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()))
+
+
+func _encerra_tutorial(pulado: bool) -> void:
+	if tutorial == null:
+		return
+	if pulado:
+		tutorial.pular()
+	tutorial = null
+	Dados.marca_tutorial_granja_visto()
+	if guia != null and is_instance_valid(guia):
+		guia.queue_free()
+	guia = null
+
+
+## Area do alvo do passo, no espaco da granja. Vazia quando o alvo nao esta na tela (ex.: Mais com o painel fechado).
+func _area_do_alvo(alvo: String) -> Rect2:
+	var no: Control = null
+	if alvo == "Mais":
+		no = painel.find_child("Mais", true, false) as Control if painel != null else null
+	elif alvo == "chocadeira":
+		no = alvo_chocadeira
+	elif construcoes.has(alvo):
+		no = construcoes[alvo]["alvo"] as Control
+	if no == null:
+		return Rect2()
+	var global: Rect2 = no.get_global_rect()
+	return Rect2(global.position - global_position, global.size)
 
 
 func _ao_recolher() -> void:
@@ -468,6 +527,7 @@ func _ao_recolher() -> void:
 		avisar(PainelChocadeira.TEXTO_PLANTEL_CHEIO if Dados.plantel_cheio() else "Ainda não nasceu.")
 		return
 	avisar("Nasceu: %s! Já está no seu plantel." % nascido.get_raca())
+	_avanca_tutorial(TutorialGranja.Passo.RECOLHER)
 	var novos: Array[Galo] = [nascido]
 	quintal.povoar(novos, int(Dados.granja["trabalhando"]))
 	atualizar()

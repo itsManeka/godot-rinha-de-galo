@@ -99,6 +99,10 @@ tem versao propria (`"versao": 2`, a atual):
   `milho` e limitado a capacidade do paiol; `coletado_em` (segundos unix) nunca fica no futuro; `trabalhando` e
   limitado as vagas do milharal.
 - `campanha.protagonista`: `"m"`, `"f"` ou `""` (ainda nao escolheu; save antigo sem o campo cai aqui e o retrato e o de sempre).
+- `granja.tutorial_visto` (opcional, bool): o tutorial da granja (primeira visita depois de ganha-la) ja foi visto ou pulado.
+  Ausente = nao visto. `granja.niveis.milharal` abaixo do nivel 1 (save antigo) sobe para 1 ao carregar (migracao pelo
+  `nivel_inicial`, idempotente).
+- `galos[].nome` (opcional, texto, ate 24): nome dado ao galo; o do protagonista nasce "Treze". Ausente = vazio.
 - `granja.chocadeira` (opcional): `{ "ovo": <id de ovo>, "pronto_em": <segundos unix> }`, o ovo que esta chocando. Ausente,
   ovo invalido ou `pronto_em` que nao e numero = chocadeira vazia. `pronto_em` nunca passa da leitura mais o tempo do ovo
   (1 h para o misterioso, 2 h para o de chefe).

@@ -101,7 +101,8 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 
 `LutaDef.truque` liga uma regra só do galo do chefe (`luta/TruqueChefe.gd`), com aviso na tela.
 
-- `fantasia` (Rei dos Mendigos): um golpe carregado que acerta arranca a fantasia (aviso "A FANTASIA CAIU!"). Sem ela, o
+- `fantasia` (Rei dos Mendigos): a carga do jogador passando de 75% avisa "A FANTASIA BALANÇA!" (com tremor do sprite
+  do chefe) antes do golpe carregado que acerta e arranca a fantasia (aviso "A FANTASIA CAIU!"). Sem ela, o
   Galo fica mais rápido e perde resistência, então voa mais longe com o mesmo golpe. O modelo troca para a versão sem
   fantasia (pasta com o sufixo `_sem`).
 - `fantasma` (Dona Lenora): o Galo é sólido só do preparo até a recuperação do golpe, enquanto carrega, e por 0,9 s
@@ -129,7 +130,10 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 ### Fim da luta
 
 - Minuto final: nos últimos 15 s (`minuto_final_segundos`), o raio do ringue encolhe 20% (`minuto_final_encolhe`) em
-  3 s, com o aviso "MINUTO FINAL!". A borda desenhada e a saída acompanham o encolhimento.
+  3 s, com o aviso "MINUTO FINAL!". A borda desenhada e a saída acompanham o encolhimento. O Rei dos Galos não tem
+  relógio nem fim por tempo, então não encolhe (regra única: o minuto final só existe nas lutas com relógio).
+- Finta (`LutaDef.finta_a_cada`, Gambá Fingido): a cada N s o `ControladorIA` começa um golpe leve e o desfaz logo no
+  preparo (`Lutador.cancelar_preparo`), para atrair a esquiva.
 - Tempo: quando o relógio acaba, a trena do Fiscal Galdino decide se a diferença de tontura é menor que 5
   (`trena_diferenca`): vence quem está mais perto do centro. Empate só se a distância também empatar (diferença menor que
   1 px). A decisão sai num cartão com o retrato do Fiscal ("O FISCAL MEDIU: ...") e vale como vitória ou derrota, com

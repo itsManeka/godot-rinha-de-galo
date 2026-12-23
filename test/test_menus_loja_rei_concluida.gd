@@ -111,18 +111,14 @@ func test_C316_compra_de_racao_por_toque_leva_160_para_60_e_sem_saldo_nao_muda()
 	assert_eq((loja.get_node("Mensagem") as Label).text, "Dinheiro insuficiente.", "C316: mensagem de saldo insuficiente")
 
 
-func test_C317_lista_da_loja_rola_por_arraste_e_nada_interativo_passa_de_270_fora_do_scroll() -> void:
+func test_C317_loja_so_com_racao_cabe_sem_rolar_e_nada_interativo_passa_de_270() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
-	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
 	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
 	var barra: VScrollBar = rolagem.get_v_scroll_bar()
-	assert_gt(barra.max_value, barra.page, "C317: conteudo da lista maior que a area visivel")
+	# Sem os galos a loja tem so a racao: nao ha o que rolar (galo nao se compra na loja, decisao 9 do roteiro)
+	assert_lte(barra.max_value, barra.page, "C317: conteudo cabe na area visivel")
 	assert_eq(rolagem.scroll_vertical, 0, "C317: lista abre no topo")
-	var galo: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo") as Button
-	await _arrasta(vp, galo.get_global_rect().get_center(), -24.0)
-	assert_gt(rolagem.scroll_vertical, 0, "C317: arraste muda scroll_vertical")
-	assert_eq(Dados.get_dinheiro(), SALDO_INICIAL, "C317: arraste sobre o item nao compra")
 	var interativos: Array[Node] = loja.find_children("*", "BaseButton", true, false)
 	interativos.append_array(loja.find_children("*", "LineEdit", true, false))
 	assert_gt(interativos.size(), 0, "C317: achou os controles interativos da Loja")

@@ -194,57 +194,42 @@ func test_C362_compra_de_racao_leva_160_para_60_e_atualiza_a_mensagem_sem_saldo_
 	assert_eq(mensagem.text, "Dinheiro insuficiente.", "C362: a mensagem diz que nao ha saldo")
 
 
-func test_C363_lista_rola_por_arraste_arraste_nao_compra_e_toque_curto_compra() -> void:
+func test_C363_arraste_sobre_a_racao_nao_compra_e_toque_curto_compra() -> void:
 	Dados.dinheiro = SALDO_RICO
 	var cena: Dictionary = await _loja_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
 	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var galo: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo") as Button
 	var racao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
-	var galos_antes: int = Dados.galos.size()
 	assert_eq(rolagem.scroll_vertical, 0, "C363: lista abre no topo")
-	# Arraste curto: o dedo solta ainda sobre o Galo (40 px de altura), entao so o `_arrastou` impede a compra.
-	await _arrasta(vp, galo.get_global_rect().get_center(), -14.0)
-	var barra: VScrollBar = rolagem.get_v_scroll_bar()
-	assert_gt(rolagem.scroll_vertical, 0, "C363: arraste muda scroll_vertical (max %s page %s rolagem %s)" % [barra.max_value, barra.page, rolagem.size])
+	# Arraste curto: o dedo solta ainda sobre a Racao, entao so o `_arrastou` impede a compra. (Sem os galos a lista nao rola.)
+	await _arrasta(vp, racao.get_global_rect().get_center(), -14.0)
 	assert_eq(Dados.get_dinheiro(), SALDO_RICO, "C363: arraste sobre o item nao compra")
 	# Aparelho que entrega o `pressed` ao soltar o dedo sobre o item depois do arraste: o gesto nao compra.
-	galo.pressed.emit()
+	racao.pressed.emit()
 	assert_eq(Dados.get_dinheiro(), SALDO_RICO, "C363: pressed depois de um arraste nao compra")
-	assert_eq(Dados.galos.size(), galos_antes, "C363: arraste nao adiciona galo")
-	rolagem.ensure_control_visible(racao)
-	await get_tree().process_frame
-	await get_tree().process_frame
 	await _toca(vp, racao.get_global_rect().get_center())
 	assert_eq(Dados.get_dinheiro(), SALDO_RICO - 100.0, "C363: toque curto apos o arraste compra a Racao")
-	rolagem.scroll_vertical = 0
-	await get_tree().process_frame
-	await get_tree().process_frame
-	await _toca(vp, galo.get_global_rect().get_center())
-	assert_eq(Dados.galos.size(), galos_antes + 1, "C363: toque curto no Galo compra um galo")
 
 
-func test_f770_barra_vertical_da_rolagem_nao_e_desenhada_e_a_lista_ainda_rola() -> void:
+func test_f770_barra_vertical_da_rolagem_nao_e_desenhada_e_sem_o_que_rolar_so_com_racao() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
 	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
 	assert_eq(rolagem.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_SHOW_NEVER, "f770: modo vertical = show never")
 	assert_false(rolagem.get_v_scroll_bar().visible, "f770: a barra vertical nao e desenhada")
 	var barra: VScrollBar = rolagem.get_v_scroll_bar()
-	assert_gt(barra.max_value, barra.page, "f770: a lista ainda tem o que rolar (max %s page %s)" % [barra.max_value, barra.page])
-	rolagem.scroll_vertical = 10
-	await get_tree().process_frame
-	assert_gt(rolagem.scroll_vertical, 0, "f770: scroll_vertical muda por codigo")
+	# Com so a racao (galo nao se compra na loja) a lista cabe: nada para rolar
+	assert_lte(barra.max_value, barra.page, "f770: sem o que rolar (max %s page %s)" % [barra.max_value, barra.page])
 	rolagem.scroll_vertical = 0
 
 
-func test_f770_galo_especial_aleatorio_cabe_na_placa_com_a_largura_da_barra_devolvida() -> void:
+func test_f770_racao_cabe_na_placa_com_a_largura_da_barra_devolvida() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
 	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
 	var caixa: VBoxContainer = loja.get_node("ItemList/Rolagem/VBoxContainer") as VBoxContainer
-	var botao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer2/GaloEsp") as Button
+	var botao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
 	assert_eq(caixa.size.x, rolagem.size.x, "f770: itens usam a largura inteira da Rolagem (caixa %s rolagem %s)" % [caixa.size.x, rolagem.size.x])
 	var estilo: StyleBox = botao.get_theme_stylebox("normal")
 	var util: float = botao.size.x - estilo.get_margin(SIDE_LEFT) - estilo.get_margin(SIDE_RIGHT)
@@ -341,22 +326,16 @@ func _altura_opaca_desenhada(botao: Button, estado: String) -> float:
 	return desenhado.size.y - borda_topo - borda_base
 
 
-# C2379 [mutacao] (f857 T5, D8): o botao Racao tem a altura dos irmaos Galo e GaloEsp. Compara a altura OPACA desenhada
-# do item focado (StyleBox de foco) com a do irmao normal: o aro do foco nao pode passar do corpo do item.
-func test_C2379_racao_tem_a_mesma_altura_dos_irmaos_da_loja() -> void:
+# C2379 [mutacao] (f857 T5, D8): o aro do foco da Racao nao pode passar do corpo do item. Sem os irmaos Galo e GaloEsp
+# (galo nao se compra na loja), compara o foco com o normal do proprio botao.
+func test_C2379_racao_tem_a_altura_opaca_do_foco_igual_ao_normal() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
 	var base: String = "ItemList/Rolagem/VBoxContainer/"
 	var botoes: Dictionary = {
-		"Galo": loja.get_node(base + "HBoxContainer/Galo") as Button,
-		"GaloEsp": loja.get_node(base + "HBoxContainer2/GaloEsp") as Button,
 		"Racao": loja.get_node(base + "HBoxContainer3/Racao") as Button,
 	}
-	var altura_racao_foco: float = _altura_opaca_desenhada(botoes["Racao"] as Button, "focus")
-	for irmao: String in ["Galo", "GaloEsp"]:
-		var altura_irmao: float = _altura_opaca_desenhada(botoes[irmao] as Button, "normal")
-		assert_eq(altura_racao_foco, altura_irmao, "C2379: altura opaca desenhada do Racao (foco) %s igual a do %s (normal) %s" % [altura_racao_foco, irmao, altura_irmao])
-	for nome: String in ["Galo", "GaloEsp", "Racao"]:
+	for nome: String in ["Racao"]:
 		var normal: float = _altura_opaca_desenhada(botoes[nome] as Button, "normal")
 		var foco: float = _altura_opaca_desenhada(botoes[nome] as Button, "focus")
 		assert_eq(foco, normal, "C2379: %s com foco tem a mesma altura opaca do proprio normal (%s x %s)" % [nome, foco, normal])
@@ -378,6 +357,6 @@ func test_C2283_loja_no_quadro_novo_raiz_na_origem_e_nenhum_interativo_fora_de_4
 		if atual != loja and (atual is BaseButton or atual is LineEdit) and (atual as Control).is_visible_in_tree():
 			interativos.append(atual as Control)
 		pilha.append_array(atual.get_children())
-	assert_gte(interativos.size(), 5, "C2283: Loja tem Galo, GaloEsp, Racao, Voltar e os do cheat (%s)" % interativos.size())
+	assert_gte(interativos.size(), 2, "C2283: Loja tem a Racao, o Voltar e os do cheat (%s)" % interativos.size())
 	for no: Control in interativos:
 		assert_true(quadro.encloses(no.get_global_rect()), "C2283: %s %s dentro de 0-480 x 0-270" % [no.name, no.get_global_rect()])

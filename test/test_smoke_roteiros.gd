@@ -25,7 +25,7 @@ const TAP_MESTRE: Array[float] = [384.0, 409.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [816.0, 484.0]
 # Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
-const TAP_RACAO: Array[float] = [656.0, 276.0]
+const TAP_RACAO: Array[float] = [656.0, 84.0]
 # Selecao/Aviario no quadro novo (f853 T3): Voltar (24,214,72x44) e Batalhar cta (360,214,96x44), sem deslocamento: x2 do centro
 const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 # Rei dos Galos no quadro novo (f854 T7; f857 T8 corr. 2): Voltar (24,220,72x44) e Lutar cta (360,220,96x44), descidos 6 px

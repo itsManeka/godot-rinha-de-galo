@@ -45,6 +45,7 @@ chefe = false
 premio_raca = ""
 dica = "Ele finge que está tonto. Olhe a porcentagem, não a cara dele."
 criatura = true
+finta_a_cada = 4.0
 falas_antes = PackedStringArray("FISCAL GALDINO: Morreu? Fingiu. Anoto 'ator'.")
 falas_depois = PackedStringArray("Ele levanta, agradece a plateia e sai.")
 

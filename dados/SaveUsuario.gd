@@ -16,6 +16,7 @@ const MAX_ATRIBUTO: int = 1000000000
 const MAX_DINHEIRO: float = 1e12
 const MAX_RACAO: int = 1000000
 const MAX_GALOS: int = 1000
+const MAX_NOME: int = 24
 # Opcoes de toque (f684): campos opcionais do mesmo arquivo, sem subir VERSAO. Ausente ou invalido = padrao do `ControlesToqueConfig`.
 const CHAVE_MODO: String = "modo_stick"
 const CHAVE_CANHOTO: String = "canhoto"
@@ -35,6 +36,7 @@ static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictio
 				"desperto": galo.desperto,
 				"dia_da_ultima_luta": galo.dia_da_ultima_luta,
 				"dia_do_milho": galo.dia_do_milho,
+				"nome": galo.nome,
 			}
 		)
 	return {"versao": VERSAO, "dinheiro": dinheiro, "racao": racao, "galos": lista}
@@ -73,6 +75,9 @@ static func de_dicionario(dados: Variant) -> Variant:
 		galo.forca = mini(galo.forca, MAX_ATRIBUTO)
 		galo.velocidade_maxima = mini(galo.velocidade_maxima, MAX_ATRIBUTO)
 		galo.resistencia = mini(galo.resistencia, MAX_ATRIBUTO)
+		# Campo opcional (save anterior ao nome do galo nao tem): ausente ou invalido = vazio
+		var nome_lido: Variant = e.get("nome")
+		galo.nome = (nome_lido as String).left(MAX_NOME) if typeof(nome_lido) == TYPE_STRING else ""
 		# Campo opcional (save anterior ao teto de racao nao tem): ausente ou invalido = 0
 		var racoes: Variant = _inteiro(e.get("racoes"))
 		galo.racoes = clampi(int(racoes), 0, MAX_RACAO) if racoes != null else 0

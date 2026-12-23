@@ -240,7 +240,8 @@ func _altura_de_linha() -> int:
 
 
 func preenche(galo: Galo) -> void:
-	raca.text = galo.get_raca()
+	# Com nome do jogador, o nome vem primeiro e a raca entre parenteses (ex.: "Treze (Índio Combatente)")
+	raca.text = "%s (%s)" % [galo.nome, galo.get_raca()] if galo.nome != "" else galo.get_raca()
 	_ajusta_fonte_do_nome()
 	tamanho.text = Formato.decimal(galo.get_tamanho())
 	forca.text = str(galo.get_forca())
