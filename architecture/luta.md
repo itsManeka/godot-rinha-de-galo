@@ -66,14 +66,20 @@ Cada temperamento gosta de um jeito de lutar (`luta/Gosto.gd`). Fazer o que o Ga
 | `veloz` | Rasante | cruza o ringue em linha reta; quem está no caminho é empurrado; intocável durante |
 | `pesado` | Pisão | onda em volta do Galo, empurra quem está perto, depois de um preparo curto |
 | `agressivo` | Rajada | cinco bicadas em sequência que somam tontura; a última empurra |
-| `contra_atacador` | Espelho | postura de 1,5 s; se for atingido, devolve com o dobro do empurrão |
+| `contra_atacador` | Espelho | postura de 1,5 s; se for atingido, devolve o golpe com mais empurrão |
 
 - Congelamento: ao começar, a luta para por `Canto.CONGELA` (0,5 s) enquanto o cartão do grito aparece. O grito vem de uma
   lista por Canto (`Canto.grito`): com o Tião Marmita no canto do ringue, uma fala de comida ("RASANTE DO PASTEL DE VENTO!");
   sem ele, a Dona Lenora grita um remédio caseiro.
 - Risco: se o Canto não acerta ninguém (ou o espelho não é atingido), o Galo fica exposto por `Canto.EXPOSTO` (1 s) sem
   poder agir. Levar golpe no meio do Canto o cancela e deixa o Galo atordoado.
-- Conexão 4 (`Canto.REFORCO`): o Canto bate 25% mais forte em empurrão e tontura.
+- Conexão 4 (`Canto.REFORCO`): o Canto bate 15% mais forte em empurrão e tontura.
+- A IA rival reage ao Canto (`ControladorIA`, `REACAO_AO_CANTO`): uma decisão por Canto, com o reflexo de esquiva do
+  temperamento e do nível; contra o espelho, ela se afasta em vez de bater.
+- Calibragem (dezembro de 2026): o Canto vira a luta, não a encerra. Empurrões: rasante 1,2, pisão 1,5, rajada 1,2 na
+  última bicada, espelho 1,6. Medição em `test/ferramentas/mede_campanha.gd` (Conexão 1/3/4 em cada luta da campanha) e
+  `mede_racas.gd` (raça contra raça): lutas comuns entre 58% e 77% na Conexão 1 e até cerca de 90% na 4; chefes na
+  Conexão 4 em 73% (Sarjeta), 40% (Lenora) e 68% (Wendel).
 - A IA usa o Canto quando tem a Garra cheia e o rival está no alcance do Canto do temperamento
   (`Canto.alcance_da_ia`); o espelho só vale contra golpe.
 - Efeitos visuais (`EfeitosDaLuta`) usam `fx_canto_<id>` quando o arquivo existe; sem arquivo, não quebra.

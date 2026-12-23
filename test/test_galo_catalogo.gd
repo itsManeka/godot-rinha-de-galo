@@ -13,7 +13,7 @@ const RACAS: Dictionary = {
 		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se se sentir ameaçado ou não reconhecer o intruso.",
 	},
 	"Índio Gigante": {
-		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 136, "resistencia": 35,
+		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 142, "resistencia": 35,
 		"especial": false,
 		"descricao": "Galo Índio Gigante, também conhecido como Índio Gigante, é uma raça de galináceos domésticos desenvolvida no Brasil. Dentro do gênero Gallus, este galináceo é o de maior tamanho e está entre os de maior peso que existem no mundo.",
 	},
@@ -33,12 +33,12 @@ const RACAS: Dictionary = {
 		"descricao": "Asil é uma raça de galinhas originária da Índia, descendente do malaio. É uma das raças capacitadas para formar galos de combate.",
 	},
 	"Plymouth Rock": {
-		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 88, "resistencia": 28,
+		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 104, "resistencia": 30,
 		"especial": false,
 		"descricao": "A Plymouth Rock é uma raça de galinha originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
 	},
 	"American Game": {
-		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 70, "forca": 100, "resistencia": 18,
+		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 84, "forca": 108, "resistencia": 26,
 		"especial": false,
 		"descricao": "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos.",
 	},
@@ -81,7 +81,7 @@ const RACAS: Dictionary = {
 		"descricao": "Branca, elétrica e de crista caída. Trabalha em linha de produção e luta do mesmo jeito: sem parar.",
 	},
 	"Polonesa": {
-		"tamanho": 0.85, "velocidade": 88, "forca": 80, "resistencia": 18, "especial": false,
+		"tamanho": 0.85, "velocidade": 88, "forca": 76, "resistencia": 18, "especial": false,
 		"descricao": "O topete cobre os olhos. Ela não vê para onde vai, e o rival também não.",
 	},
 	"Galo Esquisito": {

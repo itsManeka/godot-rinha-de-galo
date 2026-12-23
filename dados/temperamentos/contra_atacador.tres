@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_t")
 id = "contra_atacador"
-distancia_preferida = 1.5
-agressividade = 0.3
+distancia_preferida = 1.3
+agressividade = 0.42
 chance_pesado = 0.3
 chance_esquiva = 0.6
 chance_punir = 0.95

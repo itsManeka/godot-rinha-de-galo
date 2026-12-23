@@ -22,7 +22,7 @@ const DESCRICOES: Dictionary = {
 	RASANTE: "Cruza o ringue em linha reta. Quem está no caminho é empurrado. Ninguém o acerta durante.",
 	PISAO: "Onda em volta do Galo: empurra para longe quem estiver perto.",
 	RAJADA: "Cinco bicadas seguidas que somam tontura. A última empurra.",
-	ESPELHO: "Postura de 1,5 s. Se for atingido, devolve com o dobro do empurrão.",
+	ESPELHO: "Postura de 1,5 s. Se for atingido, devolve o golpe com mais empurrão.",
 }
 
 # --- Garra ---
@@ -40,29 +40,29 @@ const CONGELA: float = 0.5
 ## Errou o Canto: o Galo fica exposto, sem poder agir.
 const EXPOSTO: float = 1.0
 ## Conexao 4: o Canto bate mais forte.
-const REFORCO: float = 1.25
+const REFORCO: float = 1.15
 
 const RASANTE_VELOCIDADE: float = 420.0
 const RASANTE_DURACAO: float = 0.35
-const RASANTE_EMPURRAO: float = 1.5
-const RASANTE_TONTURA: float = 12.0
+const RASANTE_EMPURRAO: float = 1.2
+const RASANTE_TONTURA: float = 9.0
 ## Largura do corredor do rasante, em raios de alcance.
 const RASANTE_LARGURA: float = 1.0
 
 const PISAO_PREPARO: float = 0.25
 const PISAO_RAIO: float = 46.0
-const PISAO_EMPURRAO: float = 2.0
-const PISAO_TONTURA: float = 14.0
+const PISAO_EMPURRAO: float = 1.5
+const PISAO_TONTURA: float = 10.0
 
 const RAJADA_BICADAS: int = 5
 const RAJADA_INTERVALO: float = 0.12
-const RAJADA_TONTURA: float = 5.0
+const RAJADA_TONTURA: float = 4.0
 const RAJADA_EMPURRAO: float = 0.35
-const RAJADA_EMPURRAO_FINAL: float = 1.6
+const RAJADA_EMPURRAO_FINAL: float = 1.2
 
 const ESPELHO_DURACAO: float = 1.5
-const ESPELHO_EMPURRAO: float = 2.6
-const ESPELHO_TONTURA: float = 14.0
+const ESPELHO_EMPURRAO: float = 1.6
+const ESPELHO_TONTURA: float = 10.0
 
 ## Quem grita o nome e o Tiao Marmita, do canto do ringue, e ele inventa na hora: sempre com comida.
 const GRITOS_DO_TIAO: Dictionary = {

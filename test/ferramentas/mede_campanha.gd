@@ -15,7 +15,7 @@ const LUTAS_PADRAO: int = 100
 const SEMENTE_PADRAO: int = 4242
 const NIVEL_JOGADOR: int = 3
 const RACA_JOGADOR: String = "Índio Combatente"
-const CONEXOES: PackedInt32Array = [1, 2, 4]
+const CONEXOES: PackedInt32Array = [1, 3, 4]
 
 ## Catalogo de racas (autoload): lido por `root` porque o autoload nao existe na compilacao do `-s`.
 var _gerente: Node = null
@@ -29,7 +29,7 @@ func _initialize() -> void:
 	var lutas: int = _arg_int("lutas", LUTAS_PADRAO)
 	var semente: int = _arg_int("seed", SEMENTE_PADRAO)
 	_gerente = root.get_node("GaloManager")
-	print("CAMP cabecalho lutas_por_condicao=%d seed=%d jogador=%s nivel_jogador=%d conexoes=1,2,4 varre=%d dom=%d canto=%d"
+	print("CAMP cabecalho lutas_por_condicao=%d seed=%d jogador=%s nivel_jogador=%d conexoes=1,3,4 varre=%d dom=%d canto=%d"
 		% [lutas, semente, RACA_JOGADOR, NIVEL_JOGADOR, _arg_int("varre", 0), _arg_int("dom", 0), _arg_int("canto", 0)])
 	var varre: bool = _arg_int("varre", 0) == 1
 	var forca_dom: bool = _arg_int("dom", 0) == 1

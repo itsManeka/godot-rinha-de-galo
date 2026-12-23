@@ -50,6 +50,13 @@ var _erros_vistos: int = 0
 var _meus_golpes: int = 0
 
 
+## Quanto do reflexo de esquiva vale contra um Canto (o grito avisa: mais facil de ler que um golpe comum).
+const REACAO_AO_CANTO: float = 1.5
+
+var _canto_visto: bool = false
+var _reage_ao_canto: bool = false
+
+
 func _init(
 	temperamento_da_raca: Temperamento = null, nivel_da_luta: NivelIA = null, sorteio: RandomNumberGenerator = null
 ) -> void:
@@ -139,6 +146,24 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
 				return cmd
+
+	# (2b) Canto do adversario: o nome gritado avisa. Uma decisao por Canto: sair do caminho (ou, contra o espelho,
+	# segurar o golpe ate a postura acabar).
+	if outro.estado == Lutador.Estado.CANTANDO:
+		if not _canto_visto:
+			_canto_visto = true
+			_reage_ao_canto = rng.randf() < temperamento.chance_esquiva * nivel.mult_esquiva * REACAO_AO_CANTO
+		if _reage_ao_canto:
+			if outro.canto_do_temperamento() == Canto.ESPELHO:
+				cmd.direcao = -frente
+				return cmd
+			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(bal.custo_esquiva):
+				_reage_ao_canto = false
+				cmd.esquivar = true
+				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
+				return cmd
+	else:
+		_canto_visto = false
 
 	# (3) Punir golpe errado do adversario
 	if outro.golpes_errados != _erros_vistos:
