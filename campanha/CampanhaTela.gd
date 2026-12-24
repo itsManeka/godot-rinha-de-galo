@@ -47,8 +47,8 @@ const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
 const TEXTO_FIM: String = "Você venceu tudo o que a cidade tem por enquanto. O próximo bairro chega numa atualização."
 const TEXTO_EM_BREVE: String = "em breve"
-## Etiqueta da Arena depois do Maneka.
-const TEXTO_INSCRITO: String = "Alpha Zero: inscrito"
+## Marco no mapa: a etiqueta da Arena depois do Laerte.
+const TEXTO_CAMPEAO: String = "Alpha Zero: campeão"
 const TEXTO_FASE_VENCIDA: String = "Você venceu todas as lutas desta fase. Toque outra fase no mapa."
 
 var luta: LutaDef = null
@@ -153,12 +153,12 @@ static func estado_do_marcador(campanha: CampanhaDef, indice: int, vencidas: Pac
 	return ESTADO_VENCIDO if Campanha.bairro_concluido(do_ponto, vencidas) else ESTADO_ATUAL
 
 
-## O ponto e a Arena e o Maneka ja foi vencido: o jogador esta inscrito no Desafio Alpha Zero.
-static func inscrito_no_ponto(campanha: CampanhaDef, indice: int, vencidas: PackedStringArray) -> bool:
+## O ponto e a Arena e o torneio foi vencido: o jogador e o Alpha Zero.
+static func campeao_no_ponto(campanha: CampanhaDef, indice: int, vencidas: PackedStringArray) -> bool:
 	return (
 		indice < campanha.mapa_ids.size()
 		and campanha.mapa_ids[indice] == Campanha.PONTO_DA_ARENA
-		and Campanha.maneka_vencido(vencidas)
+		and estado_do_marcador(campanha, indice, vencidas) == ESTADO_VENCIDO
 	)
 
 
@@ -166,8 +166,8 @@ static func inscrito_no_ponto(campanha: CampanhaDef, indice: int, vencidas: Pack
 static func texto_do_bairro(campanha: CampanhaDef, indice: int, vencidas: PackedStringArray) -> String:
 	var nome: String = campanha.mapa_nomes[indice]
 	var do_ponto: BairroDef = bairro_do_ponto(campanha, indice)
-	if inscrito_no_ponto(campanha, indice, vencidas):
-		return "%s: você está inscrito no Desafio. Em breve." % nome
+	if campeao_no_ponto(campanha, indice, vencidas):
+		return "%s: o cinturão Alpha Zero é seu." % nome
 	if do_ponto == null:
 		return "%s: %s, numa atualização." % [nome, TEXTO_EM_BREVE]
 	match estado_do_marcador(campanha, indice, vencidas):
@@ -193,10 +193,10 @@ func _monta_marcadores() -> void:
 			texto = _campanha.mapa_nomes[i]
 		elif bairro_do_ponto(_campanha, i) == null:
 			texto = TEXTO_EM_BREVE
-		if inscrito_no_ponto(_campanha, i, feitas):
-			texto = TEXTO_INSCRITO
+		if campeao_no_ponto(_campanha, i, feitas):
+			texto = TEXTO_CAMPEAO
 		var marcador: Dictionary = _marcador(ponto, estado, texto, "Marcador%d" % i, "Bairro%d" % i)
-		if texto == TEXTO_INSCRITO:
+		if texto == TEXTO_CAMPEAO:
 			(marcador["etiqueta"] as Label).add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
 		marcador["nome"] = _campanha.mapa_nomes[i]
 		(marcador["alvo"] as Button).pressed.connect(_ao_tocar_bairro.bind(i))
@@ -446,11 +446,19 @@ func _ao_lutar() -> void:
 	if luta == null:
 		return
 	Global.prepara_luta_campanha(luta)
+	# No meio do torneio quem chama a luta e o corner do ringue
+	if no_intervalo_do_torneio(Campanha.bairro_da_luta(_campanha, luta), Dados.torneio):
+		_trocar(Global.CENA_TORNEIO)
+		return
 	var galo: Galo = Global.galo_da_luta_campanha(luta)
 	# Luta de historia com o Galo obrigatorio e mais de um no plantel: passa pela selecao, que tranca os outros
 	if luta.galo_obrigatorio != "" and Dados.get_galos().size() > 1:
 		galo = null
 	_trocar(Global.cena_da_luta_campanha(galo) if galo != null else Global.CENA_SELECAO)
+
+
+static func no_intervalo_do_torneio(da_luta: BairroDef, torneio: Dictionary) -> bool:
+	return da_luta != null and da_luta.regra_ringue == RegraRingue.TORNEIO and not torneio.is_empty()
 
 
 func _ao_voltar() -> void:

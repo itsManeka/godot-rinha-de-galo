@@ -120,7 +120,10 @@ func test_ringue_e_regra_de_cada_fase_sao_conhecidos() -> void:
 			assert_false(ArteRingue.e_padrao(bairro.ringue), "ringue da fase %s conhecido: %s" % [bairro.id, bairro.ringue])
 		if bairro.regra_ringue != "":
 			assert_true(
-				[RegraRingue.MATO, RegraRingue.TORCIDA, RegraRingue.ESCURO, RegraRingue.AMPLIFICADORES].has(bairro.regra_ringue),
+				[
+					RegraRingue.MATO, RegraRingue.TORCIDA, RegraRingue.ESCURO, RegraRingue.AMPLIFICADORES,
+					RegraRingue.TORNEIO,
+				].has(bairro.regra_ringue),
 				"regra do ringue da fase %s conhecida" % bairro.id
 			)
 		for o_que: String in bairro.abre:

@@ -12,7 +12,7 @@ const TAMANHO: Vector2 = Vector2(400.0, 200.0)
 const LADO_RETRATO: float = 46.0
 const ROTULO_DESCANSAR: String = "Descansar"
 const ROTULO_LEVANTAR: String = "Levantar"
-const TEXTO_REGRA: String = "Cada dia descansando dá +1 de Conexão."
+const TEXTO_REGRA: String = "Cada dia descansando dá +1 de Conexão. O banho tira o cansaço."
 const TEXTO_PODE_LUTAR: String = "No banho ele não trabalha na granja, mas pode lutar."
 
 var escolhido: Galo = null

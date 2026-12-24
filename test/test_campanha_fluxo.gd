@@ -35,6 +35,8 @@ func after_each() -> void:
 	Dados.caminho_save = _caminho_anterior
 	Global.prepara_luta_de_rua()
 	Global.falas_pendentes = PackedStringArray()
+	Global.falas_apos_oferta = PackedStringArray()
+	Global.oferta_pendente = PackedStringArray()
 	Global.marcar_prologo_ao_concluir = false
 	Global.feitos_luta = {}
 	if FileAccess.file_exists(CAMINHO):
@@ -369,7 +371,8 @@ func test_mapa_tocar_bairro_trancado_diz_por_que() -> void:
 	assert_string_contains(info.text, "Centrão")
 	assert_string_contains(info.text, "Vila Pintinho")
 	_botao(tela, "Bairro6").pressed.emit()
-	assert_string_contains(info.text, "em breve")
+	assert_string_contains(info.text, "Arena Alpha Zero")
+	assert_string_contains(info.text, "vença o chefe")
 	for i: int in campanha.mapa_nomes.size():
 		var alvo: Button = _botao(tela, "Bairro%d" % i)
 		assert_gte(minf(alvo.size.x, alvo.size.y), PecasUI.ALVO_MINIMO, "alvo do bairro %d" % i)
@@ -666,7 +669,9 @@ func test_ultima_luta_mostra_o_fim_por_enquanto() -> void:
 	_resultado(Global.resultado.GANHOU, 0.0, {})
 	var fim: PackedStringArray = campanha.fim_por_enquanto
 	assert_gt(fim.size(), 0)
-	assert_eq(Global.falas_pendentes[Global.falas_pendentes.size() - 1], fim[fim.size() - 1])
+	# A ultima fase tem a oferta do tigrinho: o fim por enquanto vem depois da recusa
+	assert_false(Global.falas_pendentes.has(fim[fim.size() - 1]))
+	assert_eq(Global.falas_apos_oferta[Global.falas_apos_oferta.size() - 1], fim[fim.size() - 1])
 
 
 func test_resultado_da_luta_de_rua_volta_para_a_base() -> void:

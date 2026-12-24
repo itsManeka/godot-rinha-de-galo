@@ -21,6 +21,8 @@ const CENA_NOTIFICACAO: String = "res://campanha/Notificacao.tscn"
 const CENA_PROTAGONISTA: String = "res://campanha/EscolhaProtagonista.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_RINGUE: String = "res://Ringue.tscn"
+## O corner do ringue entre duas lutas do torneio.
+const CENA_TORNEIO: String = "res://campanha/Torneio.tscn"
 
 var resultado_luta: Variant = null
 var valor_aposta : float = 0.00
@@ -47,6 +49,9 @@ var introducao_a_marcar: String = ""
 ## Oferta do tigrinho a mostrar (`Notificacao`): [texto, reacao do Galo]; vazio = nenhuma. E a cena que vem depois.
 var oferta_pendente: PackedStringArray = []
 var cena_apos_oferta: String = CENA_MENU
+## Falas depois de recusada a oferta (antes de `cena_apos_oferta`) e o fundo delas; vazio = nenhuma.
+var falas_apos_oferta: PackedStringArray = []
+var fundo_apos_oferta: String = ""
 ## Tela de onde o jogador saiu para a loja, o aviario ou uma luta avulsa; vazio = ainda nao saiu de nenhuma.
 var origem: String = ""
 ## Fundo em que as falas pendentes comecam.

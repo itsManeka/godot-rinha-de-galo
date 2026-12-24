@@ -68,7 +68,10 @@ func tentar_aceitar() -> void:
 
 
 func recusar() -> void:
-	var destino: String = Global.cena_apos_oferta
+	var destino: String = Global.cena_com_falas(
+		Global.falas_apos_oferta, Global.cena_apos_oferta, Global.fundo_apos_oferta
+	)
+	Global.falas_apos_oferta = PackedStringArray()
 	Global.oferta_pendente = PackedStringArray()
 	if trocar_cena.is_valid():
 		trocar_cena.call(destino)

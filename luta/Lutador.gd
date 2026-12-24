@@ -80,6 +80,12 @@ var estado: Estado = Estado.LIVRE
 var velocidade: Vector2 = Vector2.ZERO
 var tontura: float = 0.0
 var folego: float = 0.0
+## Folego maximo desta luta: o do balanceamento, menos o cansaco do torneio.
+var folego_teto: float = 0.0
+## Golpes em que este galo entrou em carga nesta luta (a IA que manja o rival le).
+var golpes_carregados: int = 0
+## Truque Turbo na saida: o movimento proprio deixa de parar na borda.
+var sem_borda: bool = false
 var terminou: bool = false
 ## Integra a posicao sem o motor de fisica (lutador fora da arvore: simulacao).
 var fisica_manual: bool = false
@@ -267,10 +273,51 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	_tempo_total = 0.0
 	_preparo_atual = bal.golpe_preparo
 	tontura = 0.0
-	folego = bal.folego_max
+	folego_teto = bal.folego_max
+	folego = folego_teto
+	sem_borda = false
+	golpes_carregados = 0
 	estado = Estado.LIVRE
 	velocidade = Vector2.ZERO
 	terminou = false
+
+
+## Cansaco do torneio: corta o folego maximo desta luta.
+func cansar(pontos: int) -> void:
+	folego_teto = bal.folego_max * Cansaco.fator_folego(pontos)
+	folego = minf(folego, folego_teto)
+
+
+## Truque Turbo: o corpo (e o alcance) cresce.
+func agigantar(fator: float) -> void:
+	_tamanho_base *= fator
+	tamanho *= fator
+	if corpo != null:
+		corpo.scale = Vector2(tamanho, tamanho)
+	if area_limite != null:
+		area_limite.scale = Vector2(tamanho, tamanho)
+	if visual != null and dados_galo != null:
+		var maior: Galo = dados_galo.duplicate() as Galo
+		maior.tamanho = tamanho
+		visual.configurar(maior)
+
+
+## Entre um round e outro: volta ao ponto de entrada, inteiro. A Garra e o Canto gasto continuam.
+func novo_round(posicao: Vector2) -> void:
+	position = posicao
+	velocidade = Vector2.ZERO
+	_recuo = Vector2.ZERO
+	tontura = 0.0
+	folego = folego_teto
+	_pausa_folego = 0.0
+	terminou = false
+	_clipe = ""
+	_clipe_fim = ""
+	_buffer_ataque = 0.0
+	restaurar_regras()
+	_cancelar_canto()
+	_trocar(Estado.LIVRE)
+	sincronizar_visual()
 
 
 ## Gosto do galo: o campo `gosto` (quando existir) ou o do temperamento.
@@ -484,6 +531,7 @@ func passo(cmd: Comando, delta: float) -> void:
 				# Ainda segurando no fim do preparo do golpe leve: vira carga (paga a diferenca do golpe carregado)
 				if not _pesado and cmd.atacar and _gastar(bal.custo_pesado - bal.custo_leve):
 					_carga = 0.0
+					golpes_carregados += 1
 					_trocar(Estado.CARREGANDO)
 				else:
 					_acertou = false
@@ -582,6 +630,8 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		esquivou_de_golpe.emit()
 		return false
 	var ganho: float = RegrasLuta.ganho_tontura(tontura_base, float(resistencia), bal)
+	if _tempo_total < Dom.SEGUNDOS_DO_COMECO:
+		ganho *= valor_do_dom(Dom.TONTURA_NO_COMECO)
 	if _golpes_levados == 0:
 		ganho *= valor_do_dom(Dom.PRIMEIRO_GOLPE)
 	_golpes_levados += 1
@@ -914,7 +964,7 @@ func _gastar(custo: float) -> bool:
 
 func _recuperar_folego(delta: float) -> void:
 	if folego_infinito:
-		folego = bal.folego_max
+		folego = folego_teto
 		return
 	if _pausa_folego > 0.0:
 		_pausa_folego = maxf(_pausa_folego - delta, 0.0)
@@ -926,7 +976,7 @@ func _recuperar_folego(delta: float) -> void:
 	# Dom Edicao limitada: a pompa do rival atrapalha quem esta perto
 	if oponente != null and position.distance_to(oponente.position) <= Dom.RAIO_DA_POMPA:
 		taxa *= oponente.valor_do_dom(Dom.REGEN_DO_RIVAL)
-	folego = minf(folego + taxa * delta, bal.folego_max)
+	folego = minf(folego + taxa * delta, folego_teto)
 
 
 func _encarar_oponente() -> void:
@@ -970,7 +1020,7 @@ func _mover(delta: float) -> void:
 		set_velocity(velocidade)
 		move_and_slide()
 		velocidade = velocity
-	if estado != Estado.ATORDOADO:
+	if estado != Estado.ATORDOADO and not sem_borda:
 		_segurar_na_borda(distancia_antes)
 
 

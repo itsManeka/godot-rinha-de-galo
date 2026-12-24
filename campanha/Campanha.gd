@@ -19,7 +19,7 @@ const NUMERO_DA_FASE: Dictionary = {
 	"beco": 1, "sarjeta": 1, "granja_lenora": 2, "vila_pintinho": 3, "centrao": 4, "estrada_velha": 5,
 	"baixada_metal": 6, "arena_alpha_zero": 7,
 }
-## Vencer o Maneka libera o banho de areia e inscreve no Desafio Alpha Zero (a fase 7 ainda nao tem dado).
+## Vencer o Maneka libera o banho de areia e abre o Desafio Alpha Zero (fase 7, na Arena).
 const LUTA_DO_MANEKA: String = "baixada_maneka"
 const PONTO_DA_ARENA: String = "arena_alpha_zero"
 ## A virada do Centrao racha a Conexao do Galo do protagonista; o fim da Estrada Velha a refaz.
@@ -197,7 +197,8 @@ static func roteiro_apos_luta(
 			if bairro.fundo_encerramento != "":
 				falas.append(DIRETIVA_FUNDO + bairro.fundo_encerramento)
 			falas.append_array(encerramento)
-		if concluida(campanha, lutas_feitas):
+		# Com falas depois da oferta, o fim provisorio vem depois delas (`LutaConcluida`)
+		if concluida(campanha, lutas_feitas) and not (venceu and not bairro.falas_apos_oferta.is_empty()):
 			falas.append_array(campanha.fim_por_enquanto)
 		var seguinte: BairroDef = bairro_seguinte(campanha, bairro)
 		if not com_base and introducao_pendente(seguinte, vistas):

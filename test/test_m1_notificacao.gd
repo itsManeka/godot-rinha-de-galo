@@ -54,6 +54,7 @@ func before_each() -> void:
 	Dados.apaga_progresso()
 	Global.oferta_pendente = OFERTA
 	Global.cena_apos_oferta = Global.CENA_CAMPANHA
+	Global.falas_apos_oferta = PackedStringArray()
 
 
 func after_each() -> void:

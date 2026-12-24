@@ -41,6 +41,7 @@
     "albany": {"largura": 54.0, "quadros": [53, 52, 56, 55, 56, 55, 53, 53], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/albany/albany.png", "largura_no_jogo": 45.9, "razao": 1.783},
     "roundhead": {"largura": 51.5, "quadros": [51, 49, 54, 52, 53, 53, 50, 50], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/roundhead/roundhead.png", "largura_no_jogo": 51.5, "razao": 2.0},
     "malaio": {"largura": 49.5, "quadros": [48, 47, 52, 52, 53, 51, 48, 48], "tamanho": 1.2, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/malaio/malaio.png", "largura_no_jogo": 59.4, "razao": 2.307},
+    "orpington": {"largura": 45.0, "quadros": [44, 43, 50, 46, 50, 46, 43, 43], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/orpington/orpington.png", "largura_no_jogo": 51.75, "razao": 2.01},
     "ayam_cemani": {
       "largura": 53.5,
       "quadros": [
@@ -661,6 +662,7 @@
     "albany": 1.912,
     "roundhead": 2.146,
     "malaio": 2.475,
+    "orpington": 2.156,
     "american_game": 2.033,
     "asil": 1.708,
     "brahma": 1.875,

@@ -11,7 +11,9 @@ extends RefCounted
 ##   numero e estrelas), e a IA ve o golpe de quem esta no escuro um instante mais tarde.
 ## `amplificadores` (Baixada do Metal): a cada poucos segundos o som da um tranco que empurra os dois para fora, a
 ##   partir do centro (`Amplificadores` marca o ritmo); o chao avisa antes. Galo resistente e empurrado menos.
+## `torneio` (Arena Alpha Zero): o cansaco (`Cansaco`) passa de uma luta para a outra.
 
+const TORNEIO: String = "torneio"
 const MATO: String = "mato"
 const TORCIDA: String = "torcida"
 const ESCURO: String = "escuro"

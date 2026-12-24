@@ -146,7 +146,7 @@ cada um jogavel e publicavel; o epic E7 (bairros 2 a 5) passa a ser entregue pel
 | M2 — Conexao | Conexao 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta, minuto final e trena do Fiscal, simulador com Dom e Canto | implementado nesta branch (PR #58) |
 | M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | parcial nesta branch: familias e Dons, lotes, achados, banca e save com regras puras e testes; telas (lotes na granja, ficha, banca, álbum), tutorial, prints e relíquias pendentes |
 | M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | completo: fases 3, 4 e 5 jogaveis, racas novas, truques continue, lag e sem cabeca, regras torcida e escuro, Conexao rachada e reparada, terreiro, Classes e ninhal; busto de parte do elenco segue pendente (arte) |
-| M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | em andamento: fase 6 jogavel (amplificadores, notas do Maneka, banho de areia com arte provisoria, seis racas novas); faltam fases 7 e 8, epilogo, creditos, torneio, melhor de tres e Despertar |
+| M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | em andamento: fases 6 e 7 jogaveis (amplificadores, notas do Maneka, banho de areia com arte provisoria; torneio com cansaco, corner entre lutas, melhor de tres contra o Laerte, Orpington); faltam fase 8, epilogo, creditos, Despertar e a arquibancada |
 | M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | a fazer |
 
 ## Ciclos de retencao (alvo)

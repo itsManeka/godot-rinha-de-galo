@@ -55,12 +55,11 @@ func test_tigrinho_na_introducao_da_oferta_e_fim_provisorio() -> void:
 	assert_true(_campanha().fim_por_enquanto[0].contains("Alpha Zero"))
 
 
-func test_a_arena_mostra_a_inscricao_so_depois_do_maneka() -> void:
+func test_a_arena_abre_so_depois_do_maneka() -> void:
 	var campanha: CampanhaDef = _campanha()
 	var arena: int = campanha.mapa_ids.find(Campanha.PONTO_DA_ARENA)
-	assert_false(TELA.inscrito_no_ponto(campanha, arena, _feitas_ate("estrada_velha")))
-	assert_true(TELA.inscrito_no_ponto(campanha, arena, _feitas_ate("baixada_metal")))
-	assert_true(TELA.texto_do_bairro(campanha, arena, _feitas_ate("baixada_metal")).contains("inscrito"))
+	assert_eq(TELA.estado_do_marcador(campanha, arena, _feitas_ate("estrada_velha")), TELA.ESTADO_TRANCADO)
+	assert_eq(TELA.estado_do_marcador(campanha, arena, _feitas_ate("baixada_metal")), TELA.ESTADO_ATUAL)
 
 
 func test_as_racas_novas_tem_dom_familia_e_entram_na_banca() -> void:

@@ -67,8 +67,25 @@ const PREFIXO_LUTA_RACA: String = "luta_raca_"
 const RACAS_DE_PROVA: Array[String] = [
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
-	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio",
+	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 ]
+## Fase 7: o ringue da arena com lampadas acesas, o corner entre as lutas, o truque do Laerte, as falas na arena e no
+## camarote e a ficha do galo cansado. `campanha_arena` aponta a fase `arena_alpha_zero`.
+const TIPO_LUTA_ARENA: String = "luta_ringue_arena"
+const TIPO_TORNEIO: String = "torneio_entre_lutas"
+const TIPO_LUTA_TRUQUE_LAERTE: String = "luta_truque_laerte"
+const TIPO_DIALOGO_ARENA: String = "dialogo_arena"
+const TIPO_DIALOGO_CAMAROTE: String = "dialogo_camarote"
+const TIPO_FICHA_CANSADO: String = "ficha_galo_cansado"
+const TIPOS_DA_ARENA: Array[String] = [
+	TIPO_LUTA_ARENA, TIPO_TORNEIO, TIPO_LUTA_TRUQUE_LAERTE, TIPO_DIALOGO_ARENA, TIPO_DIALOGO_CAMAROTE,
+	TIPO_FICHA_CANSADO,
+]
+const APELIDO_DA_ARENA: String = "arena"
+const FASE_DA_ARENA: String = "arena_alpha_zero"
+## Lutas ja vencidas no print do ringue e do corner (tres lampadas) e o cansaco do protagonista ali.
+const VENCIDAS_DA_ARENA: Array[String] = ["arena_tiao", "arena_rei", "arena_neide"]
+const CANSACO_DE_PROVA: int = 4
 ## Fase 6: o aviso e o tranco dos amplificadores, a nota de atualizacao do Maneka, as falas no estudio e o banho de
 ## areia (cena e ficha). `dialogo_baixada` e `campanha_baixada` apontam a fase `baixada_metal`.
 const TIPO_LUTA_PALCO: String = "luta_ringue_palco"
@@ -246,7 +263,7 @@ const NOMES_RACAS: Array[String] = [
 	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo",
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
-	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio",
+	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -264,8 +281,10 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 		return _alvo(TIPO_HUD_KO, -1, 0)
 	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto) or TIPOS_DA_ESTRADA.has(texto):
 		return _alvo(texto, -1, 0)
-	if TIPOS_DA_BAIXADA.has(texto):
+	if TIPOS_DA_BAIXADA.has(texto) or TIPOS_DA_ARENA.has(texto):
 		return _alvo(texto, -1, 0)
+	if texto == PREFIXO_CAMPANHA + APELIDO_DA_ARENA:
+		return _alvo_com_id(TIPO_CAMPANHA_FASE, FASE_DA_ARENA, true)
 	if texto == PREFIXO_DIALOGO + APELIDO_DA_BAIXADA:
 		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_BAIXADA, true)
 	if texto == PREFIXO_CAMPANHA + APELIDO_DA_BAIXADA:
@@ -448,6 +467,14 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_GRANJA
 		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
 			return CENA_RESULTADO
+		TIPO_LUTA_ARENA, TIPO_LUTA_TRUQUE_LAERTE:
+			return CENA_RINGUE
+		TIPO_TORNEIO:
+			return Global.CENA_TORNEIO
+		TIPO_DIALOGO_ARENA, TIPO_DIALOGO_CAMAROTE:
+			return Global.CENA_DIALOGO
+		TIPO_FICHA_CANSADO:
+			return CENA_SELECAO
 	return ""
 
 
@@ -518,6 +545,10 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		return
 	if TIPOS_DA_BAIXADA.has(tipo):
 		_aplicar_baixada(tipo)
+		trocar.call(cena)
+		return
+	if TIPOS_DA_ARENA.has(tipo):
+		_aplicar_arena(tipo)
 		trocar.call(cena)
 		return
 	if TIPOS_DE_LOTE.has(tipo):
@@ -840,6 +871,42 @@ static func _aplicar_baixada(tipo: String) -> void:
 		ajuste_luta["nota_de_versao"] = true
 	else:
 		ajuste_luta["tranco"] = tipo == TIPO_LUTA_TRANCO
+
+
+static func _aplicar_arena(tipo: String) -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var fase: BairroDef = Campanha.bairro_por_id(campanha, FASE_DA_ARENA)
+	_semear_campanha(FASE_DA_ARENA, false)
+	_por_galos(GALOS_DO_CENTRAO)
+	var protagonista: Galo = Dados.galos[0]
+	protagonista.conexao = Conexao.LIMIARES[Conexao.NIVEL_GARRA - 1]
+	protagonista.nome = Dados.NOME_INICIAL
+	if tipo == TIPO_DIALOGO_ARENA or tipo == TIPO_DIALOGO_CAMAROTE:
+		var da_introducao: bool = tipo == TIPO_DIALOGO_ARENA
+		Global.falas_pendentes = (
+			Campanha.falas_da_introducao(fase) if da_introducao else _luta_por_id(campanha, "arena_laerte").falas_antes
+		)
+		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = fase.fundo
+		return
+	var vencidas: Array[String] = VENCIDAS_DA_ARENA.duplicate()
+	if tipo == TIPO_LUTA_TRUQUE_LAERTE:
+		vencidas.append_array(["arena_mascarado", "arena_ruan"])
+	for id_vencida: String in vencidas:
+		Dados.lutas_vencidas.append(id_vencida)
+	protagonista.cansaco = CANSACO_DE_PROVA
+	Dados.galos[2].cansaco = 1
+	Dados.torneio = {"veio": protagonista.get_raca(), "galo": protagonista.get_raca(), "escolha": ""}
+	if tipo == TIPO_TORNEIO:
+		return
+	var id: String = "arena_laerte" if tipo == TIPO_LUTA_TRUQUE_LAERTE else "arena_mascarado"
+	Global.prepara_luta_campanha(_luta_por_id(campanha, id))
+	if tipo == TIPO_FICHA_CANSADO:
+		return
+	Global.set_galo_selecionado(protagonista)
+	ajuste_luta = {"ia_parada": true, "congela": true, "rival_no_centro": true, "jogador_no_centro": DISTANCIA_DE_PERTO}
+	if tipo == TIPO_LUTA_TRUQUE_LAERTE:
+		ajuste_luta["quina"] = true
 
 
 ## Troca o plantel pelas racas pedidas (arquivos de `dados/galos/`).

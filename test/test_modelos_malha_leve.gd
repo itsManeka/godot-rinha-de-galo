@@ -10,10 +10,10 @@ const RACAS_ESPERADAS: Array[String] = [
 	"albany", "american_game", "asil", "ayam_cemani", "barbuda", "brahma", "canela_preta", "cochin", "e_galo",
 	"fantasma_prateado", "frizzle", "galo_16_bits", "galo_3d", "galo_esquisito", "galo_esquisito_sem",
 	"galo_sem_cabeca", "gamba", "gigante_negro", "hatch", "hell_galo", "indio_combatente", "indio_gigante", "kelso",
-	"leghorn", "malaio", "modern_game", "old_english_game", "onagadori", "peloco", "plymouth_rock", "polonesa",
+	"leghorn", "malaio", "modern_game", "old_english_game", "onagadori", "orpington","peloco", "plymouth_rock", "polonesa",
 	"raposa", "rhode_island_red", "roundhead", "serama", "shamo", "silkie", "sultan", "sumatra", "sussex", "sweater",
 ]
-const TOTAL_RACAS: int = 41
+const TOTAL_RACAS: int = 42
 const LIMITE_TRIANGULOS: int = 50000
 const CABECALHO_GLB: int = 12
 const CABECALHO_CHUNK: int = 8

@@ -31,3 +31,5 @@ extends Resource
 @export var abre: PackedStringArray = []
 ## Oferta do tigrinho depois do encerramento de vitoria (`Notificacao`): [texto da oferta, reacao do Galo]. Vazio = nao ha.
 @export var oferta_tigrinho: PackedStringArray = []
+## Falas depois de recusar a oferta (o fim da fase continua ali).
+@export var falas_apos_oferta: PackedStringArray = []

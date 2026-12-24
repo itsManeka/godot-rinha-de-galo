@@ -182,6 +182,10 @@ const RACAS: Dictionary = {
 		"tamanho": 1.2, "velocidade": 75, "forca": 88, "resistencia": 26, "especial": false,
 		"descricao": "Altíssimo, de pescoço comprido. Come na mesa sem precisar de cadeira.",
 	},
+	"Orpington": {
+		"tamanho": 1.15, "velocidade": 72, "forca": 96, "resistencia": 30, "especial": false,
+		"descricao": "Redondo, dourado e sem pressa nenhuma. Galo de feira da Dona Neide: já ouviu de tudo e nada o abala.",
+	},
 }
 
 var _galos_dados: Array[Galo] = []
@@ -282,8 +286,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 40, "40 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 40, "catalogo tem 40 entradas")
+	assert_eq(tres.size(), 41, "41 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 41, "catalogo tem 41 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -295,7 +299,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 31, "31 normais")
+	assert_eq(normais, 32, "32 normais")
 	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
@@ -307,7 +311,7 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 31, "as 31 racas normais aparecem")
+	assert_eq(normais, 32, "as 32 racas normais aparecem")
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

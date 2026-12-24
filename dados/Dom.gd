@@ -71,6 +71,9 @@ const CONTRA_TARDE: String = "contra_tarde"
 const SORTEIO: String = "sorteio"
 ## Multiplica o tempo atordoado (menor que 1: volta a agir antes; o deslize continua).
 const ATORDOAMENTO: String = "atordoamento"
+## Multiplica a tontura recebida nos primeiros `SEGUNDOS_DO_COMECO` de luta.
+const TONTURA_NO_COMECO: String = "tontura_no_comeco"
+const SEGUNDOS_DO_COMECO: float = 20.0
 const BORDA_DO_SUETER: float = 0.55
 const SEGUNDOS_DA_LEITURA: float = 20.0
 ## Atributos que o sorteio pode escolher.
@@ -85,6 +88,7 @@ const NEUTROS: Dictionary = {
 	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
 	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
 	VELOCIDADE: 1.0, VELOCIDADE_NA_BORDA: 1.0, EMPURRAO_CARREGADO: 1.0, CONTRA_TARDE: 1.0, SORTEIO: 0.0, ATORDOAMENTO: 1.0,
+	TONTURA_NO_COMECO: 1.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
@@ -196,7 +200,7 @@ const TABELA: Dictionary = {
 	},
 	"Sweater": {
 		"nome": "Suéter da sorte", "texto": "Anda mais rápido perto da borda.",
-		"mods": {VELOCIDADE_NA_BORDA: 1.18}, "reforco": {VELOCIDADE_NA_BORDA: 1.28},
+		"mods": {VELOCIDADE_NA_BORDA: 1.12}, "reforco": {VELOCIDADE_NA_BORDA: 1.16},
 	},
 	"Hatch": {
 		"nome": "Peso no peito", "texto": "O golpe carregado empurra mais.",
@@ -213,6 +217,10 @@ const TABELA: Dictionary = {
 	"Roundhead": {
 		"nome": "Cabeça dura", "texto": "Fica atordoado por menos tempo.",
 		"mods": {ATORDOAMENTO: 0.75}, "reforco": {ATORDOAMENTO: 0.65},
+	},
+	"Orpington": {
+		"nome": "Galo de feira", "texto": "No começo da luta, fica tonto mais devagar.",
+		"mods": {TONTURA_NO_COMECO: 0.75}, "reforco": {TONTURA_NO_COMECO: 0.65},
 	},
 	"Malaio": {
 		"nome": "Come na mesa", "texto": "A bicada alcança mais longe.",

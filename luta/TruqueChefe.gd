@@ -15,6 +15,11 @@ extends RefCounted
 ##   comeca com a torcida toda do lado dele (regra `torcida`). Ensina a virar a plateia.
 ## `sem_cabeca` (Wilk): o Galo-sem-cabeca nao mostra tontura (sem estrelas, barra escondida a luta toda) e nao tem
 ##   padrao (`ControladorSemCabeca`). Ensina a ler o empurrao, nao a barra.
+## `turbo` (Ruan na semifinal): enorme, bate muito forte e nao obedece: nenhum golpe o empurra. Depois de um tempo ele
+##   sai do ringue sozinho. Ensina a aguentar e esquivar.
+## `manjado` (Tiao): conhece o golpe que voce mais usa e esquiva dele. Ensina a variar.
+## `mascarado` (Mascarado Prateado): o `fantasma` com a janela de acerto mais curta.
+## `quina` (Laerte): melhor de tres; a cada round o Galo 3D troca de temperamento. A prova de tudo.
 ## `notas` (Maneka): de tempos em tempos uma nota de atualizacao muda uma regra por poucos segundos, para os dois
 ##   lados. Sempre anunciada antes; a ordem sai da semente. Ensina a se adaptar.
 
@@ -24,6 +29,10 @@ const FANTASIA: String = "fantasia"
 const FANTASMA: String = "fantasma"
 const CONTINUE: String = "continue"
 const NOTAS: String = "notas"
+const TURBO: String = "turbo"
+const MANJADO: String = "manjado"
+const MASCARADO: String = "mascarado"
+const QUINA: String = "quina"
 
 ## Emitido quando o truque muda de estado e a tela deve avisar (texto curto, em maiusculas).
 signal avisou(texto: String)
@@ -50,6 +59,14 @@ static func criar(qual: String) -> TruqueChefe:
 			return SemCabeca.new()
 		NOTAS:
 			return Notas.new()
+		TURBO:
+			return Turbo.new()
+		MANJADO:
+			return Manjado.new()
+		MASCARADO:
+			return Mascarado.new()
+		QUINA:
+			return Quina.new()
 	return null
 
 
@@ -70,6 +87,21 @@ func torcida_inicial() -> int:
 
 ## Ajusta o galo do chefe na entrada da luta (antes do primeiro passo).
 func preparar(_dono: Lutador) -> void:
+	pass
+
+
+## O que se le quando um golpe nao faz efeito.
+func texto_do_atravessar() -> String:
+	return "ATRAVESSOU!"
+
+
+## A luta e em melhor de tres rounds.
+func em_rounds() -> bool:
+	return false
+
+
+## Comeca o round `indice` (0 = o primeiro) do chefe.
+func comecar_round(_dono: Lutador, _indice: int) -> void:
 	pass
 
 
@@ -262,13 +294,14 @@ class Fantasma:
 	const CANSACO: float = 0.9
 
 	var cansaco: float = 0.0
+	var duracao_do_cansaco: float = CANSACO
 
 	func _init() -> void:
 		id = FANTASMA
 
 	func ao_passo(dono: Lutador, delta: float) -> void:
 		if dono.esta_golpeando() or dono.estado == Lutador.Estado.RECUPERANDO:
-			cansaco = CANSACO
+			cansaco = duracao_do_cansaco
 		elif cansaco > 0.0:
 			cansaco = maxf(cansaco - delta, 0.0)
 
@@ -420,3 +453,140 @@ class Notas:
 		if dono.oponente != null:
 			galos.append(dono.oponente)
 		return galos
+
+
+class Mascarado:
+	extends Fantasma
+
+	const JANELA_CURTA: float = 0.75
+
+	func _init() -> void:
+		id = MASCARADO
+		duracao_do_cansaco = JANELA_CURTA
+
+
+class Manjado:
+	extends TruqueChefe
+
+	const TEXTO: String = "O TIÃO MANJA O SEU GOLPE: VARIE!"
+	const AVISA_EM: float = 1.2
+
+	var relogio: float = 0.0
+	var avisado: bool = false
+
+	func _init() -> void:
+		id = MANJADO
+
+	func criar_controlador(temperamento: Temperamento, nivel: NivelIA) -> ControladorIA:
+		var ia: ControladorIA = ControladorIA.new(temperamento, nivel)
+		ia.estuda_o_rival = true
+		return ia
+
+	func ao_passo(_dono: Lutador, delta: float) -> void:
+		relogio += delta
+		if not avisado and relogio >= AVISA_EM:
+			avisado = true
+			avisou.emit(TEXTO)
+
+
+class Turbo:
+	extends TruqueChefe
+
+	const TEXTO: String = "TURBO! NADA O EMPURRA: ESQUIVE"
+	const TEXTO_FIM: String = "O XOGUM PAROU DE OBEDECER!"
+	const TEXTO_IMOVEL: String = "NEM SE MEXEU!"
+	const AVISA_EM: float = 0.8
+	## Segundos ate ele sair do ringue sozinho.
+	const SAI_EM: float = 20.0
+	const PORTE: float = 1.35
+	const FATOR_VELOCIDADE: float = 0.85
+	const FATOR_FORCA: float = 1.15
+
+	var relogio: float = 0.0
+	var avisado: bool = false
+	var saindo: bool = false
+
+	func _init() -> void:
+		id = TURBO
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+		dono.agigantar(PORTE)
+
+	func criar_controlador(temperamento: Temperamento, nivel: NivelIA) -> ControladorIA:
+		var ia: ControladorTurbo = ControladorTurbo.new(temperamento, nivel)
+		ia.turbo = self
+		return ia
+
+	func atravessa(_dono: Lutador) -> bool:
+		return true
+
+	func esconde_tontura() -> bool:
+		return true
+
+	func texto_do_atravessar() -> String:
+		return TEXTO_IMOVEL
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		relogio += delta
+		if not avisado and relogio >= AVISA_EM:
+			avisado = true
+			avisou.emit(TEXTO)
+		if not saindo and relogio >= SAI_EM:
+			saindo = true
+			dono.sem_borda = true
+			avisou.emit(TEXTO_FIM)
+
+
+class Quina:
+	extends TruqueChefe
+
+	## Temperamento de cada round (repete a partir do 4o) e os fatores de velocidade, forca e resistencia dele.
+	const ROUNDS: Array[Dictionary] = [
+		{"temperamento": "veloz", "nome": "VELOZ", "velocidade": 1.15, "forca": 0.95, "resistencia": 1.0},
+		{"temperamento": "pesado", "nome": "PESADO", "velocidade": 0.85, "forca": 1.2, "resistencia": 1.3},
+		{"temperamento": "contra_atacador", "nome": "CONTRA-ATACADOR", "velocidade": 1.0, "forca": 1.05, "resistencia": 1.1},
+	]
+	## O Galo 3D e muito forte para uma melhor de tres: entra contido.
+	const FATOR_VELOCIDADE: float = 0.95
+	const FATOR_FORCA: float = 0.55
+	## A faixa do round entra depois de a luta (ou o round) comecar.
+	const AVISA_EM: float = 0.8
+
+	var indice_do_round: int = 0
+	var relogio: float = 0.0
+	var avisado: bool = false
+	var _base: Array[float] = []
+
+	func _init() -> void:
+		id = QUINA
+
+	func em_rounds() -> bool:
+		return true
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+
+	## "VIROU A QUINA: PESADO".
+	func texto_do_round(indice: int) -> String:
+		return "VIROU A QUINA: %s" % ROUNDS[indice % ROUNDS.size()]["nome"]
+
+	func comecar_round(dono: Lutador, indice: int) -> void:
+		indice_do_round = indice
+		var jeito: Dictionary = ROUNDS[indice % ROUNDS.size()]
+		if _base.is_empty():
+			_base = [dono.velocidade_maxima, float(dono.forca), float(dono.resistencia)]
+		dono.velocidade_maxima = _base[0] * float(jeito["velocidade"])
+		dono.forca = roundi(_base[1] * float(jeito["forca"]))
+		dono.resistencia = roundi(_base[2] * float(jeito["resistencia"]))
+		dono.temperamento_id = str(jeito["temperamento"])
+		if dono.controlador is ControladorIA:
+			(dono.controlador as ControladorIA).temperamento = Temperamento.por_id(str(jeito["temperamento"]))
+		avisado = false
+		relogio = 0.0
+
+	func ao_passo(_dono: Lutador, delta: float) -> void:
+		relogio += delta
+		if not avisado and relogio >= AVISA_EM:
+			avisado = true
+			avisou.emit(texto_do_round(indice_do_round))

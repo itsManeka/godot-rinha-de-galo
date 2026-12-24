@@ -145,6 +145,12 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `notas` (Maneka): aos 8 s e depois a cada 10 s uma faixa de "notas de atualização" (`NotaDeVersao`) anuncia uma
   mudança que liga 1 s depois e vale 5 s para os dois. As três primeiras são fixas (empurrão dobrado, fôlego infinito,
   volta ao normal); as demais saem em ordem pela semente.
+- `manjado` (Tião, fase 7): depois de 3 golpes, a IA esquiva em dobro do tipo que o jogador mais usa.
+- `mascarado` (fase 7): o `fantasma` com janela de acerto de 0,75 s (a do Prata é 0,9 s).
+- `turbo` (Ruan, fase 7): porte e força maiores, nenhum golpe o empurra ("NEM SE MEXEU!"); aos 20 s ele anda para
+  fora sozinho (`ControladorTurbo`, `Lutador.sem_borda`). Vence quem aguentar.
+- `quina` (Laerte): melhor de três (`MelhorDeTres`; o `Ringue` e o simulador fecham o round na saída ou no tempo).
+  A cada round o temperamento troca: veloz, pesado, contra-atacador. Entre rounds os dois voltam inteiros.
 
 ### Regras de ringue
 
@@ -161,6 +167,8 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `amplificadores` (Baixada do Metal): aos 6 s e a cada 9 s o som empurra os dois para fora a partir do centro
   (cerca de 24 px; resistência alta, menos). Aviso de 1,2 s no chão e nas caixas (`PalcoRingue`), faixa "TRANCO!" só no
   primeiro. `Amplificadores` marca o ritmo (Ringue e simulador); a IA sai da borda conforme o nível.
+- `torneio` (Arena Alpha Zero): o cansaço do Galo corta o fôlego máximo (`Lutador.cansar`; o simulador usa
+  `opcoes["cansaco_a"]`) e a plataforma acende uma lâmpada por luta vencida (`LampadasDoTorneio`).
 - `Galo.deslocamento_sprite`: recua o desenho de galos de cauda longa (Sumatra, Onagadori), sem mexer na física.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
 - Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a

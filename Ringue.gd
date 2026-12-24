@@ -247,6 +247,15 @@ var amplificadores: Amplificadores = null
 var palco: PalcoRingue = null
 const TEXTO_TRANCO: String = "TRANCO!"
 const TREMIDA_DO_TRANCO: float = 0.8
+## Melhor de tres (truque `quina`): o placar dos rounds; null na luta de um round so.
+var rounds: MelhorDeTres = null
+var placar_dos_rounds: Label = null
+const DURACAO_ENTRE_ROUNDS: float = 1.4
+const PLACAR_AREA: Rect2 = Rect2(184.0, 25.0, 112.0, 14.0)
+## Regra `torneio`: as lampadas da plataforma; null fora dela.
+var lampadas: LampadasDoTorneio = null
+## Torcedores da frente que tapariam as lampadas da arena.
+const TORCEDORES_NA_FRENTE_DAS_LAMPADAS: Array[String] = ["Torcedor5", "Torcedor6"]
 ## Faixa das notas de atualizacao (truque `notas`); null ate a primeira.
 var nota_de_versao: NotaDeVersao = null
 var contador_golpes: int = 0
@@ -346,6 +355,9 @@ func _ready() -> void:
 	_ligar_torcida()
 	if apoio != null:
 		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+	if rounds != null:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+		_montar_placar_dos_rounds()
 	controles.acompanhar(jogador)
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
@@ -713,6 +725,8 @@ func _aplicar_fase() -> void:
 			palco.name = "Palco"
 			add_child(palco)
 			palco.montar_caixas(get_node("Ringue/RingueSprite") as Sprite2D)
+		if regra_ringue == RegraRingue.TORNEIO:
+			_montar_torneio(bairro)
 	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
 		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
@@ -725,6 +739,61 @@ func _aplicar_fase() -> void:
 			inimigo.truque.preparar(inimigo)
 			inimigo.truque.semear(Global.rng_plateia.randi())
 			_vestir_controlador_do_chefe()
+			if inimigo.truque.em_rounds():
+				rounds = MelhorDeTres.new()
+				inimigo.truque.comecar_round(inimigo, 0)
+
+
+## Regra `torneio`: o cansaco do Galo pesa no folego e a plataforma acende uma lampada por luta ja vencida.
+func _montar_torneio(bairro: BairroDef) -> void:
+	jogador.cansar(jogador.dados_galo.cansaco)
+	lampadas = LampadasDoTorneio.new()
+	lampadas.name = "Lampadas"
+	lampadas.acesas = Campanha.progresso_do_bairro(bairro, Dados.lutas_vencidas).x
+	get_node("Ringue/RingueSprite").add_child(lampadas)
+	for nome: String in TORCEDORES_NA_FRENTE_DAS_LAMPADAS:
+		var torcedor: Node2D = pessoas.get_node_or_null(nome) as Node2D
+		if torcedor != null:
+			torcedor.visible = false
+
+
+func _montar_placar_dos_rounds() -> void:
+	PecasUI.faixa(hud_luta, PLACAR_AREA)
+	placar_dos_rounds = PecasUI.rotulo(hud_luta, "", PLACAR_AREA, HORIZONTAL_ALIGNMENT_CENTER)
+	placar_dos_rounds.name = "PlacarDosRounds"
+	_atualizar_placar()
+
+
+func _atualizar_placar() -> void:
+	if placar_dos_rounds != null:
+		placar_dos_rounds.text = "VOCÊ %d x %d LAERTE" % [rounds.jogador, rounds.rival]
+
+
+## Fecha o round (`vencedor`: 1 jogador, -1 rival, 0 ninguem). Devolve true quando a luta inteira acabou; senao arma o
+## proximo round: os dois voltam inteiros, o relogio recomeca e o Galo do chefe troca de jeito.
+func _fechar_round(vencedor_do_round: int) -> bool:
+	var acabou: bool = rounds.registrar(vencedor_do_round)
+	_atualizar_placar()
+	if acabou:
+		return true
+	var centro: Vector2 = GeometriaRingue.centro()
+	jogador.novo_round(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	inimigo.novo_round(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	jogador.rotation = 0.0
+	inimigo.rotation = PI
+	inimigo.set_dentro_area_controle(true)
+	inimigo.truque.comecar_round(inimigo, rounds.jogados)
+	duracao_luta = 0.0
+	_minuto_anunciado = false
+	tempo = balanceamento.tempo_rinha
+	label_tempo.text = ("%02d" % tempo)
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_ENTRE_ROUNDS)
+	_continue_resto = DURACAO_ENTRE_ROUNDS
+	timer_empate.paused = true
+	get_tree().create_timer(DURACAO_ENTRE_ROUNDS).timeout.connect(func() -> void: timer_empate.paused = false)
+	if leitura != null:
+		leitura.faixa("ROUND %d" % rounds.round_atual())
+	return false
 
 
 ## Regra `torcida`: o medidor comeca onde o truque do chefe mandar e muda com golpe forte e esquiva limpa.
@@ -826,7 +895,8 @@ func _avisa_truque_da_carga() -> void:
 
 func _ao_atravessar(_de: Lutador) -> void:
 	if leitura != null:
-		leitura.soltar_texto(TEXTO_ATRAVESSOU, inimigo, LeituraLuta.COR_ESQUIVA)
+		var texto: String = inimigo.truque.texto_do_atravessar() if inimigo.truque != null else TEXTO_ATRAVESSOU
+		leitura.soltar_texto(texto, inimigo, LeituraLuta.COR_ESQUIVA)
 
 
 # Regra do ringue da fase aplicada aos dois galos (a borda de mato esconde quem entra nela).
@@ -1038,6 +1108,9 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 	if bool(ajuste.get("sem_cabeca", false)) and inimigo.truque != null:
 		inimigo.truque.avisou.emit(TruqueChefe.SemCabeca.TEXTO)
 		_segura_faixa()
+	if bool(ajuste.get("quina", false)) and rounds != null:
+		inimigo.truque.avisou.emit((inimigo.truque as TruqueChefe.Quina).texto_do_round(0))
+		_segura_faixa()
 	if bool(ajuste.get("continue", false)) and inimigo.truque != null:
 		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
 		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())
@@ -1168,6 +1241,10 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		if inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro()):
 			return
 	if galo in [jogador, inimigo]:
+		if rounds != null and not terminou:
+			# No intervalo ninguem perde outro round
+			if _continue_resto > 0.0 or not _fechar_round(1 if galo == inimigo else -1):
+				return
 		_terminar_por_saida(galo)
 
 # Fim por K.O.: quem saiu do ringue perde, o outro comemora
@@ -1225,6 +1302,9 @@ func _on_timeout() -> void:
 	label_tempo.text = ("%02d" % tempo)
 
 	if tempo <= 0:
+		# Melhor de tres: o tempo fecha o round (a trena decide) e a luta so acaba com o placar
+		if rounds != null and not _fechar_round(_sentido_da_trena()):
+			return
 		terminou = true
 
 		para_timers()
@@ -1234,7 +1314,7 @@ func _on_timeout() -> void:
 		controles.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
 		pela_trena = false
-		var sentido: int = _sentido_da_trena()
+		var sentido: int = rounds.vencedor() if rounds != null else _sentido_da_trena()
 		if sentido != 0:
 			# A trena do Fiscal decide a luta que deu empate na tontura: vence quem esta mais perto do centro
 			pela_trena = true

@@ -9,6 +9,10 @@ const RACA_INICIAL: String = "Índio Combatente"
 const NOME_INICIAL: String = "Treze"
 const BLOCO_CAMPANHA: String = "campanha"
 const BLOCO_GRANJA: String = "granja"
+const BLOCO_TORNEIO: String = "torneio"
+## O que o jogador ja escolheu entre duas lutas do torneio ("" = nada ainda).
+const ESCOLHA_DESCANSO: String = "descanso"
+const ESCOLHA_TROCA: String = "troca"
 
 var caminho_save: String = CAMINHO_SAVE_PADRAO
 var dinheiro: float = Balanceamento.padrao().dinheiro_inicial
@@ -34,6 +38,8 @@ var prologo_visto: bool = false
 var protagonista: String = ""
 ## Estado da granja (`GranjaRegras`): niveis das estruturas, milho, instante da ultima coleta, galos trabalhando.
 var granja: Dictionary = {}
+## Intervalo do torneio: {"veio": raca de quem lutou, "galo": raca de quem entra, "escolha": `ESCOLHA_*`}; {} = fora.
+var torneio: Dictionary = {}
 ## Relogio em segundos unix; vazio usa o do sistema. Teste injeta um.
 var relogio: Callable = Callable()
 
@@ -68,6 +74,7 @@ func _ready() -> void:
 	prologo_visto = progresso["prologo_visto"]
 	protagonista = progresso["protagonista"]
 	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
+	torneio = torneio_de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_TORNEIO))
 	# Save de antes do Galo do protagonista: ele entra no plantel (as lutas de historia marcadas pedem por ele)
 	if bool(progresso["migrado"]) and not racas_do_plantel().has(RACA_INICIAL):
 		var parceiro: Galo = _galo_inicial()
@@ -106,6 +113,7 @@ func _estado_inicial() -> void:
 	prologo_visto = false
 	protagonista = ""
 	granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), agora())
+	torneio = {}
 
 ## Agora, em segundos unix (relogio injetavel).
 func agora() -> int:
@@ -120,6 +128,7 @@ func salva() -> void:
 		lutas_vencidas, fama, prologo_visto, protagonista, lutas_passadas, introducoes_vistas, ovos, derrotas_seguidas
 	)
 	d[BLOCO_GRANJA] = granja
+	d[BLOCO_TORNEIO] = torneio
 	var erro: Error = SaveUsuario.grava(caminho_save, d)
 	if erro != OK:
 		push_warning("Dados: falha ao gravar o save (%s): %s" % [caminho_save, error_string(erro)])
@@ -656,6 +665,8 @@ func descansa(galo: Galo) -> String:
 	if motivo != "":
 		return motivo
 	galo.banho_dia = dia_de_hoje()
+	# O banho de areia tira o cansaco do torneio
+	galo.cansaco = 0
 	_tira_do_milharal_quem_foi_ao_lote()
 	salva()
 	return ""
@@ -678,10 +689,73 @@ func conclui_banho() -> PackedStringArray:
 		var ganho: int = dias * CONEXAO_POR_DIA_DE_BANHO
 		galo.conexao = mini(galo.conexao + ganho, SaveUsuario.MAX_ATRIBUTO)
 		galo.banho_dia = hoje
+		galo.cansaco = 0
 		avisos.append("%s descansou no banho de areia: Conexão +%d." % [galo.get_raca(), ganho])
 	if not avisos.is_empty():
 		salva()
 	return avisos
+
+# --- Torneio (fase 7) ---
+
+static func torneio_de_dicionario(bruto: Dictionary) -> Dictionary:
+	var veio: Variant = bruto.get("veio")
+	var galo: Variant = bruto.get("galo")
+	var escolha: Variant = bruto.get("escolha")
+	if typeof(veio) != TYPE_STRING or typeof(galo) != TYPE_STRING or typeof(escolha) != TYPE_STRING:
+		return {}
+	if not ["", ESCOLHA_DESCANSO, ESCOLHA_TROCA].has(escolha):
+		return {}
+	return {"veio": veio, "galo": galo, "escolha": escolha}
+
+## Luta vencida do torneio: quem lutou cansa, o resto descansa, e um intervalo novo abre.
+func registra_luta_do_torneio(lutador: Galo) -> void:
+	if lutador == null:
+		return
+	Cansaco.apos_luta(galos, lutador)
+	torneio = {"veio": lutador.get_raca(), "galo": lutador.get_raca(), "escolha": ""}
+	salva()
+
+func galo_por_raca_no_plantel(raca: String) -> Galo:
+	for galo: Galo in galos:
+		if galo.get_raca() == raca:
+			return galo
+	return null
+
+## Quem entra na proxima luta do torneio: o escolhido no intervalo; sem intervalo, o primeiro do plantel.
+func galo_do_torneio() -> Galo:
+	var galo: Galo = galo_por_raca_no_plantel(str(torneio.get("galo", "")))
+	if galo == null and not galos.is_empty():
+		return galos[0]
+	return galo
+
+func escolha_do_torneio() -> String:
+	return str(torneio.get("escolha", ""))
+
+## Descansa no caixote quem vai lutar; uma vez por intervalo e em vez de trocar. Devolve se descansou.
+func descansa_no_caixote() -> bool:
+	var galo: Galo = galo_do_torneio()
+	if torneio.is_empty() or galo == null or escolha_do_torneio() != "" or galo.cansaco <= 0:
+		return false
+	Cansaco.descansar(galo)
+	torneio["escolha"] = ESCOLHA_DESCANSO
+	salva()
+	return true
+
+## Manda outro Galo para a proxima luta, em vez de descansar; voltar a quem veio desfaz a escolha.
+func troca_no_torneio(galo: Galo) -> bool:
+	if torneio.is_empty() or galo == null or not galos.has(galo) or escolha_do_torneio() == ESCOLHA_DESCANSO:
+		return false
+	var veio: String = str(torneio.get("veio", ""))
+	torneio = {"veio": veio, "galo": galo.get_raca(), "escolha": "" if galo.get_raca() == veio else ESCOLHA_TROCA}
+	salva()
+	return true
+
+## Torneio terminado: todo mundo descansa.
+func encerra_torneio() -> void:
+	for galo: Galo in galos:
+		galo.cansaco = 0
+	torneio = {}
+	salva()
 
 # --- Conexao (M2) ---
 

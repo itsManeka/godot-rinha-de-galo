@@ -39,6 +39,8 @@ class_name Galo
 @export var treino_fim: int = 0
 ## Banho de areia: ultimo dia (`Conexao.dia`) ja contado do descanso; -1 = fora do banho.
 @export var banho_dia: int = -1
+## Cansaco do torneio (`Cansaco`), 0 a 5.
+@export var cansaco: int = 0
 
 func get_sprite() -> Texture2D:
 	return sprite

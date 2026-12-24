@@ -318,8 +318,31 @@ func _conclui_campanha() -> void:
 	):
 		Global.oferta_pendente = bairro.oferta_tigrinho
 		Global.cena_apos_oferta = final
+		Global.falas_apos_oferta = falas_depois_da_oferta(campanha, bairro, Dados.lutas_feitas())
+		Global.fundo_apos_oferta = bairro.fundo_encerramento
 		final = Global.CENA_NOTIFICACAO
+	if venceu and fechou_agora and bairro != null and bairro.regra_ringue == RegraRingue.TORNEIO:
+		final = _segue_o_torneio(bairro, final)
 	destino = Global.cena_com_falas(roteiro["falas"], final, fundo)
+
+
+## Luta do torneio vencida: quem lutou cansa e a proxima passa pelo corner; na final, todo mundo descansa.
+func _segue_o_torneio(bairro: BairroDef, final: String) -> String:
+	if Campanha.bairro_concluido(bairro, Dados.lutas_feitas()):
+		Dados.encerra_torneio()
+		return final
+	Dados.registra_luta_do_torneio(Global.get_galo_selecionado())
+	return Global.CENA_TORNEIO
+
+
+## O resto do fim da fase, depois da oferta recusada: as falas do bairro e, no fim da campanha, o fim provisorio.
+static func falas_depois_da_oferta(
+	campanha: CampanhaDef, bairro: BairroDef, lutas_feitas: PackedStringArray
+) -> PackedStringArray:
+	var falas: PackedStringArray = bairro.falas_apos_oferta.duplicate()
+	if not falas.is_empty() and Campanha.concluida(campanha, lutas_feitas):
+		falas.append_array(campanha.fim_por_enquanto)
+	return falas
 
 
 ## Cache da luta da campanha mais a gorjeta da torcida: {cache, gorjeta, total}.

@@ -41,7 +41,7 @@ func _nomes_racas_do_diretorio() -> Array[String]:
 func test_c497_todo_galo_tem_entrada_no_dado_de_largura() -> void:
 	var racas: Dictionary = _carregar_racas()
 	var nomes: Array[String] = _nomes_racas_do_diretorio()
-	assert_eq(nomes.size(), 40, "devem existir 40 racas em dados/galos")
+	assert_eq(nomes.size(), 41, "devem existir 41 racas em dados/galos")
 	for nome: String in nomes:
 		assert_true(racas.has(nome), "raca %s sem entrada em largura_lado.json" % nome)
 	for chave: Variant in racas.keys():

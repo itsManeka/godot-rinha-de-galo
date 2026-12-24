@@ -8,7 +8,7 @@ const CAMINHO_GLB_GALO := "res://assets/modelos/galo_3d/galo_3d.glb"
 const CLIPE := "lose"
 const FPS_ESPERADO: int = 1000
 ## 35 pastas (lista explicita em test_modelos_malha_leve.gd, `RACAS_ESPERADAS`).
-const TOTAL_RACAS: int = 41
+const TOTAL_RACAS: int = 42
 const TOLERANCIA_S: float = 0.0001
 const CABECALHO_GLB: int = 12
 const CABECALHO_CHUNK: int = 8

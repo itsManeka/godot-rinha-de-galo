@@ -160,7 +160,7 @@ func test_bairro_do_ponto_e_estado_do_marcador_seguem_o_mapa() -> void:
 	assert_eq(_id_bairro(TELA.bairro_do_ponto(c, 3)), "centrao", "ponto 3: o Centrao")
 	assert_eq(_id_bairro(TELA.bairro_do_ponto(c, 4)), "estrada_velha", "ponto 4: a Estrada Velha")
 	assert_eq(_id_bairro(TELA.bairro_do_ponto(c, 5)), "baixada_metal", "ponto 5: a Baixada do Metal")
-	assert_null(TELA.bairro_do_ponto(c, 6), "ponto 6 (Arena): fase ainda nao existe")
+	assert_eq(_id_bairro(TELA.bairro_do_ponto(c, 6)), "arena_alpha_zero", "ponto 6: a Arena")
 	assert_null(TELA.bairro_do_ponto(c, 99), "indice fora do mapa: nenhuma fase")
 	assert_eq(TELA.estado_do_marcador(c, 0, PackedStringArray()), TELA.ESTADO_TRANCADO, "Sarjeta sem a Copa Beco: trancada")
 	assert_eq(TELA.estado_do_marcador(c, 0, PackedStringArray(["beco_tiao"])), TELA.ESTADO_ATUAL, "beco vencido: Sarjeta atual")

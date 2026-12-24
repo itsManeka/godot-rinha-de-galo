@@ -52,6 +52,7 @@ func _initialize() -> void:
 			var flags: Dictionary = {
 				"dom": luta.rival_com_dom or forca_dom, "canto": luta.rival_com_canto or forca_canto,
 				"regra": bairro.regra_ringue, "rachada": _rachada_antes_de(campanha, luta) or _arg_int("rachada", 0) == 1,
+				"cansaco": _cansaco_na_luta(bairro, luta),
 			}
 			var niveis: PackedInt32Array = [1, 2, 3, 4, 5] if varre else [luta.nivel_ia]
 			for nivel: int in niveis:
@@ -74,6 +75,15 @@ func _initialize() -> void:
 		_linha("rei/%s" % nome_rei, rival_rei.get_raca(), nivel_rei, "", rival_rei, {"dom": false, "canto": false}, lutas, semente)
 	global.set("campeao", campeao_antes)
 	quit(0)
+
+
+## Cansaco com que um so Galo chega a luta do torneio descansando no caixote a cada intervalo (+2 por luta, -1 no
+## caixote): o indice da luta, ate o teto. `--cansaco=N` forca o valor.
+func _cansaco_na_luta(bairro: BairroDef, luta: LutaDef) -> int:
+	if bairro.regra_ringue != RegraRingue.TORNEIO:
+		return 0
+	var forcado: int = _arg_int("cansaco", -1)
+	return forcado if forcado >= 0 else mini(bairro.lutas.find(luta), 5)
 
 
 ## A Conexao do protagonista ja chega rachada nesta luta (a virada da historia aconteceu antes dela).
@@ -121,6 +131,7 @@ func _serie(
 		opcoes["canto_b"] = canto
 	if str(flags.get("regra", "")) != "":
 		opcoes["regra"] = flags["regra"]
+	opcoes["cansaco_a"] = int(flags.get("cansaco", 0))
 	# `load` em tempo de execucao (como o `mede_racas.gd`): `class_name` compilaria o `Lutador`, que usa o autoload `Global`.
 	var simulador: GDScript = load("res://luta/SimuladorLuta.gd") as GDScript
 	return simulador.call("serie", jogador, rival, NIVEL_JOGADOR, nivel_rival, lutas, semente, null, truque, opcoes) as Dictionary

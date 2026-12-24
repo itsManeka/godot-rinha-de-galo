@@ -38,6 +38,8 @@ const FASE_DE_ENTRADA: Dictionary = {
 	"Malaio": 5,
 	# Os uniformes do American Game lutam na Baixada do Metal
 	"Sweater": 6, "Hatch": 6, "Kelso": 6, "Albany": 6, "Roundhead": 6,
+	# O galo de feira da Dona Neide luta no torneio
+	"Orpington": 7,
 }
 
 

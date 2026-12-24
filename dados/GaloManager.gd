@@ -34,6 +34,7 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/albany.tres"),
 	preload("res://dados/galos/roundhead.tres"),
 	preload("res://dados/galos/malaio.tres"),
+	preload("res://dados/galos/orpington.tres"),
 	preload("res://dados/galos/hell_galo.tres"),
 	preload("res://dados/galos/e_galo.tres"),
 	preload("res://dados/galos/galo_sem_cabeca.tres"),

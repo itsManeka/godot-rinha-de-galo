@@ -64,6 +64,8 @@ static func lutar(
 		a.aplicar_conexao(int(opcoes["conexao_a"]), true, bool(opcoes.get("garra_a", true)))
 	if opcoes.has("conexao_b"):
 		b.aplicar_conexao(int(opcoes["conexao_b"]), bool(opcoes.get("dom_b", false)), bool(opcoes.get("canto_b", false)))
+	# Cansaco do torneio do lado do jogador (depois da Conexao, que nao mexe no folego)
+	a.cansar(int(opcoes.get("cansaco_a", 0)))
 	var com_trena: bool = bool(opcoes.get("trena", false))
 	var com_minuto: bool = bool(opcoes.get("minuto_final", false))
 	a.fisica_manual = true
@@ -86,7 +88,12 @@ static func lutar(
 	var fim: Fim = Fim.EMPATE
 	var pela_trena: bool = false
 	GeometriaRingue.definir_fator_raio(1.0)
-	while tempo < tempo_total:
+	var rounds: MelhorDeTres = null
+	var duracao_anterior: float = 0.0
+	if b.truque != null and b.truque.em_rounds():
+		rounds = MelhorDeTres.new()
+		b.truque.comecar_round(b, 0)
+	while true:
 		tempo += PASSO
 		if com_minuto:
 			GeometriaRingue.definir_fator_raio(GeometriaRingue.fator_minuto_final(tempo, tempo_total, regras))
@@ -113,14 +120,28 @@ static func lutar(
 				fim = Fim.B_VENCEU
 			else:
 				fim = Fim.A_VENCEU
+		if fim == Fim.EMPATE and tempo < tempo_total:
+			continue
+		# Fim do tempo sem saida: a trena decide
+		if fim == Fim.EMPATE and com_trena:
+			var sentido: int = GeometriaRingue.decide_trena(
+				a.tontura, b.tontura, a.position.distance_to(centro), b.position.distance_to(centro), regras
+			)
+			if sentido != 0:
+				pela_trena = true
+				fim = Fim.A_VENCEU if sentido > 0 else Fim.B_VENCEU
+		if rounds == null or rounds.registrar(_sentido(fim)):
 			break
-	if fim == Fim.EMPATE and com_trena:
-		var sentido: int = GeometriaRingue.decide_trena(
-			a.tontura, b.tontura, a.position.distance_to(centro), b.position.distance_to(centro), regras
-		)
-		if sentido != 0:
-			pela_trena = true
-			fim = Fim.A_VENCEU if sentido > 0 else Fim.B_VENCEU
+		# Melhor de tres: os dois voltam inteiros e o chefe troca de jeito
+		a.novo_round(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+		b.novo_round(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+		b.truque.comecar_round(b, rounds.jogados)
+		duracao_anterior += tempo
+		tempo = 0.0
+		fim = Fim.EMPATE
+		pela_trena = false
+	if rounds != null:
+		fim = _fim_do_sentido(rounds.vencedor())
 	GeometriaRingue.definir_fator_raio(1.0)
 	# Saiu sem ter sido empurrado (andando, esquivando ou no proprio golpe): erro de quem dirige, nao merito do outro
 	var perdedor: Lutador = a if fim == Fim.B_VENCEU else b
@@ -129,7 +150,8 @@ static func lutar(
 		"fim": fim,
 		"saiu_sozinho": saiu_sozinho,
 		"estado_do_perdedor": perdedor.estado,
-		"duracao": tempo,
+		"duracao": duracao_anterior + tempo,
+		"rounds": rounds.jogados if rounds != null else 1,
 		"golpes_a": a.golpes_acertados,
 		"golpes_b": b.golpes_acertados,
 		"tontura_a": a.tontura,
@@ -182,6 +204,18 @@ static func _ia(galo: Galo, nivel: int, rng: RandomNumberGenerator, centro: Vect
 	var ia: ControladorIA = ControladorIA.new(Temperamento.por_id(galo.temperamento), NivelIA.por_numero(nivel), rng)
 	ia.centro_do_ringue = centro
 	return ia
+
+
+static func _sentido(fim: Fim) -> int:
+	if fim == Fim.EMPATE:
+		return 0
+	return 1 if fim == Fim.A_VENCEU else -1
+
+
+static func _fim_do_sentido(sentido: int) -> Fim:
+	if sentido == 0:
+		return Fim.EMPATE
+	return Fim.A_VENCEU if sentido > 0 else Fim.B_VENCEU
 
 
 static func _afastar(a: Lutador, b: Lutador) -> void:
