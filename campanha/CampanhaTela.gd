@@ -43,6 +43,7 @@ const CENA_LOJA: String = "res://menus/Loja.tscn"
 const CENA_SELECAO_REI: String = "res://menus/SelecionarGalo.tscn"
 ## Vencer esta luta abre o fliperama (o Rei dos Galos) na Cidade.
 const LUTA_DO_FLIPERAMA: String = "vila_wendel"
+const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
 const TEXTO_FIM: String = "Você venceu tudo o que a cidade tem por enquanto. O próximo bairro chega numa atualização."
 const TEXTO_EM_BREVE: String = "em breve"
@@ -277,18 +278,26 @@ func _monta_cidade() -> void:
 	painel_cidade.name = "PainelCidade"
 	painel_cidade.visible = false
 	add_child(painel_cidade)
-	PecasUI.placa(painel_cidade, AREA_PAINEL_CIDADE)
+	var placa: Panel = PecasUI.placa(painel_cidade, AREA_PAINEL_CIDADE)
 	var destinos: Array[Array] = [["Loja", "Loja"], ["LutaDeRua", "Luta de rua"]]
 	if Dados.lutas_vencidas.has(LUTA_DO_FLIPERAMA):
 		destinos.append(["Fliperama", "Fliperama"])
+	var reparo: BairroDef = Campanha.bairro_por_id(CampanhaDef.padrao(), Campanha.FASE_DO_REPARO)
+	if reparo != null and Campanha.bairro_concluido(reparo, Dados.lutas_feitas()):
+		destinos.append(["Ninhal", "Ninhal"])
 	var area: Rect2 = AREA_PAINEL_CIDADE
+	# Ate tres destinos em coluna; o quarto abre uma segunda coluna sem mexer no lugar dos tres primeiros (a coluna unica
+	# cairia sobre o cartao da luta)
+	const POR_COLUNA: int = 3
+	placa.size = Vector2(area.size.x * float(ceili(float(destinos.size()) / float(POR_COLUNA))), area.size.y)
 	for i: int in destinos.size():
 		var botao: Button = PecasUI.botao(
 			painel_cidade,
 			str(destinos[i][1]),
 			Rect2(
-				area.position.x + 6.0, area.position.y + 4.0 + CIDADE_BOTAO_PASSO * float(i), area.size.x - 12.0,
-				CIDADE_BOTAO_ALTURA
+				area.position.x + 6.0 + area.size.x * float(i / POR_COLUNA),
+				area.position.y + 4.0 + CIDADE_BOTAO_PASSO * float(i % POR_COLUNA),
+				area.size.x - 12.0, CIDADE_BOTAO_ALTURA
 			)
 		)
 		botao.name = str(destinos[i][0])
@@ -312,6 +321,8 @@ func _ao_escolher_da_cidade(nome_no: String) -> void:
 			Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 			Global.reseta_campeao()
 			_trocar(CENA_SELECAO_REI)
+		"Ninhal":
+			_trocar(CENA_NINHAL)
 
 
 func _process(delta: float) -> void:

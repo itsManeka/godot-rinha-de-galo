@@ -22,8 +22,10 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   anteriores estão feitas. A última luta da fase é o chefe.
 - Fases atuais, na ordem: `beco` (uma luta, o Tião Marmita, com tutorial), `sarjeta` (seis lutas, chefe Rei dos
   Mendigos), `granja_lenora` (seis lutas: cinco criaturas da noite e a Dona Lenora como chefe), `vila_pintinho` (seis
-  lutas, chefe Wendel) e `centrao` (sete lutas: o chefe é o Viniboy, penúltimo; a luta extra com o Ruan fecha a fase e
-  segue na derrota). Os `.tres` das fases saem de `test/ferramentas/gera_fases.py` (`python test/ferramentas/gera_fases.py .`).
+  lutas, chefe Wendel), `centrao` (sete lutas: o chefe é o Viniboy, penúltimo; a luta extra com o Ruan fecha a fase e
+  segue na derrota) e `estrada_velha` (seis lutas, chefe Wilk; no fim a Conexão é refeita, com o cartão
+  `@ficha:vinculo`, vem a Classe Beta e a Cidade ganha o Ninhal, `menus/Ninhal`, com os ovos das cinco raças a
+  R$ 300). Os `.tres` das fases saem de `test/ferramentas/gera_fases.py` (`python test/ferramentas/gera_fases.py .`).
 - No Centrão, vencer o Viniboy racha a Conexão do Galo do protagonista (sem Garra nem Canto, até o fim da Estrada
   Velha). Fundo sem arte cai no provisório (`Campanha.FUNDO_PROVISORIO`); ringue sem arte, no padrão (`ArteRingue`).
 - A `LutaDef` define adversário, raça, nível da IA, cachê, fama, dica, falas de antes e de depois e, quando couber,
@@ -69,11 +71,11 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 ### Ringue e truque da fase
 
 - `BairroDef.ringue`: arte do chão e do círculo (`ArteRingue`). Hoje `giz` (beco e sarjeta), `terreiro` (granja), `praca`
-  (Centrão) e vazio (padrão, na vila).
-- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja e `torcida` no Centrão.
-  Detalhes em [`luta.md`](luta.md).
-- `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos, `fantasma` na Dona Lenora e
-  `continue` no Wendel.
+  (Centrão), `encruzilhada` (Estrada Velha) e vazio (padrão, na vila).
+- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja, `torcida` no Centrão e
+  `escuro` na Estrada Velha. Detalhes em [`luta.md`](luta.md).
+- `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos, `fantasma` na Dona Lenora,
+  `continue` no Wendel, `lag` no Viniboy e `sem_cabeca` no Wilk.
 - `LutaDef.nome_curto`: nome na placa da luta quando o do adversário não cabe nela.
 
 ### Classe do Sindicato e terreiro

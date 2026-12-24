@@ -368,7 +368,7 @@ func test_mapa_tocar_bairro_trancado_diz_por_que() -> void:
 	assert_true(info.visible)
 	assert_string_contains(info.text, "Centrão")
 	assert_string_contains(info.text, "Vila Pintinho")
-	_botao(tela, "Bairro4").pressed.emit()
+	_botao(tela, "Bairro5").pressed.emit()
 	assert_string_contains(info.text, "em breve")
 	for i: int in campanha.mapa_nomes.size():
 		var alvo: Button = _botao(tela, "Bairro%d" % i)

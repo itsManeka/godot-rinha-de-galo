@@ -278,6 +278,68 @@ fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='centrao', ringue
     enc_vitoria=list(FECHO),
     enc_derrota=['RUAN BICUDO: Eu avisei que Zero dava azar. Não sabia que era para o Galo.'] + FECHO))
 
+# Fase 5. Regra `escuro`: só o lampião ilumina o meio do ringue. Wilk repara a Conexão rachada (`Campanha`).
+fase('estrada_velha.tres', dict(id='estrada_velha', nome='Estrada Velha', fundo='estrada', ringue='encruzilhada',
+    regra='escuro', fundo_encerramento='cemiterio',
+    descricao='Estrada de terra, encruzilhada e cemitério. Só o lampião ilumina o ringue.',
+    introducao=['Você, o Galo e o caixote. O Galo vai na frente. Não olha para trás.',
+                'TIÃO MARMITA: Eu vou junto. Alguém tem que falar, já que vocês dois não se falam.',
+                'A porteira range sozinha. Sai um homem de prancheta de trás dela.',
+                GALDINO + ': Mesmo de noite, mesmo no mato: um minuto, ou até sair do risco.'],
+    lutas=[
+      dict(id='estrada_caminhoneiro', adv='Caminhoneiro Insone', curto='Caminhoneiro', raca='Gigante Negro de Jersey',
+        ia=1, cache=120, fama=6, rival_com_canto=True, rival_com_dom=True,
+        dica='No escuro a tontura só aparece na luz. Conte os golpes que você acertou.',
+        antes=['CAMINHONEIRO INSONE: Três dias sem dormir. Meu Galo dorme por mim.'],
+        depois=['CAMINHONEIRO INSONE: Agora eu durmo. Obrigado. Boa noite.']),
+      dict(id='estrada_zica', adv='Benzedeira Dona Zica', curto='Dona Zica', raca='Barbuda',
+        ia=2, cache=130, fama=6, rival_com_canto=True, rival_com_dom=True,
+        dica='Fôlego curto perde a luta: cada bicada e cada esquiva custam. Respire antes de atacar.',
+        antes=['DONA ZICA: Benzo Galo, mau-olhado e boleto. Boleto é mais caro.'],
+        depois=['DONA ZICA: Seu Galo não tem mau-olhado. Tem mágoa. É pior.']),
+      dict(id='estrada_violeiro', adv='Violeiro do Pacto', curto='Violeiro', raca='Sumatra',
+        ia=2, cache=145, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='Golpe carregado no escuro: a barra amarela embaixo dele avisa. Esquive quando encher.',
+        antes=['VIOLEIRO DO PACTO: Fiz um pacto na encruzilhada para tocar assim.'],
+        depois=['VIOLEIRO DO PACTO: Mentira. Foi aula de sábado. Não conta para ninguém.']),
+      dict(id='estrada_noiva', adv='Noiva da Curva', raca='Onagadori',
+        ia=2, cache=160, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='A cauda alcança longe e quem leva escorrega. Entre, bata e não fique parado na frente.',
+        antes=['NOIVA DA CURVA: Faz trinta anos que eu espero aqui nesta curva.'],
+        depois=['NOIVA DA CURVA: O ônibus. Eu espero o ônibus. Ele não passa.']),
+      dict(id='estrada_vigia', adv='Vigia Noturno', raca='Ayam Cemani',
+        ia=2, cache=175, fama=8, rival_com_canto=True, rival_com_dom=True,
+        dica='Ele some depois de esquivar. Não gaste o golpe no vazio: espere ele aparecer.',
+        antes=['VIGIA NOTURNO: Meu Galo é todo preto. Nem eu sei onde ele está.'],
+        depois=['VIGIA NOTURNO: Achou? Então me mostra. Faz uma semana que procuro.']),
+      dict(id='estrada_wilk', adv='Wilk', raca='Galo-sem-cabeça', ia=2, cache=200, fama=12, chefe=True,
+        truque='sem_cabeca', premio_ovo='chefe:Galo-sem-cabeça', galo_obrigatorio='Índio Combatente',
+        rival_com_canto=True, rival_com_dom=True,
+        dica='Chefe. Sem cabeça não há tontura para ler: leia o empurrão e a distância da borda.',
+        antes=['@fundo:cemiterio',
+               'WILK: Boa noite. Eu sou o Wilk. Cuido do que os outros esquecem.',
+               'WILK: Esse aí do lado... não sei se é meu. Apareceu. Não reclama. Ficou.',
+               'WILK: Dizem que o mestre dele perdeu a cabeça no jogo. O Galo levou ao pé da letra.',
+               GALDINO + ': Tem bico? Não tem. Tem crista? Não tem. Tem ficha? Tem. É Galo. Infelizmente.',
+               'WILK: Quer saber para onde vai um Galo penhorado? Primeiro me mostra que merece saber.']),
+    ],
+    enc_vitoria=['WILK: Merece. Senta aí. Em cima do túmulo não, que tem gente.',
+                 'WILK: Galo não morre nem fica abandonado. Cortou a Conexão, volta ao ovo. Esquece.',
+                 'WILK: Os ovos de quem deve ao tigrinho vão para a Torre. Um caminhão passa toda noite.',
+                 'WILK: Os que caem do caminhão eu guardo aqui. Meu ninhal.',
+                 'WILK: O do seu antigo Galo tinha que estar aqui. Ou lá. Procurei nos dois. Não está.',
+                 'WILK: Engraçado, né?',
+                 'Você tira do bolso as três moedas e o botão. Põe no chão, na frente do Galo.',
+                 'É tudo o que você tem. Ele sabe.',
+                 'O Galo olha as moedas. Olha o botão. Olha você.',
+                 'Ele dá uma bicada na sua canela. De leve.',
+                 'Pela primeira vez, não dói.',
+                 '@ficha:vinculo',
+                 'TIÃO MARMITA: Eu não estou chorando. É o tempero.',
+                 GALDINO + ': Classe Beta. Na granja agora cabe puxadinho no terceiro nível.',
+                 '@ficha:beta',
+                 'WILK: O ninhal fica aberto. Escolha um ovo sem dono. Eu cobro a palha.']))
+
 PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! AGORA VAI!', 'Saldo: R$ 0,00.',
  'TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!',
  'Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.', '@fundo:beco',
@@ -298,10 +360,10 @@ PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! 
  GALDINO + ': Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.',
  GALDINO + ': Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.']
 confere(PROLOGO, 'prologo')
-FIM = ['FISCAL GALDINO: A Estrada Velha ainda não tem porteira registrada. Estou providenciando.',
-       'A Estrada Velha chega numa atualização.']
+FIM = ['FISCAL GALDINO: A Baixada do Metal ainda não tem alvará de barulho. Estou providenciando.',
+       'A Baixada chega numa atualização.']
 confere(FIM, 'fim')
-ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao']
+ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao', 'estrada_velha']
 em_producao = []
 s = '[gd_resource type="Resource" script_class="CampanhaDef" load_steps=%d format=3]\n\n' % (len(ids + em_producao) + 3)
 s += '[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]\n'

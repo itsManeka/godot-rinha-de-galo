@@ -239,6 +239,8 @@ var apoio: ApoioDaTorcida = null
 ## Altura da faixa de aviso quando o medidor da torcida ocupa o alto.
 const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
+const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
+var _avisou_o_escuro: bool = false
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
 const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
@@ -694,6 +696,8 @@ func _aplicar_fase() -> void:
 	if bairro != null:
 		regra_ringue = bairro.regra_ringue
 		_vestir_ringue(bairro.ringue)
+		if regra_ringue == RegraRingue.ESCURO:
+			add_child(EscuridaoRingue.new())
 	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
 		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
@@ -786,7 +790,11 @@ func _aplicar_regra() -> void:
 	var centro: Vector2 = GeometriaRingue.centro()
 	var raio: float = GeometriaRingue.raio_colisao()
 	for galo: Lutador in [jogador, inimigo]:
-		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, galo.global_position.distance_to(centro), raio)
+		var distancia: float = galo.global_position.distance_to(centro)
+		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, distancia, raio)
+		galo.na_sombra = RegraRingue.na_sombra(regra_ringue, distancia, raio)
+	if regra_ringue == RegraRingue.ESCURO and not _avisou_o_escuro and leitura != null:
+		_avisou_o_escuro = leitura.faixa(TEXTO_ESCURO) != null
 
 
 # Mestre do galo rival, em pe na beira do ringue (lado direito, acima dos controles): so com folha do campeao ou do
@@ -973,11 +981,17 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		inimigo.truque.ao_carga_do_rival(1.0)
 		_segura_faixa()
 	if bool(ajuste.get("rival_no_centro", false)):
-		inimigo.position = GeometriaRingue.centro() + Vector2(float(ajuste.get("jogador_no_centro", 0.0)), 0.0)
+		var do_rival: float = float(ajuste.get("rival_x", ajuste.get("jogador_no_centro", 0.0)))
+		inimigo.position = GeometriaRingue.centro() + Vector2(do_rival, 0.0)
 		jogador.rotation = 0.0
 		inimigo.rotation = PI
+		# A regra do ringue vale para a posicao nova mesmo com a luta congelada
+		_aplicar_regra()
 		jogador.sincronizar_visual()
 		inimigo.sincronizar_visual()
+	if bool(ajuste.get("sem_cabeca", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.SemCabeca.TEXTO)
+		_segura_faixa()
 	if bool(ajuste.get("continue", false)) and inimigo.truque != null:
 		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
 		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())

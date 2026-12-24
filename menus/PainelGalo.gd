@@ -62,13 +62,16 @@ const COR_MARCO_PASSADO: Color = Color(0.95, 0.72, 0.2, 1.0)
 const COR_MARCO_FUTURO: Color = Color(0.55, 0.5, 0.4, 1.0)
 const COR_RACHADURA: Color = Color("ff6a52")
 const TEXTO_RACHADA: String = "A Conexão rachou: sem Canto até o fim da Estrada Velha."
+const COR_REMENDO: Color = Color("ffd23a")
+const LARGURA_RACHADURA: float = 2.0
+const LARGURA_REMENDO: float = 3.0
 const AREA_AVISO_VINCULO: Rect2 = Rect2(24.0, 156.0, 170.0, 34.0)
 const BOTAO_MILHO: Rect2 = Rect2(202.0, 156.0, 140.0, 34.0)
 ## Familia do Galo, na faixa de baixo da caixa (ao lado do "Dividir o milho"): o ovo dela, o nome com o Dom de granja e a
 ## linha do Dom. O aviso do milho toma o lugar enquanto aparece.
-const ICONE_FAMILIA: Rect2 = Rect2(20.0, 152.0, 32.0, 32.0)
-const AREA_NOME_FAMILIA: Rect2 = Rect2(54.0, 148.0, 146.0, 12.0)
-const AREA_DOM_FAMILIA: Rect2 = Rect2(54.0, 161.0, 146.0, 24.0)
+const ICONE_FAMILIA: Rect2 = Rect2(20.0, 156.0, 32.0, 32.0)
+const AREA_NOME_FAMILIA: Rect2 = Rect2(54.0, 154.0, 146.0, 12.0)
+const AREA_DOM_FAMILIA: Rect2 = Rect2(54.0, 165.0, 146.0, 22.0)
 
 ## Barra cheia de cada atributo, pelo nome do no.
 var barras: Dictionary = {}
@@ -358,7 +361,7 @@ func _monta_rachadura() -> void:
 		Vector2(x + 3.0, MARCO_Y_NOME - 4.0), Vector2(x - 3.0, MARCO_Y_NOME + 6.0), Vector2(x + 3.0, MARCO_Y_NOME + 13.0),
 		Vector2(x - 3.0, MARCO_Y_BOLINHA + 3.0), Vector2(x + 2.0, MARCO_Y_BOLINHA + 11.0),
 	])
-	for traco: Array in [[5.0, PecasUI.COR_CONTORNO], [2.0, COR_RACHADURA]]:
+	for traco: Array in [[5.0, PecasUI.COR_CONTORNO], [LARGURA_RACHADURA, COR_RACHADURA]]:
 		var linha: Line2D = Line2D.new()
 		linha.width = float(traco[0])
 		linha.default_color = traco[1]
@@ -465,7 +468,12 @@ func atualiza_vinculo() -> void:
 	if _vinculo_nos.is_empty() or _galo == null:
 		return
 	var rachada: bool = Dados.conexao_rachada(_galo)
-	_rachadura.visible = vinculo_aberto() and rachada
+	var reparada: bool = Dados.conexao_reparada(_galo)
+	_rachadura.visible = vinculo_aberto() and (rachada or reparada)
+	# Depois do reparo a rachadura continua la, com o remendo dourado
+	var traco_miolo: Line2D = _rachadura.get_child(1) as Line2D
+	traco_miolo.default_color = COR_REMENDO if reparada else COR_RACHADURA
+	traco_miolo.width = LARGURA_REMENDO if reparada else LARGURA_RACHADURA
 	var textos: Dictionary = textos_do_vinculo(_galo, rachada)
 	var nivel: int = int(textos["nivel_numero"])
 	for indice: int in range(_vinculo_marcos.size()):

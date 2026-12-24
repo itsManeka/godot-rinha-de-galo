@@ -57,6 +57,8 @@ const ATORDOADO_MINIMO: float = 0.12
 
 ## Distancia (px do plano) que o movimento proprio guarda da borda do ringue.
 const FOLGA_DA_BORDA: float = 8.0
+## Opacidade do Galo enquanto o Dom Breu o esconde (quem joga ainda acha o proprio).
+const BREU_OPACIDADE: float = 0.3
 ## Marca de "nunca" para os relogios de feito (longe o bastante para nao contar como recente).
 const NUNCA: float = -1000.0
 
@@ -118,6 +120,11 @@ var visual: GaloVisual = null
 var truque: TruqueChefe = null
 ## Opacidade pedida pela regra do ringue (borda de mato): multiplica a do truque.
 var opacidade_regra: float = 1.0
+## Regra `escuro`: o galo esta fora da luz do lampiao (quem informa e o `Ringue` ou o simulador, a cada tick).
+var na_sombra: bool = false
+var _breu_ate: float = 0.0
+## Freio do deslize do ultimo golpe levado (Dom Tapete de quem bateu).
+var _freio_do_golpe: float = 1.0
 var _modelo_mostrado: String = ""
 
 var _t_estado: float = 0.0
@@ -227,6 +234,9 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	mods = Dom.modificadores(galo.raca, false)
 	fracao_da_luta = 0.0
 	fator_folego_torcida = 1.0
+	na_sombra = false
+	_breu_ate = 0.0
+	_freio_do_golpe = 1.0
 	canto_rachado = false
 	sequencias = 0
 	revides = 0
@@ -374,7 +384,17 @@ func esta_golpeando() -> bool:
 
 
 func invulneravel() -> bool:
-	return estado == Estado.ESQUIVANDO and _t_estado <= bal.esquiva_invulneravel
+	return estado == Estado.ESQUIVANDO and _t_estado <= bal.esquiva_invulneravel * valor_do_dom(Dom.ESQUIVA_LONGA)
+
+
+## O golpe em curso (ou carregando) e o carregado.
+func golpe_pesado() -> bool:
+	return estado == Estado.CARREGANDO or (_pesado and esta_golpeando())
+
+
+## Ninguem le a tontura deste galo agora (no escuro, fora da luz, ou pelo truque do chefe).
+func tontura_oculta() -> bool:
+	return na_sombra or (truque != null and truque.esconde_tontura())
 
 
 func pode_pagar(custo: float) -> bool:
@@ -461,15 +481,16 @@ func passo(cmd: Comando, delta: float) -> void:
 				_trocar(Estado.LIVRE)
 				ataque_acabou.emit()
 		Estado.ESQUIVANDO:
-			if _t_estado <= bal.esquiva_duracao:
+			var duracao: float = bal.esquiva_duracao * valor_do_dom(Dom.ESQUIVA_LONGA)
+			if _t_estado <= duracao:
 				velocidade = _direcao_esquiva * bal.esquiva_velocidade
 				_mover(delta)
 			else:
 				_andar(Vector2.ZERO, 1.0, delta)
-				if _t_estado >= bal.esquiva_duracao + bal.esquiva_recuperacao:
+				if _t_estado >= duracao + bal.esquiva_recuperacao:
 					_trocar(Estado.LIVRE)
 		Estado.ATORDOADO:
-			velocidade = velocidade.move_toward(Vector2.ZERO, bal.freio_ao_ser_atacado * delta)
+			velocidade = velocidade.move_toward(Vector2.ZERO, bal.freio_ao_ser_atacado * _freio_do_golpe * delta)
 			_mover(delta)
 			if velocidade.is_zero_approx() and _t_estado >= ATORDOADO_MINIMO:
 				_trocar(Estado.LIVRE)
@@ -539,6 +560,7 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		_postura_volta_em = _tempo_total + intervalo if intervalo > 0.0 else INF
 		empurrao = 0.0
 	velocidade = direcao * empurrao
+	_freio_do_golpe = de.valor_do_dom(Dom.ESCORREGA)
 	var arrepio: float = valor_do_dom(Dom.ARREPIO)
 	if arrepio > 0.0:
 		de.recuar(-direcao * empurrao * arrepio)
@@ -634,12 +656,18 @@ func _iniciar_esquiva(direcao_pedida: Vector2) -> void:
 	var oculta: float = valor_do_dom(Dom.ESQUIVA_OCULTA)
 	if oculta > 0.0 and oponente != null:
 		oponente.perde_mira(oculta)
+	# Ayam Cemani (Dom Breu): some da vista e o rival perde a mira
+	var breu: float = valor_do_dom(Dom.BREU)
+	if breu > 0.0:
+		_breu_ate = _tempo_total + breu
+		if oponente != null:
+			oponente.perde_mira(breu)
 
 
 func _tentar_acertar() -> void:
 	if oponente == null or oponente.terminou:
 		return
-	var alcance_px: float = RegrasLuta.alcance(tamanho, oponente.tamanho_como_alvo(), bal)
+	var alcance_px: float = RegrasLuta.alcance(tamanho, oponente.tamanho_como_alvo(), bal) * valor_do_dom(Dom.ALCANCE)
 	if not RegrasLuta.acerta(global_position, _direcao_golpe, oponente.global_position, alcance_px, bal):
 		return
 	# Uma tentativa por golpe: acertou ou o alvo esquivou, a janela fecha
@@ -857,9 +885,19 @@ func _andar(direcao: Vector2, fator: float, delta: float) -> void:
 	if direcao.is_zero_approx():
 		velocidade = velocidade.move_toward(Vector2.ZERO, bal.friccao * delta)
 	else:
-		var alvo: Vector2 = direcao.normalized() * velocidade_maxima * fator
+		var alvo: Vector2 = direcao.normalized() * velocidade_maxima * fator * _fator_do_colo()
 		velocidade = velocidade.move_toward(alvo, bal.aceleracao * delta)
 	_mover(delta)
+
+
+## Dom Colo do rival: quem encosta nele anda mais devagar.
+func _fator_do_colo() -> float:
+	if oponente == null:
+		return 1.0
+	var colo: float = oponente.valor_do_dom(Dom.LENTIDAO_DO_RIVAL)
+	if colo >= 1.0 or position.distance_to(oponente.position) > (tamanho + oponente.tamanho) * Dom.RAIO_DO_COLO:
+		return 1.0
+	return colo
 
 
 func _mover(delta: float) -> void:
@@ -910,7 +948,7 @@ func clipe_do_estado() -> String:
 			return _clipe_do_canto()
 	if velocidade.length() > VELOCIDADE_PARADO:
 		return CLIPE_ANDANDO
-	return CLIPE_TONTO if tontura >= bal.tontura_perigo else CLIPE_PARADO
+	return CLIPE_TONTO if tontura >= bal.tontura_perigo and not tontura_oculta() else CLIPE_PARADO
 
 
 ## Clipe do kit para cada Canto (reusa os de golpe e esquiva; arte propria ainda nao existe).
@@ -936,7 +974,7 @@ func janela_do_clipe(clipe: String) -> float:
 		CLIPE_PESADO:
 			return bal.pesado_preparo + bal.pesado_ativo + bal.pesado_recuperacao
 		CLIPE_ESQUIVA:
-			return bal.esquiva_duracao + bal.esquiva_recuperacao
+			return bal.esquiva_duracao * valor_do_dom(Dom.ESQUIVA_LONGA) + bal.esquiva_recuperacao
 		CLIPE_CARREGANDO:
 			return bal.carga_max
 	return 0.0
@@ -967,7 +1005,8 @@ func _sincronizar_visual(delta: float) -> void:
 
 ## Opacidade com que o galo e desenhado: a do truque do chefe vezes a da regra do ringue.
 func opacidade() -> float:
-	return (truque.opacidade(self) if truque != null else 1.0) * opacidade_regra
+	var breu: float = BREU_OPACIDADE if _tempo_total < _breu_ate else 1.0
+	return (truque.opacidade(self) if truque != null else 1.0) * opacidade_regra * breu
 
 
 func _aplicar_truque_no_visual() -> void:

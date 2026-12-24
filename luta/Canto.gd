@@ -22,7 +22,7 @@ const DESCRICOES: Dictionary = {
 	RASANTE: "Cruza o ringue em linha reta. Quem está no caminho é empurrado. Ninguém o acerta durante.",
 	PISAO: "Onda em volta do Galo: empurra para longe quem estiver perto.",
 	RAJADA: "Cinco bicadas seguidas que somam tontura. A última empurra.",
-	ESPELHO: "Postura de 1,5 s. Se for atingido, devolve o golpe com mais empurrão.",
+	ESPELHO: "Por 1,5 s, golpe levado volta mais forte.",
 }
 
 # --- Garra ---

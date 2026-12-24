@@ -7,7 +7,7 @@ const VOXEL_ESTEIRA: float = 0.045
 const TOLERANCIA: float = 1e-9
 const PASTA_MODELOS: String = "res://assets/modelos/"
 ## 30 pastas (lista explicita em test_modelos_malha_leve.gd, `RACAS_ESPERADAS`).
-const TOTAL_RACAS: int = 30
+const TOTAL_RACAS: int = 35
 const CABECALHO_GLB: int = 12
 const CABECALHO_CHUNK: int = 8
 const MAGIC_GLTF: String = "glTF"

@@ -504,6 +504,20 @@ func compra_ovo_familia(familia: String) -> String:
 	salva()
 	return ""
 
+## Compra no ninhal do Wilk o ovo de `raca` (comum, ainda nao garantida). Devolve o motivo de nao poder; vazio = comprou.
+func compra_ovo_ninhal(raca: String, preco: float) -> String:
+	var galo: Galo = GaloManager.get_galo_por_raca(raca)
+	if galo == null or racas_garantidas().has(raca):
+		return BancaRegras.MOTIVO_SEM_OVO
+	if dinheiro < preco:
+		return BancaRegras.MOTIVO_DINHEIRO
+	if ovos.size() >= Ovos.MAX_GUARDADOS:
+		return "Não cabe mais ovo guardado."
+	dinheiro -= preco
+	ovos.append(Ovos.de_familia(galo.familia, raca))
+	salva()
+	return ""
+
 ## Compra uma racao na banca, com o desconto da granja. Devolve o motivo de nao poder; vazio = comprou.
 func compra_racao() -> String:
 	var preco: float = preco_na_banca(Balanceamento.padrao().preco_racao)
@@ -540,6 +554,14 @@ func conexao_rachada(galo: Galo) -> bool:
 		galo != null
 		and galo == galo_protagonista()
 		and Campanha.conexao_rachada(CampanhaDef.padrao(), lutas_feitas())
+	)
+
+## A Conexao de `galo` ja foi remendada (fim da Estrada Velha): so o Galo do protagonista.
+func conexao_reparada(galo: Galo) -> bool:
+	return (
+		galo != null
+		and galo == galo_protagonista()
+		and Campanha.conexao_reparada(CampanhaDef.padrao(), lutas_feitas())
 	)
 
 ## O terreiro abre com o registro no Sindicato, na granja ja sua.

@@ -13,17 +13,17 @@ const RACAS: Dictionary = {
 		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se se sentir ameaçado ou não reconhecer o intruso.",
 	},
 	"Índio Gigante": {
-		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 142, "resistencia": 35,
+		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 72, "forca": 148, "resistencia": 35,
 		"especial": false,
 		"descricao": "Galo Índio Gigante, também conhecido como Índio Gigante, é uma raça de galináceos domésticos desenvolvida no Brasil. Dentro do gênero Gallus, este galináceo é o de maior tamanho e está entre os de maior peso que existem no mundo.",
 	},
 	"Shamo": {
-		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 70, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 69, "resistencia": 25,
 		"especial": false,
 		"descricao": "Shamo ou Ko-Shamo é uma raça de galinha do Japão que se originou na Tailândia. São muito musculosos com plumagem pegajosa e curta, e olhar agressivo e cruel.",
 	},
 	"Brahma": {
-		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 95, "resistencia": 44,
+		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 100, "resistencia": 44,
 		"especial": false,
 		"descricao": "Brahma é uma raça de galinha asiática[1], que tem origem na região de Bramaputra na Índia. O tamanho e a força do Brahma, sugerem que a raça tem algum parentesco com a ave selvagem 'asiatic elusive'.",
 	},
@@ -38,7 +38,7 @@ const RACAS: Dictionary = {
 		"descricao": "A Plymouth Rock é uma raça de galinha originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
 	},
 	"American Game": {
-		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 84, "forca": 108, "resistencia": 26,
+		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 84, "forca": 111, "resistencia": 26,
 		"especial": false,
 		"descricao": "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos.",
 	},
@@ -69,7 +69,7 @@ const RACAS: Dictionary = {
 	},
 	# Racas novas do roteiro (M1). Sem "sprite": o galo nao tem sprite 2D legado (`_confere_raca` exige sprite nulo).
 	"Índio Combatente": {
-		"tamanho": 1.0, "velocidade": 82, "forca": 100, "resistencia": 25, "especial": false,
+		"tamanho": 1.0, "velocidade": 82, "forca": 100, "resistencia": 28, "especial": false,
 		"descricao": "O galo índio de terreiro: raça, improviso e uma teimosia que não cabe no ovo. Bica canela de quem gosta.",
 	},
 	"Canela-Preta": {
@@ -97,11 +97,11 @@ const RACAS: Dictionary = {
 		"descricao": "Baiano invocado, de pena rala e arrepiada. Cada pancada só piora o humor.",
 	},
 	"Modern Game": {
-		"tamanho": 1.0, "velocidade": 82, "forca": 64, "resistencia": 17, "especial": false,
+		"tamanho": 1.0, "velocidade": 82, "forca": 60, "resistencia": 17, "especial": false,
 		"descricao": "Perna e pescoço de pernilongo. Desfila antes de brigar, e o alcance impressiona mais que o peso.",
 	},
 	"Serama": {
-		"tamanho": 0.65, "velocidade": 86, "forca": 88, "resistencia": 22, "especial": false,
+		"tamanho": 0.65, "velocidade": 86, "forca": 90, "resistencia": 22, "especial": false,
 		"descricao": "Cabe numa mão e se acha do tamanho de um boi. Peito estufado desde o ovo.",
 	},
 	"Cochin": {
@@ -135,6 +135,27 @@ const RACAS: Dictionary = {
 	"Gambá": {
 		"tamanho": 0.9, "velocidade": 70, "forca": 90, "resistencia": 40, "especial": true,
 		"descricao": "Ladrão de ovo. Aguenta pancada, finge desmaio e deixa o cheiro de lembrança.",
+	},
+	# Racas da Estrada Velha (M4), sem sprite 2D legado.
+	"Gigante Negro de Jersey": {
+		"tamanho": 1.25, "velocidade": 72, "forca": 136, "resistencia": 40, "especial": false,
+		"descricao": "Um bloco preto que anda. Quem encosta nele descobre que também ficou mais lento.",
+	},
+	"Barbuda": {
+		"tamanho": 0.95, "velocidade": 80, "forca": 103, "resistencia": 28, "especial": false,
+		"descricao": "Baiana de barba farta. Olha, coça o queixo e já sabe que golpe vem.",
+	},
+	"Sumatra": {
+		"tamanho": 0.9, "velocidade": 85, "forca": 68, "resistencia": 18, "especial": false,
+		"descricao": "Preto esverdeado e de cauda comprida. Salta e fica no ar um pouco a mais.",
+	},
+	"Onagadori": {
+		"tamanho": 0.85, "velocidade": 83, "forca": 100, "resistencia": 30, "especial": false,
+		"descricao": "A cauda mede metros. Quem pisa nela escorrega, e ele faz questão.",
+	},
+	"Ayam Cemani": {
+		"tamanho": 0.9, "velocidade": 81, "forca": 72, "resistencia": 20, "especial": false,
+		"descricao": "Pena, crista, bico e perna: tudo preto. De noite, só se vê o que ele deixa.",
 	},
 }
 
@@ -236,8 +257,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 29, "29 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 29, "catalogo tem 29 entradas")
+	assert_eq(tres.size(), 34, "34 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 34, "catalogo tem 34 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -249,7 +270,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 20, "20 normais")
+	assert_eq(normais, 25, "25 normais")
 	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
@@ -261,7 +282,7 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 20, "as 20 racas normais aparecem")
+	assert_eq(normais, 25, "as 25 racas normais aparecem")
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

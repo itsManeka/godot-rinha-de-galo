@@ -13,7 +13,10 @@ extends RefCounted
 ##   cansaco depois; fora disso o golpe atravessa. Ensina a esquivar e bater na janela certa.
 ## `lag` (Viniboy): o e-Galo trava de tempos em tempos: o chiado avisa, ele some e reaparece um passo adiante. A luta
 ##   comeca com a torcida toda do lado dele (regra `torcida`). Ensina a virar a plateia.
+## `sem_cabeca` (Wilk): o Galo-sem-cabeca nao mostra tontura (sem estrelas, barra escondida a luta toda) e nao tem
+##   padrao (`ControladorSemCabeca`). Ensina a ler o empurrao, nao a barra.
 
+const SEM_CABECA: String = "sem_cabeca"
 const LAG: String = "lag"
 const FANTASIA: String = "fantasia"
 const FANTASMA: String = "fantasma"
@@ -38,7 +41,14 @@ static func criar(qual: String) -> TruqueChefe:
 			return Continue.new()
 		LAG:
 			return Lag.new()
+		SEM_CABECA:
+			return SemCabeca.new()
 	return null
+
+
+## O truque esconde a tontura do chefe (barra, numero, estrelas).
+func esconde_tontura() -> bool:
+	return false
 
 
 ## Onde o medidor da regra `torcida` comeca nesta luta (negativo = do lado do chefe).
@@ -89,6 +99,38 @@ func opacidade(_dono: Lutador) -> float:
 ## Modelo 3D que `dono` deve mostrar agora ("" = o da raca).
 func modelo(_dono: Lutador) -> String:
 	return ""
+
+
+class SemCabeca:
+	extends TruqueChefe
+
+	const TEXTO: String = "SEM CABEÇA! LEIA O EMPURRÃO"
+	## O aviso entra depois do da regra do ringue, para um nao apagar o outro.
+	const AVISA_EM: float = 2.4
+	## O Galo do Wilk e calibrado abaixo do que sai do ovo: a Conexao do jogador ainda esta rachada.
+	const FATOR_VELOCIDADE: float = 0.95
+	const FATOR_FORCA: float = 0.85
+
+	var relogio: float = 0.0
+	var avisado: bool = false
+
+	func _init() -> void:
+		id = SEM_CABECA
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+
+	func criar_controlador(temperamento: Temperamento, nivel: NivelIA) -> ControladorIA:
+		return ControladorSemCabeca.new(temperamento, nivel)
+
+	func ao_passo(_dono: Lutador, delta: float) -> void:
+		relogio += delta
+		if not avisado and relogio >= AVISA_EM:
+			avisado = true
+			avisou.emit(TEXTO)
+
+	func esconde_tontura() -> bool:
+		return true
 
 
 class Lag:

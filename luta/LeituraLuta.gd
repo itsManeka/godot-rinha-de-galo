@@ -14,6 +14,10 @@ const COR_AVISO: Color = Color("ff8a70")
 const TEXTO_ESQUIVA: String = "ESQUIVOU!"
 const TEXTO_SEM_FOLEGO: String = "SEM FÔLEGO"
 const TEXTO_FORTE: String = "FORTE!"
+const TEXTO_PEGOU: String = "PEGOU!"
+## Marca do Dom Barba de Mestre sobre o rival que comeca a carregar.
+const TEXTO_BARBA: String = "!"
+const ALTURA_BARBA: float = 46.0
 ## Px na tela, do pé à barra de carga e ao texto, para um galo de porte 1.
 ## Negativo = abaixo do pé: em cima do galo ficam a marca "VOCÊ" e as estrelas.
 const ALTURA_CARGA: float = -8.0
@@ -91,14 +95,24 @@ func _draw() -> void:
 		draw_rect(Rect2(canto - Vector2.ONE, BARRA + Vector2(2.0, 2.0)), COR_CONTORNO)
 		draw_rect(Rect2(canto, BARRA), COR_TRILHO)
 		draw_rect(Rect2(canto, Vector2(roundf(BARRA.x * fracao), BARRA.y)), cor_da_carga(fracao, _tempo))
+		if galo != jogador and jogador.valor_do_dom(Dom.ANTECIPA_CARREGADO) > 0.0:
+			var marca: Vector2 = (_acima(galo, ALTURA_BARBA) - Vector2(3.0, 0.0)).round()
+			draw_string_outline(
+				ThemeDB.fallback_font, marca, TEXTO_BARBA, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TAMANHO_FONTE_FAIXA, 4, COR_CONTORNO
+			)
+			draw_string(
+				ThemeDB.fallback_font, marca, TEXTO_BARBA, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TAMANHO_FONTE_FAIXA, COR_AVISO
+			)
 
 
 func _ao_acertar(alvo: Lutador, pesado: bool, _empurrao: float) -> void:
 	var antes: float = float(_tontura_vista.get(alvo.get_instance_id(), 0.0))
 	# Claro sobre a terra do ringue; o golpe forte vem maior e na cor da carga
-	var rotulo: Label = soltar_texto(
-		texto_do_acerto(alvo.tontura - antes, pesado), alvo, COR_CARGA if pesado else COR_ACERTO
-	)
+	var texto: String = texto_do_acerto(alvo.tontura - antes, pesado)
+	# No escuro (ou sem cabeca) o acerto aparece, mas nao quanto ele somou
+	if alvo != jogador and alvo.tontura_oculta():
+		texto = TEXTO_FORTE if pesado else TEXTO_PEGOU
+	var rotulo: Label = soltar_texto(texto, alvo, COR_CARGA if pesado else COR_ACERTO)
 	if rotulo != null and pesado:
 		rotulo.add_theme_font_size_override("font_size", TAMANHO_FONTE_FORTE)
 		rotulo.size = rotulo.get_combined_minimum_size()

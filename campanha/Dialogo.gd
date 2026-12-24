@@ -44,8 +44,12 @@ var retrato: TextureRect = null
 ## Id do fundo na tela ("" sem imagem).
 var fundo_atual: String = ""
 
+const FICHA_VINCULO: String = "vinculo"
+
 ## Ficha do Sindicato na tela (null fora da linha `@ficha:`).
 var ficha: FichaSindicato = null
+## Cartao do reparo da Conexao (`@ficha:vinculo`); null fora dele.
+var cartao_vinculo: FichaVinculo = null
 
 var _caixa: Panel = null
 var _etiqueta: Panel = null
@@ -220,11 +224,21 @@ func _mostrar_ficha(classe: String) -> void:
 		remove_child(ficha)
 		ficha.queue_free()
 		ficha = null
+	if cartao_vinculo != null:
+		remove_child(cartao_vinculo)
+		cartao_vinculo.queue_free()
+		cartao_vinculo = null
 	if classe == "":
 		return
-	ficha = FichaSindicato.new(Classe.NOMES.find(classe.capitalize()))
-	add_child(ficha)
-	move_child(ficha, botao_pular.get_index())
+	var cartao_da_cena: Control = null
+	if classe == FICHA_VINCULO:
+		cartao_vinculo = FichaVinculo.new()
+		cartao_da_cena = cartao_vinculo
+	else:
+		ficha = FichaSindicato.new(Classe.NOMES.find(classe.capitalize()))
+		cartao_da_cena = ficha
+	add_child(cartao_da_cena)
+	move_child(cartao_da_cena, botao_pular.get_index())
 	_caixa.visible = false
 	_faixa_narracao.visible = false
 	rotulo_texto.visible_characters = -1

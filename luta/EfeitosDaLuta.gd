@@ -73,11 +73,16 @@ func atualizar() -> void:
 		_manter(
 			galo,
 			TONTO,
-			quer_tonto(galo.estado, galo.tontura, galo.bal.tontura_perigo, galo.terminou),
+			quer_tonto(galo.estado, galo.tontura, galo.bal.tontura_perigo, galo.terminou) and not _tontura_escondida(galo),
 			ALTURA_CABECA,
 			alfa_do_laco(TONTO, atordoado)
 		)
 		_atualizar_canto(galo)
+
+
+## Estrelas do rival que ninguem le (o primeiro da lista e o galo de quem joga, sempre visivel).
+func _tontura_escondida(galo: Lutador) -> bool:
+	return galo != lutadores[0] and galo.tontura_oculta()
 
 
 ## Laços do Canto: o rasante acompanha a investida (atras do galo, girado pela direcao), o espelho dura a postura e o

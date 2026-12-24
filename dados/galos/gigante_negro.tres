@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/gigante_negro/gigante_negro.glb"
+tamanho = 1.25
+velocidade_maxima = 72
+forca = 136
+resistencia = 40
+raca = "Gigante Negro de Jersey"
+familia = "pesos_pesados"
+temperamento = "pesado"
+descricao = "Um bloco preto que anda. Quem encosta nele descobre que também ficou mais lento."

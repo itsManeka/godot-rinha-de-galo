@@ -25,6 +25,8 @@ const GIRO_VITORIA: Array[float] = [43.0, 57.3, 63.0, 65.9, 65.9, 57.3, 45.8, 0.
 @export var modelo: String = ""
 ## Porte da raca (Galo.tamanho): muda a resolucao do quadro, nao a escala.
 @export var tamanho: float = 1.0
+## `Galo.deslocamento_sprite`: px (porte 1) que o desenho recua na direcao em que o galo olha.
+var deslocamento: float = 0.0
 
 var quadro: QuadroLinhas = null
 var sprite: Sprite2D = null
@@ -69,6 +71,7 @@ static func escala_tempo_ataque(duracao_clipe: float, janela: float) -> float:
 func configurar(galo: Galo) -> void:
 	modelo = galo.modelo
 	tamanho = galo.tamanho
+	deslocamento = galo.deslocamento_sprite
 	if is_node_ready():
 		_montar()
 
@@ -279,8 +282,17 @@ func posicionar(ponto_plano: Vector2) -> void:
 	if sprite == null:
 		return
 	var ponto: Vector2 = GeometriaRingue.plano_para_tela(ponto_plano)
-	sprite.position = (ponto - apoio()).round() + _deslocamento_do_tremor()
+	sprite.position = (ponto - apoio() - recuo()).round() + _deslocamento_do_tremor()
 	z_index = roundi(ponto.y)
+
+
+## Quanto o desenho recua (px na tela) para o corpo de cauda longa ficar sobre o pe: na direcao em que o galo olha,
+## achatada no eixo da profundidade como o chao.
+func recuo() -> Vector2:
+	if deslocamento == 0.0:
+		return Vector2.ZERO
+	var frente: Vector2 = Vector2.from_angle(deg_to_rad(YAW_INICIAL_GRAUS - _yaw))
+	return Vector2(frente.x, frente.y * ProjecaoChao.fator_vertical()) * deslocamento * tamanho
 
 
 ## Tremor curto do sprite (so visual, aviso do truque): sacode em x com amplitude que cai ate zero em `segundos`.

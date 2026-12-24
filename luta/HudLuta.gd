@@ -6,6 +6,8 @@ extends Control
 ## tontura sobe em degraus (verde, amarelo, vermelho).
 
 const ROTULO_JOGADOR: String = "VOCÊ"
+## Racas cujo nome nao cabe na placa da luta.
+const NOMES_NA_PLACA: Dictionary = {"Gigante Negro de Jersey": "Gigante Negro"}
 const ROTULO_ADVERSARIO: String = "RIVAL"
 const COR_CALMA: Color = Color("6cc850")
 const COR_ALERTA: Color = Color("ffd23a")
@@ -217,7 +219,8 @@ func mostrar_torcida(apoio: ApoioDaTorcida) -> void:
 func _posicionar_torcida() -> void:
 	if torcida == null or not _relogio.has_area():
 		return
-	torcida.position = Vector2(_relogio.get_center().x - MedidorTorcida.LARGURA / 2.0, _relogio.end.y + 3.0).round()
+	# Ao lado do relogio, na linha das placas: abaixo dele cobria o telao do ringue da praca
+	torcida.position = Vector2(_relogio.position.x - MedidorTorcida.LARGURA - 4.0, _relogio.position.y).round()
 
 
 ## Nome na placa do rival: o dono do galo na campanha, o campeão no Rei dos Galos, a raça na rua.
@@ -226,7 +229,9 @@ static func nome_do_adversario(tipo: Variant, luta: LutaDef, campeao: Variant, g
 		return luta.adversario if luta.nome_curto == "" else luta.nome_curto
 	if tipo == Global.tipo_luta.REI_DOS_GALOS and campeao != null:
 		return str(campeao)
-	return galo.raca if galo != null else ROTULO_ADVERSARIO
+	if galo == null:
+		return ROTULO_ADVERSARIO
+	return str(NOMES_NA_PLACA.get(galo.raca, galo.raca))
 
 
 func _process(delta: float) -> void:
@@ -239,6 +244,9 @@ func atualizar() -> void:
 		return
 	_mostrar(placa_jogador, jogador)
 	_mostrar(placa_rival, adversario)
+	# So a tontura do rival se esconde (escuro, sem cabeca): a do proprio galo quem joga sente
+	if adversario.tontura_oculta():
+		placa_rival.mostrar_tontura_oculta()
 	_mostrar_garra()
 	_mostrar_canto()
 

@@ -41,6 +41,11 @@ static func conexao_rachada(campanha: CampanhaDef, lutas_feitas: PackedStringArr
 	return reparo == null or not bairro_concluido(reparo, lutas_feitas)
 
 
+## A Conexao rachou e ja foi remendada (o marco do Vinculo mostra o remendo dourado).
+static func conexao_reparada(campanha: CampanhaDef, lutas_feitas: PackedStringArray) -> bool:
+	return lutas_feitas.has(LUTA_DA_RACHADURA) and not conexao_rachada(campanha, lutas_feitas)
+
+
 ## Bairro da luta dada; null se a luta nao pertence a campanha. Vale tambem para as fases em producao.
 static func bairro_da_luta(campanha: CampanhaDef, luta: LutaDef) -> BairroDef:
 	if luta == null:

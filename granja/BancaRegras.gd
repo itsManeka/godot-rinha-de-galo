@@ -32,6 +32,8 @@ const FASE_DE_ENTRADA: Dictionary = {
 	"Sussex": 3, "Old English Game": 3,
 	# Lutam no Centrao: a banca vende depois de enfrentadas ou com a fase concluida
 	"Modern Game": 4, "Serama": 4, "Cochin": 4, "Sultan": 4,
+	# Lutam na Estrada Velha (os ovos delas tambem saem no ninhal do Wilk)
+	"Gigante Negro de Jersey": 5, "Barbuda": 5, "Sumatra": 5, "Onagadori": 5, "Ayam Cemani": 5,
 }
 
 

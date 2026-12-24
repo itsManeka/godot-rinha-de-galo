@@ -54,6 +54,7 @@ static func lutar(
 		)
 		if padrao != null:
 			padrao.centro_do_ringue = centro
+			padrao.rng = rng_b
 			b.controlador = padrao
 	if opcoes.has("conexao_a"):
 		a.aplicar_conexao(int(opcoes["conexao_a"]), true, bool(opcoes.get("garra_a", true)))
@@ -84,6 +85,9 @@ static func lutar(
 			GeometriaRingue.definir_fator_raio(GeometriaRingue.fator_minuto_final(tempo, tempo_total, regras))
 		a.fracao_da_luta = tempo / tempo_total
 		b.fracao_da_luta = tempo / tempo_total
+		var regra: String = str(opcoes.get("regra", ""))
+		a.na_sombra = RegraRingue.na_sombra(regra, a.position.distance_to(centro), GeometriaRingue.raio_colisao())
+		b.na_sombra = RegraRingue.na_sombra(regra, b.position.distance_to(centro), GeometriaRingue.raio_colisao())
 		a.passo(a.controlador.comando(a, b, PASSO), PASSO)
 		b.passo(b.controlador.comando(b, a, PASSO), PASSO)
 		_afastar(a, b)

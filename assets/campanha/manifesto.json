@@ -244,6 +244,30 @@
         12,
         27
       ]
+    },
+    "fundo_estrada.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_cemiterio.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
     }
   }
 }

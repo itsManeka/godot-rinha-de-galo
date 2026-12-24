@@ -49,12 +49,12 @@ func _luta(id: String) -> LutaDef:
 func test_a_campanha_jogavel_vai_ate_o_centrao() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
 	assert_false(_centrao().em_producao)
-	assert_eq(campanha.bairros[campanha.bairros.size() - 1].id, "centrao")
+	assert_eq(campanha.bairros[campanha.bairros.size() - 2].id, "centrao")
 	assert_eq(campanha.bairros_em_producao.size(), 0)
 	for bairro: BairroDef in campanha.bairros:
 		assert_false(bairro.em_producao, bairro.id)
 	assert_eq(Campanha.proxima_luta(campanha, _feitas_ate("vila_pintinho")).id, "centrao_camelo")
-	assert_null(Campanha.proxima_luta(campanha, _feitas_ate("centrao")), "nada jogavel depois do Centrao")
+	assert_eq(Campanha.proxima_luta(campanha, _feitas_ate("centrao")).id, "estrada_caminhoneiro")
 	assert_eq(campanha.mapa_ids[3], "centrao", "o ponto do mapa ja tem fase")
 
 
@@ -102,8 +102,7 @@ func test_a_virada_do_viniboy_racha_a_conexao_antes_do_ruan_e_o_fim_vem_depois_d
 			_centrao().encerramento_vitoria if venceu else _centrao().encerramento_derrota
 		)
 		assert_true(falas.has(encerramento[encerramento.size() - 1]), "encerramento (venceu=%s)" % venceu)
-		assert_true(falas.has(campanha.fim_por_enquanto[0]), "fim por enquanto")
-	assert_string_contains(campanha.fim_por_enquanto[0], "Estrada Velha")
+		assert_false(falas.has(campanha.fim_por_enquanto[0]), "a campanha segue para a Estrada Velha")
 
 
 func test_fundo_do_centrao_usa_o_arquivo_se_existir_e_senao_o_provisorio() -> void:

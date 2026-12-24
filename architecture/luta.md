@@ -134,6 +134,8 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
   `ControladorPadrao`). Na primeira saída o tempo para, a faixa "CONTINUE?" conta 3, 2, 1 e o Galo volta ao centro mais
   tonto; a segunda saída encerra. O Galo do chefe entra mais rápido e mais forte que o da raça (`preparar`). O
   simulador aplica o reforço, o controlador e a ficha.
+- `sem_cabeca` (Wilk): a tontura do chefe nunca aparece (barra "??", sem estrelas nem cara de tonto) e
+  `ControladorSemCabeca` troca de temperamento a cada poucos segundos.
 
 ### Regras de ringue
 
@@ -142,8 +144,12 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `mato` (Granja da Dona Lenora): a faixa de 16 px da borda é mato alto. Quem entra nela some: a opacidade cai até
   0,18 nos últimos 8 px. A regra é sempre visível no chão.
 - `torcida` (Centrão): medidor de -3 a +3 (`ApoioDaTorcida`); golpe carregado que acerta e esquiva limpa puxam um
-  pedaço para quem fez. O lado apoiado recupera fôlego 25% mais rápido. HUD: `MedidorTorcida` sob o relógio, com o
-  aviso "A TORCIDA VIROU!". `SimuladorLuta` aplica com `opcoes["regra"]`.
+  pedaço para quem fez. O lado apoiado recupera fôlego 25% mais rápido. HUD: `MedidorTorcida` à esquerda do relógio,
+  com o aviso "A TORCIDA VIROU!". `SimuladorLuta` aplica com `opcoes["regra"]`.
+- `escuro` (Estrada Velha): luz no meio (0,6 do raio; `EscuridaoRingue` desenha a noite em volta). Fora dela não se lê
+  a tontura do rival (barra, número, estrelas, "+N%"); a do próprio galo sempre aparece. A IA vê o golpe de quem está
+  no escuro 0,06 s mais tarde (é o efeito mecânico no simulador).
+- `Galo.deslocamento_sprite`: recua o desenho de galos de cauda longa (Sumatra, Onagadori), sem mexer na física.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
 - Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a
   torcida toda dele.

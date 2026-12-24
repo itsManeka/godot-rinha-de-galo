@@ -66,7 +66,28 @@ const TIPO_LUTA_RACA: String = "luta_raca"
 const PREFIXO_LUTA_RACA: String = "luta_raca_"
 const RACAS_DE_PROVA: Array[String] = [
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
+	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 ]
+## Fase 5: o ringue no escuro (um galo branco na luz, o preto fora), o truque do Wilk, a ficha do reparo (cartao e
+## marco do Vinculo), o dialogo no cemiterio e o ninhal.
+const TIPO_LUTA_ENCRUZILHADA: String = "luta_ringue_encruzilhada"
+const TIPO_LUTA_TRUQUE_WILK: String = "luta_truque_wilk"
+const TIPO_VINCULO_CONSERTADO: String = "vinculo_consertado"
+const TIPO_FICHA_VINCULO: String = "ficha_vinculo"
+const TIPO_DIALOGO_CEMITERIO: String = "dialogo_cemiterio"
+const TIPO_NINHAL: String = "ninhal"
+const TIPOS_DA_ESTRADA: Array[String] = [
+	TIPO_LUTA_ENCRUZILHADA, TIPO_LUTA_TRUQUE_WILK, TIPO_VINCULO_CONSERTADO, TIPO_FICHA_VINCULO, TIPO_DIALOGO_CEMITERIO,
+	TIPO_NINHAL,
+]
+const FASE_DA_ESTRADA: String = "estrada_velha"
+const LUTA_DO_VIGIA: String = "estrada_vigia"
+const LUTA_DO_WILK: String = "estrada_wilk"
+const GALO_BRANCO: Array[String] = ["leghorn"]
+const DISTANCIA_NA_LUZ: float = 30.0
+const DISTANCIA_NO_ESCURO: float = 64.0
+const NINHAL_DINHEIRO: float = 800.0
+const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 ## Banca com o Centrao feito e as racas antigas no plantel: cada familia oferece uma raca da fase 4.
 const TIPO_BANCA_CENTRAO: String = "banca_centrao"
 const BANCA_CENTRAO_GALOS: Array[String] = [
@@ -80,6 +101,8 @@ const TIPO_MAPA_CLASSE: String = "campanha_mapa_classe"
 const TIPO_GRANJA_TERREIRO: String = "granja_terreiro"
 const TIPO_GRANJA_TERREIRO_FICHA: String = "granja_terreiro_ficha"
 const APELIDO_DIALOGO_VILA: String = "dialogo_vila"
+## `dialogo_estrada` e `campanha_estrada` apontam a fase `estrada_velha`.
+const APELIDO_DA_ESTRADA: String = "estrada"
 ## Falas de antes da luta, pelo id dela (`falas_vila_zuleide` -> luta `vila_zuleide`).
 const PREFIXO_FALAS: String = "falas_"
 const TIPOS_DE_FALAS: Array[String] = ["falas_vila_zuleide", "falas_vila_juninho"]
@@ -205,6 +228,7 @@ const NOMES_RACAS: Array[String] = [
 	"american_game", "asil", "brahma", "canela_preta", "e_galo", "galo_16_bits", "galo_3d", "galo_sem_cabeca",
 	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo",
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
+	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -220,10 +244,14 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 	var texto: String = raw
 	if texto == TIPO_HUD_KO:
 		return _alvo(TIPO_HUD_KO, -1, 0)
-	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto):
+	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto) or TIPOS_DA_ESTRADA.has(texto):
 		return _alvo(texto, -1, 0)
 	if texto == APELIDO_DIALOGO_VILA:
 		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_VILA, true)
+	if texto == PREFIXO_DIALOGO + APELIDO_DA_ESTRADA:
+		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_ESTRADA, true)
+	if texto == PREFIXO_CAMPANHA + APELIDO_DA_ESTRADA:
+		return _alvo_com_id(TIPO_CAMPANHA_FASE, FASE_DA_ESTRADA, true)
 	if texto.begins_with(PREFIXO_LUTA_RACA):
 		var nome_raca: String = texto.substr(PREFIXO_LUTA_RACA.length())
 		if not RACAS_DE_PROVA.has(nome_raca):
@@ -380,6 +408,14 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_SELECAO
 		TIPO_NOTIFICACAO:
 			return Global.CENA_NOTIFICACAO
+		TIPO_LUTA_ENCRUZILHADA, TIPO_LUTA_TRUQUE_WILK:
+			return CENA_RINGUE
+		TIPO_VINCULO_CONSERTADO:
+			return CENA_AVIARIO
+		TIPO_FICHA_VINCULO, TIPO_DIALOGO_CEMITERIO:
+			return Global.CENA_DIALOGO
+		TIPO_NINHAL:
+			return CENA_NINHAL
 		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
 			return CENA_RESULTADO
 	return ""
@@ -444,6 +480,10 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		return
 	if TIPOS_DO_CENTRAO.has(tipo):
 		_aplicar_centrao(tipo)
+		trocar.call(cena)
+		return
+	if TIPOS_DA_ESTRADA.has(tipo):
+		_aplicar_estrada(tipo)
 		trocar.call(cena)
 		return
 	if TIPOS_DE_LOTE.has(tipo):
@@ -663,6 +703,47 @@ static func _aplicar_centrao(tipo: String) -> void:
 			ajuste_luta = {"lag": true, "ia_parada": true, "congela": true}
 		TIPO_LUTA_RACHADA:
 			ajuste_luta = {"ia_parada": true, "congela": true}
+
+
+# Alvos da fase 5: a campanha ate o Centrao vencida (Conexao rachada) ou a Estrada Velha inteira (reparada).
+static func _aplicar_estrada(tipo: String) -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var fase: BairroDef = Campanha.bairro_por_id(campanha, FASE_DA_ESTRADA)
+	if tipo == TIPO_VINCULO_CONSERTADO or tipo == TIPO_NINHAL:
+		_semear_campanha(FASE_DA_ESTRADA, true)
+	else:
+		_semear_campanha(FASE_DA_ESTRADA, false)
+	_por_galos(GALOS_DO_CENTRAO)
+	var protagonista: Galo = Dados.galos[0]
+	protagonista.conexao = Conexao.LIMIARES[Conexao.NIVEL_GARRA - 1]
+	protagonista.nome = Dados.NOME_INICIAL
+	match tipo:
+		TIPO_LUTA_ENCRUZILHADA:
+			_por_galos(GALO_BRANCO)
+			Global.prepara_luta_campanha(_luta_por_id(campanha, LUTA_DO_VIGIA))
+			Global.set_galo_selecionado(Dados.galos[0])
+			ajuste_luta = {
+				"ia_parada": true, "congela": true, "rival_no_centro": true,
+				"jogador_no_centro": DISTANCIA_NA_LUZ, "rival_x": DISTANCIA_NO_ESCURO,
+			}
+		TIPO_LUTA_TRUQUE_WILK:
+			Global.prepara_luta_campanha(_luta_por_id(campanha, LUTA_DO_WILK))
+			Global.set_galo_selecionado(protagonista)
+			ajuste_luta = {
+				"sem_cabeca": true, "ia_parada": true, "congela": true, "rival_no_centro": true,
+				"jogador_no_centro": DISTANCIA_DE_PERTO,
+			}
+		TIPO_VINCULO_CONSERTADO:
+			ajuste_aviario = {"vinculo": true}
+		TIPO_FICHA_VINCULO, TIPO_DIALOGO_CEMITERIO:
+			var falas: PackedStringArray = PackedStringArray([Campanha.DIRETIVA_FICHA + "vinculo", "GALO: ..."])
+			if tipo == TIPO_DIALOGO_CEMITERIO:
+				falas = _luta_por_id(campanha, LUTA_DO_WILK).falas_antes
+			Global.falas_pendentes = falas
+			Global.cena_apos_falas = Global.CENA_CAMPANHA
+			Global.fundo_falas = fase.fundo
+		TIPO_NINHAL:
+			Dados.dinheiro = NINHAL_DINHEIRO
 
 
 # Fama 5 (lotes 8 a 12 trancados), poleiro de 4 e um lote em cada estado; Índio e Canela-Preta tem Faro.
