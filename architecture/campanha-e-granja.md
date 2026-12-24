@@ -137,7 +137,8 @@ campanha: as lutas são `LutaPosJogo` (ringue, regra, fundo e reforço na própr
 - Defesa do cinturão (`posjogo/DefesaTela`, `DefesaCinturao`): o fliperama troca o Rei dos Galos pelos sete chefes, um
   por vez, cada um com um truque a mais; os vencidos aceitam revanche. Cada coroa (`posjogo.coroas`) aparece na estante
   do quintal (`PrateleiraCoroas`), no vão entre o quintal e os lotes.
-- Ninhal: além da Estrada Velha, todas as raças comuns que faltam, em páginas de cinco.
+- Ninhal: além da Estrada Velha, todas as raças comuns que faltam, em páginas de cinco. Sete raças (`Galo.so_no_ninhal`)
+  só chegam por ovo dele e ficam fora de banca, rua e ovo misterioso antes do fim; a Bankiva é rara e custa mais.
 - Álbum do Sindicato (`posjogo/AlbumTela`): uma página dupla por família, só raças comuns. Colada = está no plantel;
   silhueta = enfrentada, apresentada ou com ovo guardado; "?" = as demais.
 - Luta secreta: com as 12 relíquias, o álbum do caixote oferece "Acordar o Prata". Vencer põe o Fantasma Prateado no

@@ -222,9 +222,11 @@ func test_apresentadas_com_a_granja_recem_ganha() -> void:
 
 func test_apresentadas_depois_da_vila_e_com_tudo_concluido() -> void:
 	_conclui(PackedStringArray(["beco", "sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_metal", "arena_alpha_zero", "torre_tigrinho"]))
-	var comuns: Array = Array(GaloManager.racas_comuns())
+	var comuns: Array = Array(GaloManager.racas_comuns()).filter(
+		func(raca: String) -> bool: return not GaloManager.get_galo_por_raca(raca).so_no_ninhal
+	)
 	comuns.sort()
-	assert_eq(_apresentadas(), comuns, "depois da Torre toda raca comum do catalogo ja apareceu")
+	assert_eq(_apresentadas(), comuns, "depois da Torre toda raca comum fora do ninhal ja apareceu")
 	_soma_galo("Asil")
 	assert_eq(_raca_na_vitrine(Familias.MESTRES_DO_ORIENTE), "Shamo", "Shamo a venda")
 	_soma_galo("Brahma")
@@ -241,7 +243,8 @@ func test_no_comeco_so_o_prologo_e_raca_enfrentada_entra_antes_do_fim_da_fase() 
 
 func test_toda_raca_comum_do_catalogo_tem_fase_de_entrada() -> void:
 	for raca: String in GaloManager.racas_comuns():
-		assert_true(BancaRegras.FASE_DE_ENTRADA.has(raca), "%s sem fase de entrada" % raca)
+		var do_ninhal: bool = GaloManager.get_galo_por_raca(raca).so_no_ninhal
+		assert_eq(BancaRegras.FASE_DE_ENTRADA.has(raca), not do_ninhal, "%s: fase de entrada (ninhal nao tem)" % raca)
 
 
 # --- 4. Tempo curto so nos passos do tutorial ---

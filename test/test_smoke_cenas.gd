@@ -4,7 +4,7 @@ extends GutTest
 # O catalogo completo (tabela de atributos, sorteio) e coberto em test_galo_catalogo.gd.
 
 const CENA_MENU := "res://menus/MenuIniciar.tscn"
-const RACAS_NO_CATALOGO := 46
+const RACAS_NO_CATALOGO := 53
 
 
 func test_C68_galo_new_e_resource_sem_arvore_com_defaults() -> void:

@@ -124,6 +124,13 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Albany | Árvore confusa | a cada luta, um atributo sorteado melhora (no simulador, pela semente) |
 | Roundhead | Cabeça dura | fica atordoado por menos tempo |
 | Malaio | Come na mesa | a bicada alcança mais longe |
+| Caneludo do Catolé | Passada | corre mais enquanto carrega o golpe |
+| Cornish | Vocação errada | parado no centro do ringue, é empurrado bem menos |
+| Bankiva | Avô de todos | luta com o Dom do rival |
+| Phoenix | Fênix | uma vez por luta, para na borda em vez de cair (e fica tonto) |
+| Sebright | Citado por Darwin | cada esquiva boa encurta a recarga da próxima (até quatro) |
+| Araucana | Ovo azul | a cada luta, uma surpresa anunciada: empurrão, velocidade ou fôlego |
+| Ameraucana | Remasterizado | o mesmo Ovo azul, com números próprios |
 
 ### Truques de chefe
 

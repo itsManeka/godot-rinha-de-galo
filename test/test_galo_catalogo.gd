@@ -202,6 +202,35 @@ const RACAS: Dictionary = {
 		"tamanho": 1.15, "velocidade": 86, "forca": 110, "resistencia": 40, "especial": false,
 		"descricao": "Escuro salpicado, calmo e pesado. O ovo sai cor de chocolate e o humor, de quem acabou de comer um.",
 	},
+	# Racas do cofre (ninhal do pos-jogo), sem sprite 2D legado.
+	"Caneludo do Catolé": {
+		"tamanho": 1.1, "velocidade": 78, "forca": 100, "resistencia": 30, "especial": false,
+		"descricao": "Pernas de pau, vermelho e preto, vindo do Catolé. Atravessa o ringue em três passadas e ainda reclama da distância.",
+	},
+	"Cornish": {
+		"tamanho": 1.15, "velocidade": 74, "forca": 83, "resistencia": 25, "especial": false,
+		"descricao": "Peito largo e perna curta. Fez teste para frango de padaria, passou em tudo e escolheu o ringue.",
+	},
+	"Bankiva": {
+		"tamanho": 0.75, "velocidade": 92, "forca": 76, "resistencia": 18, "especial": false,
+		"descricao": "Vermelho-dourado, de cauda verde. O avô selvagem de todas as galinhas, e não deixa ninguém esquecer.",
+	},
+	"Phoenix": {
+		"tamanho": 0.85, "velocidade": 80, "forca": 56, "resistencia": 15, "especial": false,
+		"descricao": "Cauda longa cor de fogo. Já renasceu das cinzas, da panela e de uma rifa.",
+	},
+	"Sebright": {
+		"tamanho": 0.65, "velocidade": 88, "forca": 84, "resistencia": 22, "especial": false,
+		"descricao": "Miniatura de pena rendada. Foi citado por Darwin e não fala de outra coisa.",
+	},
+	"Araucana": {
+		"tamanho": 0.9, "velocidade": 82, "forca": 92, "resistencia": 28, "especial": false,
+		"descricao": "Tufos nas orelhas, sem cauda e ovo azul. Cada luta começa com uma surpresa, inclusive para ela.",
+	},
+	"Ameraucana": {
+		"tamanho": 1.0, "velocidade": 80, "forca": 80, "resistencia": 23, "especial": false,
+		"descricao": "Barba, cauda e ovo azul. Prima marrenta da Araucana: igual em tudo, só que melhor, segundo ela.",
+	},
 }
 
 var _galos_dados: Array[Galo] = []
@@ -302,8 +331,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 46, "46 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 46, "catalogo tem 46 entradas")
+	assert_eq(tres.size(), 53, "53 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 53, "catalogo tem 53 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -315,7 +344,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 36, "36 normais")
+	assert_eq(normais, 43, "43 normais")
 	assert_eq(especiais, 10, "10 especiais (4 fora do plantel: Raposa, Gambá, Fantasma Prateado, Gato da Sorte)")
 
 
@@ -327,7 +356,17 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 36, "as 36 racas normais aparecem")
+	assert_eq(normais, 36, "as 36 racas normais de antes do final aparecem (as 7 do ninhal ficam fora da rua)")
+
+
+func test_C60b_depois_do_final_as_racas_do_ninhal_entram_no_sorteio() -> void:
+	var antes: Dictionary = Dados.posjogo.duplicate()
+	Dados.posjogo = {PosJogo.HISTORIA: true}
+	var vistas: Dictionary = {}
+	for i: int in SORTEIOS * 2:
+		vistas[GaloManager.get_galo_aleatorio_normal().get_raca()] = true
+	Dados.posjogo = antes
+	assert_eq(vistas.size(), 43)
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

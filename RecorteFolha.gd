@@ -22,7 +22,7 @@ const INDICE_FRENTE: int = LINHA_FRENTE * FRAMES_SHEET + COLUNA_FRENTE
 const ESCALA_FALLBACK: int = 2
 const MARGEM_FALLBACK_X: int = 8
 ## Racas cujo nome na tela e mais longo que o nome do arquivo da esteira.
-const SLUGS: Dictionary = {"Gigante Negro de Jersey": "gigante_negro"}
+const SLUGS: Dictionary = {"Gigante Negro de Jersey": "gigante_negro", "Caneludo do Catolé": "caneludo_catole"}
 
 
 # Recorte de `regiao` de `folha`.

@@ -40,10 +40,11 @@ func _init() -> void:
 	rng.randomize()
 
 
-## Poe ate `MAX_GALOS` galos no terreno; `trabalhando` deles vao para o milharal.
+## Poe ate `MAX_GALOS` galos no terreno; `trabalhando` deles vao para o milharal. Recebe sempre o plantel inteiro (a
+## chave de cada galo depende dos anteriores): quem ja esta no terreno fica, so os novos entram.
 func povoar(galos: Array[Galo], trabalhando: int) -> void:
 	var chaves: PackedStringArray = LotesRegras.chaves(galos)
-	for galo: Galo in galos.slice(0, MAX_GALOS):
+	for galo: Galo in galos.slice(bichos.size(), MAX_GALOS):
 		var visual: GaloVisual = GaloVisual.new()
 		visual.name = "Galo%d" % bichos.size()
 		visual.configurar(galo)

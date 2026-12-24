@@ -12,6 +12,9 @@ const TEXTO_PAGINA: String = "Página %d de %d"
 const FALA_COFRE: String = "WILK: O cofre abriu de vez. O que falta no seu álbum, eu tenho."
 const RACAS: PackedStringArray = ["Gigante Negro de Jersey", "Barbuda", "Sumatra", "Onagadori", "Ayam Cemani"]
 const PRECO: float = 300.0
+## O Avo de todos e raro: o ovo dele custa o triplo.
+const PRECO_RARO: float = 900.0
+const RACAS_RARAS: PackedStringArray = ["Bankiva"]
 const FUNDO: String = "res://assets/campanha/fundo_cemiterio.png"
 const FOLHA_DO_WILK: String = "res://assets/composicao/wilk_retrato/wilk_retrato.png"
 const QUADRO_DO_WILK: Rect2 = Rect2(0.0, 0.0, 160.0, 160.0)
@@ -73,6 +76,10 @@ func _ready() -> void:
 	botao_voltar.grab_focus.call_deferred()
 
 
+static func preco_da(raca: String) -> float:
+	return PRECO_RARO if RACAS_RARAS.has(raca) else PRECO
+
+
 ## Os ovos da Estrada Velha e, no pos-jogo, as demais racas comuns que o jogador nao tem nem guardou.
 static func racas_oferecidas(pos_jogo: bool, garantidas: PackedStringArray) -> PackedStringArray:
 	var lista: PackedStringArray = RACAS.duplicate()
@@ -127,7 +134,7 @@ func atualiza() -> void:
 		var botao: Button = itens[raca]
 		var possui: bool = tem.has(raca)
 		botao.disabled = possui
-		(botao.get_node("Preco") as Label).text = TEXTO_JA_TEM if possui else "R$ %d" % roundi(PRECO)
+		(botao.get_node("Preco") as Label).text = TEXTO_JA_TEM if possui else "R$ %d" % roundi(preco_da(raca))
 		faltam += 0 if possui else 1
 	if faltam == 0:
 		mensagem.text = FALA_TEM_TODOS
@@ -139,7 +146,9 @@ func abrir_ficha(raca: String) -> void:
 	ficha = FichaBanca.new()
 	ficha.position = POSICAO_DA_FICHA
 	add_child(ficha)
-	ficha.mostrar_ovo(GaloManager.get_galo_por_raca(raca).familia, raca, PRECO, PRECO, Dados.get_dinheiro())
+	ficha.mostrar_ovo(
+		GaloManager.get_galo_por_raca(raca).familia, raca, preco_da(raca), preco_da(raca), Dados.get_dinheiro()
+	)
 	ficha.comprar_pedido.connect(func(_item: String) -> void: comprar(_raca_da_ficha))
 	ficha.fechar_pedido.connect(fechar_ficha)
 	var foco: Button = ficha.botao_fechar if ficha.botao_comprar.disabled else ficha.botao_comprar
@@ -155,7 +164,7 @@ func fechar_ficha() -> void:
 
 
 func comprar(raca: String) -> void:
-	var motivo: String = Dados.compra_ovo_ninhal(raca, PRECO)
+	var motivo: String = Dados.compra_ovo_ninhal(raca, preco_da(raca))
 	fechar_ficha()
 	mensagem.text = motivo if motivo != "" else FALA_COMPROU
 	atualiza()

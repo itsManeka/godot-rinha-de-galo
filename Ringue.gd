@@ -257,6 +257,7 @@ var aura: AuraDespertar = null
 const TEXTO_DESPERTAR: String = "DESPERTAR! CONEXÃO 5"
 const TEXTO_PREVIU: String = "PREVI!"
 const TEXTO_NA_BORDA: String = "AINDA NÃO!"
+const TEXTO_FENIX: String = "FÊNIX!"
 const COR_DESPERTO: Color = Color(1.2, 1.08, 0.7)
 const DURACAO_DO_CLARAO: float = 0.7
 const TREMIDA_DO_DESPERTAR: float = 2.5
@@ -390,6 +391,7 @@ func _ready() -> void:
 	jogador.parou_na_borda.connect(_ao_parar_na_borda.bind(jogador))
 	inimigo.parou_na_borda.connect(_ao_parar_na_borda.bind(inimigo))
 	controles.acompanhar(jogador)
+	_mostrar_surpresa()
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
 		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas
@@ -1108,7 +1110,18 @@ func _ao_prever(_de: Lutador) -> void:
 
 func _ao_parar_na_borda(galo: Lutador) -> void:
 	if leitura != null:
-		leitura.soltar_texto(TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+		var fenix: bool = galo.valor_do_dom(Dom.TONTURA_NA_BORDA) < 1.0
+		leitura.soltar_texto(TEXTO_FENIX if fenix else TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+
+
+## Dom Ovo azul: a surpresa sorteada aparece na faixa antes de a luta andar (a do jogador tem a vez).
+func _mostrar_surpresa() -> void:
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.valor_do_dom(Dom.OVO_AZUL) > 0.0:
+			var surpresa: String = Dom.texto_da_surpresa(galo.atributo_sorteado)
+			var dom: String = Dom.nome(galo.dados_galo.raca)
+			leitura.faixa("%s: %s!" % [dom, surpresa], LeituraLuta.COR_ESQUIVA, DURACAO_DO_AVISO_NOVO)
+			return
 
 
 ## PRORROGACAO: a luta para, a cena da prateleira 13 toca por cima e o Despertar vem quando ela acaba. Sem falas

@@ -39,6 +39,13 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/australorp.tres"),
 	preload("res://dados/galos/wyandotte.tres"),
 	preload("res://dados/galos/marans.tres"),
+	preload("res://dados/galos/caneludo_catole.tres"),
+	preload("res://dados/galos/cornish.tres"),
+	preload("res://dados/galos/bankiva.tres"),
+	preload("res://dados/galos/phoenix.tres"),
+	preload("res://dados/galos/sebright.tres"),
+	preload("res://dados/galos/araucana.tres"),
+	preload("res://dados/galos/ameraucana.tres"),
 	preload("res://dados/galos/hell_galo.tres"),
 	preload("res://dados/galos/e_galo.tres"),
 	preload("res://dados/galos/galo_sem_cabeca.tres"),
@@ -62,9 +69,14 @@ static func _sortear(lista: Array[Galo]) -> Galo:
 func _filtrar(especial: bool) -> Array[Galo]:
 	var filtrada: Array[Galo] = []
 	for galo: Galo in catalogo:
-		if galo.is_especial() == especial and not galo.fora_do_plantel:
+		if galo.is_especial() == especial and not galo.fora_do_plantel and _ja_apareceu(galo):
 			filtrada.append(galo)
 	return filtrada
+
+
+## As racas do ninhal so entram em sorteio depois do final da historia.
+static func _ja_apareceu(galo: Galo) -> bool:
+	return not galo.so_no_ninhal or Dados.pos_jogo_aberto()
 
 
 ## Sorteia uma raca (normal ou especial) que nao esteja em `racas_fora`; null quando nao sobra nenhuma.
@@ -79,7 +91,7 @@ func sortear_fora_de(especial: bool, racas_fora: PackedStringArray) -> Galo:
 func get_galo_aleatorio() -> Galo:
 	var sorteaveis: Array[Galo] = []
 	for galo: Galo in catalogo:
-		if not galo.fora_do_plantel:
+		if not galo.fora_do_plantel and _ja_apareceu(galo):
 			sorteaveis.append(galo)
 	return _sortear(sorteaveis)
 

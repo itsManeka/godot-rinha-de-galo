@@ -75,7 +75,11 @@ static var sem_visual: bool = false
 
 var dados_galo: Galo = null
 var controlador: Controlador = null
-var oponente: Lutador = null
+## Atribuido depois da Conexao: o Dom Avo de todos so sabe o que copiar quando o rival chega.
+var oponente: Lutador = null:
+	set(valor):
+		oponente = valor
+		_copiar_dom_do_rival()
 var ringue: Ringue = null
 var bal: Balanceamento = null
 
@@ -154,6 +158,9 @@ var fator_folego_da_trapaca: float = 1.0
 var despertou: bool = false
 ## Vezes que o Dom Ainda nao acabou ja segurou o galo na borda.
 var bordas_usadas: int = 0
+## Cansaco e derrotas desta luta, para refazer o Dom quando o rival chega.
+var _cansaco: int = 0
+var _derrotas: int = 0
 var _breu_ate: float = 0.0
 ## Freio do deslize do ultimo golpe levado (Dom Tapete de quem bateu).
 var _freio_do_golpe: float = 1.0
@@ -274,6 +281,9 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	fator_folego_da_trapaca = 1.0
 	despertou = false
 	bordas_usadas = 0
+	_cansaco = 0
+	_derrotas = 0
+	esquivas_boas = 0
 	_breu_ate = 0.0
 	_freio_do_golpe = 1.0
 	canto_rachado = false
@@ -301,6 +311,7 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 
 ## Cansaco do torneio: corta o folego maximo desta luta.
 func cansar(pontos: int) -> void:
+	_cansaco = pontos
 	folego_teto = bal.folego_max * valor_do_dom(Dom.FOLEGO_MAXIMO) * Cansaco.fator_folego(pontos)
 	folego = minf(folego, folego_teto)
 
@@ -362,18 +373,37 @@ func aplicar_conexao(nivel: int, dom_permitido: bool, garra_permitida: bool, der
 	garra_ativa = garra_permitida and Conexao.tem_garra(conexao_nivel)
 	if not garra_ativa:
 		garra = 0.0
-	var raca: String = dados_galo.raca if dados_galo != null else ""
-	mods = Dom.modificadores(raca, com_dom, Conexao.reforcado(conexao_nivel))
-	if float(mods[Dom.SORTEIO]) > 0.0:
+	_derrotas = derrotas
+	mods = Dom.modificadores(_raca_do_dom(), com_dom, Conexao.reforcado(conexao_nivel))
+	if float(mods[Dom.SORTEIO]) > 0.0 or float(mods[Dom.OVO_AZUL]) > 0.0:
 		if atributo_sorteado < 0:
 			atributo_sorteado = randi() % Dom.ATRIBUTOS_DO_SORTEIO
 		Dom.aplicar_sorteio(mods, atributo_sorteado)
+		Dom.aplicar_surpresa(mods, atributo_sorteado)
 	forca = Dom.forca_com_derrotas(_forca_base, mods, derrotas)
 	tamanho = _tamanho_base * float(mods[Dom.PORTE])
-	folego_teto = bal.folego_max * valor_do_dom(Dom.FOLEGO_MAXIMO)
+	folego_teto = bal.folego_max * valor_do_dom(Dom.FOLEGO_MAXIMO) * Cansaco.fator_folego(_cansaco)
 	folego = folego_teto
 	if garra_ativa:
 		garra = maxf(garra, valor_do_dom(Dom.GARRA_INICIAL))
+
+
+## Raca cujo Dom vale nesta luta: a propria ou, no Avo de todos, a do rival.
+func _raca_do_dom() -> String:
+	var raca: String = dados_galo.raca if dados_galo != null else ""
+	if Dom.copia_o_rival(raca) and oponente != null and oponente.dados_galo != null:
+		return oponente.dados_galo.raca
+	return raca
+
+
+func _copiar_dom_do_rival() -> void:
+	if not com_dom or dados_galo == null or oponente == null or not Dom.copia_o_rival(dados_galo.raca):
+		return
+	aplicar_conexao(conexao_nivel, true, garra_ativa, _derrotas)
+	if corpo != null:
+		corpo.scale = Vector2(tamanho, tamanho)
+	if area_limite != null:
+		area_limite.scale = Vector2(tamanho, tamanho)
 
 
 ## A Conexao chega ao 5 no meio da luta: Dom reforcado, Garra cheia (o unico segundo Canto do jogo), folego e tontura
@@ -513,7 +543,13 @@ func esta_golpeando() -> bool:
 
 
 func invulneravel() -> bool:
-	return estado == Estado.ESQUIVANDO and _t_estado <= bal.esquiva_invulneravel * valor_do_dom(Dom.ESQUIVA_LONGA)
+	return estado == Estado.ESQUIVANDO and _t_estado <= bal.esquiva_invulneravel * fator_da_esquiva()
+
+
+## Quanto a esquiva dura (Dom Elevador; Citado por Darwin cresce a cada esquiva limpa).
+func fator_da_esquiva() -> float:
+	var aprendido: float = valor_do_dom(Dom.ESQUIVA_APRENDE) * float(mini(esquivas_boas, Dom.ESQUIVAS_QUE_CONTAM))
+	return valor_do_dom(Dom.ESQUIVA_LONGA) * (1.0 + aprendido)
 
 
 ## O golpe em curso (ou carregando) e o carregado.
@@ -600,7 +636,8 @@ func passo(cmd: Comando, delta: float) -> void:
 					_trocar(Estado.ATIVO)
 		Estado.CARREGANDO:
 			_encarar_oponente()
-			_andar(cmd.direcao, bal.carga_movimento, delta)
+			var na_carga: float = valor_do_dom(Dom.MOVIMENTO_NA_CARGA)
+			_andar(cmd.direcao, na_carga if na_carga > 0.0 else bal.carga_movimento, delta)
 			_carga += delta
 			# Solta sozinho pouco depois da carga cheia: segurar para sempre nao e postura
 			if not cmd.atacar or _carga >= bal.carga_max * 1.5:
@@ -624,7 +661,7 @@ func passo(cmd: Comando, delta: float) -> void:
 				_trocar(Estado.LIVRE)
 				ataque_acabou.emit()
 		Estado.ESQUIVANDO:
-			var duracao: float = bal.esquiva_duracao * valor_do_dom(Dom.ESQUIVA_LONGA)
+			var duracao: float = bal.esquiva_duracao * fator_da_esquiva()
 			if _t_estado <= duracao:
 				velocidade = _direcao_esquiva * bal.esquiva_velocidade
 				_mover(delta)
@@ -704,6 +741,8 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		direcao = Vector2.from_angle(de.rotation)
 	var empurrao: float = RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
 	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO) * de.fator_do_empurrao_dado() * fator_empurrao_da_regra
+	if _parado_no_centro():
+		empurrao *= valor_do_dom(Dom.FIRME_NO_CENTRO)
 	if pesado:
 		empurrao *= de.valor_do_dom(Dom.EMPURRAO_CARREGADO)
 	# Dom Leitura de jogo: contra-ataque (pega o galo no meio do proprio golpe) depois de um tempo de luta
@@ -762,6 +801,16 @@ func _postura_ativa() -> bool:
 		and estado == Estado.LIVRE
 		and velocidade.is_zero_approx()
 		and _tempo_total >= _postura_volta_em
+	)
+
+
+## Dom Vocacao errada: sem andar, sem esquivar, sem deslizar e perto do centro.
+func _parado_no_centro() -> bool:
+	return (
+		estado != Estado.ATORDOADO
+		and estado != Estado.ESQUIVANDO
+		and velocidade.length() <= VELOCIDADE_PARADO
+		and global_position.distance_to(_centro_do_ringue()) <= GeometriaRingue.raio_colisao() * Dom.RAIO_DO_CENTRO
 	)
 
 
@@ -1105,6 +1154,8 @@ func _parar_na_borda() -> void:
 	bordas_usadas += 1
 	global_position = centro + do_centro.normalized() * (GeometriaRingue.raio_colisao() - FOLGA_DA_BORDA)
 	velocidade = Vector2.ZERO
+	# Dom Fenix: volta da borda menos tonto
+	tontura *= valor_do_dom(Dom.TONTURA_NA_BORDA)
 	parou_na_borda.emit()
 
 
@@ -1170,7 +1221,7 @@ func janela_do_clipe(clipe: String) -> float:
 		CLIPE_PESADO:
 			return bal.pesado_preparo + bal.pesado_ativo + bal.pesado_recuperacao
 		CLIPE_ESQUIVA:
-			return bal.esquiva_duracao * valor_do_dom(Dom.ESQUIVA_LONGA) + bal.esquiva_recuperacao
+			return bal.esquiva_duracao * fator_da_esquiva() + bal.esquiva_recuperacao
 		CLIPE_CARREGANDO:
 			return bal.carga_max
 	return 0.0

@@ -144,10 +144,10 @@ cada um jogavel e publicavel; o epic E7 (bairros 2 a 5) passa a ser entregue pel
 |---|---|---|
 | M1 — Do Zero | Prologo novo, tutorial, fases 1 e 2, granja entregue pela Dona Lenora, mapa com Cidade e granja, menu de dois botoes, chocadeira e ovo, notificacao que se recusa, truque dos dois primeiros chefes | implementado nesta branch (PR #58) |
 | M2 — Conexao | Conexao 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta, minuto final e trena do Fiscal, simulador com Dom e Canto | implementado nesta branch (PR #58) |
-| M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | parcial nesta branch: familias e Dons, lotes, achados, banca e save com regras puras e testes; telas (lotes na granja, ficha, banca, álbum), tutorial, prints e relíquias pendentes |
+| M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | jogavel: familias e Dons, lotes, achados, banca, reliquias, telas e tutorial dos lotes |
 | M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | completo: fases 3, 4 e 5 jogaveis, racas novas, truques continue, lag e sem cabeca, regras torcida e escuro, Conexao rachada e reparada, terreiro, Classes e ninhal; busto de parte do elenco segue pendente (arte) |
-| M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | fases 6, 7 e 8 jogaveis, com Despertar, epilogo, creditos e marcos do pos-jogo; faltam o conteudo do pos-jogo e a arquibancada |
-| M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | Defesa, coroas, ninhal completo, album de racas, luta secreta e evento "Etapa Zero" jogaveis; dificuldade medida so em simulacao |
+| M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | fases 6, 7 e 8 jogaveis, com Despertar, epilogo, creditos e marcos do pos-jogo; falta a arquibancada |
+| M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | Defesa, coroas, ninhal completo (com as sete racas exclusivas), album de racas, luta secreta e evento "Etapa Zero" jogaveis; dificuldade medida so em simulacao |
 
 ## Ciclos de retencao (alvo)
 

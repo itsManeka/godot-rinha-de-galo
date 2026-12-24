@@ -71,6 +71,6 @@ static func raca_que_nasce(id: String, racas_do_plantel: PackedStringArray) -> S
 			return raca
 	# Ja tem todas as do ovo: qualquer raca comum do catalogo que ainda falte no plantel; so repete se nao faltar nenhuma
 	for raca: String in GaloManager.racas_comuns():
-		if not racas_do_plantel.has(raca):
+		if not racas_do_plantel.has(raca) and not GaloManager.get_galo_por_raca(raca).so_no_ninhal:
 			return raca
 	return no_catalogo[0] if not no_catalogo.is_empty() else ""

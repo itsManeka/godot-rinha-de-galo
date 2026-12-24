@@ -69,6 +69,7 @@ const RACAS_DE_PROVA: Array[String] = [
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 	"new_hampshire", "australorp", "wyandotte", "marans",
+	"caneludo_catole", "cornish", "bankiva", "phoenix", "sebright", "araucana", "ameraucana",
 ]
 ## Fase 7: o ringue da arena com lampadas acesas, o corner entre as lutas, o truque do Laerte, as falas na arena e no
 ## camarote e a ficha do galo cansado. `campanha_arena` aponta a fase `arena_alpha_zero`.
@@ -303,6 +304,7 @@ const NOMES_RACAS: Array[String] = [
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 	"new_hampshire", "australorp", "wyandotte", "marans",
+	"caneludo_catole", "cornish", "bankiva", "phoenix", "sebright", "araucana", "ameraucana",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado

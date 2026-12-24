@@ -742,8 +742,7 @@ func _ao_recolher() -> void:
 		return
 	avisar("Nasceu: %s! Já está no seu plantel." % nascido.get_raca())
 	_avanca_tutorial(TutorialGranja.Passo.RECOLHER)
-	var novos: Array[Galo] = [nascido]
-	quintal.povoar(novos, int(Dados.granja["trabalhando"]))
+	quintal.povoar(Dados.get_galos(), int(Dados.granja["trabalhando"]))
 	atualizar()
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/cornish/cornish.glb"
+tamanho = 1.15
+velocidade_maxima = 74
+forca = 83
+resistencia = 25
+raca = "Cornish"
+familia = "pesos_pesados"
+temperamento = "agressivo"
+so_no_ninhal = true
+descricao = "Peito largo e perna curta. Fez teste para frango de padaria, passou em tudo e escolheu o ringue."

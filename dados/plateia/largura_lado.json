@@ -5,6 +5,13 @@
     "australorp": {"largura": 50.5, "quadros": [50, 48, 52, 51, 52, 51, 50, 50], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/australorp/australorp.png", "largura_no_jogo": 58.07, "razao": 2.255},
     "wyandotte": {"largura": 45.5, "quadros": [45, 44, 47, 47, 47, 46, 45, 45], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/wyandotte/wyandotte.png", "largura_no_jogo": 45.5, "razao": 1.767},
     "marans": {"largura": 53.5, "quadros": [53, 51, 56, 55, 56, 54, 52, 52], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/marans/marans.png", "largura_no_jogo": 61.52, "razao": 2.389},
+    "caneludo_catole": {"largura": 53.5, "quadros": [53, 50, 55, 54, 55, 54, 53, 52], "tamanho": 1.1, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/caneludo_catole/caneludo_catole.png", "largura_no_jogo": 58.85, "razao": 2.285},
+    "cornish": {"largura": 46.5, "quadros": [45, 44, 49, 48, 49, 48, 45, 45], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/cornish/cornish.png", "largura_no_jogo": 53.47, "razao": 2.076},
+    "bankiva": {"largura": 60.5, "quadros": [58, 58, 62, 62, 64, 62, 59, 58], "tamanho": 0.75, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/bankiva/bankiva.png", "largura_no_jogo": 45.38, "razao": 1.762},
+    "phoenix": {"largura": 63.5, "quadros": [62, 61, 64, 64, 64, 64, 62, 63], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/phoenix/phoenix.png", "largura_no_jogo": 53.98, "razao": 2.096},
+    "sebright": {"largura": 47.5, "quadros": [48, 45, 49, 47, 48, 48, 47, 47], "tamanho": 0.65, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sebright/sebright.png", "largura_no_jogo": 30.88, "razao": 1.199},
+    "araucana": {"largura": 39.0, "quadros": [38, 37, 41, 41, 41, 40, 38, 38], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/araucana/araucana.png", "largura_no_jogo": 35.1, "razao": 1.363},
+    "ameraucana": {"largura": 52.0, "quadros": [52, 49, 53, 52, 53, 53, 50, 51], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ameraucana/ameraucana.png", "largura_no_jogo": 52.0, "razao": 2.019},
     "gato_da_sorte": {"largura": 35.0, "quadros": [35, 35, 35, 35, 35, 35, 35, 35], "tamanho": 1.4, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/tigrinho_sorte/tigrinho_sorte.png", "largura_no_jogo": 49.0, "razao": 1.903},
     "american_game": {
       "largura": 61.0,
