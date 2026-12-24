@@ -5,14 +5,15 @@ extends RefCounted
 ## desenho cada estado usa (ancoras de `assets/granja/manifesto.json`, conferidas por teste) e os textos curtos.
 
 const PASTA: String = ArteGranja.PASTA
-const COLUNA_X: float = 652.0
+## A primeira coluna deixa, depois do quintal, o vao da estante das coroas (`PrateleiraCoroas`).
+const COLUNA_X: float = 664.0
 const PASSO_X: float = 104.0
 const FILEIRA_Y: float = 96.0
 const PASSO_Y: float = 80.0
 const FILEIRAS: int = 2
 ## Borda direita do mundo: no fim da rolagem a janela de 676 px logicos (celular) mostra as seis colunas e sobra, a
 ## esquerda, a faixa da seta.
-const MUNDO_FIM: float = 1232.0
+const MUNDO_FIM: float = 1244.0
 const ALVO: Vector2 = Vector2(98.0, 72.0)
 const ALVO_DESLOCAMENTO: Vector2 = Vector2(-49.0, -42.0)
 

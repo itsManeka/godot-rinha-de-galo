@@ -24,6 +24,9 @@ const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_RINGUE: String = "res://Ringue.tscn"
 ## O corner do ringue entre duas lutas do torneio.
 const CENA_TORNEIO: String = "res://campanha/Torneio.tscn"
+const CENA_DEFESA: String = "res://posjogo/DefesaTela.tscn"
+const CENA_EVENTO: String = "res://posjogo/EventoTela.tscn"
+const CENA_ALBUM: String = "res://posjogo/AlbumTela.tscn"
 
 var resultado_luta: Variant = null
 var valor_aposta : float = 0.00
@@ -203,7 +206,24 @@ func cena_da_luta_campanha(galo: Galo) -> String:
 	galo_selecionado = galo
 	var bairro: BairroDef = Campanha.bairro_da_luta(CampanhaDef.padrao(), luta_campanha)
 	var fundo: String = bairro.fundo if bairro != null else ""
+	if luta_campanha is LutaPosJogo:
+		fundo = (luta_campanha as LutaPosJogo).fundo
 	return cena_com_falas(luta_campanha.falas_antes, CENA_RINGUE, fundo)
+
+## Prepara a luta e devolve a cena que a comeca: direto as falas quando nao ha o que escolher, senao a selecao.
+func cena_para_lutar(luta: LutaDef) -> String:
+	prepara_luta_campanha(luta)
+	var galo: Galo = galo_da_luta_campanha(luta)
+	return cena_da_luta_campanha(galo) if galo != null else CENA_SELECAO
+
+## Tela de onde sai uma luta do pos-jogo (e para onde ela volta).
+func cena_do_pos_jogo(luta: LutaPosJogo) -> String:
+	match luta.modo:
+		LutaPosJogo.MODO_DEFESA:
+			return CENA_DEFESA
+		LutaPosJogo.MODO_EVENTO:
+			return CENA_EVENTO
+	return CENA_GRANJA
 
 ## Cena da historia: a introducao da fase em curso, se o jogador ainda nao a viu, e depois a tela da campanha (o
 ## cartaz da fase ou o mapa).

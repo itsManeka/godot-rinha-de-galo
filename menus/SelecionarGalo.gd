@@ -123,5 +123,7 @@ func _on_Voltar_button_down() -> void:
 ## Voltar: a tela da campanha quando a luta e dela; senao a base do jogador.
 static func destino_de_volta() -> String:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
+		if Global.luta_campanha is LutaPosJogo:
+			return Global.cena_do_pos_jogo(Global.luta_campanha as LutaPosJogo)
 		return Global.CENA_CAMPANHA
 	return Global.cena_de_volta()

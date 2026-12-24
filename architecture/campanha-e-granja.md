@@ -127,6 +127,23 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   "Voltar" leva à base.
 - Cidade (botão no mapa): Loja e Luta de rua. O Fliperama (Rei dos Galos) entra depois de vencer o Wendel.
 
+### Pós-jogo
+
+Abre quando o chefe final cai (`posjogo.historia_concluida`, `Dados.pos_jogo_aberto`). Nada dele mexe no progresso da
+campanha: as lutas são `LutaPosJogo` (ringue, regra, fundo e reforço na própria luta) e a derrota não conta.
+
+- Mapa: sem luta pendente, o cartão resume coroas, álbum e relíquias e leva ao fliperama, ao Sindicato, ao ninhal e ao
+  evento (`CartaoPosJogo`); o foguete do Circuito Galáctico vira um marco no mapa. A Cidade ganha o Sindicato.
+- Defesa do cinturão (`posjogo/DefesaTela`, `DefesaCinturao`): o fliperama troca o Rei dos Galos pelos sete chefes, um
+  por vez, cada um com um truque a mais; os vencidos aceitam revanche. Cada coroa (`posjogo.coroas`) aparece na estante
+  do quintal (`PrateleiraCoroas`), no vão entre o quintal e os lotes.
+- Ninhal: além da Estrada Velha, todas as raças comuns que faltam, em páginas de cinco.
+- Álbum do Sindicato (`posjogo/AlbumTela`): uma página dupla por família, só raças comuns. Colada = está no plantel;
+  silhueta = enfrentada, apresentada ou com ovo guardado; "?" = as demais.
+- Luta secreta: com as 12 relíquias, o álbum do caixote oferece "Acordar o Prata". Vencer põe o Fantasma Prateado no
+  plantel, sem ovo e mesmo com o poleiro cheio.
+- Eventos: ver [`docs/eventos.md`](../docs/eventos.md).
+
 ### Granja
 
 - Dados: um `EstruturaDef` por arquivo em `dados/granja/`, com vetores por nível (custo em dinheiro, custo em milho,

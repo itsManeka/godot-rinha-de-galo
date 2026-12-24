@@ -45,7 +45,10 @@ const CENA_SELECAO_REI: String = "res://menus/SelecionarGalo.tscn"
 const LUTA_DO_FLIPERAMA: String = "vila_wendel"
 const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
-const TEXTO_FIM: String = "Fim da história. O Galo cantou. A granja segue aberta; o pós-jogo chega numa atualização."
+const TEXTO_FIM: String = "Fim da história. O Galo cantou. A granja segue aberta."
+## Onde o foguete do evento aparece no mapa depois do fim.
+const AREA_MARCO_DO_EVENTO: Rect2 = Rect2(232.0, 27.0, 60.0, 60.0)
+const TEXTO_MARCO_DO_EVENTO: String = "Galáctico"
 const TEXTO_EM_BREVE: String = "em breve"
 ## Marco no mapa: a etiqueta da Arena depois do Laerte.
 const TEXTO_CAMPEAO: String = "Alpha Zero: campeão"
@@ -106,6 +109,8 @@ func _ready() -> void:
 	rotulo_info.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 	rotulo_info.visible = false
 	if not modo_cartaz:
+		if Dados.pos_jogo_aberto():
+			_monta_marco_do_evento()
 		_monta_cidade()
 	var foco: Button = botao_voltar if luta == null else botao_lutar
 	foco.grab_focus.call_deferred()
@@ -303,6 +308,8 @@ func _monta_cidade() -> void:
 	var reparo: BairroDef = Campanha.bairro_por_id(CampanhaDef.padrao(), Campanha.FASE_DO_REPARO)
 	if reparo != null and Campanha.bairro_concluido(reparo, Dados.lutas_feitas()):
 		destinos.append(["Ninhal", "Ninhal"])
+	if Dados.pos_jogo_aberto():
+		destinos.append([CartaoPosJogo.SINDICATO, CartaoPosJogo.SINDICATO])
 	var area: Rect2 = AREA_PAINEL_CIDADE
 	# Ate tres destinos em coluna; o quarto abre uma segunda coluna sem mexer no lugar dos tres primeiros (a coluna unica
 	# cairia sobre o cartao da luta)
@@ -336,11 +343,35 @@ func _ao_escolher_da_cidade(nome_no: String) -> void:
 			Global.prepara_luta_de_rua()
 			_trocar(Global.CENA_SELECAO)
 		"Fliperama":
+			# Depois do fim da historia o Rei dos Galos vira a Defesa do cinturao
+			if Dados.pos_jogo_aberto():
+				_trocar(Global.CENA_DEFESA)
+				return
 			Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 			Global.reseta_campeao()
 			_trocar(CENA_SELECAO_REI)
 		"Ninhal":
 			_trocar(CENA_NINHAL)
+		CartaoPosJogo.SINDICATO:
+			_trocar(Global.CENA_ALBUM)
+		CartaoPosJogo.EVENTO:
+			_trocar(Global.CENA_EVENTO)
+
+
+## Marco do evento no mapa (depois do fim): o foguete e a placa dele.
+func _monta_marco_do_evento() -> void:
+	if EventoCatalogo.ativo(Time.get_date_string_from_system()) == null:
+		return
+	var marco: TextureRect = PecasUI.imagem(
+		self, ArtePosJogo.textura("marco_circuito_galactico"), AREA_MARCO_DO_EVENTO.position + Vector2(13.0, 0.0)
+	)
+	marco.name = "Foguete"
+	var placa: Rect2 = Rect2(AREA_MARCO_DO_EVENTO.position + Vector2(0.0, 47.0), Vector2(AREA_MARCO_DO_EVENTO.size.x, 13.0))
+	PecasUI.faixa(self, placa)
+	PecasUI.rotulo(self, TEXTO_MARCO_DO_EVENTO, placa, HORIZONTAL_ALIGNMENT_CENTER)
+	var alvo: Button = PecasUI.alvo(self, AREA_MARCO_DO_EVENTO)
+	alvo.name = "MarcoDoEvento"
+	alvo.pressed.connect(_ao_escolher_da_cidade.bind(CartaoPosJogo.EVENTO))
 
 
 func _process(delta: float) -> void:
@@ -365,6 +396,15 @@ func _monta_cartao() -> void:
 	rotulo_adversario = PecasUI.rotulo_placa(_cartao, "", AREA_ADVERSARIO)
 	rotulo_adversario.add_theme_font_size_override("font_size", PecasUI.TAMANHO_TITULO)
 	botao_lutar.disabled = luta == null
+	# Depois do fim, o cartao sem luta vira o dos lugares do pos-jogo (e o "Lutar" sai)
+	var pos_fim: bool = luta == null and Dados.pos_jogo_aberto()
+	botao_lutar.visible = not pos_fim
+	if pos_fim:
+		rotulo_etapa.visible = false
+		var lugares: CartaoPosJogo = CartaoPosJogo.new()
+		_cartao.add_child(lugares)
+		lugares.escolhido.connect(_ao_escolher_da_cidade)
+		return
 	if luta == null:
 		var texto: String = TEXTO_FIM if Campanha.concluida(_campanha, Dados.lutas_feitas()) else TEXTO_FASE_VENCIDA
 		rotulo_dica = PecasUI.rotulo_placa(_cartao, texto, Rect2(20.0, 194.0, 340.0, 60.0), true)

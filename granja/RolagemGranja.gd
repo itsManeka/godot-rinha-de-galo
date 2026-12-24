@@ -25,6 +25,8 @@ var ligada: bool = true
 var apertado: bool = false
 var seta_esquerda: Button = null
 var seta_direita: Button = null
+## Altura da seta da direita (a granja com a estante das coroas a sobe para nao cobri-la).
+var seta_direita_y: float = SETA_Y
 
 var _inicio_x: float = 0.0
 var _inicio_posicao: float = 0.0
@@ -83,6 +85,7 @@ func ajustar() -> void:
 	mundo.position.x = -roundf(posicao)
 	seta_esquerda.position.x = fundo.position.x + MARGEM
 	seta_direita.position.x = fundo.position.x + fundo.size.x - SETA.x - MARGEM
+	seta_direita.position.y = seta_direita_y
 	seta_esquerda.visible = ligada and posicao > 0.5
 	seta_direita.visible = ligada and posicao < maximo() - 0.5
 

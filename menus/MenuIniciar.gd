@@ -242,6 +242,10 @@ func _on_Comprar_button_down() -> void:
 
 
 func _on_Mestre_button_down() -> void:
+	# Depois do fim da historia o Rei dos Galos vira a Defesa do cinturao
+	if Dados.pos_jogo_aberto():
+		_vai_para(Global.CENA_DEFESA)
+		return
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	Global.reseta_campeao()
 	_vai_para(DESTINO_SELECAO)

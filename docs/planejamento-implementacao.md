@@ -147,7 +147,7 @@ cada um jogavel e publicavel; o epic E7 (bairros 2 a 5) passa a ser entregue pel
 | M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | parcial nesta branch: familias e Dons, lotes, achados, banca e save com regras puras e testes; telas (lotes na granja, ficha, banca, álbum), tutorial, prints e relíquias pendentes |
 | M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | completo: fases 3, 4 e 5 jogaveis, racas novas, truques continue, lag e sem cabeca, regras torcida e escuro, Conexao rachada e reparada, terreiro, Classes e ninhal; busto de parte do elenco segue pendente (arte) |
 | M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | fases 6, 7 e 8 jogaveis, com Despertar, epilogo, creditos e marcos do pos-jogo; faltam o conteudo do pos-jogo e a arquibancada |
-| M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | a fazer |
+| M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | Defesa, coroas, ninhal completo, album de racas, luta secreta e evento "Etapa Zero" jogaveis; dificuldade medida so em simulacao |
 
 ## Ciclos de retencao (alvo)
 

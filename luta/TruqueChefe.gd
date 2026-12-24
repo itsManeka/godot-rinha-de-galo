@@ -30,7 +30,21 @@ extends RefCounted
 ## `clausula` (Doutor Clausula): o ringue encolhe duas vezes mais rapido.
 ## `previsao` (O Algoritmo): sai da frente do golpe que o jogador mais usou na luta.
 ## `tigrinho` (chefe final): as cinco, uma por vez; CASHBACK na saida e PRORROGACAO no fim do minuto, ate o Despertar.
+##
+## Pos-jogo (o truque original e mais um):
+## `cerco` (Rei da Sarjeta): a fantasia, num ringue que encolhe em dobro (regra `torre`).
+## `fantasma_duas_vidas` (Dona Lenora): o Prata volta uma vez quando sairia.
+## `ficha_cronometrada` (Wendel): o continue num relogio de 45 s.
+## `lag_previsao` (Viniboy): o lag, e o chat avisa o golpe repetido (ele sai da frente).
+## `notas_diarias` (Maneka): as notas saem a cada 6 s.
+## `fantasma_auge` (o Prata da luta secreta): a janela solida mais curta e mais uma volta.
 
+const CERCO: String = "cerco"
+const FANTASMA_DUAS_VIDAS: String = "fantasma_duas_vidas"
+const FICHA_CRONOMETRADA: String = "ficha_cronometrada"
+const LAG_PREVISAO: String = "lag_previsao"
+const NOTAS_DIARIAS: String = "notas_diarias"
+const FANTASMA_AUGE: String = "fantasma_auge"
 const RELOGIO: String = "relogio"
 const CUPOM: String = "cupom"
 const BONUS: String = "bonus"
@@ -97,6 +111,18 @@ static func criar(qual: String) -> TruqueChefe:
 			return Previsao.new()
 		TIGRINHO:
 			return Tigrinho.new()
+		CERCO:
+			return Cerco.new()
+		FANTASMA_DUAS_VIDAS:
+			return FantasmaDuasVidas.new()
+		FICHA_CRONOMETRADA:
+			return FichaCronometrada.new()
+		LAG_PREVISAO:
+			return LagPrevisao.new()
+		NOTAS_DIARIAS:
+			return NotasDiarias.new()
+		FANTASMA_AUGE:
+			return FantasmaAuge.new()
 	return null
 
 
@@ -448,6 +474,9 @@ class Notas:
 
 	var relogio: float = 0.0
 	var anunciadas: int = 0
+	## Quando sai a primeira nota e de quanto em quanto tempo as seguintes.
+	var primeira: float = PRIMEIRA
+	var periodo: float = PERIODO
 	## Nota anunciada ou valendo ({} = nenhuma) e se a regra dela ja ligou.
 	var nota: Dictionary = {}
 	var ligada: bool = false
@@ -478,7 +507,7 @@ class Notas:
 
 	func ao_passo(dono: Lutador, delta: float) -> void:
 		relogio += delta
-		if relogio >= PRIMEIRA + PERIODO * float(anunciadas):
+		if relogio >= primeira + periodo * float(anunciadas):
 			_desligar(dono)
 			nota = nota_de_numero(anunciadas)
 			anunciadas += 1
@@ -486,7 +515,7 @@ class Notas:
 			return
 		if nota.is_empty():
 			return
-		var comecou: float = PRIMEIRA + PERIODO * float(anunciadas - 1)
+		var comecou: float = primeira + periodo * float(anunciadas - 1)
 		if not ligada and relogio >= comecou + ANTECEDENCIA:
 			_ligar(dono)
 		elif ligada and relogio >= comecou + ANTECEDENCIA + DURACAO:
@@ -920,3 +949,103 @@ class Tigrinho:
 		_desligar(dono)
 		avisou.emit(TEXTO_PRORROGACAO)
 		prorrogou.emit()
+
+
+## Defesa do cinturao, Rei da Sarjeta: a fantasia e o ringue que encolhe (regra `torre`) em dobro.
+class Cerco:
+	extends Fantasia
+
+	const RITMO: float = 2.0
+
+	func _init() -> void:
+		id = CERCO
+
+	func ritmo_do_encolhimento() -> float:
+		return RITMO
+
+
+## Dona Lenora na Defesa: o Prata volta uma vez quando sairia.
+class FantasmaDuasVidas:
+	extends Fantasma
+
+	const TEXTO: String = "O PRATA VOLTOU!"
+	const TONTURA_DA_VOLTA: float = 20.0
+
+	var voltou: bool = false
+
+	func _init() -> void:
+		id = FANTASMA_DUAS_VIDAS
+
+	func segura_saida(dono: Lutador, centro: Vector2) -> bool:
+		if voltou:
+			return false
+		voltou = true
+		dono.voltar_ao_centro(centro, TONTURA_DA_VOLTA)
+		var rival: Lutador = dono.oponente
+		if rival != null and rival.global_position.distance_to(centro) < GeometriaRingue.DISTANCIA_ENTRADA:
+			rival.voltar_ao_centro(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0), 0.0)
+		avisou.emit(TEXTO)
+		return true
+
+
+## O Prata no auge (luta secreta): janela solida curta e uma volta.
+class FantasmaAuge:
+	extends FantasmaDuasVidas
+
+	const JANELA_DO_AUGE: float = 0.65
+
+	func _init() -> void:
+		id = FANTASMA_AUGE
+		duracao_do_cansaco = JANELA_DO_AUGE
+
+
+## Wendel na Defesa: o padrao e o continue, num relogio de 45 s.
+class FichaCronometrada:
+	extends Continue
+
+	const SEGUNDOS: int = 45
+
+	func _init() -> void:
+		id = FICHA_CRONOMETRADA
+
+	func tempo_da_luta(padrao: int) -> int:
+		return mini(padrao, SEGUNDOS)
+
+
+## Viniboy na Defesa: o lag, e o golpe repetido e lido pelo chat (ele sai da frente).
+class LagPrevisao:
+	extends Lag
+
+	## Depois de prever, o chat demora para ler de novo: nesse tempo o golpe repetido entra.
+	const RECARGA: float = 5.0
+
+	var tempo_total: float = 0.0
+	var recalcula_ate: float = 0.0
+
+	func _init() -> void:
+		id = LAG_PREVISAO
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		tempo_total += delta
+		super.ao_passo(dono, delta)
+
+	func preve(_dono: Lutador, de: Lutador, pesado: bool) -> bool:
+		if tempo_total < recalcula_ate:
+			return false
+		if not ControladorIA.manjou(de.ataques_iniciados, de.golpes_carregados, pesado):
+			return false
+		recalcula_ate = tempo_total + RECARGA
+		return true
+
+
+## Maneka na Defesa: uma nota a cada 6 s (a primeira um pouco depois da faixa do truque novo).
+class NotasDiarias:
+	extends Notas
+
+	const PRIMEIRA_DIARIA: float = 7.0
+	const PERIODO_DIARIO: float = 6.0
+
+	func _init() -> void:
+		id = NOTAS_DIARIAS
+		primeira = PRIMEIRA_DIARIA
+		periodo = PERIODO_DIARIO

@@ -2,8 +2,14 @@ extends Control
 
 ## Ninhal do Wilk (game design 6): depois da fase 5, os ovos das racas da Estrada Velha que o jogador ainda nao tem. A
 ## silhueta mostra o que vai nascer (nunca sorteio), a ficha e a mesma da banca (`FichaBanca`) e se paga com o dinheiro
-## do jogo.
+## do jogo. No pos-jogo o cofre abre: entram tambem todas as racas comuns que faltam, em paginas de cinco.
 
+const POR_PAGINA: int = 5
+const AREA_ANTERIOR: Rect2 = Rect2(296.0, 222.0, 40.0, 36.0)
+const AREA_PAGINA: Rect2 = Rect2(340.0, 230.0, 88.0, 20.0)
+const AREA_PROXIMA: Rect2 = Rect2(432.0, 222.0, 40.0, 36.0)
+const TEXTO_PAGINA: String = "Página %d de %d"
+const FALA_COFRE: String = "WILK: O cofre abriu de vez. O que falta no seu álbum, eu tenho."
 const RACAS: PackedStringArray = ["Gigante Negro de Jersey", "Barbuda", "Sumatra", "Onagadori", "Ayam Cemani"]
 const PRECO: float = 300.0
 const FUNDO: String = "res://assets/campanha/fundo_cemiterio.png"
@@ -30,6 +36,10 @@ var mensagem: Label = null
 var saldo: Label = null
 var botao_voltar: Button = null
 var _raca_da_ficha: String = ""
+## Tudo o que o ninhal oferece nesta visita, e a pagina mostrada.
+var oferta: PackedStringArray = []
+var pagina: int = 0
+var rotulo_pagina: Label = null
 
 
 func _ready() -> void:
@@ -48,14 +58,53 @@ func _ready() -> void:
 	saldo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	PecasUI.placa(self, AREA_FALA)
 	mensagem = PecasUI.rotulo_placa(self, FALA, Rect2(AREA_FALA.position + Vector2(10.0, 8.0), AREA_FALA.size - Vector2(20.0, 14.0)), true)
-	for i: int in RACAS.size():
-		_monta_ninho(RACAS[i], Vector2(NINHO_X0 + NINHO_PASSO * float(i), NINHO_Y))
+	oferta = racas_oferecidas(Dados.pos_jogo_aberto(), Dados.racas_garantidas())
+	for i: int in oferta.size():
+		_monta_ninho(oferta[i], Vector2(NINHO_X0 + NINHO_PASSO * float(i % POR_PAGINA), NINHO_Y))
+	if oferta.size() > POR_PAGINA:
+		_monta_paginas()
+		mensagem.text = FALA_COFRE
+	mostrar_pagina(0)
 	botao_voltar = PecasUI.botao(self, "Voltar", AREA_VOLTAR)
 	botao_voltar.name = "Voltar"
 	botao_voltar.pressed.connect(func() -> void: get_tree().change_scene_to_file(Global.cena_de_volta()))
 	atualiza()
 	GameState.publicar(PonteEstado.FASE_LOJA)
 	botao_voltar.grab_focus.call_deferred()
+
+
+## Os ovos da Estrada Velha e, no pos-jogo, as demais racas comuns que o jogador nao tem nem guardou.
+static func racas_oferecidas(pos_jogo: bool, garantidas: PackedStringArray) -> PackedStringArray:
+	var lista: PackedStringArray = RACAS.duplicate()
+	if not pos_jogo:
+		return lista
+	for raca: String in GaloManager.racas_comuns():
+		if not lista.has(raca) and not garantidas.has(raca):
+			lista.append(raca)
+	return lista
+
+
+func _monta_paginas() -> void:
+	var anterior: Button = PecasUI.botao(self, "<", AREA_ANTERIOR)
+	anterior.name = "Anterior"
+	anterior.pressed.connect(func() -> void: mostrar_pagina(pagina - 1))
+	PecasUI.faixa(self, AREA_PAGINA)
+	rotulo_pagina = PecasUI.rotulo(self, "", AREA_PAGINA, HORIZONTAL_ALIGNMENT_CENTER)
+	rotulo_pagina.name = "Pagina"
+	rotulo_pagina.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var proxima: Button = PecasUI.botao(self, ">", AREA_PROXIMA)
+	proxima.name = "Proxima"
+	proxima.pressed.connect(func() -> void: mostrar_pagina(pagina + 1))
+
+
+## So os ninhos da pagina `qual` (com volta) ficam na tela.
+func mostrar_pagina(qual: int) -> void:
+	var paginas: int = maxi(ceili(float(oferta.size()) / float(POR_PAGINA)), 1)
+	pagina = posmod(qual, paginas)
+	for i: int in oferta.size():
+		(itens[oferta[i]] as Button).visible = i / POR_PAGINA == pagina
+	if rotulo_pagina != null:
+		rotulo_pagina.text = TEXTO_PAGINA % [pagina + 1, paginas]
 
 
 func _monta_ninho(raca: String, canto: Vector2) -> void:
@@ -74,7 +123,7 @@ func atualiza() -> void:
 	saldo.text = Formato.dinheiro(Dados.get_dinheiro())
 	var tem: PackedStringArray = Dados.racas_garantidas()
 	var faltam: int = 0
-	for raca: String in RACAS:
+	for raca: String in oferta:
 		var botao: Button = itens[raca]
 		var possui: bool = tem.has(raca)
 		botao.disabled = possui
