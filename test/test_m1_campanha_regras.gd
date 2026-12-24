@@ -78,7 +78,8 @@ func test_bairro_seguinte_segue_a_ordem_e_termina_na_ultima() -> void:
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("centrao")).id, "estrada_velha", "centrao -> estrada")
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("estrada_velha")).id, "baixada_metal", "estrada -> baixada")
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("baixada_metal")).id, "arena_alpha_zero", "baixada -> arena")
-	assert_null(Campanha.bairro_seguinte(campanha, _bairro("arena_alpha_zero")), "ultima fase: sem seguinte")
+	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("arena_alpha_zero")).id, "torre_tigrinho", "arena -> torre")
+	assert_null(Campanha.bairro_seguinte(campanha, _bairro("torre_tigrinho")), "ultima fase: sem seguinte")
 
 
 func test_introducao_pendente_exige_texto_e_nao_vista() -> void:
@@ -178,8 +179,8 @@ func test_roteiro_so_fecha_fase_quando_fechou_agora() -> void:
 
 func test_roteiro_fim_de_conteudo_entra_quando_a_ultima_fase_fecha() -> void:
 	# Derrota nao existe na final: a ultima fase so fecha na vitoria, com o fim depois da oferta
-	var ultima: LutaDef = _luta("arena_laerte")
-	var arena: BairroDef = _bairro("arena_alpha_zero")
+	var ultima: LutaDef = _luta("torre_tigrinho_chefe")
+	var torre: BairroDef = _bairro("torre_tigrinho")
 	var todas: PackedStringArray = PackedStringArray()
 	for bairro: BairroDef in campanha.bairros:
 		todas.append_array(_ids_de(bairro.id))
@@ -187,11 +188,10 @@ func test_roteiro_fim_de_conteudo_entra_quando_a_ultima_fase_fecha() -> void:
 	var falas: PackedStringArray = roteiro["falas"]
 	assert_eq(
 		falas.size(),
-		# +1: a diretiva do fundo do encerramento (arena)
-		ultima.falas_depois.size() + 1 + arena.encerramento_vitoria.size(),
-		"falas da ultima luta e encerramento da Arena; o fim por enquanto vem depois da oferta"
+		# +1: a diretiva do fundo do encerramento (cofre)
+		ultima.falas_depois.size() + 1 + torre.encerramento_vitoria.size(),
+		"falas da ultima luta e encerramento da Torre"
 	)
-	assert_false(falas.has(campanha.fim_por_enquanto[0]), "fim por enquanto fora do roteiro")
 	assert_eq(roteiro["intro"], "", "nao ha fase seguinte: sem introducao")
 
 

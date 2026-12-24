@@ -44,3 +44,5 @@ extends Resource
 @export var rival_com_canto: bool = false
 @export var falas_antes: PackedStringArray = []
 @export var falas_depois: PackedStringArray = []
+## Cena no meio da luta: o chefe final decreta PRORROGACAO e, depois destas falas, o Galo do jogador desperta.
+@export var falas_prorrogacao: PackedStringArray = []

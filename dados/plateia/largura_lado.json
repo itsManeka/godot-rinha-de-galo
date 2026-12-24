@@ -1,6 +1,11 @@
 {
   "convencao": "quadros idle_e_0..7, bbox de alfa > 0, largura em px em porte 1,0 (quadro 96, 20 px/unidade), mediana dos 8 quadros",
   "racas": {
+    "new_hampshire": {"largura": 48.0, "quadros": [47, 46, 50, 49, 50, 49, 47, 46], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/new_hampshire/new_hampshire.png", "largura_no_jogo": 43.2, "razao": 1.678},
+    "australorp": {"largura": 50.5, "quadros": [50, 48, 52, 51, 52, 51, 50, 50], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/australorp/australorp.png", "largura_no_jogo": 58.07, "razao": 2.255},
+    "wyandotte": {"largura": 45.5, "quadros": [45, 44, 47, 47, 47, 46, 45, 45], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/wyandotte/wyandotte.png", "largura_no_jogo": 45.5, "razao": 1.767},
+    "marans": {"largura": 53.5, "quadros": [53, 51, 56, 55, 56, 54, 52, 52], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/marans/marans.png", "largura_no_jogo": 61.52, "razao": 2.389},
+    "gato_da_sorte": {"largura": 35.0, "quadros": [35, 35, 35, 35, 35, 35, 35, 35], "tamanho": 1.4, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/tigrinho_sorte/tigrinho_sorte.png", "largura_no_jogo": 49.0, "razao": 1.903},
     "american_game": {
       "largura": 61.0,
       "quadros": [

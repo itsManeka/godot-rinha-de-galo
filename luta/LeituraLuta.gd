@@ -32,6 +32,9 @@ const TAMANHO_FONTE_FAIXA: int = 16
 ## Altura da faixa de aviso (abaixo do relogio) e quanto ela fica na tela.
 const FAIXA_Y: float = 30.0
 const FAIXA_DURACAO: float = 1.6
+## Largura maxima da faixa: mais que isso ela passa por baixo dos botoes de toque e quebra em duas linhas.
+const FAIXA_LARGURA_MAXIMA: float = 210.0
+const FAIXA_SUBIDA_DE_DUAS_LINHAS: float = 16.0
 const COR_ACERTO: Color = Color("fffdf5")
 ## Intervalo mínimo entre dois avisos de falta de fôlego (o sinal repete enquanto o botão fica apertado).
 const INTERVALO_AVISO: float = 1.0
@@ -172,7 +175,18 @@ func faixa(texto: String, cor: Color = COR_CARGA, segura: float = FAIXA_DURACAO)
 	add_child(rotulo)
 	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
 	rotulo.size = tamanho
-	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, faixa_y).round()
+	var subida: float = 0.0
+	if tamanho.x > FAIXA_LARGURA_MAXIMA:
+		# Duas linhas sobem (sem passar da altura de quem nao tem medidor no alto) para nao cobrir o "VOCE" do galo
+		subida = clampf(faixa_y - FAIXA_Y, 0.0, FAIXA_SUBIDA_DE_DUAS_LINHAS)
+		rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rotulo.add_theme_constant_override("line_spacing", -4)
+		rotulo.size = Vector2(FAIXA_LARGURA_MAXIMA, tamanho.y)
+		var linhas: int = rotulo.get_line_count()
+		var entre_linhas: int = rotulo.get_theme_constant("line_spacing")
+		tamanho = Vector2(FAIXA_LARGURA_MAXIMA, linhas * rotulo.get_line_height() + (linhas - 1) * entre_linhas)
+		rotulo.size = tamanho
+	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, faixa_y - subida).round()
 	rotulo.pivot_offset = tamanho / 2.0
 	rotulo.scale = Vector2(1.4, 1.4)
 	var animacao: Tween = rotulo.create_tween()

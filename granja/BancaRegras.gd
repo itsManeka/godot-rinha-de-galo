@@ -40,6 +40,8 @@ const FASE_DE_ENTRADA: Dictionary = {
 	"Sweater": 6, "Hatch": 6, "Kelso": 6, "Albany": 6, "Roundhead": 6,
 	# O galo de feira da Dona Neide luta no torneio
 	"Orpington": 7,
+	# Os Galos de aluguel dos andares da Torre
+	"New Hampshire": 8, "Australorp": 8, "Wyandotte": 8, "Marans": 8,
 }
 
 

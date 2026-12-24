@@ -35,6 +35,10 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/roundhead.tres"),
 	preload("res://dados/galos/malaio.tres"),
 	preload("res://dados/galos/orpington.tres"),
+	preload("res://dados/galos/new_hampshire.tres"),
+	preload("res://dados/galos/australorp.tres"),
+	preload("res://dados/galos/wyandotte.tres"),
+	preload("res://dados/galos/marans.tres"),
 	preload("res://dados/galos/hell_galo.tres"),
 	preload("res://dados/galos/e_galo.tres"),
 	preload("res://dados/galos/galo_sem_cabeca.tres"),
@@ -44,6 +48,7 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/fantasma_prateado.tres"),
 	preload("res://dados/galos/raposa.tres"),
 	preload("res://dados/galos/gamba.tres"),
+	preload("res://dados/galos/gato_da_sorte.tres"),
 ]
 
 

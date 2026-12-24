@@ -26,7 +26,9 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   segue na derrota), `baixada_metal` (seis lutas, chefe Maneka com o HellGalo; vencê-lo libera o banho de areia e
   inscreve no Desafio Alpha Zero), `arena_alpha_zero` (fase 7, torneio: cinco lutas e o Laerte; depois do
   encerramento vem a oferta do tigrinho e, recusada, `falas_apos_oferta` e o fim provisório; marca "Alpha Zero:
-  campeão" no mapa) e `estrada_velha`, que vem antes da Baixada (seis lutas, chefe Wilk; no fim a Conexão é refeita, com o cartão
+  campeão" no mapa), `torre_tigrinho` (fase 8: cinco andares e o Tigrinho; a notificação tem um botão só,
+  "Desinstalar" (`BairroDef.unico_botao`), depois vêm `Creditos` e as falas finais; a vitória grava os marcos de
+  `PosJogo` no bloco `posjogo` do save e deixa o Galo desperto) e `estrada_velha`, que vem antes da Baixada (seis lutas, chefe Wilk; no fim a Conexão é refeita, com o cartão
   `@ficha:vinculo`, vem a Classe Beta e a Cidade ganha o Ninhal, `menus/Ninhal`, com os ovos das cinco raças a
   R$ 300). Os `.tres` das fases saem de `test/ferramentas/gera_fases.py` (`python test/ferramentas/gera_fases.py .`).
 - No Centrão, vencer o Viniboy racha a Conexão do Galo do protagonista (sem Garra nem Canto, até o fim da Estrada
@@ -95,7 +97,7 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 - `LutaDef.galo_obrigatorio`: a seleção tranca os outros Galos.
 - Banho de areia (abre com o Maneka vencido): um Galo por vez, +1 ponto de Conexão por dia de descanso (acumula até 7
   com o jogo fechado; `Dados.conclui_banho`). Descansando ele pode lutar, mas não vai ao milharal, lotes nem terreiro.
-  A arte é desenhada por código (`granja/BanhoCena`, provisória). O banho também tira o cansaço do torneio.
+  `granja/BanhoCena` troca entre a arte vazia e a com o galo deitado. O banho também tira o cansaço do torneio.
 - Torneio (fase 7): `Galo.cansaco` (0 a 5; `Cansaco`) tira 6% do fôlego máximo por ponto, só nas lutas do torneio.
   Vitória: quem lutou +2, o resto do plantel -1. Derrota não cansa. No intervalo (`campanha/Torneio`, o corner do
   ringue) o jogador escolhe uma coisa: descansar no caixote (-1) ou trocar de galo. O intervalo é gravado no bloco

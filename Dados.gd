@@ -10,6 +10,7 @@ const NOME_INICIAL: String = "Treze"
 const BLOCO_CAMPANHA: String = "campanha"
 const BLOCO_GRANJA: String = "granja"
 const BLOCO_TORNEIO: String = "torneio"
+const BLOCO_POSJOGO: String = "posjogo"
 ## O que o jogador ja escolheu entre duas lutas do torneio ("" = nada ainda).
 const ESCOLHA_DESCANSO: String = "descanso"
 const ESCOLHA_TROCA: String = "troca"
@@ -40,6 +41,8 @@ var protagonista: String = ""
 var granja: Dictionary = {}
 ## Intervalo do torneio: {"veio": raca de quem lutou, "galo": raca de quem entra, "escolha": `ESCOLHA_*`}; {} = fora.
 var torneio: Dictionary = {}
+## Marcos do fim da historia (`PosJogo`); {} antes do final.
+var posjogo: Dictionary = {}
 ## Relogio em segundos unix; vazio usa o do sistema. Teste injeta um.
 var relogio: Callable = Callable()
 
@@ -75,6 +78,7 @@ func _ready() -> void:
 	protagonista = progresso["protagonista"]
 	granja = GranjaRegras.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_GRANJA), EstruturaDef.catalogo(), agora())
 	torneio = torneio_de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_TORNEIO))
+	posjogo = PosJogo.de_dicionario(SaveUsuario.bloco(caminho_save, BLOCO_POSJOGO))
 	# Save de antes do Galo do protagonista: ele entra no plantel (as lutas de historia marcadas pedem por ele)
 	if bool(progresso["migrado"]) and not racas_do_plantel().has(RACA_INICIAL):
 		var parceiro: Galo = _galo_inicial()
@@ -114,6 +118,7 @@ func _estado_inicial() -> void:
 	protagonista = ""
 	granja = GranjaRegras.estado_inicial(EstruturaDef.catalogo(), agora())
 	torneio = {}
+	posjogo = {}
 
 ## Agora, em segundos unix (relogio injetavel).
 func agora() -> int:
@@ -129,6 +134,7 @@ func salva() -> void:
 	)
 	d[BLOCO_GRANJA] = granja
 	d[BLOCO_TORNEIO] = torneio
+	d[BLOCO_POSJOGO] = posjogo
 	var erro: Error = SaveUsuario.grava(caminho_save, d)
 	if erro != OK:
 		push_warning("Dados: falha ao gravar o save (%s): %s" % [caminho_save, error_string(erro)])
@@ -226,6 +232,14 @@ func marca_introducao_vista(id_bairro: String) -> void:
 	introducoes_vistas.append(id_bairro)
 	salva()
 
+## O final da historia: marca o que ele destrava e o Galo do protagonista fica desperto (Conexao 5) de vez.
+func _conclui_a_historia() -> void:
+	posjogo = PosJogo.concluir(posjogo, granja.get("reliquias", []) as Array)
+	var parceiro: Galo = galo_por_raca_no_plantel(RACA_INICIAL)
+	if parceiro != null:
+		parceiro.desperto = true
+
+
 ## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela. Vitoria por
 ## saida do ringue soma a fama extra (`Balanceamento.fama_saida_do_ringue`) so nessa primeira vitoria.
 func registra_vitoria_campanha(luta: LutaDef, saiu_do_ringue: bool = false) -> bool:
@@ -246,6 +260,8 @@ func registra_vitoria_campanha(luta: LutaDef, saiu_do_ringue: bool = false) -> b
 			galos.append(premio)
 	if luta.premio_ovo != "" and Ovos.valido(luta.premio_ovo) and ovos.size() < Ovos.MAX_GUARDADOS:
 		ovos.append(luta.premio_ovo)
+	if luta.truque == TruqueChefe.TIGRINHO:
+		_conclui_a_historia()
 	salva()
 	return true
 

@@ -49,6 +49,12 @@ func _ready() -> void:
 	botao_recusar.name = "Recusar"
 	botao_recusar.pressed.connect(recusar)
 	botao_recusar.grab_focus.call_deferred()
+	# Fim da historia: nao ha oferta, so o botao de tirar o aplicativo, no meio da tela
+	if Global.oferta_unico_botao != "":
+		botao_aceitar.visible = false
+		botao_aceitar.disabled = true
+		botao_recusar.text = Global.oferta_unico_botao
+		botao_recusar.position.x = roundf((PecasUI.QUADRO.x - botao_recusar.size.x) / 2.0)
 	GameState.publicar(PonteEstado.FASE_DIALOGO)
 
 
@@ -73,6 +79,7 @@ func recusar() -> void:
 	)
 	Global.falas_apos_oferta = PackedStringArray()
 	Global.oferta_pendente = PackedStringArray()
+	Global.oferta_unico_botao = ""
 	if trocar_cena.is_valid():
 		trocar_cena.call(destino)
 	elif is_inside_tree():

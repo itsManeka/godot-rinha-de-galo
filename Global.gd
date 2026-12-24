@@ -18,6 +18,7 @@ const CENA_GRANJA: String = "res://granja/Granja.tscn"
 const CENA_CAMPANHA: String = "res://campanha/CampanhaTela.tscn"
 const CENA_DIALOGO: String = "res://campanha/Dialogo.tscn"
 const CENA_NOTIFICACAO: String = "res://campanha/Notificacao.tscn"
+const CENA_CREDITOS: String = "res://campanha/Creditos.tscn"
 const CENA_PROTAGONISTA: String = "res://campanha/EscolhaProtagonista.tscn"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_RINGUE: String = "res://Ringue.tscn"
@@ -52,6 +53,11 @@ var cena_apos_oferta: String = CENA_MENU
 ## Falas depois de recusada a oferta (antes de `cena_apos_oferta`) e o fundo delas; vazio = nenhuma.
 var falas_apos_oferta: PackedStringArray = []
 var fundo_apos_oferta: String = ""
+## Rotulo do unico botao da notificacao ("" = a oferta comum: "Recusar" e o aceitar que foge).
+var oferta_unico_botao: String = ""
+## Creditos do fim da historia: as falas depois deles e a cena que vem no fim.
+var falas_apos_creditos: PackedStringArray = []
+var cena_apos_creditos: String = CENA_MENU
 ## Tela de onde o jogador saiu para a loja, o aviario ou uma luta avulsa; vazio = ainda nao saiu de nenhuma.
 var origem: String = ""
 ## Fundo em que as falas pendentes comecam.

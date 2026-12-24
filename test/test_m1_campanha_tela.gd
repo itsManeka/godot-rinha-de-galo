@@ -107,7 +107,7 @@ func test_modo_mapa_depois_de_fechar_a_granja() -> void:
 	var tela: Control = _monta("granja_lenora", true)
 	assert_false(tela.get("modo_cartaz"), "com a granja: mapa")
 	var marcadores: Array = tela.get("marcadores")
-	assert_eq(marcadores.size(), 7, "um marcador por ponto do mapa")
+	assert_eq(marcadores.size(), 8, "um marcador por ponto do mapa")
 	assert_eq(_id_bairro(tela.get("bairro")), "vila_pintinho", "a fase em curso agora e a Vila")
 	assert_eq(_id_luta(tela.get("luta")), "vila_seu_ze", "a proxima luta e a primeira da Vila")
 	assert_eq(_cenas.size(), 0, "montar a tela nao troca de cena")

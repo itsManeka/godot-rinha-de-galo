@@ -17,7 +17,7 @@ static func proxima_luta(campanha: CampanhaDef, vencidas: PackedStringArray) -> 
 ## Numero da fase no design (beco e Sarjeta sao a fase 1).
 const NUMERO_DA_FASE: Dictionary = {
 	"beco": 1, "sarjeta": 1, "granja_lenora": 2, "vila_pintinho": 3, "centrao": 4, "estrada_velha": 5,
-	"baixada_metal": 6, "arena_alpha_zero": 7,
+	"baixada_metal": 6, "arena_alpha_zero": 7, "torre_tigrinho": 8,
 }
 ## Vencer o Maneka libera o banho de areia e abre o Desafio Alpha Zero (fase 7, na Arena).
 const LUTA_DO_MANEKA: String = "baixada_maneka"

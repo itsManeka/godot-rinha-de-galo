@@ -83,8 +83,16 @@ static func lutar(
 		amplificadores = Amplificadores.new()
 	a.position = centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	b.position = centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
-	var tempo_total: float = float(regras.tempo_rinha)
+	var tempo_total: float = float(
+		b.truque.tempo_da_luta(regras.tempo_rinha) if b.truque != null else regras.tempo_rinha
+	)
 	var tempo: float = 0.0
+	# Regra `torre`: o circulo encolhe; segundos que uma trapaca cortou do relogio
+	var encolhido: float = 1.0
+	var cortes: Array[int] = [0]
+	var despertou: bool = false
+	if b.truque != null:
+		b.truque.cortou_o_relogio.connect(func(segundos: int) -> void: cortes[0] += segundos)
 	var fim: Fim = Fim.EMPATE
 	var pela_trena: bool = false
 	GeometriaRingue.definir_fator_raio(1.0)
@@ -100,6 +108,12 @@ static func lutar(
 		a.fracao_da_luta = tempo / tempo_total
 		b.fracao_da_luta = tempo / tempo_total
 		var regra: String = str(opcoes.get("regra", ""))
+		# Depois do Despertar a casa para de mexer no ringue
+		if regra == RegraRingue.TORRE and not despertou:
+			encolhido = RegraRingue.encolher(
+				encolhido, PASSO, b.truque.ritmo_do_encolhimento() if b.truque != null else 1.0
+			)
+			GeometriaRingue.definir_fator_raio(encolhido)
 		if amplificadores != null:
 			amplificadores.passo(PASSO, [a, b], centro)
 		a.na_sombra = RegraRingue.na_sombra(regra, a.position.distance_to(centro), GeometriaRingue.raio_colisao())
@@ -120,8 +134,23 @@ static func lutar(
 				fim = Fim.B_VENCEU
 			else:
 				fim = Fim.A_VENCEU
-		if fim == Fim.EMPATE and tempo < tempo_total:
-			continue
+		if fim == Fim.EMPATE:
+			# A casa nao deixa o tempo acabar (PRORROGACAO) e a prateleira 13 abre o segundo tempo
+			if tempo + float(cortes[0]) >= tempo_total and b.truque != null and b.truque.acabou_o_tempo(b):
+				duracao_anterior += tempo
+				tempo = 0.0
+				cortes[0] = 0
+			if b.truque != null and b.truque.pede_despertar():
+				b.truque.despertar(b)
+				despertou = true
+				a.reposicionar(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+				b.reposicionar(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+				tempo_total = float(regras.tempo_rinha)
+				duracao_anterior += tempo
+				tempo = 0.0
+				cortes[0] = 0
+			if tempo + float(cortes[0]) < tempo_total:
+				continue
 		# Fim do tempo sem saida: a trena decide
 		if fim == Fim.EMPATE and com_trena:
 			var sentido: int = GeometriaRingue.decide_trena(

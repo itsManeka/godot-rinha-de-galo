@@ -74,6 +74,14 @@ const ATORDOAMENTO: String = "atordoamento"
 ## Multiplica a tontura recebida nos primeiros `SEGUNDOS_DO_COMECO` de luta.
 const TONTURA_NO_COMECO: String = "tontura_no_comeco"
 const SEGUNDOS_DO_COMECO: float = 20.0
+## Pedacos da torcida que cada feito dele puxa (regra `torcida`).
+const FEITO_TORCIDA: String = "feito_torcida"
+## Multiplica a barra de folego.
+const FOLEGO_MAXIMO: String = "folego_maximo"
+## Vezes por luta em que um empurrao para na borda em vez de tirar o Galo do ringue.
+const PARA_NA_BORDA: String = "para_na_borda"
+## Garra com que o Galo (com Canto) comeca a luta.
+const GARRA_INICIAL: String = "garra_inicial"
 const BORDA_DO_SUETER: float = 0.55
 const SEGUNDOS_DA_LEITURA: float = 20.0
 ## Atributos que o sorteio pode escolher.
@@ -88,7 +96,7 @@ const NEUTROS: Dictionary = {
 	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
 	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
 	VELOCIDADE: 1.0, VELOCIDADE_NA_BORDA: 1.0, EMPURRAO_CARREGADO: 1.0, CONTRA_TARDE: 1.0, SORTEIO: 0.0, ATORDOAMENTO: 1.0,
-	TONTURA_NO_COMECO: 1.0,
+	TONTURA_NO_COMECO: 1.0, FEITO_TORCIDA: 1.0, FOLEGO_MAXIMO: 1.0, PARA_NA_BORDA: 0.0, GARRA_INICIAL: 0.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
@@ -221,6 +229,22 @@ const TABELA: Dictionary = {
 	"Orpington": {
 		"nome": "Galo de feira", "texto": "No começo da luta, fica tonto mais devagar.",
 		"mods": {TONTURA_NO_COMECO: 0.75}, "reforco": {TONTURA_NO_COMECO: 0.65},
+	},
+	"New Hampshire": {
+		"nome": "Abaixo-assinado", "texto": "Ganha a torcida mais fácil.",
+		"mods": {FEITO_TORCIDA: 2.0}, "reforco": {FEITO_TORCIDA: 3.0},
+	},
+	"Australorp": {
+		"nome": "364 de 365", "texto": "A barra de fôlego é maior.",
+		"mods": {FOLEGO_MAXIMO: 1.15}, "reforco": {FOLEGO_MAXIMO: 1.25},
+	},
+	"Wyandotte": {
+		"nome": "Ainda não acabou", "texto": "Uma vez por luta, para na borda em vez de sair.",
+		"mods": {PARA_NA_BORDA: 1.0}, "reforco": {PARA_NA_BORDA: 1.0},
+	},
+	"Marans": {
+		"nome": "Chocolate", "texto": "Começa a luta com a Garra um quarto cheia.",
+		"mods": {GARRA_INICIAL: 25.0}, "reforco": {GARRA_INICIAL: 35.0},
 	},
 	"Malaio": {
 		"nome": "Come na mesa", "texto": "A bicada alcança mais longe.",

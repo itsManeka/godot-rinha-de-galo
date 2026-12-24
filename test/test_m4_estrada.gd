@@ -166,7 +166,7 @@ func test_a_estrada_vem_depois_do_centrao_com_classe_beta_no_fim() -> void:
 	assert_false(ArteRingue.e_padrao("encruzilhada"))
 	var feitas: PackedStringArray = _feitas_ate("estrada_velha")
 	assert_eq(Classe.do_progresso(campanha, feitas, feitas, PackedStringArray()), Classe.BETA)
-	assert_true(campanha.fim_por_enquanto[0].contains("Alpha Zero"))
+	assert_eq(campanha.fim_por_enquanto.size(), 0, "a historia esta completa")
 
 
 func test_dados_das_lutas_da_estrada() -> void:

@@ -50,9 +50,8 @@ func test_cinco_lutas_e_o_maneka() -> void:
 	assert_eq(maneka.falas_antes[0], "@fundo:estudio")
 
 
-func test_tigrinho_na_introducao_da_oferta_e_fim_provisorio() -> void:
+func test_tigrinho_na_oferta_da_baixada() -> void:
 	assert_eq(_baixada().oferta_tigrinho.size(), 2)
-	assert_true(_campanha().fim_por_enquanto[0].contains("Alpha Zero"))
 
 
 func test_a_arena_abre_so_depois_do_maneka() -> void:

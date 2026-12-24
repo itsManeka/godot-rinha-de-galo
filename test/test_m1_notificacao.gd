@@ -30,6 +30,7 @@ var _feitos_anteriores: Dictionary = {}
 
 
 func before_each() -> void:
+	Global.oferta_unico_botao = ""
 	_caminho_anterior = Dados.caminho_save
 	_dinheiro = Dados.dinheiro
 	_galos.clear()

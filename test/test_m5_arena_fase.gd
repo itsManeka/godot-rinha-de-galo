@@ -59,12 +59,12 @@ func test_o_encerramento_passa_pela_oferta_e_so_depois_vem_o_fim() -> void:
 	var roteiro: Dictionary = Campanha.roteiro_apos_luta(_campanha(), laerte, true, true, feitas, PackedStringArray(), true)
 	var antes: PackedStringArray = roteiro["falas"]
 	assert_true("\n".join(antes).contains("ALPHA ZERO!"))
-	assert_false("\n".join(antes).contains("Torre da Fortuna chega"), "o fim provisorio fica para depois da oferta")
+	assert_false("\n".join(antes).contains("Ficha 22: protocolado"), "o desafio fica para depois da oferta")
 	assert_eq(_arena().oferta_tigrinho.size(), 2)
 	var depois: PackedStringArray = CONCLUIDA.falas_depois_da_oferta(_campanha(), _arena(), feitas)
 	assert_eq(depois[0], "TIGRINHO: RECUSA REGISTRADA. QUE PENA.")
 	assert_true(depois.has("Ficha 22."))
-	assert_eq(depois[depois.size() - 1], _campanha().fim_por_enquanto[_campanha().fim_por_enquanto.size() - 1])
+	assert_true(depois[depois.size() - 1].ends_with("protocolado."), "o desafio protocolado abre a Torre")
 
 
 func test_o_mapa_marca_o_campeao_so_depois_do_laerte() -> void:

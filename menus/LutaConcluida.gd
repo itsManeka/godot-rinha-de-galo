@@ -317,6 +317,12 @@ func _conclui_campanha() -> void:
 		Campanha.bairro_concluido(bairro, Dados.lutas_feitas())
 	):
 		Global.oferta_pendente = bairro.oferta_tigrinho
+		Global.oferta_unico_botao = bairro.unico_botao
+		# Fim da historia: creditos depois das falas, e o mapa depois deles
+		if bairro.creditos:
+			Global.cena_apos_creditos = Global.CENA_CAMPANHA
+			Global.falas_apos_creditos = bairro.falas_apos_creditos
+			final = Global.CENA_CREDITOS
 		Global.cena_apos_oferta = final
 		Global.falas_apos_oferta = falas_depois_da_oferta(campanha, bairro, Dados.lutas_feitas())
 		Global.fundo_apos_oferta = bairro.fundo_encerramento

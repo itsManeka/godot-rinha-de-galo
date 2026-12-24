@@ -22,7 +22,21 @@ extends RefCounted
 ## `quina` (Laerte): melhor de tres; a cada round o Galo 3D troca de temperamento. A prova de tudo.
 ## `notas` (Maneka): de tempos em tempos uma nota de atualizacao muda uma regra por poucos segundos, para os dois
 ##   lados. Sempre anunciada antes; a ordem sai da semente. Ensina a se adaptar.
+##
+## Trapacas da Torre da Fortuna (fase 8), uma por andar, sempre anunciadas:
+## `relogio` (Suporte Nivel 1): o relogio comeca em 45 s.
+## `cupom` (Afiliado Top): o Galo dele recupera folego em dobro.
+## `bonus` (Gerente de Bonus): a tontura do jogador comeca em 30%.
+## `clausula` (Doutor Clausula): o ringue encolhe duas vezes mais rapido.
+## `previsao` (O Algoritmo): sai da frente do golpe que o jogador mais usou na luta.
+## `tigrinho` (chefe final): as cinco, uma por vez; CASHBACK na saida e PRORROGACAO no fim do minuto, ate o Despertar.
 
+const RELOGIO: String = "relogio"
+const CUPOM: String = "cupom"
+const BONUS: String = "bonus"
+const CLAUSULA: String = "clausula"
+const PREVISAO: String = "previsao"
+const TIGRINHO: String = "tigrinho"
 const SEM_CABECA: String = "sem_cabeca"
 const LAG: String = "lag"
 const FANTASIA: String = "fantasia"
@@ -40,6 +54,10 @@ signal avisou(texto: String)
 signal continuou
 ## Uma nota de atualizacao entrou na tela: a mudanca liga depois de `antes` s e vale por `duracao` s.
 signal anunciou(texto: String, antes: float, duracao: float)
+## A trapaca tirou segundos do relogio da luta.
+signal cortou_o_relogio(segundos: int)
+## O Tigrinho decretou PRORROGACAO: a tela conta a cena da prateleira 13 e depois chama `despertar`.
+signal prorrogou
 
 var id: String = ""
 
@@ -67,7 +85,53 @@ static func criar(qual: String) -> TruqueChefe:
 			return Mascarado.new()
 		QUINA:
 			return Quina.new()
+		RELOGIO:
+			return RelogioCurto.new()
+		CUPOM:
+			return Cupom.new()
+		BONUS:
+			return BonusDeBoasVindas.new()
+		CLAUSULA:
+			return Clausula.new()
+		PREVISAO:
+			return Previsao.new()
+		TIGRINHO:
+			return Tigrinho.new()
 	return null
+
+
+## Selo curto da trapaca em vigor, mostrado debaixo do relogio ("" = nada).
+func selo() -> String:
+	return ""
+
+
+## Segundos no relogio quando a luta comeca (`padrao` = o do balanceamento).
+func tempo_da_luta(padrao: int) -> int:
+	return padrao
+
+
+## Regra `torre`: quantas vezes mais rapido o ringue encolhe.
+func ritmo_do_encolhimento() -> float:
+	return 1.0
+
+
+## O golpe de `de` foi previsto: `dono` sai da frente antes de ser acertado.
+func preve(_dono: Lutador, _de: Lutador, _pesado: bool) -> bool:
+	return false
+
+
+## O relogio chegou a zero: true = a casa decide que a luta continua.
+func acabou_o_tempo(_dono: Lutador) -> bool:
+	return false
+
+
+## A luta chegou a hora do Despertar (a tela ou o simulador chama `despertar`).
+func pede_despertar() -> bool:
+	return false
+
+
+func despertar(_dono: Lutador) -> void:
+	pass
 
 
 ## Semente dos sorteios do truque (a mesma semente repete a luta).
@@ -590,3 +654,269 @@ class Quina:
 		if not avisado and relogio >= AVISA_EM:
 			avisado = true
 			avisou.emit(texto_do_round(indice_do_round))
+
+
+## Uma trapaca de andar da Torre: liga no primeiro passo (quando ja ha rival) e se anuncia na faixa.
+class Trapaca:
+	extends TruqueChefe
+
+	const AVISA_EM: float = 0.7
+
+	var relogio: float = 0.0
+	var ligada: bool = false
+	var avisado: bool = false
+	## O Galo de aluguel chega turbinado pela casa (a `New Hampshire` e cia. nao tem Canto nem Conexao).
+	var reforco_forca: float = 1.0
+	var reforco_resistencia: float = 1.0
+
+	## O que a faixa diz (curto: cabe numa linha).
+	func texto() -> String:
+		return ""
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(1.0, reforco_forca)
+		dono.resistencia = roundi(float(dono.resistencia) * reforco_resistencia)
+
+	func ligar(_dono: Lutador) -> void:
+		ligada = true
+
+	func desligar(_dono: Lutador) -> void:
+		ligada = false
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		if not ligada and dono.oponente != null:
+			ligar(dono)
+		relogio += delta
+		if not avisado and relogio >= AVISA_EM:
+			avisado = true
+			avisou.emit(texto())
+
+
+class RelogioCurto:
+	extends Trapaca
+
+	const SEGUNDOS: int = 45
+
+	func _init() -> void:
+		id = RELOGIO
+		reforco_forca = 1.48
+		reforco_resistencia = 1.85
+
+	func selo() -> String:
+		return "RELÓGIO: 45 s"
+
+	func texto() -> String:
+		return "O RELÓGIO COMEÇA EM 45 SEGUNDOS!"
+
+	func tempo_da_luta(padrao: int) -> int:
+		return mini(padrao, SEGUNDOS)
+
+
+class Cupom:
+	extends Trapaca
+
+	const FATOR_FOLEGO: float = 2.0
+
+	func _init() -> void:
+		id = CUPOM
+		reforco_forca = 1.1
+		reforco_resistencia = 1.2
+
+	func selo() -> String:
+		return "CUPOM 2x"
+
+	func texto() -> String:
+		return "CUPOM! ELE TEM FÔLEGO EM DOBRO"
+
+	func ligar(dono: Lutador) -> void:
+		ligada = true
+		dono.fator_folego_da_trapaca = FATOR_FOLEGO
+
+	func desligar(dono: Lutador) -> void:
+		ligada = false
+		dono.fator_folego_da_trapaca = 1.0
+
+
+class BonusDeBoasVindas:
+	extends Trapaca
+
+	const TONTURA: float = 30.0
+
+	func _init() -> void:
+		id = BONUS
+		reforco_forca = 1.06
+		reforco_resistencia = 1.08
+
+	func selo() -> String:
+		return "BÔNUS 30%"
+
+	func texto() -> String:
+		return "BÔNUS DE BOAS-VINDAS: 30% TONTO"
+
+	func ligar(dono: Lutador) -> void:
+		ligada = true
+		var rival: Lutador = dono.oponente
+		if rival != null:
+			rival.tontura = maxf(rival.tontura, TONTURA)
+			rival.maior_tontura = maxf(rival.maior_tontura, rival.tontura)
+
+
+class Clausula:
+	extends Trapaca
+
+	const RITMO: float = 2.0
+
+	func _init() -> void:
+		id = CLAUSULA
+		reforco_forca = 1.3
+		reforco_resistencia = 1.5
+
+	func selo() -> String:
+		return "CLÁUSULA 22.4"
+
+	func texto() -> String:
+		return "CLÁUSULA 22.4: ENCOLHE EM DOBRO"
+
+	func ritmo_do_encolhimento() -> float:
+		return RITMO
+
+
+class Previsao:
+	extends Trapaca
+
+	func _init() -> void:
+		id = PREVISAO
+
+
+	func selo() -> String:
+		return "PREVISÃO"
+
+	func texto() -> String:
+		return "PREVISÃO ATIVA: VARIE O GOLPE!"
+
+	## O Algoritmo recalcula depois de cada previsao: nesse tempo o golpe repetido tambem entra.
+	const RECARGA: float = 5.0
+
+	var recalcula_ate: float = 0.0
+
+	func preve(_dono: Lutador, de: Lutador, pesado: bool) -> bool:
+		if not ligada or relogio < recalcula_ate:
+			return false
+		if not ControladorIA.manjou(de.ataques_iniciados, de.golpes_carregados, pesado):
+			return false
+		recalcula_ate = relogio + RECARGA
+		return true
+
+
+## O chefe final. Primeiro tempo: as cinco trapacas dos andares, uma por vez; quando ele sairia, volta com CASHBACK, e o
+## fim do minuto vira PRORROGACAO. Depois da prateleira 13 (`despertar`) a sorte muda de lado: nada mais trapaceia, o
+## Galo do jogador desperta e o gato da sorte vira o modelo de erro.
+class Tigrinho:
+	extends TruqueChefe
+
+	const DURACAO_DA_TRAPACA: float = 9.0
+	const CORTE_DO_RELOGIO: int = 15
+	const TEXTO_CORTE: String = "O RELÓGIO PERDEU 15 SEGUNDOS!"
+	const TEXTO_CASHBACK: String = "CASHBACK! ELE VOLTA AO CENTRO"
+	const TEXTO_PRORROGACAO: String = "PRORROGAÇÃO!"
+	const TONTURA_DO_CASHBACK: float = 15.0
+	## Segundo tempo: o gato ja entra tonto e mais leve, e sai do risco como um Galo qualquer.
+	const TONTURA_NO_DESPERTAR: float = 30.0
+	const FATOR_RESISTENCIA_DO_ERRO: float = 0.75
+	const FATOR_VELOCIDADE_DO_ERRO: float = 0.9
+	## Forca e velocidade do chefe no primeiro tempo.
+	const FATOR_VELOCIDADE: float = 0.9
+	const FATOR_FORCA: float = 0.72
+	const MODELO_ERRO: String = "res://assets/modelos/tigrinho_sorte_erro/tigrinho_sorte_erro.glb"
+	const ORDEM: PackedStringArray = [RELOGIO, CUPOM, BONUS, CLAUSULA, PREVISAO]
+
+	var relogio: float = 0.0
+	var indice: int = -1
+	var atual: Trapaca = null
+	var prorrogado: bool = false
+	var desperto: bool = false
+
+	func _init() -> void:
+		id = TIGRINHO
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		if prorrogado or desperto or dono.oponente == null:
+			return
+		relogio += delta
+		var vez: int = int(relogio / DURACAO_DA_TRAPACA)
+		if vez >= ORDEM.size():
+			_prorrogar(dono)
+		elif vez != indice:
+			trocar(dono, vez)
+
+	## Liga a trapaca de numero `vez` no lugar da anterior.
+	func trocar(dono: Lutador, vez: int) -> void:
+		_desligar(dono)
+		indice = vez
+		atual = TruqueChefe.criar(ORDEM[vez]) as Trapaca
+		atual.ligar(dono)
+		if atual.id == RELOGIO:
+			cortou_o_relogio.emit(CORTE_DO_RELOGIO)
+			avisou.emit(TEXTO_CORTE)
+		else:
+			avisou.emit(atual.texto())
+
+	func selo() -> String:
+		if desperto:
+			return ""
+		return atual.selo() if atual != null else TEXTO_PRORROGACAO.trim_suffix("!") if prorrogado else ""
+
+	func ritmo_do_encolhimento() -> float:
+		return atual.ritmo_do_encolhimento() if atual != null else 1.0
+
+	func preve(dono: Lutador, de: Lutador, pesado: bool) -> bool:
+		return atual != null and atual.preve(dono, de, pesado)
+
+	func segura_saida(dono: Lutador, centro: Vector2) -> bool:
+		if desperto:
+			return false
+		dono.voltar_ao_centro(centro, TONTURA_DO_CASHBACK)
+		var rival: Lutador = dono.oponente
+		if rival != null and rival.global_position.distance_to(centro) < GeometriaRingue.DISTANCIA_ENTRADA:
+			rival.reposicionar(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+		avisou.emit(TEXTO_CASHBACK)
+		return true
+
+	func acabou_o_tempo(dono: Lutador) -> bool:
+		if desperto:
+			return false
+		if not prorrogado:
+			_prorrogar(dono)
+		return true
+
+	func pede_despertar() -> bool:
+		return prorrogado and not desperto
+
+	func despertar(dono: Lutador) -> void:
+		if desperto:
+			return
+		desperto = true
+		prorrogado = true
+		_desligar(dono)
+		dono.tontura = TONTURA_NO_DESPERTAR
+		dono.resistencia = roundi(float(dono.resistencia) * FATOR_RESISTENCIA_DO_ERRO)
+		dono.velocidade_maxima *= FATOR_VELOCIDADE_DO_ERRO
+		if dono.oponente != null:
+			dono.oponente.despertar()
+
+	func modelo(_dono: Lutador) -> String:
+		return MODELO_ERRO if desperto else ""
+
+	func _desligar(dono: Lutador) -> void:
+		if atual != null:
+			atual.desligar(dono)
+			atual = null
+
+	func _prorrogar(dono: Lutador) -> void:
+		prorrogado = true
+		_desligar(dono)
+		avisou.emit(TEXTO_PRORROGACAO)
+		prorrogou.emit()

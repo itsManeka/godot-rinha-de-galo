@@ -789,7 +789,7 @@ func _monta_banho(chao: Node2D) -> void:
 	banho = BanhoCena.new()
 	banho.name = "BanhoCena"
 	add_child(banho)
-	banho.montar(chao, quintal, mundo)
+	banho.montar(chao, mundo)
 	banho.tocado.connect(_ao_tocar_banho)
 
 

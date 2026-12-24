@@ -35,6 +35,8 @@ const PE_NO_CHAO: Vector2 = Vector2(214.0, 172.0)
 const POLEIRO_Y: float = 128.0
 const POLEIRO_X: float = 306.0
 const POLEIRO_PASSO: float = 58.0
+## Desnivel entre os rotulos de cansaco de reservas vizinhos.
+const CANSACO_DEGRAU: float = 14.0
 const RESERVAS_A_MOSTRA: int = 3
 ## As lampadas da arte, em dobro, na frente da plataforma.
 const ESCALA_DAS_LAMPADAS: float = 2.0
@@ -221,8 +223,10 @@ func atualiza() -> void:
 	for i: int in mini(fila.size(), RESERVAS_A_MOSTRA):
 		var pe: Vector2 = Vector2(POLEIRO_X + 18.0 + POLEIRO_PASSO * float(i), POLEIRO_Y + 2.0)
 		_galo_em(fila[i], pe, "idle").name = "Reserva%d" % i
+		# Rotulos em duas alturas: lado a lado eles se encostavam
 		var marca: Label = PecasUI.rotulo(
-			_dinamico, "cansaço %d" % fila[i].cansaco, Rect2(pe.x - 28.0, POLEIRO_Y + 8.0, 56.0, 12.0), HORIZONTAL_ALIGNMENT_CENTER
+			_dinamico, "cansaço %d" % fila[i].cansaco,
+			Rect2(pe.x - 28.0, POLEIRO_Y + 8.0 + CANSACO_DEGRAU * float(i % 2), 56.0, 12.0), HORIZONTAL_ALIGNMENT_CENTER
 		)
 		marca.name = "CansacoReserva%d" % i
 	if fila.is_empty():

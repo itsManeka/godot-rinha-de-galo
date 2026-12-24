@@ -45,7 +45,7 @@ const CENA_SELECAO_REI: String = "res://menus/SelecionarGalo.tscn"
 const LUTA_DO_FLIPERAMA: String = "vila_wendel"
 const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
-const TEXTO_FIM: String = "Você venceu tudo o que a cidade tem por enquanto. O próximo bairro chega numa atualização."
+const TEXTO_FIM: String = "Fim da história. O Galo cantou. A granja segue aberta; o pós-jogo chega numa atualização."
 const TEXTO_EM_BREVE: String = "em breve"
 ## Marco no mapa: a etiqueta da Arena depois do Laerte.
 const TEXTO_CAMPEAO: String = "Alpha Zero: campeão"

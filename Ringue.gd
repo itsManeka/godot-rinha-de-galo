@@ -241,6 +241,23 @@ const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
 const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
 var _avisou_o_escuro: bool = false
+## Segundos no relogio quando a luta comeca (uma trapaca pode encurtar).
+var tempo_total: int = 0
+## Trapacas da Torre: o selo debaixo do relogio (null sem truque que o use).
+var selo_da_trapaca: Label = null
+var _placa_do_selo: CanvasItem = null
+## Regra `torre`: fracao atual do raio.
+var _fator_da_torre: float = 1.0
+## Cena da PRORROGACAO no ar (a luta fica pausada) e a aura de quem despertou.
+var cena_da_prorrogacao: Control = null
+var aura: AuraDespertar = null
+const TEXTO_DESPERTAR: String = "DESPERTAR! CONEXÃO 5"
+const TEXTO_PREVIU: String = "PREVI!"
+const TEXTO_NA_BORDA: String = "AINDA NÃO!"
+const COR_DESPERTO: Color = Color(1.2, 1.08, 0.7)
+const DURACAO_DO_CLARAO: float = 0.7
+const TREMIDA_DO_DESPERTAR: float = 2.5
+const SELO_AREA: Rect2 = Rect2(184.0, 25.0, 112.0, 14.0)
 ## Regra `amplificadores`: o ritmo do tranco e o desenho dele (null fora dela); a faixa "TRANCO!" sai so no primeiro
 ## aviso.
 var amplificadores: Amplificadores = null
@@ -333,6 +350,11 @@ func _ready() -> void:
 	jogador.inicia(self)
 	inimigo.inicia(self)
 	_aplicar_fase()
+	tempo_total = balanceamento.tempo_rinha
+	if inimigo.truque != null:
+		tempo_total = inimigo.truque.tempo_da_luta(tempo_total)
+	tempo = tempo_total
+	label_tempo.text = ("%02d" % tempo)
 	ajuste_debug = TelaDebug.consome_ajuste_luta()
 	_aplicar_ajuste_debug(ajuste_debug)
 	jogador.golpe_acertou.connect(_ao_acertar_golpe)
@@ -358,6 +380,12 @@ func _ready() -> void:
 	if rounds != null:
 		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
 		_montar_placar_dos_rounds()
+	if regra_ringue == RegraRingue.TORRE:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+		_montar_selo()
+	inimigo.previu_o_golpe.connect(_ao_prever)
+	jogador.parou_na_borda.connect(_ao_parar_na_borda.bind(jogador))
+	inimigo.parou_na_borda.connect(_ao_parar_na_borda.bind(inimigo))
 	controles.acompanhar(jogador)
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
@@ -670,7 +698,11 @@ func _process(delta: float) -> void:
 		else:
 			duracao_luta += delta
 		_aplicar_regra()
-		_aplicar_minuto_final()
+		if regra_ringue == RegraRingue.TORRE:
+			_aplicar_torre(delta if _continue_resto <= 0.0 else 0.0)
+		else:
+			_aplicar_minuto_final()
+		_atualizar_selo()
 		_avisa_truque_da_carga()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
@@ -735,6 +767,8 @@ func _aplicar_fase() -> void:
 			inimigo.truque.avisou.connect(_ao_avisar_truque)
 			inimigo.truque.continuou.connect(_ao_continuar)
 			inimigo.truque.anunciou.connect(_ao_anunciar_nota)
+			inimigo.truque.cortou_o_relogio.connect(_ao_cortar_o_relogio)
+			inimigo.truque.prorrogou.connect(_ao_prorrogar, CONNECT_DEFERRED)
 			inimigo.golpe_atravessou.connect(_ao_atravessar)
 			inimigo.truque.preparar(inimigo)
 			inimigo.truque.semear(Global.rng_plateia.randi())
@@ -785,7 +819,7 @@ func _fechar_round(vencedor_do_round: int) -> bool:
 	inimigo.truque.comecar_round(inimigo, rounds.jogados)
 	duracao_luta = 0.0
 	_minuto_anunciado = false
-	tempo = balanceamento.tempo_rinha
+	tempo = tempo_total
 	label_tempo.text = ("%02d" % tempo)
 	_pausa_impacto = maxf(_pausa_impacto, DURACAO_ENTRE_ROUNDS)
 	_continue_resto = DURACAO_ENTRE_ROUNDS
@@ -1003,7 +1037,19 @@ func _aplicar_minuto_final() -> void:
 		_minuto_anunciado = true
 		if leitura != null:
 			leitura.faixa(TEXTO_MINUTO_FINAL)
-	if fator == GeometriaRingue.fator_raio():
+	_encolher_ringue(fator)
+
+
+## Regra `torre`: o circulo encolhe aos poucos, no ritmo da trapaca; depois do Despertar a casa para de mexer.
+func _aplicar_torre(delta: float) -> void:
+	if not jogador.despertou:
+		var ritmo: float = inimigo.truque.ritmo_do_encolhimento() if inimigo.truque != null else 1.0
+		_fator_da_torre = RegraRingue.encolher(_fator_da_torre, delta, ritmo)
+	_encolher_ringue(_fator_da_torre)
+
+
+func _encolher_ringue(fator: float) -> void:
+	if is_equal_approx(fator, GeometriaRingue.fator_raio()):
 		return
 	GeometriaRingue.definir_fator_raio(fator)
 	var arena: Node2D = get_node("Ringue/AreaRingue") as Node2D
@@ -1012,6 +1058,119 @@ func _aplicar_minuto_final() -> void:
 	arte.scale = Vector2.ONE * fator
 	# A arte encolhe a partir do centro do limite fisico (o mesmo do `AreaRingue`), nao do proprio ponto de apoio
 	arte.position = arena.position + DESLOCAMENTO_DA_ARTE * fator
+
+
+func _montar_selo() -> void:
+	_placa_do_selo = PecasUI.faixa(hud_luta, SELO_AREA)
+	selo_da_trapaca = PecasUI.rotulo(hud_luta, "", SELO_AREA, HORIZONTAL_ALIGNMENT_CENTER)
+	selo_da_trapaca.name = "SeloDaTrapaca"
+	_atualizar_selo()
+
+
+func _atualizar_selo() -> void:
+	if selo_da_trapaca == null:
+		return
+	var texto: String = inimigo.truque.selo() if inimigo.truque != null else ""
+	selo_da_trapaca.text = texto
+	selo_da_trapaca.visible = texto != ""
+	_placa_do_selo.visible = texto != ""
+
+
+func _ao_cortar_o_relogio(segundos: int) -> void:
+	tempo = maxi(tempo - segundos, 1)
+	label_tempo.text = ("%02d" % tempo)
+
+
+func _ao_prever(_de: Lutador) -> void:
+	if leitura != null:
+		leitura.soltar_texto(TEXTO_PREVIU, inimigo, LeituraLuta.COR_ESQUIVA)
+
+
+func _ao_parar_na_borda(galo: Lutador) -> void:
+	if leitura != null:
+		leitura.soltar_texto(TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+
+
+## PRORROGACAO: a luta para, a cena da prateleira 13 toca por cima e o Despertar vem quando ela acaba. Sem falas
+## (luta fora da campanha, teste) o Despertar vem na hora.
+func _ao_prorrogar() -> void:
+	if terminou or cena_da_prorrogacao != null or jogador.despertou:
+		return
+	var luta: LutaDef = Global.luta_campanha
+	if luta == null or luta.falas_prorrogacao.is_empty():
+		despertar()
+		return
+	_pausa_impacto = 0.0
+	Global.falas_pendentes = luta.falas_prorrogacao
+	Global.fundo_falas = "cofre"
+	Global.cena_apos_falas = ""
+	var cena: Control = (load(Global.CENA_DIALOGO) as PackedScene).instantiate() as Control
+	cena.set("trocar_cena", _fechar_prorrogacao)
+	cena.position = Quadro.retangulo_seguro().position
+	cena_da_prorrogacao = cena
+	get_tree().paused = true
+	camada_toque.visible = false
+	botao_pausa.visible = false
+	camada_pausa.add_child(cena)
+
+
+func _fechar_prorrogacao(_destino: String) -> void:
+	if cena_da_prorrogacao != null:
+		cena_da_prorrogacao.queue_free()
+		cena_da_prorrogacao = null
+	get_tree().paused = false
+	camada_toque.visible = true
+	_sincronizar_botao_pausa()
+	GameState.iniciar_luta(self)
+	despertar()
+
+
+## O segundo tempo do chefe final: os dois voltam as posicoes, o relogio recomeca e o Galo do jogador desperta.
+func despertar() -> void:
+	if terminou or inimigo.truque == null or jogador.despertou:
+		return
+	var centro: Vector2 = GeometriaRingue.centro()
+	inimigo.truque.despertar(inimigo)
+	jogador.reposicionar(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	inimigo.reposicionar(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	jogador.rotation = 0.0
+	inimigo.rotation = PI
+	inimigo.set_dentro_area_controle(true)
+	tempo = balanceamento.tempo_rinha
+	label_tempo.text = ("%02d" % tempo)
+	_tremida_forca = balanceamento.tremida_pesado * TREMIDA_DO_DESPERTAR
+	_tremida_resto = balanceamento.tremida_duracao * TREMIDA_DO_DESPERTAR
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_DO_CLARAO)
+	if jogador.visual != null:
+		jogador.visual.modulate = Color(COR_DESPERTO, jogador.visual.modulate.a)
+		jogador.sincronizar_visual()
+		inimigo.sincronizar_visual()
+	aura = AuraDespertar.new()
+	aura.name = "Aura"
+	aura.galo = jogador
+	aura.z_index = 1
+	add_child(aura)
+	_clarao()
+	if leitura != null:
+		leitura.faixa(TEXTO_DESPERTAR, LeituraLuta.COR_CARGA, 2.0)
+	for figura: FiguraTorcida in figuras_torcida:
+		figura.reagir_golpe(true)
+
+
+func _clarao() -> void:
+	if Lutador.sem_visual:
+		return
+	var clarao: ColorRect = ColorRect.new()
+	clarao.name = "Clarao"
+	clarao.color = Color(1.0, 0.97, 0.8, 0.9)
+	clarao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var visivel: Rect2 = Quadro.area_visivel()
+	clarao.position = visivel.position
+	clarao.size = visivel.size
+	camada_pausa.add_child(clarao)
+	var apaga: Tween = clarao.create_tween()
+	apaga.tween_property(clarao, "color:a", 0.0, DURACAO_DO_CLARAO)
+	apaga.tween_callback(clarao.queue_free)
 
 
 ## Feitos do Canto: o grito (`Canto.grito`) sai em letra grande num cartao de corte com o retrato de quem grita; a luta
@@ -1027,7 +1186,9 @@ func _ao_cantar(id: String, quem: Lutador) -> void:
 ## Grito do cartao: o Tiao berra pelo Galo do jogador (as comidas sao dele); o rival grita so o nome do Canto.
 func _grito_de_quem_canta(id: String, quem: Lutador) -> String:
 	if quem == jogador:
-		return Canto.grito(id, rng.randi(), true)
+		var grito: String = Canto.grito(id, rng.randi(), true)
+		# Desperto, quem grita e a cidade inteira
+		return "TODOS: " + grito if jogador.despertou else grito
 	return Canto.nome(id).to_upper() + "!"
 
 
@@ -1051,7 +1212,7 @@ func _aplicar_ajuste_debug(ajuste: Dictionary) -> void:
 	if ajuste.has("decorrido"):
 		var decorrido: float = float(ajuste["decorrido"])
 		duracao_luta = decorrido
-		tempo = balanceamento.tempo_rinha - int(decorrido)
+		tempo = tempo_total - int(decorrido)
 		label_tempo.text = ("%02d" % tempo)
 	if bool(ajuste.get("garra_cheia", false)) and jogador.garra_ativa:
 		jogador.garra = Canto.GARRA_MAXIMA
@@ -1120,8 +1281,43 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 	if bool(ajuste.get("nota_de_versao", false)) and inimigo.truque != null:
 		inimigo.truque.anunciou.emit(str(TruqueChefe.Notas.FIXAS[0]["texto"]), 0.0, TruqueChefe.Notas.DURACAO)
 		nota_de_versao.set_process(false)
+	if bool(ajuste.get("trapaca", false)) and inimigo.truque != null:
+		# O primeiro passo liga a trapaca e a anuncia (a luta congelada nao anda sozinha)
+		inimigo.truque.ao_passo(inimigo, TruqueChefe.Trapaca.AVISA_EM + 0.1)
+		_atualizar_selo()
+		_segura_faixa()
+	if bool(ajuste.get("prorrogacao", false)) and inimigo.truque != null:
+		inimigo.truque.acabou_o_tempo(inimigo)
+	if ajuste.has("despertar"):
+		_segura_despertar(str(ajuste["despertar"]) == "instante")
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: o Despertar. No instante, o clarao e a faixa param no meio; depois dele, so a faixa (com o modelo de erro).
+func _segura_despertar(no_instante: bool) -> void:
+	despertar()
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.visual != null:
+			galo._aplicar_truque_no_visual()
+			galo.visual.girar(GaloVisual.yaw_do_angulo(galo.global_rotation))
+			galo.visual.avancar(0.0)
+	_atualizar_selo()
+	# O modelo do chefe acabou de ser trocado e o ringue esta parado: pede o quadro dele outra vez
+	for _quadro: int in 2:
+		await get_tree().process_frame
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.visual != null:
+			galo.visual.renderizar_de_novo()
+	if not no_instante:
+		_segura_faixa()
+		return
+	await get_tree().create_timer(0.5).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
+	var clarao: Node = camada_pausa.get_node_or_null("Clarao")
+	if clarao != null:
+		clarao.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Debug: o palco parado no meio do aviso (com a faixa "TRANCO!") ou logo depois do tranco.
@@ -1302,6 +1498,11 @@ func _on_timeout() -> void:
 	label_tempo.text = ("%02d" % tempo)
 
 	if tempo <= 0:
+		# PRORROGACAO: a casa nao deixa o tempo acabar
+		if inimigo.truque != null and inimigo.truque.acabou_o_tempo(inimigo):
+			tempo = 0
+			label_tempo.text = ("%02d" % tempo)
+			return
 		# Melhor de tres: o tempo fecha o round (a trena decide) e a luta so acaba com o placar
 		if rounds != null and not _fechar_round(_sentido_da_trena()):
 			return

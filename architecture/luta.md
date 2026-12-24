@@ -151,6 +151,14 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
   fora sozinho (`ControladorTurbo`, `Lutador.sem_borda`). Vence quem aguentar.
 - `quina` (Laerte): melhor de três (`MelhorDeTres`; o `Ringue` e o simulador fecham o round na saída ou no tempo).
   A cada round o temperamento troca: veloz, pesado, contra-atacador. Entre rounds os dois voltam inteiros.
+- Torre (fase 8), uma trapaça por andar (`TruqueChefe.Trapaca`, anunciada na faixa e no selo sob o relógio):
+  `relogio` (45 s), `cupom` (fôlego em dobro), `bonus` (jogador 30% tonto), `clausula` (encolhe em dobro),
+  `previsao` (esquiva o golpe mais usado). O Galo de aluguel chega reforçado (`reforco_forca`/`reforco_resistencia`).
+- `tigrinho` (chefe final): reveza as cinco a cada 9 s e segura a saída (CASHBACK); aos 45 s vem a PRORROGAÇÃO: a
+  cena (`LutaDef.falas_prorrogacao`, `Dialogo` sobre a luta pausada) e o Despertar (`Lutador.despertar`, Conexão 5,
+  `AuraDespertar`), com o modelo `tigrinho_sorte_erro`.
+- A faixa de aviso mais larga que `LeituraLuta.FAIXA_LARGURA_MAXIMA` quebra em duas linhas (não passa por baixo dos
+  botões de toque).
 
 ### Regras de ringue
 
@@ -169,6 +177,8 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
   primeiro. `Amplificadores` marca o ritmo (Ringue e simulador); a IA sai da borda conforme o nível.
 - `torneio` (Arena Alpha Zero): o cansaço do Galo corta o fôlego máximo (`Lutador.cansar`; o simulador usa
   `opcoes["cansaco_a"]`) e a plataforma acende uma lâmpada por luta vencida (`LampadasDoTorneio`).
+- `torre` (Torre da Fortuna): no lugar do minuto final, o círculo encolhe o tempo todo (25% do raio por minuto, mínimo
+  0,7; `RegraRingue.encolher`); para no Despertar.
 - `Galo.deslocamento_sprite`: recua o desenho de galos de cauda longa (Sumatra, Onagadori), sem mexer na física.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
 - Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a

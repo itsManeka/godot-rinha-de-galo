@@ -12,8 +12,14 @@ extends RefCounted
 ## `amplificadores` (Baixada do Metal): a cada poucos segundos o som da um tranco que empurra os dois para fora, a
 ##   partir do centro (`Amplificadores` marca o ritmo); o chao avisa antes. Galo resistente e empurrado menos.
 ## `torneio` (Arena Alpha Zero): o cansaco (`Cansaco`) passa de uma luta para a outra.
+## `torre` (Torre da Fortuna): a casa mexe. O circulo encolhe aos poucos (no lugar do minuto final) e cada andar
+##   trapaceia (`TruqueChefe`).
 
 const TORNEIO: String = "torneio"
+const TORRE: String = "torre"
+## Regra `torre`: fracao do raio perdida por segundo e o menor circulo.
+const TORRE_POR_SEGUNDO: float = 0.25 / 60.0
+const TORRE_MINIMO: float = 0.7
 const MATO: String = "mato"
 const TORCIDA: String = "torcida"
 const ESCURO: String = "escuro"
@@ -33,6 +39,11 @@ const MATO_LARGURA: float = 16.0
 const MATO_TRANSICAO: float = 8.0
 ## Opacidade do galo no fundo do mato: quase some, mas quem joga ainda acha o proprio galo.
 const MATO_OPACIDADE: float = 0.18
+
+
+## Regra `torre`: a fracao do raio depois de `delta` s, `ritmo` vezes mais rapido.
+static func encolher(fator: float, delta: float, ritmo: float = 1.0) -> float:
+	return maxf(fator - TORRE_POR_SEGUNDO * ritmo * delta, TORRE_MINIMO)
 
 
 ## Opacidade do galo a `distancia` do centro de um ringue de raio `raio`, na regra do mato.

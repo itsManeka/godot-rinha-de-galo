@@ -122,7 +122,7 @@ func test_ringue_e_regra_de_cada_fase_sao_conhecidos() -> void:
 			assert_true(
 				[
 					RegraRingue.MATO, RegraRingue.TORCIDA, RegraRingue.ESCURO, RegraRingue.AMPLIFICADORES,
-					RegraRingue.TORNEIO,
+					RegraRingue.TORNEIO, RegraRingue.TORRE,
 				].has(bairro.regra_ringue),
 				"regra do ringue da fase %s conhecida" % bairro.id
 			)

@@ -283,7 +283,7 @@ func test_arquivo_salvo_tem_so_as_chaves_do_usuario_mesmo_com_global_preenchido(
 	Dados.soma_dinheiro(1.0)
 	var chaves: Array = _arquivo().keys()
 	chaves.sort()
-	assert_eq(chaves, ["campanha", "dinheiro", "galos", "granja", "racao", "torneio", "versao"], "so as chaves do save do usuario")
+	assert_eq(chaves, ["campanha", "dinheiro", "galos", "granja", "posjogo", "racao", "torneio", "versao"], "so as chaves do save do usuario")
 
 
 func test_falha_de_escrita_mantem_o_valor_em_memoria_sem_crash() -> void:

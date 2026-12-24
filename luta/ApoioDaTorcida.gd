@@ -66,10 +66,16 @@ func aplicar(jogador: Lutador, rival: Lutador) -> void:
 func _ao_acertar(_alvo: Lutador, pesado: bool, _empurrao: float, lado: int, jogador: Lutador, rival: Lutador) -> void:
 	if not pesado:
 		return
-	feito(lado)
-	aplicar(jogador, rival)
+	_puxar(lado, jogador, rival)
 
 
 func _ao_esquivar(lado: int, jogador: Lutador, rival: Lutador) -> void:
-	feito(lado)
+	_puxar(lado, jogador, rival)
+
+
+## Um feito de um dos galos: quem ganha a torcida mais facil (Dom Abaixo-assinado) puxa mais de um pedaco.
+func _puxar(lado: int, jogador: Lutador, rival: Lutador) -> void:
+	var galo: Lutador = jogador if lado == JOGADOR else rival
+	for i: int in maxi(roundi(galo.valor_do_dom(Dom.FEITO_TORCIDA)), 1):
+		feito(lado)
 	aplicar(jogador, rival)
