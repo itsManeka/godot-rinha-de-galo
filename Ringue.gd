@@ -234,6 +234,10 @@ var figuras_torcida: Array[FiguraTorcida] = []
 var mestre: FiguraTorcida = null
 ## Regra do ringue da fase (`RegraRingue`); "" = nenhuma.
 var regra_ringue: String = ""
+## Apoio da plateia (regra `torcida`); null fora dela.
+var apoio: ApoioDaTorcida = null
+## Altura da faixa de aviso quando o medidor da torcida ocupa o alto.
+const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
@@ -329,6 +333,9 @@ func _ready() -> void:
 	leitura.name = "Leitura"
 	add_child(leitura)
 	leitura.ligar(jogador, inimigo)
+	_ligar_torcida()
+	if apoio != null:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
 	controles.acompanhar(jogador)
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
@@ -415,7 +422,8 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 		hud_luta.posicionar(
 			(hud["placa_jogador"] as Vector2) - origem_do_mundo,
 			(hud["placa_rival"] as Vector2) - origem_do_mundo,
-			(hud["cartao"] as Rect2).position - origem_do_mundo
+			(hud["cartao"] as Rect2).position - origem_do_mundo,
+			Rect2((hud["tempo"] as Rect2).position - origem_do_mundo, (hud["tempo"] as Rect2).size)
 		)
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
 	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
@@ -698,6 +706,26 @@ func _aplicar_fase() -> void:
 			_vestir_controlador_do_chefe()
 
 
+## Regra `torcida`: o medidor comeca onde o truque do chefe mandar e muda com golpe forte e esquiva limpa.
+func _ligar_torcida() -> void:
+	if regra_ringue != RegraRingue.TORCIDA:
+		return
+	apoio = ApoioDaTorcida.new(inimigo.truque.torcida_inicial() if inimigo.truque != null else 0)
+	apoio.ligar(jogador, inimigo)
+	apoio.virou.connect(_ao_virar_torcida)
+	hud_luta.mostrar_torcida(apoio)
+
+
+## A plateia do lado que passou a ter o apoio comemora.
+func _ao_virar_torcida(lado: int) -> void:
+	if leitura != null:
+		leitura.esconder_faixa()
+	var lado_na_tela: int = Torcida.Lado.JOGADOR if lado == ApoioDaTorcida.JOGADOR else Torcida.Lado.RIVAL
+	for figura: FiguraTorcida in figuras_torcida:
+		if Torcida.lado_do_torcedor(figura.position.x, CENTRO_X_TORCIDA) == lado_na_tela:
+			figura.reagir_golpe(true)
+
+
 # Chefe de padrao fixo (continue): troca a IA, mantendo a flag de debug `iaparada`
 func _vestir_controlador_do_chefe() -> void:
 	var padrao: ControladorIA = inimigo.truque.criar_controlador(
@@ -733,6 +761,9 @@ func _vestir_ringue(id: String) -> void:
 
 ## Aviso do truque do chefe: a faixa de sempre e um tremor curto no sprite do chefe (o dono do truque).
 func _ao_avisar_truque(texto: String) -> void:
+	# Um aviso por vez debaixo do medidor da torcida: o ultimo ganha
+	if hud_luta != null and hud_luta.torcida != null:
+		hud_luta.torcida.aviso.hide()
 	if leitura != null:
 		leitura.faixa(texto)
 	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
@@ -924,6 +955,20 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		cartao.segurar()
 	if bool(ajuste.get("segura_canto", false)):
 		_segura_canto()
+	if apoio != null and ajuste.has("torcida"):
+		apoio.valor = int(ajuste["torcida"])
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.atualizar()
+	if apoio != null and bool(ajuste.get("torcida_virou", false)):
+		# Do rival para o jogador, com o aviso parado na tela
+		apoio.valor = 0
+		apoio._ultimo_lado = ApoioDaTorcida.RIVAL
+		apoio.feito(ApoioDaTorcida.JOGADOR)
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.segurar_aviso()
+	if bool(ajuste.get("lag", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.Lag.TEXTO)
+		_segura_faixa()
 	if bool(ajuste.get("fantasia_balanca", false)) and inimigo.truque != null:
 		inimigo.truque.ao_carga_do_rival(1.0)
 		_segura_faixa()

@@ -11,8 +11,6 @@ const NOMES: PackedStringArray = ["Zero", "Delta", "Gama", "Beta", "Alpha"]
 const LETRAS: PackedStringArray = ["0", "Δ", "Γ", "β", "α"]
 ## Grau maximo de treino por Classe.
 const GRAU_DE_TREINO: PackedInt32Array = [0, 2, 4, 6, 8]
-## Nivel maximo das estruturas da granja por Classe (secao 7.2: 2 na fase 3, 3 na 5, 4 na 6, 5 na 7).
-const NIVEL_DE_ESTRUTURA: PackedInt32Array = [1, 2, 2, 4, 5]
 const NUMERO_DA_FICHA: int = 13
 const FASE_DO_REGISTRO: String = "vila_pintinho"
 const CHEFE_DA_GAMA: String = "vila_wendel"

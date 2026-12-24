@@ -1,0 +1,320 @@
+# -*- coding: utf-8 -*-
+import sys, os
+R = sys.argv[1]
+erros = []
+def q(s): return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+def confere(falas, onde):
+    for f in falas:
+        if f.startswith('@fundo:') or f.startswith('@ficha:'): continue
+        c = f.find(': ')
+        if 0 < c <= 24 and f[:c] == f[:c].upper():
+            texto = f[c+2:]
+        else:
+            texto = f
+            if c > 24 and f[:c] == f[:c].upper(): erros.append('%s: nome longo: %s' % (onde, f))
+        if len(texto) > 80: erros.append('%s: %d caracteres: %s' % (onde, len(texto), f))
+def psa(falas): return 'PackedStringArray(' + ', '.join(q(f) for f in falas) + ')'
+
+def luta(i, d):
+    confere(d.get('antes', []), d['id']); confere(d.get('depois', []), d['id'])
+    if len(d.get('dica', '')) > 100: erros.append('dica longa ' + d['id'])
+    l = ['[sub_resource type="Resource" id="luta_%d"]' % i, 'script = ExtResource("2_luta")',
+         'id = ' + q(d['id']), 'adversario = ' + q(d['adv']), 'raca = ' + q(d['raca']), 'nivel_ia = %d' % d['ia'],
+         'cache = %.1f' % d['cache'], 'fama = %d' % d['fama'], 'chefe = %s' % ('true' if d.get('chefe') else 'false')]
+    if d.get('tutorial'): l.append('tutorial = true')
+    if d.get('curto'): l.append('nome_curto = ' + q(d['curto']))
+    l.append('premio_raca = ""')
+    l.append('dica = ' + q(d.get('dica', '')))
+    for k in ('segue_na_derrota', 'criatura', 'rival_com_dom', 'rival_com_canto'):
+        if d.get(k): l.append('%s = true' % k)
+    for k in ('truque', 'galo_obrigatorio', 'premio_ovo'):
+        if d.get(k): l.append('%s = %s' % (k, q(d[k])))
+    if d.get('finta'): l.append('finta_a_cada = %.1f' % d['finta'])
+    l.append('falas_antes = ' + psa(d.get('antes', [])))
+    l.append('falas_depois = ' + psa(d.get('depois', [])))
+    return '\n'.join(l) + '\n'
+
+def fase(arq, d):
+    for k in ('introducao', 'enc_vitoria', 'enc_derrota'): confere(d.get(k, []), d['id'] + '.' + k)
+    s = '[gd_resource type="Resource" script_class="BairroDef" load_steps=%d format=3]\n\n' % (len(d['lutas']) + 3)
+    s += '[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]\n'
+    s += '[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]\n\n'
+    for i, l in enumerate(d['lutas']): s += luta(i, l) + '\n'
+    s += '[resource]\nscript = ExtResource("1_bairro")\n'
+    s += 'id = %s\nnome = %s\ndescricao = %s\nfundo = %s\n' % (q(d['id']), q(d['nome']), q(d['descricao']), q(d['fundo']))
+    s += 'lutas = Array[ExtResource("2_luta")]([%s])\n' % ', '.join('SubResource("luta_%d")' % i for i in range(len(d['lutas'])))
+    s += 'introducao = %s\n' % psa(d.get('introducao', []))
+    s += 'encerramento_vitoria = %s\n' % psa(d.get('enc_vitoria', []))
+    s += 'encerramento_derrota = %s\n' % psa(d.get('enc_derrota', []))
+    if d.get('fundo_encerramento'): s += 'fundo_encerramento = %s\n' % q(d['fundo_encerramento'])
+    if d.get('em_sequencia'): s += 'em_sequencia = true\n'
+    if d.get('em_producao'): s += 'em_producao = true\n'
+    if d.get('ringue'): s += 'ringue = %s\n' % q(d['ringue'])
+    if d.get('regra'): s += 'regra_ringue = %s\n' % q(d['regra'])
+    if d.get('abre'): s += 'abre = %s\n' % psa(d['abre'])
+    if d.get('oferta'): s += 'oferta_tigrinho = %s\n' % psa(d['oferta'])
+    open(os.path.join(R, 'dados/campanha/bairros', arq), 'w', encoding='utf-8', newline='\n').write(s)
+
+GALDINO = 'FISCAL GALDINO'
+fase('beco.tres', dict(id='beco', nome='Beco do Papelão', fundo='beco', em_sequencia=True, ringue='giz',
+    descricao='O seu canto do beco. Tem dono, e o dono tem Galo também.',
+    lutas=[dict(id='beco_tiao', adv='Tião Marmita', raca='Rhode Island Red', ia=1, cache=10, fama=1, tutorial=True,
+        dica='Chegue perto e bata: sair do risco perde. Rival tonto voa mais longe.',
+        antes=['TIÃO MARMITA: Esta é a Quentinha. Galinha, sim. E nunca perdeu um almoço.'],
+        depois=['TIÃO MARMITA: Perdi. Mas perdi alimentado, que é outra coisa.',
+                'TIÃO MARMITA: Tem torneio aqui no beco. A Copa Papelão. É de graça e paga em dinheiro.',
+                'TIÃO MARMITA: Eu fico no seu canto. Todo campeão tem alguém que segura a marmita.'])],
+    enc_vitoria=['@fundo:abertura_titulo', 'Um Galo, três moedas e uma cidade inteira para reconquistar.']))
+
+fase('sarjeta.tres', dict(id='sarjeta', nome='A Sarjeta', fundo='beco', em_sequencia=True, ringue='giz',
+    descricao='A Copa Papelão: cinco lutas no risco de giz e, no fim, o Rei.',
+    introducao=['TIÃO MARMITA: São cinco lutas. Quem passar pelas cinco enfrenta o Rei.',
+                'TIÃO MARMITA: Rei mesmo. Tem coroa. É de papelão, mas ninguém aqui tem melhor.',
+                GALDINO + ': Inscrição gratuita. Nome do Galo e número da ficha. Não tem ficha? Faço uma.'],
+    lutas=[
+      dict(id='sarjeta_latinha', adv='Zé Latinha', raca='Plymouth Rock', ia=2, cache=10, fama=1,
+        dica='Bicada e distância: bata e saia do alcance antes do troco.',
+        antes=['ZÉ LATINHA: Sou do ramo do alumínio. Meu Galo amassa igual.'],
+        depois=['ZÉ LATINHA: Amassou o meu. Vou reciclar a estratégia.']),
+      dict(id='sarjeta_jornal', adv='Professor Jornal', raca='Leghorn', ia=2, cache=12, fama=1,
+        dica='Segure o ataque e solte perto: o golpe carregado empurra muito. Errar deixa aberto.',
+        antes=['PROFESSOR JORNAL: Li no jornal que você perde. É de ontem, mas vale.'],
+        depois=['PROFESSOR JORNAL: Aguardo a edição de amanhã para comentar.']),
+      dict(id='sarjeta_sombrinha', adv='Madame Sombrinha', raca='Polonesa', ia=2, cache=14, fama=1,
+        dica='Esquive quando ela armar o golpe e revide. Tudo gasta fôlego: não aperte à toa.',
+        antes=['MADAME SOMBRINHA: Só vendo guarda-chuva em dia de sol. Chama-se visão.'],
+        depois=['MADAME SOMBRINHA: Hoje choveu. No meu Galo.']),
+      dict(id='sarjeta_flanelinha', adv='Flanelinha Supremo', raca='Brahma', ia=2, cache=16, fama=2,
+        dica='Galo pesado não voa com bicada. Deixe ele tonto e leve até a borda no golpe carregado.',
+        antes=['FLANELINHA SUPREMO: Essa vaga é minha. O ringue também. São dez reais.'],
+        depois=['FLANELINHA SUPREMO: Pode deixar que eu olho o seu Galo. De longe.']),
+      dict(id='sarjeta_estatua', adv='Estátua Viva', raca='Asil', ia=3, cache=18, fama=2,
+        dica='Ele espera você errar. Guarde o fôlego e só ataque quando o golpe dele passar.',
+        antes=['Ele não se mexe. O Galo dele também não. Faz doze minutos.'],
+        depois=['ESTÁTUA VIVA: Eu pisquei. Foi isso. Eu pisquei.']),
+      dict(id='sarjeta_rei', adv='Rei dos Mendigos', raca='Galo Esquisito', ia=2, cache=40, fama=4, chefe=True,
+        truque='fantasia', premio_ovo='chefe:Galo Esquisito',
+        dica='Chefe. Ele corre em volta. Guarde o golpe carregado: é ele que arranca a fantasia.',
+        antes=['TIÃO MARMITA: Todos de pé para Sua Majestade Papelão Primeiro!',
+               'Ninguém estava sentado. Todos fazem que se levantam assim mesmo.',
+               'REI DOS MENDIGOS: Súdito novo. Vejo que traz um Galo. Eu trago a realeza.',
+               'REI DOS MENDIGOS: Apresento Sir Bigodes. Galo de linhagem. Não repare no rabo.',
+               GALDINO + ': Tem bico? De papelão. Tem crista? De luva. Tem ficha? Tem. É Galo.',
+               'GALO: CÓ?!'],
+        depois=['A fantasia cai. Sir Bigodes é um rato. Todo mundo já sabia.',
+                'REI DOS MENDIGOS: Um rei sabe perder. Eu, por exemplo, perdi tudo. Com elegância.',
+                'REI DOS MENDIGOS: O prêmio é seu. E um decreto: o beco é sua casa, não o seu lugar.',
+                'REI DOS MENDIGOS: Vá. É uma ordem real. Só volte para visitar.',
+                'REI DOS MENDIGOS: E leve este ovo de Sir Bigodes. Sim, é uma batata pintada. Choca.']),
+    ],
+    enc_vitoria=['DONA LENORA: Você. O do Galo que bica canela.',
+                 'DONA LENORA: Tenho uma granja. Raposa e gambá levam meus ovos toda noite.',
+                 'DONA LENORA: Procuro um lutador que tome conta. Você serve. Mal, mas serve.',
+                 'DONA LENORA: Engraçado. Esse Galo olha para você como quem já te conhece.',
+                 'O Galo não sai do beco sem o caixote. Você carrega.']))
+
+FINAL = ['O Galo põe o caixote no meio do terreiro. Sobe. Canta.', 'Pela primeira vez em muito tempo, você tem endereço.']
+fase('granja_lenora.tres', dict(id='granja_lenora', nome='A Granja da Dona Lenora', fundo='granja_noite',
+    em_sequencia=True, ringue='terreiro', regra='mato', abre=['granja', 'mapa', 'chocadeira'],
+    descricao='A Noite dos Ladrões: cinco bichos do mato, uma surpresa, e a granja de prêmio.',
+    introducao=['Você chega numa granja vazia. O mato está mais alto que o Galo.',
+                'DONA LENORA: Já foi a melhor granja de Canto Alto. Hoje é a mais assaltada.',
+                'DONA LENORA: Aguenta a noite. São cinco ladrões e uma surpresa.',
+                'DONA LENORA: Quem aguentar fica com a granja. Eu já não tenho joelho para isso.',
+                'A moita se abre. Sai um homem de prancheta.',
+                GALDINO + ': Luta é luta. Vou precisar registrar os ladrões.'],
+    lutas=[
+      dict(id='granja_catinga', adv='Gambá Catinga', raca='Gambá', ia=2, cache=12, fama=2, criatura=True,
+        dica='Ele aguenta muito. Não gaste o fôlego: bata, respire e use o mato da borda.',
+        antes=[GALDINO + ": Tem bico? Tem focinho. Anoto 'bico comprido'."],
+        depois=['Ele vai embora. O cheiro fica.']),
+      dict(id='granja_ligeira', adv='Raposa Ligeira', raca='Raposa', ia=2, cache=14, fama=2, criatura=True,
+        dica='Ela foge. Não corra atrás: feche o caminho e empurre para o mato.',
+        antes=[GALDINO + ': Crista não tem. Tem orelha em pé. Serve.'],
+        depois=['Ela larga o ovo. Leva um pé de milho por despeito.']),
+      dict(id='granja_fingido', adv='Gambá Fingido', raca='Gambá', ia=3, cache=16, fama=2, criatura=True, finta=4.0,
+        dica='Ele finge que está tonto. Olhe a porcentagem, não a cara dele.',
+        antes=[GALDINO + ": Morreu? Fingiu. Anoto 'ator'."],
+        depois=['Ele levanta, agradece a plateia e sai.']),
+      dict(id='granja_matreira', adv='Raposa Matreira', raca='Raposa', ia=2, cache=18, fama=3, criatura=True,
+        dica='Ela arma o golpe forte e espera. Esquive só quando ela soltar.',
+        antes=[GALDINO + ': Esta assinou a ficha. Com a pata. Letra bonita.'],
+        depois=['Ela devolve a caneta do Fiscal. Estava com ela.']),
+      dict(id='granja_raposao', adv='Raposão', raca='Raposa', ia=2, cache=20, fama=3, criatura=True,
+        dica='O chefe do bando. Tudo junto: esquive, puna e termine no golpe carregado.',
+        antes=[GALDINO + ': Este veio com advogado. É outro gambá.'],
+        depois=['O bando recua. Por hoje.']),
+      dict(id='granja_lenora', adv='Dona Lenora', raca='Fantasma Prateado', ia=3, cache=50, fama=6, chefe=True,
+        truque='fantasma', premio_ovo='misterioso', segue_na_derrota=True,
+        dica='Chefe. O Prata só é sólido quando brilha para atacar. Esquive e bata nessa hora.',
+        antes=['DONA LENORA: Bicho ladrão você espanta. Quero ver espantar o que não se espanta.',
+               'DONA LENORA: Este é o Prata. Foi campeão antes de você nascer. E depois de ele morrer.',
+               GALDINO + ': Tem bico? Minha mão atravessou. Tem ficha? De 1974. É Galo.',
+               'DONA LENORA: Eu fui a primeira Rainha dos Galos. Ele nunca voltou ao ovo. Ficou.',
+               'DONA LENORA: O seu aprende rápido demais para um Galo de primeira viagem.',
+               'DONA LENORA: É isso que eu quero ver se você tem. Vem.']),
+    ],
+    enc_vitoria=['DONA LENORA: Você é um grande lutador. Não vou repetir.',
+                 'DONA LENORA: Todo mundo merece uma segunda chance. A granja velha é sua, para recomeçar.',
+                 'DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.',
+                 'DONA LENORA: E leve este ovo. Não sei o que tem dentro. Ele também não.'] + FINAL,
+    enc_derrota=['DONA LENORA: Você ainda precisa treinar muito.',
+                 'DONA LENORA: Mas olhou o Galo antes de olhar o placar. Isso não se ensina.',
+                 'DONA LENORA: Todo mundo merece uma segunda chance. A granja velha é sua, para recomeçar.',
+                 'DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.',
+                 'DONA LENORA: O ovo misterioso fica comigo. Venha buscar quando ganhar do Prata.'] + FINAL))
+
+fase('vila_pintinho.tres', dict(id='vila_pintinho', nome='Vila Pintinho', fundo='boteco',
+    descricao='Quintais, boteco, feira e fliperama. A Liga de Bairro do Sindicato começa aqui.',
+    introducao=['DONA NEIDE: Então você é o do beco. Aqui a fofoca chega antes da pessoa.',
+                'DONA NEIDE: Quer lutar na Vila? Tem que ter ficha no Sindicato. Sem ficha, é só briga.',
+                'O bueiro se abre. Sai um homem de prancheta.',
+                GALDINO + ': Classe Delta. Número 13. Estava vago. Faz pouco tempo. Não pergunte.',
+                '@ficha:delta',
+                'GALO: ...',
+                'Na porta do fliperama, alguém de jaqueta nova bate um recorde sem olhar a tela.',
+                'RUAN BICUDO: Um Zero com ficha. Que bonitinho.',
+                'RUAN BICUDO: Eu sou Ruan Bicudo. Este é o Xogum. Decora, porque vai cair na prova.',
+                'RUAN BICUDO: Não, eu não luto com você. Lutar com Zero dá azar.'],
+    lutas=[
+      dict(id='vila_seu_ze', adv='Seu Zé do Boteco', raca='Plymouth Rock', ia=2, cache=30, fama=2,
+        dica='Aquecimento no ringue oficial, com placar. Saiu do risco, perdeu.',
+        antes=['SEU ZÉ: Meu Galo nunca saiu desse risco. Nem para ciscar.'],
+        depois=['SEU ZÉ: Vou botar na sua conta. Quer dizer, na minha.']),
+      dict(id='vila_tonhao', adv='Tonhão do Gás', raca='Brahma', ia=2, cache=35, fama=3,
+        dica='Galo pesado: segure o ataque e solte perto. O golpe carregado empurra muito.',
+        antes=['TONHÃO: Ele é igual botijão: pesado e ninguém tira do lugar.'],
+        depois=['TONHÃO: Tá. Mas o gás você continua comprando comigo.']),
+      dict(id='vila_zuleide', adv='Vó Zuleide do Crochê', curto='Vó Zuleide', raca='Silkie', ia=2, cache=40, fama=3,
+        dica='Fofo engana: resistente e paciente. O primeiro golpe quase não conta. Insista.',
+        antes=['VÓ ZULEIDE: Fiz um casaquinho para ele. Luta melhor agasalhado.'],
+        depois=['VÓ ZULEIDE: Vou fazer um para o seu. Qual é o número da canela?']),
+      dict(id='vila_juninho', adv='Juninho do Lava-Rápido', curto='Juninho', raca='Frizzle', ia=2, cache=45, fama=3,
+        dica='Ele não para. Não corra atrás: espere chegar perto, esquive e bata.',
+        antes=['JUNINHO: Meu Galo sai daqui brilhando. O seu sai voando.'],
+        depois=['JUNINHO: Deu perda total. O seguro não cobre Galo.']),
+      dict(id='vila_kelly', adv='Kelly da Feira', raca='American Game', ia=3, cache=50, fama=4,
+        dica='Ela contra-ataca: bata e saia. Não aperte à toa. É a mais forte da Vila.',
+        antes=['KELLY: Pisca que ele já te deu três.'],
+        depois=['KELLY: Ele é rápido. Você foi mais. Odiei.']),
+      dict(id='vila_wendel', adv='Wendel', raca='Galo 16 Bits', ia=5, cache=50, fama=6, chefe=True,
+        truque='continue', premio_ovo='chefe:Galo 16 Bits',
+        dica='Ele repete: avança, bica, bica, recua, carrega. E volta uma vez: vença duas.',
+        antes=['WENDEL: Vinte anos de fliperama. Nunca perdi uma ficha.',
+               'WENDEL: Regra da casa: eu tenho um continue. Você não. A vida é assim.',
+               'WENDEL: Insert coin, novato.'],
+        depois=['WENDEL: GAME OVER... para mim?',
+                'WENDEL: Vem cá. O meu Galo saiu de dentro de uma máquina. Voltou assim, em 16 cores.',
+                'WENDEL: Não foi desta aqui. Foi de uma pior. Não espalha.',
+                'WENDEL: Toma. Um ovo dele. Não me pergunte como um Galo de cartucho bota ovo.']),
+    ],
+    enc_vitoria=[GALDINO + ': Vitória registrada. Classe Gama. O Centrão já pode saber o seu nome.',
+                 'Seu celular velho vibra. Você nem sabia que ele ainda ligava.'],
+    oferta=['PARABÉNS PELA VITÓRIA, CAMPEÃO! QUE TAL DOBRAR ESSE PRÊMIO?', 'O Galo dá uma bicada na tela. A oferta some.']))
+
+# Fase 4 pronta em dado, sem arte das raças novas, do ringue e do fundo: `em_producao` a deixa fora da campanha
+# jogável (o mapa segue dizendo "em breve"). Para ligar: apague `em_producao` e rode o gerador.
+# Níveis de IA e cachês provisórios: medir quando as raças novas existirem.
+FECHO = ['@fundo:granja_noite',
+         'Na granja, o Galo dorme em cima do caixote. De costas para você.',
+         'DONA LENORA: Conexão não se conserta com desculpa. Se refaz.',
+         'DONA LENORA: Pegue a Estrada Velha. Procure o coveiro. Ele guarda o que os outros esquecem.',
+         'TIGRINHO: SENTIMOS SUA FALTA! SEU ANTIGO GALO TAMBÉM.',
+         'Dessa vez o Galo não bica o celular. Só vira a cara.']
+fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='rua_noite', em_producao=True, regra='torcida',
+    descricao='Camelódromo, praça e telão. A torcida pesa, e tudo é filmado por alguém.',
+    introducao=['TIÃO MARMITA: Olha o tamanho da plateia. Tem mais celular que gente.',
+                'DONA NEIDE: Cuidado com o Centrão. Aqui todo mundo é patrocinado. Adivinha por quem.',
+                'Da praça se vê a Torre da Fortuna, dourada. O Galo não tira o olho dela.',
+                'RUAN BICUDO: Zero! Chegou na Gama. Olha a minha jaqueta nova. Lê a marca.',
+                'A jaqueta tem um tigrinho bordado.',
+                'RUAN BICUDO: Eles pagam tudo. Eu só preciso continuar ganhando. Moleza.'],
+    lutas=[
+      dict(id='centrao_camelo', adv='Camelô Legítimo', raca='Modern Game', ia=2, cache=60, fama=4,
+        rival_com_canto=True,
+        dica='Ganhe a torcida com golpe forte: quem ela apoia recupera o fôlego mais rápido.',
+        antes=['CAMELÔ LEGÍTIMO: Galo original, importado. A etiqueta é que veio torta.'],
+        depois=['CAMELÔ LEGÍTIMO: Tem garantia de sete dias. Venceu ontem.']),
+      dict(id='centrao_mototaxi', adv='Mototáxi Jato', raca='Leghorn', ia=2, cache=65, fama=4,
+        rival_com_canto=True,
+        dica='Ele corre pela borda. Segure o centro e espere ele vir.',
+        antes=['MOTOTÁXI JATO: Te levo até a derrota em cinco minutos. Capacete?'],
+        depois=['MOTOTÁXI JATO: Vou ter que cobrar a corrida de volta.']),
+      dict(id='centrao_coach', adv='Coach Vencedor', raca='Serama', ia=3, cache=70, fama=4,
+        rival_com_canto=True,
+        dica='Galo minúsculo e confiante: alvo pequeno. Não subestime.',
+        antes=['COACH VENCEDOR: Tamanho é mentalidade. Meu Galo se sente enorme.'],
+        depois=['COACH VENCEDOR: Eu não perdi. Eu aprendi em público.']),
+      dict(id='centrao_pasteleiro', adv='Pasteleiro Vento', raca='Cochin', ia=3, cache=80, fama=5,
+        rival_com_canto=True,
+        dica='Galo enorme que é só pena: empurra fácil, mas bate forte.',
+        antes=['PASTELEIRO VENTO: Olha o tamanho! É grande assim por dentro também.'],
+        depois=['PASTELEIRO VENTO: Era pastel de vento. Sempre foi.']),
+      dict(id='centrao_cosplayer', adv='Cosplayer Mirela', curto='Mirela', raca='Sultan', ia=3, cache=90, fama=5,
+        rival_com_canto=True,
+        dica='Ela muda de estilo no meio da luta. Observe antes de atacar.',
+        antes=['COSPLAYER MIRELA: Ele não é um Galo. Ele está de Galo. É diferente.'],
+        depois=['COSPLAYER MIRELA: Vou ter que refazer a fantasia inteira.']),
+      dict(id='centrao_viniboy', adv='Viniboy', raca='e-Galo', ia=3, cache=100, fama=8, chefe=True,
+        truque='lag', premio_ovo='chefe:e-Galo', galo_obrigatorio='Índio Combatente', rival_com_canto=True,
+        dica='Chefe. A torcida é dele: cada golpe forte seu vira um pedaço. O chiado avisa o lag.',
+        antes=['VINIBOY: Fala, galera! Hoje tem react de surra! Deixa o like!',
+               'VINIBOY: Este é o e-Galo. Ele não mora num poleiro. Mora na nuvem.',
+               'VINIBOY: Oferecimento: tigrinho. Aposta que... não, eles mandaram eu não falar isso.',
+               GALDINO + ': Tem bico? Tem, mas carrega devagar. Tem ficha? Em PDF. É Galo.'],
+        depois=['VINIBOY: Perdi ao vivo. Chat, não corta. Não corta!',
+                'O telão pisca. A transmissão não é mais dele.',
+                'TIGRINHO: OLÁ, CANTO ALTO! VOCÊS CONHECEM O NOVO CAMPEÃO?',
+                'TIGRINHO: NÓS CONHECEMOS! CLIENTE ANTIGO. SALDO ZERO. UM GALO PENHORADO.',
+                'A praça inteira fica quieta.',
+                'O Galo olha o telão. Depois olha você.',
+                'RUAN BICUDO: Então é isso. Você já teve um parceiro. E apostou ele.',
+                'RUAN BICUDO: Eu não lutava com você porque dava azar. Agora eu faço questão.']),
+      dict(id='centrao_ruan', adv='Ruan Bicudo', raca='Shamo', ia=4, cache=100, fama=6,
+        galo_obrigatorio='Índio Combatente', rival_com_dom=True, rival_com_canto=True, segue_na_derrota=True,
+        dica='O Galo não responde ao Canto: a Conexão está rachada. A história segue nos dois casos.',
+        antes=['RUAN BICUDO: Vem, Zero. Xogum, mostra para ele o que é parceiro.'],
+        depois=['RUAN BICUDO: Ganhou. E daí? Ele continua sem olhar para você.']),
+    ],
+    enc_vitoria=list(FECHO),
+    enc_derrota=['RUAN BICUDO: Eu avisei que Zero dava azar. Não sabia que era para o Galo.'] + FECHO))
+
+PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! AGORA VAI!', 'Saldo: R$ 0,00.',
+ 'TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!',
+ 'Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.', '@fundo:beco',
+ 'Hoje você mora no Beco do Papelão. Dizem que o seu papelão é o melhor do beco.',
+ 'No bolso: três moedas e um botão. O botão é o que vale mais.', 'ESTRANHO: Ei. Você. O do papelão bom.',
+ 'ESTRANHO: Toma. Segura com as duas mãos.', '@fundo:abertura_ovo', 'Um ovo. Morno. Pesado demais para um ovo.',
+ 'ESTRANHO: Cuida dele direito. Dessa vez.',
+ 'ESTRANHO: Quem cuida do parceiro ganha uma segunda chance. Li isso num código.',
+ 'Quando você levanta os olhos, só tem um capuz dobrando a esquina.', '@fundo:abertura_nascimento',
+ 'Três noites depois, o ovo racha.', 'GALO: CÓ.', 'Ele olha o beco. Olha você. Dá uma bicada na sua canela.',
+ 'Depois sai andando na frente. Acerta todas as esquinas do beco.', '@fundo:abertura_treino',
+ 'Você divide a marmita. Ele fica com a parte maior.',
+ 'Ele acha um caixote de feira. Agora o caixote é dele. Você carrega.',
+ 'Você corre atrás dele. Ele corre atrás de você. Chamam isso de treino.',
+ 'Um dia a bicada na canela dói de verdade. Ele está pronto.', '@fundo:beco',
+ 'TIÃO MARMITA: Ô do Galo! Esse canto do beco tem dono. E o dono tem Galo também.',
+ 'A lixeira se abre. Sai um homem de prancheta.',
+ GALDINO + ': Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.',
+ GALDINO + ': Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.']
+confere(PROLOGO, 'prologo')
+FIM = ['FISCAL GALDINO: O Centrão ainda não tem ringue registrado. Estou providenciando.', 'O Centrão chega numa atualização.']
+confere(FIM, 'fim')
+ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho']
+em_producao = ['centrao']
+s = '[gd_resource type="Resource" script_class="CampanhaDef" load_steps=%d format=3]\n\n' % (len(ids + em_producao) + 3)
+s += '[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]\n'
+s += '[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="2_bairro"]\n'
+for b in ids + em_producao: s += '[ext_resource type="Resource" path="res://dados/campanha/bairros/%s.tres" id="b_%s"]\n' % (b, b)
+s += '\n[resource]\nscript = ExtResource("1_campanha")\n'
+s += 'prologo = %s\nfim_por_enquanto = %s\n' % (psa(PROLOGO), psa(FIM))
+s += 'bairros = Array[ExtResource("2_bairro")]([%s])\n' % ', '.join('ExtResource("b_%s")' % b for b in ids)
+s += 'bairros_em_producao = Array[ExtResource("2_bairro")]([%s])\n' % ', '.join('ExtResource("b_%s")' % b for b in em_producao)
+s += 'fundo_prologo = "abertura_celular"\nfundo_granja = "quintal"\n'
+s += 'mapa_nomes = PackedStringArray("A Sarjeta", "Granja da Lenora", "Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero")\n'
+s += 'mapa_pontos = PackedVector2Array(24, 122, 452, 196, 55, 190, 145, 140, 240, 202, 335, 157, 428, 143)\n'
+s += 'mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_do_metal", "arena_alpha_zero")\n'
+s += 'fases_novas_v2 = PackedStringArray("beco", "sarjeta", "granja_lenora")\n'
+open(os.path.join(R, 'dados/campanha/campanha.tres'), 'w', encoding='utf-8', newline='\n').write(s)
+print('ERROS:', erros)

@@ -60,6 +60,8 @@ static func cor_da_carga(fracao: float, tempo: float) -> Color:
 
 
 var _faixa: Label = null
+## Topo da faixa de aviso: desce quando o medidor da torcida ocupa o lugar de sempre.
+var faixa_y: float = FAIXA_Y
 
 func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
 	jogador = galo_jogador
@@ -156,7 +158,7 @@ func faixa(texto: String, cor: Color = COR_CARGA, segura: float = FAIXA_DURACAO)
 	add_child(rotulo)
 	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
 	rotulo.size = tamanho
-	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, FAIXA_Y).round()
+	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, faixa_y).round()
 	rotulo.pivot_offset = tamanho / 2.0
 	rotulo.scale = Vector2(1.4, 1.4)
 	var animacao: Tween = rotulo.create_tween()
@@ -166,6 +168,12 @@ func faixa(texto: String, cor: Color = COR_CARGA, segura: float = FAIXA_DURACAO)
 	animacao.tween_callback(rotulo.queue_free)
 	_faixa = rotulo
 	return rotulo
+
+
+## Tira a faixa de aviso da tela (outro aviso vai ocupar o lugar).
+func esconder_faixa() -> void:
+	if _faixa != null and is_instance_valid(_faixa):
+		_faixa.visible = false
 
 
 func _acima(galo: Lutador, altura: float) -> Vector2:
@@ -213,7 +221,7 @@ func faixa_de_continue(duracao: float) -> Control:
 	var contagem: ContagemContinue = ContagemContinue.new()
 	contagem.name = "Continue"
 	contagem.duracao = duracao
-	contagem.position = Vector2(GeometriaRingue.centro().x, FAIXA_Y + rotulo.size.y + 2.0).round()
+	contagem.position = Vector2(GeometriaRingue.centro().x, faixa_y + rotulo.size.y + 2.0).round()
 	add_child(contagem)
 	return contagem
 

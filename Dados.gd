@@ -520,9 +520,27 @@ func compra_racao() -> String:
 func classe() -> int:
 	return Classe.do_progresso(CampanhaDef.padrao(), lutas_vencidas, lutas_feitas(), introducoes_vistas)
 
-## Nivel maximo que as estruturas podem ter na fase em que o jogador esta.
+## Nivel maximo que as estruturas podem ter na fase em que o jogador esta. Save com nivel acima (de antes do teto)
+## nao e rebaixado: so nao sobe mais ate o teto alcancar.
 func teto_de_estrutura() -> int:
-	return Classe.NIVEL_DE_ESTRUTURA[classe()]
+	return GranjaRegras.teto_da_fase(
+		Campanha.fase_alcancada(CampanhaDef.padrao(), lutas_feitas(), introducoes_vistas)
+	)
+
+## O Galo do protagonista no plantel (o primeiro da raca inicial); null se nao houver.
+func galo_protagonista() -> Galo:
+	for galo: Galo in galos:
+		if galo.get_raca() == RACA_INICIAL:
+			return galo
+	return null
+
+## A Conexao de `galo` esta rachada (virada do Centrao): so vale para o Galo do protagonista.
+func conexao_rachada(galo: Galo) -> bool:
+	return (
+		galo != null
+		and galo == galo_protagonista()
+		and Campanha.conexao_rachada(CampanhaDef.padrao(), lutas_feitas())
+	)
 
 ## O terreiro abre com o registro no Sindicato, na granja ja sua.
 func terreiro_aberto() -> bool:

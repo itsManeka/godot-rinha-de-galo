@@ -15,6 +15,10 @@ const LIMIAR_ARRASTE_PX: float = 6.0
 @onready var selecionado: Panel = $Seleciona
 
 var galo: Galo = null
+var trancado: bool = false
+
+const CAMINHO_CADEADO: String = "res://assets/hud_luta/ic_cadeado_16.png"
+const COR_TRANCADO: Color = Color(0.35, 0.35, 0.35, 1.0)
 
 var _apertado: bool = false
 var _arrastando: bool = false
@@ -37,7 +41,24 @@ func get_galo() -> Galo:
 	return galo
 
 
+## Fora desta luta (Galo obrigatorio de historia): retrato apagado, cadeado em cima, o toque nao seleciona.
+func trancar() -> void:
+	if trancado:
+		return
+	trancado = true
+	($Sprite2D as Sprite2D).modulate = COR_TRANCADO
+	var cadeado: TextureRect = TextureRect.new()
+	cadeado.name = "Cadeado"
+	cadeado.texture = load(CAMINHO_CADEADO) as Texture2D
+	cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	cadeado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadeado.position = Vector2(36.0, 36.0)
+	add_child(cadeado)
+
+
 func seleciona() -> void:
+	if trancado:
+		return
 	set_selecionado(true)
 	selecionou.emit(galo)
 

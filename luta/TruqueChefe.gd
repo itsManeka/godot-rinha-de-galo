@@ -11,7 +11,10 @@ extends RefCounted
 ##   Wendel poe uma ficha: ele volta ao centro, mais tonto. Ensina a ler o padrao e a vencer duas vezes.
 ## `fantasma` (Dona Lenora): so e solido enquanto ataca (do preparo a recuperacao do golpe) e por um instante de
 ##   cansaco depois; fora disso o golpe atravessa. Ensina a esquivar e bater na janela certa.
+## `lag` (Viniboy): o e-Galo trava de tempos em tempos: o chiado avisa, ele some e reaparece um passo adiante. A luta
+##   comeca com a torcida toda do lado dele (regra `torcida`). Ensina a virar a plateia.
 
+const LAG: String = "lag"
 const FANTASIA: String = "fantasia"
 const FANTASMA: String = "fantasma"
 const CONTINUE: String = "continue"
@@ -33,7 +36,14 @@ static func criar(qual: String) -> TruqueChefe:
 			return Fantasma.new()
 		CONTINUE:
 			return Continue.new()
+		LAG:
+			return Lag.new()
 	return null
+
+
+## Onde o medidor da regra `torcida` comeca nesta luta (negativo = do lado do chefe).
+func torcida_inicial() -> int:
+	return 0
 
 
 ## Ajusta o galo do chefe na entrada da luta (antes do primeiro passo).
@@ -79,6 +89,68 @@ func opacidade(_dono: Lutador) -> float:
 ## Modelo 3D que `dono` deve mostrar agora ("" = o da raca).
 func modelo(_dono: Lutador) -> String:
 	return ""
+
+
+class Lag:
+	extends TruqueChefe
+
+	const TEXTO: String = "BZZZT! LAG!"
+	## Um salto a cada PERIODO s; o chiado avisa AVISO s antes.
+	const PERIODO: float = 3.5
+	const AVISO: float = 0.6
+	## Quanto ele fica sumido (o golpe atravessa) antes de reaparecer.
+	const SUMIDO: float = 0.25
+	## Px do plano que reaparece adiante.
+	const PASSO_ADIANTE: float = 30.0
+
+	var relogio: float = 0.0
+	var chiando: bool = false
+	var sumido: float = 0.0
+
+	func _init() -> void:
+		id = LAG
+
+	func torcida_inicial() -> int:
+		return -ApoioDaTorcida.PEDACOS
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		if sumido > 0.0:
+			sumido -= delta
+			if sumido <= 0.0:
+				_reaparecer(dono)
+			return
+		relogio += delta
+		if not chiando and relogio >= PERIODO - AVISO:
+			chiando = true
+			avisou.emit(TEXTO)
+		# So trava parado e livre: no meio de um golpe ou do empurrao o salto espera
+		if relogio >= PERIODO and dono.estado == Lutador.Estado.LIVRE:
+			sumido = SUMIDO
+
+	func atravessa(_dono: Lutador) -> bool:
+		return sumido > 0.0
+
+	func opacidade(_dono: Lutador) -> float:
+		return 0.0 if sumido > 0.0 else 1.0
+
+	## Um passo na direcao em que olha, sem entrar no rival nem passar da folga da borda.
+	func _reaparecer(dono: Lutador) -> void:
+		sumido = 0.0
+		relogio = 0.0
+		chiando = false
+		if dono.estado != Lutador.Estado.LIVRE:
+			return
+		var passo: float = PASSO_ADIANTE
+		var rival: Lutador = dono.oponente
+		if rival != null:
+			var contato: float = (dono.tamanho + rival.tamanho) * SimuladorLuta.CONTATO
+			passo = clampf(dono.position.distance_to(rival.position) - contato, 0.0, PASSO_ADIANTE)
+		var centro: Vector2 = dono.centro_do_ringue if dono.centro_do_ringue != null else GeometriaRingue.centro()
+		var do_centro: Vector2 = dono.position + Vector2.from_angle(dono.rotation) * passo - centro
+		var limite: float = maxf(
+			GeometriaRingue.raio_colisao() - Lutador.FOLGA_DA_BORDA, dono.position.distance_to(centro)
+		)
+		dono.position = centro + do_centro.limit_length(limite)
 
 
 class Fantasia:

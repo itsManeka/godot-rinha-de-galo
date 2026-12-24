@@ -39,6 +39,7 @@ var alvo_chocadeira: Button = null
 var tutorial: TutorialGranja = null
 var guia: GuiaGranja = null
 var _sprite_chocadeira: Sprite2D = null
+var _sprite_caixote: Sprite2D = null
 var _etiqueta_chocadeira: Label = null
 var _relogio_chocadeira: float = 0.0
 ## Por id de estrutura: {def, no: Node2D, sprite: Sprite2D, alvo: Button, etiqueta: Label}.
@@ -220,6 +221,38 @@ func atualizar() -> void:
 	_atualizar_caixote()
 	_atualizar_lotes()
 	_atualizar_terreiro()
+	_atualizar_zonas()
+
+
+## Diz ao quintal onde galo nenhum para: construcoes, etiquetas e os botoes da base. Quem trabalha no milharal so
+## respeita a etiqueta dele.
+func _atualizar_zonas() -> void:
+	var gerais: Array[Rect2] = []
+	var do_milharal: Array[Rect2] = []
+	for id: String in construcoes:
+		var sprite: Sprite2D = construcoes[id]["sprite"]
+		var etiqueta: Label = construcoes[id]["etiqueta"]
+		if sprite.texture != null:
+			gerais.append(Rect2(ArteGranja.posicao(id) + sprite.position, sprite.texture.get_size()))
+		gerais.append(_zona_da_etiqueta(etiqueta))
+		if id == EstruturaDef.MILHARAL:
+			do_milharal.append(_zona_da_etiqueta(etiqueta))
+	if alvo_chocadeira != null:
+		for desenho: Sprite2D in [_sprite_chocadeira, _sprite_caixote]:
+			if desenho.texture != null:
+				gerais.append(Rect2((desenho.get_parent() as Node2D).position + desenho.position, desenho.texture.get_size()))
+		gerais.append(_zona_da_etiqueta(_etiqueta_chocadeira))
+		gerais.append(_zona_da_etiqueta(_etiqueta_caixote))
+	if terreiro != null:
+		gerais.append(Rect2(TerreiroCena.POSICAO + TerreiroCena.ALVO.position, TerreiroCena.ALVO.size))
+		gerais.append(_zona_da_etiqueta(terreiro.etiqueta))
+	for destino: Array in DESTINOS:
+		gerais.append(Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA))
+	quintal.definir_zonas(gerais, do_milharal)
+
+
+func _zona_da_etiqueta(etiqueta: Label) -> Rect2:
+	return Rect2(etiqueta.position, etiqueta.size).grow(1.0)
 
 
 func abrir_painel(id: String) -> void:
@@ -418,8 +451,8 @@ func _trocar(destino: String) -> void:
 func _monta_chocadeira() -> void:
 	if not Dados.chocadeira_aberta():
 		return
-	var caixote: Sprite2D = _sprite_do_quintal("Caixote", "caixote", ArteGranja.CAIXOTE_POSICAO, ArteGranja.CAIXOTE_ANCORA)
-	caixote.visible = caixote.texture != null
+	_sprite_caixote = _sprite_do_quintal("Caixote", "caixote", ArteGranja.CAIXOTE_POSICAO, ArteGranja.CAIXOTE_ANCORA)
+	_sprite_caixote.visible = _sprite_caixote.texture != null
 	_sprite_chocadeira = _sprite_do_quintal(
 		"Chocadeira", ArteGranja.CHOCADEIRA_VAZIA, ArteGranja.CHOCADEIRA_POSICAO, ArteGranja.CHOCADEIRA_ANCORA
 	)

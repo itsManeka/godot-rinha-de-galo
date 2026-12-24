@@ -108,6 +108,10 @@ var temperamento_id: String = ""
 var mods: Dictionary = Dom.NEUTROS.duplicate()
 ## Fracao (0 a 1) da luta que ja passou; o `Ringue` e o simulador informam a cada tick (regen da segunda metade).
 var fracao_da_luta: float = 0.0
+## Recuperacao de folego pelo apoio da plateia (`ApoioDaTorcida`); 1 sem a regra.
+var fator_folego_torcida: float = 1.0
+## O Canto deste galo esta travado pela Conexao rachada (historia): a HUD mostra a Garra rachada.
+var canto_rachado: bool = false
 
 var visual: GaloVisual = null
 ## Truque do chefe (`TruqueChefe`); null na luta comum.
@@ -222,6 +226,8 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	canto_id = ""
 	mods = Dom.modificadores(galo.raca, false)
 	fracao_da_luta = 0.0
+	fator_folego_torcida = 1.0
+	canto_rachado = false
 	sequencias = 0
 	revides = 0
 	_bicadas_limpas = 0
@@ -814,6 +820,7 @@ func _recuperar_folego(delta: float) -> void:
 	var taxa: float = RegrasLuta.regen_folego(velocidade_maxima, bal) * valor_do_dom(Dom.REGEN)
 	if fracao_da_luta >= 0.5:
 		taxa *= valor_do_dom(Dom.REGEN_SEGUNDA_METADE)
+	taxa *= fator_folego_torcida
 	folego = minf(folego + taxa * delta, bal.folego_max)
 
 

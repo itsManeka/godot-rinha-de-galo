@@ -135,7 +135,14 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 
 - `mato` (Granja da Dona Lenora): a faixa de 16 px da borda é mato alto. Quem entra nela some: a opacidade cai até
   0,18 nos últimos 8 px. A regra é sempre visível no chão.
+- `torcida` (Centrão): medidor de -3 a +3 (`ApoioDaTorcida`); golpe carregado que acerta e esquiva limpa puxam um
+  pedaço para quem fez. O lado apoiado recupera fôlego 25% mais rápido. HUD: `MedidorTorcida` sob o relógio, com o
+  aviso "A TORCIDA VIROU!". `SimuladorLuta` aplica com `opcoes["regra"]`.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
+- Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a
+  torcida toda dele.
+- Conexão rachada (depois do Viniboy, até a Estrada Velha): o Galo do protagonista perde Garra e Canto, sem perder
+  pontos nem Dom; a HUD mostra a barra rachada.
 
 ### IA
 

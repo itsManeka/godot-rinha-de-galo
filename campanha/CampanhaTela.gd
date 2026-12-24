@@ -418,6 +418,9 @@ func _ao_lutar() -> void:
 		return
 	Global.prepara_luta_campanha(luta)
 	var galo: Galo = Global.galo_da_luta_campanha(luta)
+	# Luta de historia com o Galo obrigatorio e mais de um no plantel: passa pela selecao, que tranca os outros
+	if luta.galo_obrigatorio != "" and Dados.get_galos().size() > 1:
+		galo = null
 	_trocar(Global.cena_da_luta_campanha(galo) if galo != null else Global.CENA_SELECAO)
 
 

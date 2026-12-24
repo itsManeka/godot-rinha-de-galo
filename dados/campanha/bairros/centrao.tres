@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "centrao_camelo"
+adversario = "Camelô Legítimo"
+raca = "Modern Game"
+nivel_ia = 2
+cache = 60.0
+fama = 4
+chefe = false
+premio_raca = ""
+dica = "Ganhe a torcida com golpe forte: quem ela apoia recupera o fôlego mais rápido."
+rival_com_canto = true
+falas_antes = PackedStringArray("CAMELÔ LEGÍTIMO: Galo original, importado. A etiqueta é que veio torta.")
+falas_depois = PackedStringArray("CAMELÔ LEGÍTIMO: Tem garantia de sete dias. Venceu ontem.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "centrao_mototaxi"
+adversario = "Mototáxi Jato"
+raca = "Leghorn"
+nivel_ia = 2
+cache = 65.0
+fama = 4
+chefe = false
+premio_raca = ""
+dica = "Ele corre pela borda. Segure o centro e espere ele vir."
+rival_com_canto = true
+falas_antes = PackedStringArray("MOTOTÁXI JATO: Te levo até a derrota em cinco minutos. Capacete?")
+falas_depois = PackedStringArray("MOTOTÁXI JATO: Vou ter que cobrar a corrida de volta.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "centrao_coach"
+adversario = "Coach Vencedor"
+raca = "Serama"
+nivel_ia = 3
+cache = 70.0
+fama = 4
+chefe = false
+premio_raca = ""
+dica = "Galo minúsculo e confiante: alvo pequeno. Não subestime."
+rival_com_canto = true
+falas_antes = PackedStringArray("COACH VENCEDOR: Tamanho é mentalidade. Meu Galo se sente enorme.")
+falas_depois = PackedStringArray("COACH VENCEDOR: Eu não perdi. Eu aprendi em público.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "centrao_pasteleiro"
+adversario = "Pasteleiro Vento"
+raca = "Cochin"
+nivel_ia = 3
+cache = 80.0
+fama = 5
+chefe = false
+premio_raca = ""
+dica = "Galo enorme que é só pena: empurra fácil, mas bate forte."
+rival_com_canto = true
+falas_antes = PackedStringArray("PASTELEIRO VENTO: Olha o tamanho! É grande assim por dentro também.")
+falas_depois = PackedStringArray("PASTELEIRO VENTO: Era pastel de vento. Sempre foi.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "centrao_cosplayer"
+adversario = "Cosplayer Mirela"
+raca = "Sultan"
+nivel_ia = 3
+cache = 90.0
+fama = 5
+chefe = false
+nome_curto = "Mirela"
+premio_raca = ""
+dica = "Ela muda de estilo no meio da luta. Observe antes de atacar."
+rival_com_canto = true
+falas_antes = PackedStringArray("COSPLAYER MIRELA: Ele não é um Galo. Ele está de Galo. É diferente.")
+falas_depois = PackedStringArray("COSPLAYER MIRELA: Vou ter que refazer a fantasia inteira.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "centrao_viniboy"
+adversario = "Viniboy"
+raca = "e-Galo"
+nivel_ia = 3
+cache = 100.0
+fama = 8
+chefe = true
+premio_raca = ""
+dica = "Chefe. A torcida é dele: cada golpe forte seu vira um pedaço. O chiado avisa o lag."
+rival_com_canto = true
+truque = "lag"
+galo_obrigatorio = "Índio Combatente"
+premio_ovo = "chefe:e-Galo"
+falas_antes = PackedStringArray("VINIBOY: Fala, galera! Hoje tem react de surra! Deixa o like!", "VINIBOY: Este é o e-Galo. Ele não mora num poleiro. Mora na nuvem.", "VINIBOY: Oferecimento: tigrinho. Aposta que... não, eles mandaram eu não falar isso.", "FISCAL GALDINO: Tem bico? Tem, mas carrega devagar. Tem ficha? Em PDF. É Galo.")
+falas_depois = PackedStringArray("VINIBOY: Perdi ao vivo. Chat, não corta. Não corta!", "O telão pisca. A transmissão não é mais dele.", "TIGRINHO: OLÁ, CANTO ALTO! VOCÊS CONHECEM O NOVO CAMPEÃO?", "TIGRINHO: NÓS CONHECEMOS! CLIENTE ANTIGO. SALDO ZERO. UM GALO PENHORADO.", "A praça inteira fica quieta.", "O Galo olha o telão. Depois olha você.", "RUAN BICUDO: Então é isso. Você já teve um parceiro. E apostou ele.", "RUAN BICUDO: Eu não lutava com você porque dava azar. Agora eu faço questão.")
+
+[sub_resource type="Resource" id="luta_6"]
+script = ExtResource("2_luta")
+id = "centrao_ruan"
+adversario = "Ruan Bicudo"
+raca = "Shamo"
+nivel_ia = 4
+cache = 100.0
+fama = 6
+chefe = false
+premio_raca = ""
+dica = "O Galo não responde ao Canto: a Conexão está rachada. A história segue nos dois casos."
+segue_na_derrota = true
+rival_com_dom = true
+rival_com_canto = true
+galo_obrigatorio = "Índio Combatente"
+falas_antes = PackedStringArray("RUAN BICUDO: Vem, Zero. Xogum, mostra para ele o que é parceiro.")
+falas_depois = PackedStringArray("RUAN BICUDO: Ganhou. E daí? Ele continua sem olhar para você.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "centrao"
+nome = "Centrão"
+descricao = "Camelódromo, praça e telão. A torcida pesa, e tudo é filmado por alguém."
+fundo = "rua_noite"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5"), SubResource("luta_6")])
+introducao = PackedStringArray("TIÃO MARMITA: Olha o tamanho da plateia. Tem mais celular que gente.", "DONA NEIDE: Cuidado com o Centrão. Aqui todo mundo é patrocinado. Adivinha por quem.", "Da praça se vê a Torre da Fortuna, dourada. O Galo não tira o olho dela.", "RUAN BICUDO: Zero! Chegou na Gama. Olha a minha jaqueta nova. Lê a marca.", "A jaqueta tem um tigrinho bordado.", "RUAN BICUDO: Eles pagam tudo. Eu só preciso continuar ganhando. Moleza.")
+encerramento_vitoria = PackedStringArray("@fundo:granja_noite", "Na granja, o Galo dorme em cima do caixote. De costas para você.", "DONA LENORA: Conexão não se conserta com desculpa. Se refaz.", "DONA LENORA: Pegue a Estrada Velha. Procure o coveiro. Ele guarda o que os outros esquecem.", "TIGRINHO: SENTIMOS SUA FALTA! SEU ANTIGO GALO TAMBÉM.", "Dessa vez o Galo não bica o celular. Só vira a cara.")
+encerramento_derrota = PackedStringArray("RUAN BICUDO: Eu avisei que Zero dava azar. Não sabia que era para o Galo.", "@fundo:granja_noite", "Na granja, o Galo dorme em cima do caixote. De costas para você.", "DONA LENORA: Conexão não se conserta com desculpa. Se refaz.", "DONA LENORA: Pegue a Estrada Velha. Procure o coveiro. Ele guarda o que os outros esquecem.", "TIGRINHO: SENTIMOS SUA FALTA! SEU ANTIGO GALO TAMBÉM.", "Dessa vez o Galo não bica o celular. Só vira a cara.")
+em_producao = true
+regra_ringue = "torcida"

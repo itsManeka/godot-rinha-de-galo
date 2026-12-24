@@ -5,8 +5,11 @@ extends RefCounted
 ## visivel no chao. Regras puras; quem aplica e o `Ringue`.
 ##
 ## `mato` (Granja da Dona Lenora): a borda do ringue e mato alto. Quem entra nele some da vista.
+## `torcida` (Centrao): quem a plateia apoia recupera folego mais rapido (`ApoioDaTorcida`); o apoio muda com golpe
+##   forte e esquiva limpa.
 
 const MATO: String = "mato"
+const TORCIDA: String = "torcida"
 ## Largura (px do plano) da faixa de mato, da borda do ringue para dentro, e a parte dela em que o galo vai sumindo.
 const MATO_LARGURA: float = 16.0
 const MATO_TRANSICAO: float = 8.0

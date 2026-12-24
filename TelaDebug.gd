@@ -78,6 +78,22 @@ const TIPOS_M4: Array[String] = [
 	TIPO_LUTA_CONTINUE, TIPO_FICHA_SINDICATO, TIPO_MAPA_CLASSE, TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA,
 	"falas_vila_zuleide", "falas_vila_juninho",
 ]
+## Centrao (em producao) e a Conexao rachada: a torcida pendendo e no aviso da virada, a ficha do Vinculo e a Garra
+## rachadas, a selecao com o Galo obrigatorio e o lag do Viniboy.
+const TIPO_LUTA_TORCIDA: String = "luta_torcida"
+const TIPO_LUTA_TORCIDA_VIROU: String = "luta_torcida_virou"
+const TIPO_LUTA_TRUQUE_VINIBOY: String = "luta_truque_viniboy"
+const TIPO_LUTA_RACHADA: String = "luta_rachada"
+const TIPO_VINCULO_RACHADO: String = "vinculo_rachado"
+const TIPO_SELECAO_OBRIGATORIO: String = "selecao_galo_obrigatorio"
+const TIPOS_DO_CENTRAO: Array[String] = [
+	TIPO_LUTA_TORCIDA, TIPO_LUTA_TORCIDA_VIROU, TIPO_LUTA_TRUQUE_VINIBOY, TIPO_LUTA_RACHADA, TIPO_VINCULO_RACHADO,
+	TIPO_SELECAO_OBRIGATORIO,
+]
+const LUTA_DA_TORCIDA: String = "centrao_mototaxi"
+const LUTA_DO_VINIBOY: String = "centrao_viniboy"
+const LUTA_DO_RUAN: String = "centrao_ruan"
+const GALOS_DO_CENTRAO: Array[String] = ["indio_combatente", "brahma", "leghorn", "shamo"]
 const FASE_DA_VILA: String = "vila_pintinho"
 const CHEFE_DA_VILA: String = "vila_wendel"
 const DISTANCIA_DE_PERTO: float = 34.0
@@ -192,7 +208,7 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 	var texto: String = raw
 	if texto == TIPO_HUD_KO:
 		return _alvo(TIPO_HUD_KO, -1, 0)
-	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto):
+	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto):
 		return _alvo(texto, -1, 0)
 	if texto == APELIDO_DIALOGO_VILA:
 		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_VILA, true)
@@ -344,6 +360,12 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_CAMPANHA
 		TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA:
 			return Global.CENA_GRANJA
+		TIPO_LUTA_TORCIDA, TIPO_LUTA_TORCIDA_VIROU, TIPO_LUTA_TRUQUE_VINIBOY, TIPO_LUTA_RACHADA:
+			return CENA_RINGUE
+		TIPO_VINCULO_RACHADO:
+			return CENA_AVIARIO
+		TIPO_SELECAO_OBRIGATORIO:
+			return CENA_SELECAO
 		TIPO_NOTIFICACAO:
 			return Global.CENA_NOTIFICACAO
 		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
@@ -406,6 +428,10 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 	forcar_ko = false
 	if TIPOS_M4.has(tipo) or tipo == TIPO_LUTA_RACA:
 		_aplicar_m4(tipo, str(alvo.get("raca", "")))
+		trocar.call(cena)
+		return
+	if TIPOS_DO_CENTRAO.has(tipo):
+		_aplicar_centrao(tipo)
 		trocar.call(cena)
 		return
 	if TIPOS_DE_LOTE.has(tipo):
@@ -582,6 +608,44 @@ static func _aplicar_m4(tipo: String, raca: String) -> void:
 		galos[1].treino_fim = Dados.agora() + Treino.segundos(0)
 		if tipo == TIPO_GRANJA_TERREIRO_FICHA:
 			ajuste_granja = {"terreiro": true}
+
+
+# A campanha ate a Vila vencida, quatro galos (o protagonista com a Conexao no 3o nivel) e a luta do Centrao pedida.
+# Nos alvos da rachadura, o Viniboy ja vencido.
+static func _aplicar_centrao(tipo: String) -> void:
+	_semear_campanha(FASE_DA_VILA, true)
+	_por_galos(GALOS_DO_CENTRAO)
+	var protagonista: Galo = Dados.galos[0]
+	protagonista.conexao = Conexao.LIMIARES[Conexao.NIVEL_GARRA - 1]
+	protagonista.nome = Dados.NOME_INICIAL
+	if tipo == TIPO_VINCULO_RACHADO or tipo == TIPO_LUTA_RACHADA:
+		Dados.lutas_vencidas.append(LUTA_DO_VINIBOY)
+	if tipo == TIPO_VINCULO_RACHADO:
+		ajuste_aviario = {"vinculo": true}
+		return
+	var id: String = LUTA_DA_TORCIDA
+	if tipo == TIPO_LUTA_TRUQUE_VINIBOY or tipo == TIPO_SELECAO_OBRIGATORIO:
+		id = LUTA_DO_VINIBOY
+	elif tipo == TIPO_LUTA_RACHADA:
+		id = LUTA_DO_RUAN
+	var luta: LutaDef = null
+	for bairro: BairroDef in CampanhaDef.padrao().bairros_em_producao:
+		for candidata: LutaDef in bairro.lutas:
+			if candidata.id == id:
+				luta = candidata
+	Global.prepara_luta_campanha(luta)
+	if tipo == TIPO_SELECAO_OBRIGATORIO:
+		return
+	Global.set_galo_selecionado(protagonista)
+	match tipo:
+		TIPO_LUTA_TORCIDA:
+			ajuste_luta = {"torcida": 2, "ia_parada": true, "congela": true}
+		TIPO_LUTA_TORCIDA_VIROU:
+			ajuste_luta = {"torcida_virou": true, "ia_parada": true, "congela": true}
+		TIPO_LUTA_TRUQUE_VINIBOY:
+			ajuste_luta = {"lag": true, "ia_parada": true, "congela": true}
+		TIPO_LUTA_RACHADA:
+			ajuste_luta = {"ia_parada": true, "congela": true}
 
 
 # Fama 5 (lotes 8 a 12 trancados), poleiro de 4 e um lote em cada estado; Índio e Canela-Preta tem Faro.

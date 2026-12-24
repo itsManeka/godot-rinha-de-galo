@@ -9,8 +9,13 @@ const MAX_GALOS: int = 6
 const ESCALA_DO_PORTE: float = 1.15
 const PORTE_MINIMO: float = 0.9
 const PORTE_MAXIMO: float = 1.1
-const AREA_PASSEIO: Rect2 = Rect2(140.0, 134.0, 190.0, 74.0)
-const TENTATIVAS_DE_DESTINO: int = 8
+## Onde o pe do galo pode parar: o terreiro da frente e a faixa de baixo, entre os botoes da base.
+const AREA_PASSEIO: Rect2 = Rect2(112.0, 134.0, 220.0, 122.0)
+const TENTATIVAS_DE_DESTINO: int = 30
+## Passo (px) da varredura quando o sorteio nao acha lugar livre.
+const PASSO_DA_BUSCA: float = 4.0
+## Corpo do galo parado, relativo ao pe, no porte 1: o que nao pode ficar em cima de construcao nem de etiqueta.
+const CORPO: Rect2 = Rect2(-16.0, -30.0, 32.0, 32.0)
 const AREA_MILHARAL: Rect2 = Rect2(346.0, 160.0, 92.0, 38.0)
 const VELOCIDADE: float = 22.0
 const ESPERA_MINIMA: float = 0.8
@@ -23,6 +28,10 @@ const CLIPE_CISCAR: String = "attack"
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Um por galo: {visual: GaloVisual, pos, alvo: Vector2, espera: float, trabalha: bool, ciscando: float}.
 var bichos: Array[Dictionary] = []
+## Retangulos (quadro) de construcoes e etiquetas em que galo nenhum para; o milharal tem os seus (la se trabalha).
+var zonas: Array[Rect2] = []
+var zonas_do_milharal: Array[Rect2] = []
+var _zonas_postas: bool = false
 
 
 func _init() -> void:
@@ -68,12 +77,45 @@ func definir_trabalhando(quantos: int, ja_la: bool = false) -> void:
 		if trabalha == bool(bicho["trabalha"]):
 			continue
 		bicho["trabalha"] = trabalha
-		bicho["alvo"] = _ponto_na_area(trabalha)
+		bicho["alvo"] = _ponto_na_area(bicho)
 		bicho["espera"] = 0.0
 		if ja_la:
 			bicho["pos"] = bicho["alvo"]
 			bicho["espera"] = rng.randf_range(0.2, ESPERA_MAXIMA)
 		_desenhar(bicho)
+
+
+## O corpo de um galo de porte `porte` com o pe em `pe`.
+static func corpo_do_galo(pe: Vector2, porte: float) -> Rect2:
+	return Rect2(pe + CORPO.position * porte, CORPO.size * porte)
+
+
+## O galo parado em `pe` nao cobre nenhuma das zonas do seu lugar.
+func lugar_livre(pe: Vector2, porte: float, trabalha: bool) -> bool:
+	var corpo: Rect2 = corpo_do_galo(pe, porte)
+	for zona: Rect2 in (zonas_do_milharal if trabalha else zonas):
+		if corpo.intersects(zona):
+			return false
+	return true
+
+
+## Zonas novas (a granja as recalcula quando uma obra ou uma etiqueta muda): quem ia parar em cima de uma ganha outro
+## destino. Na abertura da tela o galo ja nasce no lugar livre.
+func definir_zonas(gerais: Array[Rect2], do_milharal: Array[Rect2]) -> void:
+	zonas = gerais
+	zonas_do_milharal = do_milharal
+	for bicho: Dictionary in bichos:
+		var trabalha: bool = bool(bicho["trabalha"])
+		if lugar_livre(bicho["alvo"], (bicho["visual"] as GaloVisual).tamanho, trabalha):
+			continue
+		bicho["alvo"] = _ponto_na_area(bicho)
+		bicho["ciscando"] = 0.0
+		if not _zonas_postas:
+			bicho["pos"] = bicho["alvo"]
+			_desenhar(bicho)
+		else:
+			bicho["espera"] = 0.0
+	_zonas_postas = true
 
 
 ## Galos ocupados fora do quintal (lotes de mato) somem do passeio ate voltarem.
@@ -128,7 +170,7 @@ func _decidir(bicho: Dictionary) -> void:
 		bicho["ciscando"] = maxf(visual.duracao(CLIPE_CISCAR), 0.5)
 		bicho["espera"] = rng.randf_range(ESPERA_MINIMA, ESPERA_MAXIMA)
 		return
-	bicho["alvo"] = _ponto_na_area(bool(bicho["trabalha"]))
+	bicho["alvo"] = _ponto_na_area(bicho)
 	var rumo: Vector2 = (bicho["alvo"] as Vector2) - (bicho["pos"] as Vector2)
 	visual.girar(GaloVisual.yaw_do_angulo(rumo.angle()))
 
@@ -139,19 +181,35 @@ func _parar(visual: GaloVisual) -> void:
 	visual.avancar(0.0)
 
 
-## Destino sorteado na area, o mais longe dos destinos dos outros entre algumas tentativas (galo nao para em cima
-## de galo).
-func _ponto_na_area(trabalha: bool) -> Vector2:
+## Destino livre na area (fora de construcao e etiqueta), o mais longe dos destinos dos outros entre algumas
+## tentativas (galo nao para em cima de galo). Se o sorteio nao acha lugar livre, varre a area.
+func _ponto_na_area(bicho: Dictionary) -> Vector2:
+	var trabalha: bool = bool(bicho["trabalha"])
+	var porte: float = (bicho["visual"] as GaloVisual).tamanho
 	var area: Rect2 = AREA_MILHARAL if trabalha else AREA_PASSEIO
-	var melhor: Vector2 = area.get_center()
-	var melhor_folga: float = -1.0
+	var candidatos: Array[Vector2] = []
 	for tentativa: int in TENTATIVAS_DE_DESTINO:
 		var ponto: Vector2 = Vector2(
 			rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y)
 		).round()
+		if lugar_livre(ponto, porte, trabalha):
+			candidatos.append(ponto)
+	if candidatos.is_empty():
+		var y: float = area.position.y
+		while y <= area.end.y:
+			var x: float = area.position.x
+			while x <= area.end.x:
+				if lugar_livre(Vector2(x, y), porte, trabalha):
+					candidatos.append(Vector2(x, y))
+				x += PASSO_DA_BUSCA
+			y += PASSO_DA_BUSCA
+	var melhor: Vector2 = area.get_center()
+	var melhor_folga: float = -1.0
+	for ponto: Vector2 in candidatos:
 		var folga: float = INF
 		for outro: Dictionary in bichos:
-			folga = minf(folga, ponto.distance_to(outro["alvo"]))
+			if not is_same(outro, bicho):
+				folga = minf(folga, ponto.distance_to(outro["alvo"]))
 		if folga > melhor_folga:
 			melhor = ponto
 			melhor_folga = folga

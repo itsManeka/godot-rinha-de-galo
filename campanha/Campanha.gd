@@ -14,11 +14,38 @@ static func proxima_luta(campanha: CampanhaDef, vencidas: PackedStringArray) -> 
 	return null
 
 
-## Bairro da luta dada; null se a luta nao pertence a campanha.
+## Numero da fase no design (beco e Sarjeta sao a fase 1).
+const NUMERO_DA_FASE: Dictionary = {
+	"beco": 1, "sarjeta": 1, "granja_lenora": 2, "vila_pintinho": 3, "centrao": 4, "estrada_velha": 5,
+	"baixada_do_metal": 6, "arena_alpha_zero": 7,
+}
+## A virada do Centrao racha a Conexao do Galo do protagonista; o fim da Estrada Velha a refaz.
+const LUTA_DA_RACHADURA: String = "centrao_viniboy"
+const FASE_DO_REPARO: String = "estrada_velha"
+
+
+## Fase mais adiantada em que o jogador ja entrou (viu a introducao ou fez uma luta); 1 no comeco.
+static func fase_alcancada(campanha: CampanhaDef, lutas_feitas: PackedStringArray, vistas: PackedStringArray) -> int:
+	var fase: int = 1
+	for bairro: BairroDef in campanha.bairros:
+		if vistas.has(bairro.id) or progresso_do_bairro(bairro, lutas_feitas).x > 0:
+			fase = maxi(fase, int(NUMERO_DA_FASE.get(bairro.id, 1)))
+	return fase
+
+
+## A Conexao do Galo do protagonista esta rachada (sem Canto). Derivado do progresso: nada vai ao save.
+static func conexao_rachada(campanha: CampanhaDef, lutas_feitas: PackedStringArray) -> bool:
+	if not lutas_feitas.has(LUTA_DA_RACHADURA):
+		return false
+	var reparo: BairroDef = bairro_por_id(campanha, FASE_DO_REPARO)
+	return reparo == null or not bairro_concluido(reparo, lutas_feitas)
+
+
+## Bairro da luta dada; null se a luta nao pertence a campanha. Vale tambem para as fases em producao.
 static func bairro_da_luta(campanha: CampanhaDef, luta: LutaDef) -> BairroDef:
 	if luta == null:
 		return null
-	for bairro: BairroDef in campanha.bairros:
+	for bairro: BairroDef in campanha.bairros + campanha.bairros_em_producao:
 		for candidata: LutaDef in bairro.lutas:
 			if candidata.id == luta.id:
 				return bairro

@@ -145,7 +145,7 @@ cada um jogavel e publicavel; o epic E7 (bairros 2 a 5) passa a ser entregue pel
 | M1 — Do Zero | Prologo novo, tutorial, fases 1 e 2, granja entregue pela Dona Lenora, mapa com Cidade e granja, menu de dois botoes, chocadeira e ovo, notificacao que se recusa, truque dos dois primeiros chefes | implementado nesta branch (PR #58) |
 | M2 — Conexao | Conexao 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta, minuto final e trena do Fiscal, simulador com Dom e Canto | implementado nesta branch (PR #58) |
 | M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | parcial nesta branch: familias e Dons, lotes, achados, banca e save com regras puras e testes; telas (lotes na granja, ficha, banca, álbum), tutorial, prints e relíquias pendentes |
-| M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | parcial: fase 3, truque do continue, terreiro e Classes feitos; fases 4 e 5, regras de ringue e Conexao rachada pendentes |
+| M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | parcial: fase 3, truque do continue, terreiro e Classes feitos; regra torcida, Conexao rachada, truque lag e dados da fase 4 (em producao) feitos; arte das 6 racas e do Centrao, fase 5 e regra escuro pendentes |
 | M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | a fazer |
 | M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | a fazer |
 

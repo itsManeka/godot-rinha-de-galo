@@ -21,7 +21,10 @@ func _aplicar_vinculo() -> void:
 	var pontos: int = int(pontos_bruto) if pontos_bruto != null else 0
 	var desperto_bruto: Variant = dados_galo.get("desperto")
 	var desperto: bool = desperto_bruto is bool and bool(desperto_bruto)
-	aplicar_conexao(Conexao.nivel(pontos, desperto), true, true, _derrotas_da_luta())
+	# Conexao rachada (historia): o Galo do protagonista perde a Garra e o Canto, nao os pontos nem o Dom
+	var rachada: bool = Dados.conexao_rachada(dados_galo)
+	aplicar_conexao(Conexao.nivel(pontos, desperto), true, not rachada, _derrotas_da_luta())
+	canto_rachado = rachada and Conexao.tem_garra(conexao_nivel)
 
 
 func inicia(ringue_da_luta: Ringue) -> void:

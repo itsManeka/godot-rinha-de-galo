@@ -51,7 +51,7 @@ const TRILHO_ALTURA: float = 3.0
 const MARCO_Y_FALTAM: float = 66.0
 ## Tres cartas (Gosto, Dom, Canto) lado a lado; o icone de 32 px fica no topo e o texto embaixo.
 const CARTA_Y: float = 80.0
-const CARTA_ALTURA: float = 66.0
+const CARTA_ALTURA: float = 76.0
 const CARTA_LARGURA: float = 102.0
 const CARTA_PASSO: float = 106.0
 const CARTA_X0: float = 24.0
@@ -60,6 +60,8 @@ const TAMANHO_TEXTO_CARTA: int = 8
 const COR_CARTA_TRAVADA: Color = Color(0.5, 0.5, 0.5, 1.0)
 const COR_MARCO_PASSADO: Color = Color(0.95, 0.72, 0.2, 1.0)
 const COR_MARCO_FUTURO: Color = Color(0.55, 0.5, 0.4, 1.0)
+const COR_RACHADURA: Color = Color("ff6a52")
+const TEXTO_RACHADA: String = "A Conexão rachou: sem Canto até o fim da Estrada Velha."
 const AREA_AVISO_VINCULO: Rect2 = Rect2(24.0, 156.0, 170.0, 34.0)
 const BOTAO_MILHO: Rect2 = Rect2(202.0, 156.0, 140.0, 34.0)
 ## Familia do Galo, na faixa de baixo da caixa (ao lado do "Dividir o milho"): o ovo dela, o nome com o Dom de granja e a
@@ -92,6 +94,8 @@ var _familia_nos: Array[Control] = []
 var _familia_icone: TextureRect = null
 var _familia_nome: Label = null
 var _familia_dom: Label = null
+## A rachadura sobre o marco Sintonia (Garra e Canto) quando a Conexao do galo esta rachada.
+var _rachadura: Control = null
 
 @onready var raca: Label = $Raca
 @onready var retrato: TextureRect = $Retrato
@@ -270,7 +274,7 @@ func preenche(galo: Galo) -> void:
 	retrato.texture = _retrato_de(galo)
 	_galo = galo
 	if _vinculo_aviso != null:
-		_vinculo_aviso.text = ""
+		_vinculo_aviso.text = TEXTO_RACHADA if Dados.conexao_rachada(galo) else ""
 	atualiza_vinculo()
 	_atualiza_indicio.call_deferred()
 
@@ -293,6 +297,7 @@ func ativar_vinculo(com_milho: bool = false) -> void:
 	_vinculo_aviso = PecasUI.rotulo_placa(self, "", AREA_AVISO_VINCULO, true)
 	_vinculo_aviso.name = "VinculoAviso"
 	_vinculo_nos.append(_vinculo_aviso)
+	_monta_rachadura()
 	# O botao de 34 px desce 6 px sobre a borda de cima da caixa (y 30): fica por cima dela para seguir clicavel aberto.
 	botao_vinculo.move_to_front()
 	if com_milho:
@@ -340,6 +345,27 @@ func _monta_marcos() -> void:
 			_vinculo_nos.append(destaque_no as Control)
 
 
+## Rachadura em zigue-zague que corta o marco Sintonia, do nome a linha (contorno escuro e miolo claro).
+func _monta_rachadura() -> void:
+	_rachadura = Control.new()
+	_rachadura.name = "VinculoRachadura"
+	_rachadura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rachadura.visible = false
+	add_child(_rachadura)
+	# No vao depois do marco: parte a linha sem cobrir nome nenhum
+	var x: float = _marco_x(Conexao.NIVEL_GARRA) + MARCO_PASSO / 2.0
+	var pontos: PackedVector2Array = PackedVector2Array([
+		Vector2(x + 3.0, MARCO_Y_NOME - 4.0), Vector2(x - 3.0, MARCO_Y_NOME + 6.0), Vector2(x + 3.0, MARCO_Y_NOME + 13.0),
+		Vector2(x - 3.0, MARCO_Y_BOLINHA + 3.0), Vector2(x + 2.0, MARCO_Y_BOLINHA + 11.0),
+	])
+	for traco: Array in [[5.0, PecasUI.COR_CONTORNO], [2.0, COR_RACHADURA]]:
+		var linha: Line2D = Line2D.new()
+		linha.width = float(traco[0])
+		linha.default_color = traco[1]
+		linha.points = pontos
+		_rachadura.add_child(linha)
+
+
 ## Centro x do marco `nivel` (1..5) na linha da Conexao.
 func _marco_x(nivel: int) -> float:
 	return MARCO_X0 + MARCO_PASSO * float(nivel - 1)
@@ -363,14 +389,16 @@ func _monta_cartas() -> void:
 		var carta: Panel = PecasUI.placa(self, Rect2(x, CARTA_Y, CARTA_LARGURA, CARTA_ALTURA))
 		carta.name = "VinculoCarta" + chave.capitalize()
 		var icone: TextureRect = PecasUI.imagem(
-			self, null, Vector2(x + (CARTA_LARGURA - LADO_ICONE_CARTA) / 2.0, CARTA_Y + 4.0), Vector2(LADO_ICONE_CARTA, LADO_ICONE_CARTA)
+			self, null, Vector2(x + (CARTA_LARGURA - LADO_ICONE_CARTA) / 2.0, CARTA_Y + 2.0), Vector2(LADO_ICONE_CARTA, LADO_ICONE_CARTA)
 		)
 		icone.name = "VinculoIcone" + chave.capitalize()
-		var titulo: Label = PecasUI.rotulo_placa(self, chave.capitalize(), Rect2(x, CARTA_Y + 38.0, CARTA_LARGURA, 12.0), false)
+		var titulo: Label = PecasUI.rotulo_placa(self, chave.capitalize(), Rect2(x, CARTA_Y + 32.0, CARTA_LARGURA, 12.0), false)
 		titulo.name = "VinculoTitulo" + chave.capitalize()
 		titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		titulo.add_theme_font_size_override("font_size", TAMANHO_TEXTO_CARTA + 1)
-		var texto: Label = PecasUI.rotulo_placa(self, "", Rect2(x + 4.0, CARTA_Y + 50.0, CARTA_LARGURA - 8.0, CARTA_ALTURA - 52.0), true)
+		var texto: Label = PecasUI.rotulo_placa(self, "", Rect2(x + 4.0, CARTA_Y + 43.0, CARTA_LARGURA - 8.0, CARTA_ALTURA - 43.0), true)
+		# Tres linhas (o efeito do Dom) cabem dentro da carta
+		texto.add_theme_constant_override("line_spacing", -2)
 		texto.name = "Vinculo" + chave.capitalize()
 		texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		texto.add_theme_font_size_override("font_size", TAMANHO_TEXTO_CARTA)
@@ -418,6 +446,8 @@ func alternar_vinculo() -> void:
 func _mostra_vinculo(aberto: bool) -> void:
 	for no: Control in _vinculo_nos:
 		no.visible = aberto
+	if not aberto:
+		_rachadura.visible = false
 	if aberto:
 		atualiza_vinculo()
 	_atualiza_indicio()
@@ -434,7 +464,9 @@ func mostrar_aviso(texto: String) -> void:
 func atualiza_vinculo() -> void:
 	if _vinculo_nos.is_empty() or _galo == null:
 		return
-	var textos: Dictionary = textos_do_vinculo(_galo)
+	var rachada: bool = Dados.conexao_rachada(_galo)
+	_rachadura.visible = vinculo_aberto() and rachada
+	var textos: Dictionary = textos_do_vinculo(_galo, rachada)
 	var nivel: int = int(textos["nivel_numero"])
 	for indice: int in range(_vinculo_marcos.size()):
 		var marco: int = indice + 1
@@ -463,7 +495,7 @@ func _preenche_carta(chave: String, dados: Dictionary) -> void:
 	var x_carta: float = carta.position.x
 	icone.texture = arte
 	icone.size = Vector2(lado, lado)
-	icone.position = Vector2(x_carta + (CARTA_LARGURA - lado) / 2.0, CARTA_Y + (LADO_ICONE_CARTA - lado) / 2.0 + 4.0)
+	icone.position = Vector2(x_carta + (CARTA_LARGURA - lado) / 2.0, CARTA_Y + (LADO_ICONE_CARTA - lado) / 2.0 + 2.0)
 	texto.text = str(dados["texto"])
 	carta.modulate = COR_CARTA_TRAVADA if travada else Color(1.0, 1.0, 1.0, 1.0)
 	(partes["titulo"] as Label).text = str(dados["titulo"])
@@ -479,7 +511,7 @@ func _arte_hud(nome: String) -> Texture2D:
 
 ## Textos do Vinculo de um Galo (puro, para o GUT). Cada carta traz titulo, icone, texto e se esta travada; Dom ou Canto
 ## travados dizem em que Conexao destravam; raca sem Dom na tabela (especiais) deixa o Dom sem efeito.
-static func textos_do_vinculo(galo: Galo) -> Dictionary:
+static func textos_do_vinculo(galo: Galo, rachada: bool = false) -> Dictionary:
 	var conexao: int = galo.conexao
 	var nivel: int = galo.nivel_de_conexao()
 	var falta: int = Conexao.falta(conexao)
@@ -494,7 +526,10 @@ static func textos_do_vinculo(galo: Galo) -> Dictionary:
 			"travada": false,
 		},
 		"dom": _carta_do_dom(galo, nivel),
-		"canto": _carta_do_canto(canto, nivel),
+		"canto": (
+			{"titulo": "Canto", "icone": "ic_canto_16", "lado": 32.0, "texto": "Rachado", "travada": true}
+			if rachada else _carta_do_canto(canto, nivel)
+		),
 	}
 	return {
 		"nivel_numero": nivel,

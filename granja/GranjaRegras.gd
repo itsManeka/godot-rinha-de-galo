@@ -192,6 +192,14 @@ static func definir_trabalhando(
 	return novo
 
 
+## Nivel maximo das estruturas por fase da historia (game design 7.2): indice = numero da fase (1 a 7).
+const TETO_POR_FASE: PackedInt32Array = [1, 1, 1, 2, 2, 3, 4, 5]
+
+
+static func teto_da_fase(fase: int) -> int:
+	return TETO_POR_FASE[clampi(fase, 0, TETO_POR_FASE.size() - 1)]
+
+
 ## Por que a estrutura nao pode subir de nivel agora; vazio = pode.
 static func motivo_para_nao_melhorar(
 	estado: Dictionary, def: EstruturaDef, dinheiro: float, fama: int, teto: int = 99
