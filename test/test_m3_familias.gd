@@ -21,7 +21,7 @@ func test_contagem_de_racas_comuns_por_familia_segue_o_doc() -> void:
 	# 04-galos.md, tabela de familias, so as racas que ja estao no catalogo.
 	var esperado: Dictionary = {
 		Familias.PRATA_DA_CASA: 4, Familias.DA_GRANJA: 4, Familias.PESOS_PESADOS: 4,
-		Familias.MESTRES_DO_ORIENTE: 3, Familias.TURMA_DO_ESPORTE: 3, Familias.CORTE_DOS_PENACHOS: 6,
+		Familias.MESTRES_DO_ORIENTE: 4, Familias.TURMA_DO_ESPORTE: 8,Familias.CORTE_DOS_PENACHOS: 6,
 		Familias.OCULTAS: 1,
 	}
 	for familia: String in esperado:

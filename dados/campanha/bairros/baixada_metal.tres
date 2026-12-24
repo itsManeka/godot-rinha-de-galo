@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "baixada_fa"
+adversario = "Fã da Primeira Fila"
+raca = "Sweater"
+nivel_ia = 1
+cache = 150.0
+fama = 7
+chefe = false
+nome_curto = "Fã"
+premio_raca = ""
+dica = "O chão avisa o tranco. Saia da borda antes dele: perto do risco, o som te joga fora."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("FÃ DA PRIMEIRA FILA: Eu vi todos os shows. Ensaio também conta.")
+falas_depois = PackedStringArray("FÃ DA PRIMEIRA FILA: Isso foi melhor que o show. Não conta para eles.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "baixada_roadie"
+adversario = "Roadie Carregador"
+raca = "Hatch"
+nivel_ia = 2
+cache = 160.0
+fama = 7
+chefe = false
+nome_curto = "Roadie"
+premio_raca = ""
+dica = "Galo pesado: deixe ele perto do risco e espere o tranco fazer o resto."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("ROADIE CARREGADOR: Eu carrego o amplificador sozinho. O Galo ajuda.")
+falas_depois = PackedStringArray("ROADIE CARREGADOR: Carregar derrota é novidade. Pesa mais.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "baixada_baterista"
+adversario = "Baterista Duzentos"
+raca = "Kelso"
+nivel_ia = 4
+cache = 170.0
+fama = 8
+chefe = false
+nome_curto = "Baterista"
+premio_raca = ""
+dica = "Sequência rápida: esquive para quebrar o ritmo e revide quando ele parar."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("BATERISTA DUZENTOS: Duzentas batidas por minuto. O Galo acompanha.")
+falas_depois = PackedStringArray("BATERISTA DUZENTOS: Perdi o tempo. Pela primeira vez na vida.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "baixada_baixista"
+adversario = "O Baixista"
+raca = "Albany"
+nivel_ia = 3
+cache = 185.0
+fama = 8
+chefe = false
+premio_raca = ""
+dica = "Ele some depois de esquivar. Fique no meio e espere ele reaparecer para bater."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("O BAIXISTA: Oi. Eu sou o baixista. Não, da banda. Desta banda.")
+falas_depois = PackedStringArray("O BAIXISTA: Tudo bem. Ninguém viu mesmo.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "baixada_vocalista"
+adversario = "Vocalista Gritão"
+raca = "Roundhead"
+nivel_ia = 5
+cache = 200.0
+fama = 9
+chefe = false
+nome_curto = "Vocalista"
+premio_raca = ""
+dica = "Galo alto, de alcance. Esquive para o lado, entre e bata de perto."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("VOCALISTA GRITÃO: EU SÓ FALO ASSIM. É A MINHA VOZ NORMAL.")
+falas_depois = PackedStringArray("VOCALISTA GRITÃO: perdi.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "baixada_maneka"
+adversario = "Maneka"
+raca = "HellGalo"
+nivel_ia = 4
+cache = 200.0
+fama = 14
+chefe = true
+premio_raca = ""
+dica = "Chefe. As notas de atualização mudam a regra por uns segundos. Leia a faixa e adapte."
+rival_com_dom = true
+rival_com_canto = true
+truque = "notas"
+premio_ovo = "chefe:HellGalo"
+falas_antes = PackedStringArray("@fundo:estudio", "MANEKA: Você chegou. Eu ia arrumar o estúdio, mas deu um erro. Em mim.", "MANEKA: Este é o HellGalo. Era para ser \"Hello Galo\". O texto não coube.", "MANEKA: A luta está em desenvolvimento. Pode mudar sem aviso. Com aviso, quer dizer.", "FISCAL GALDINO: Tem bico? Tem. Tem crista? Em chamas. Tem ficha? Versão beta. É Galo.")
+falas_depois = PackedStringArray()
+
+[resource]
+script = ExtResource("1_bairro")
+id = "baixada_metal"
+nome = "Baixada do Metal"
+descricao = "Garagens, bar de rock e estúdio de ensaio. O Festival Crista de Ferro."
+fundo = "baixada"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("TIÃO MARMITA: Aqui o silêncio é proibido por lei municipal.", "RUAN BICUDO: Zero. Eu soube que o Galo te perdoou. Parabéns. Sério.", "RUAN BICUDO: Eu estou ótimo. Só preciso ganhar o Desafio. Eles adiantaram umas parcelas.", "A jaqueta dele está mais nova. A olheira, também.")
+encerramento_vitoria = PackedStringArray("MANEKA: Perdi. Isso não é bug. Isso está funcionando como deveria.", "Ele puxa o capuz para trás. Você conhece esse capuz.", "MANEKA: Fui eu que te dei o ovo.", "MANEKA: Eu programei o tigrinho. Era um freela. Pagaram em exposição.", "MANEKA: Assinei um contrato. Não posso desligar aquilo. Não posso nem falar mal.", "MANEKA: Mas o Cofre dos Ovos tem uma falha. A de número 13. Nunca corrigi. Nem vou.", "MANEKA: Às vezes sai um ovo por ela. Eu levo para alguém que merece outra chance.", "MANEKA: Eles querem a granja da Lenora. E o Prata: o único Galo que nunca penhoraram.", "MANEKA: O tigrinho tem ficha no Sindicato. Número 22. Registrado como Galo. Não ria.", "MANEKA: Quem tem ficha pode ser desafiado. Mas só um Alpha desafia outro registro Alpha.", "MANEKA: Ganhe o Desafio Alpha Zero. Depois a gente derruba a casa pelas regras dela.", "GALO: CÓ.", "MANEKA: Ele concorda. Ou está com fome. Nunca programei a diferença.")
+encerramento_derrota = PackedStringArray()
+fundo_encerramento = "estudio"
+ringue = "palco"
+regra_ringue = "amplificadores"
+oferta_tigrinho = PackedStringArray("ÚLTIMA CHANCE DE BÔNUS! SEU LIMITE FOI AUMENTADO SEM VOCÊ PEDIR!", "O Galo bica o celular com tanta força que a tela racha.")

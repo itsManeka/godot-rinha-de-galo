@@ -37,6 +37,8 @@ class_name Galo
 ## Atributo em treino ("" = nenhum) e o instante (unix s) em que o grau fica pronto.
 @export var treinando: String = ""
 @export var treino_fim: int = 0
+## Banho de areia: ultimo dia (`Conexao.dia`) ja contado do descanso; -1 = fora do banho.
+@export var banho_dia: int = -1
 
 func get_sprite() -> Texture2D:
 	return sprite
@@ -61,6 +63,9 @@ func get_descricao() -> String:
 
 func is_especial() -> bool:
 	return especial
+
+func no_banho() -> bool:
+	return banho_dia >= 0
 
 func nivel_de_conexao() -> int:
 	return Conexao.nivel(conexao, desperto)

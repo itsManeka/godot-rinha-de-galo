@@ -55,6 +55,9 @@ var painel_lote: PainelLote = null
 ## Terreiro (treino): null antes do registro no Sindicato.
 var terreiro: TerreiroCena = null
 var painel_terreiro: PainelTerreiro = null
+## Banho de areia: null antes de vencer o Maneka.
+var banho: BanhoCena = null
+var painel_banho: PainelBanho = null
 ## Album das reliquias, aberto pelo caixote; null fechado.
 var painel_album: AlbumReliquias = null
 var alvo_caixote: Button = null
@@ -86,6 +89,7 @@ func _ready() -> void:
 	_monta_chocadeira()
 	_monta_lotes(chao)
 	_monta_terreiro(chao)
+	_monta_banho(chao)
 	rolagem = RolagemGranja.new()
 	rolagem.name = "Rolagem"
 	add_child(rolagem)
@@ -105,6 +109,7 @@ func _ready() -> void:
 	rotulo_mensagem.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 	rotulo_mensagem.visible = false
 	var formados: PackedStringArray = Dados.conclui_treinos()
+	formados.append_array(Dados.conclui_banho())
 	var colhido: float = Dados.coleta_milho()
 	quintal.povoar(Dados.get_galos(), int(Dados.granja["trabalhando"]))
 	atualizar()
@@ -221,6 +226,7 @@ func atualizar() -> void:
 	_atualizar_caixote()
 	_atualizar_lotes()
 	_atualizar_terreiro()
+	_atualizar_banho()
 	_atualizar_zonas()
 
 
@@ -246,6 +252,9 @@ func _atualizar_zonas() -> void:
 	if terreiro != null:
 		gerais.append(Rect2(TerreiroCena.POSICAO + TerreiroCena.ALVO.position, TerreiroCena.ALVO.size))
 		gerais.append(_zona_da_etiqueta(terreiro.etiqueta))
+	if banho != null:
+		gerais.append(Rect2(BanhoCena.POSICAO + BanhoCena.ALVO.position, BanhoCena.ALVO.size))
+		gerais.append(_zona_da_etiqueta(banho.etiqueta))
 	for destino: Array in DESTINOS:
 		gerais.append(Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA))
 	quintal.definir_zonas(gerais, do_milharal)
@@ -290,6 +299,8 @@ func _atualiza_etiquetas() -> void:
 		_etiqueta_caixote.visible = not aberto
 	if terreiro != null:
 		terreiro.etiqueta.visible = not aberto
+	if banho != null:
+		banho.etiqueta.visible = not aberto
 	for id: String in construcoes:
 		var etiqueta: Label = construcoes[id]["etiqueta"] as Label
 		if etiqueta != null:
@@ -310,6 +321,9 @@ func fechar_painel() -> void:
 		return
 	if painel_terreiro != null:
 		_fechar_terreiro()
+		return
+	if painel_banho != null:
+		_fechar_banho()
 		return
 	if painel_lote != null:
 		_fechar_lote()
@@ -351,6 +365,8 @@ func _focar_terreno(ligado: bool) -> void:
 		alvo_caixote.focus_mode = modo
 	if terreiro != null:
 		terreiro.alvo.focus_mode = modo
+	if banho != null:
+		banho.alvo.focus_mode = modo
 	for id: String in lotes.vistas:
 		(lotes.vistas[id]["alvo"] as Button).focus_mode = modo
 	rolagem.ligada = ligado and tutorial == null
@@ -531,10 +547,12 @@ func _process(delta: float) -> void:
 	if _relogio_lotes >= 1.0:
 		_relogio_lotes = 0.0
 		var prontos: PackedStringArray = Dados.conclui_treinos()
+		prontos.append_array(Dados.conclui_banho())
 		if not prontos.is_empty():
 			avisar(prontos[0])
 		_atualizar_lotes()
 		_atualizar_terreiro()
+		_atualizar_banho()
 	if alvo_chocadeira == null:
 		return
 	_relogio_chocadeira += delta
@@ -635,7 +653,7 @@ func _por_por_cima() -> void:
 
 
 func _painel_na_tela() -> Panel:
-	for candidato: Panel in [painel, painel_chocadeira, painel_lote, painel_album, painel_terreiro]:
+	for candidato: Panel in [painel, painel_chocadeira, painel_lote, painel_album, painel_terreiro, painel_banho]:
 		if candidato != null:
 			return candidato
 	return null
@@ -763,6 +781,80 @@ func _ao_treinar(galo: Galo, atributo: String) -> void:
 	atualizar()
 
 
+# --- Banho de areia (fase 6): descanso que rende Conexao, depois de vencer o Maneka ---
+
+func _monta_banho(chao: Node2D) -> void:
+	if not Dados.banho_aberto():
+		return
+	banho = BanhoCena.new()
+	banho.name = "BanhoCena"
+	add_child(banho)
+	banho.montar(chao, quintal, mundo)
+	banho.tocado.connect(_ao_tocar_banho)
+
+
+func _atualizar_banho() -> void:
+	if banho == null:
+		return
+	banho.atualizar(Dados.get_galos())
+	if painel_banho != null:
+		painel_banho.atualizar()
+
+
+func _ao_tocar_banho() -> void:
+	if not rolagem.arrastando and tutorial == null:
+		abrir_banho()
+
+
+func abrir_banho() -> void:
+	if _painel_aberto() or banho == null:
+		return
+	painel_banho = PainelBanho.new()
+	painel_banho.position = ((PecasUI.QUADRO - PainelBanho.TAMANHO) / 2.0 + Vector2(0.0, 10.0)).round()
+	_cobrir_janela(_veu)
+	_veu.visible = true
+	_mostrar_destinos(false)
+	_focar_terreno(false)
+	add_child(painel_banho)
+	painel_banho.descansar_pedido.connect(_ao_descansar)
+	painel_banho.levantar_pedido.connect(_ao_levantar)
+	painel_banho.fechar_pedido.connect(fechar_painel)
+	_por_por_cima()
+	_atualiza_etiquetas()
+	painel_banho.atualizar()
+	_focar.call_deferred(painel_banho.botao_fechar)
+
+
+func _fechar_banho() -> void:
+	remove_child(painel_banho)
+	painel_banho.queue_free()
+	painel_banho = null
+	_veu.visible = false
+	_atualiza_etiquetas()
+	_mostrar_destinos(true)
+	_focar_terreno(true)
+	if banho.alvo.is_inside_tree():
+		banho.alvo.grab_focus()
+
+
+func _ao_descansar(galo: Galo) -> void:
+	var antes: int = int(Dados.granja["trabalhando"])
+	var motivo: String = Dados.descansa(galo)
+	if motivo != "":
+		avisar(motivo)
+	elif int(Dados.granja["trabalhando"]) < antes:
+		avisar("Ele saiu do milharal para descansar.")
+	else:
+		avisar("%s foi para o banho de areia." % galo.get_raca())
+	atualizar()
+
+
+func _ao_levantar(galo: Galo) -> void:
+	Dados.levanta(galo)
+	avisar("%s saiu do banho de areia." % galo.get_raca())
+	atualizar()
+
+
 # --- Lotes de mato (M3): tocar abre a ficha; lote com achado entrega o tesouro no proprio toque ---
 
 func _painel_aberto() -> bool:
@@ -805,6 +897,11 @@ func _atualizar_lotes() -> void:
 	lotes.atualizar(estado, Dados.fama, agora, Dados.get_galos())
 	var fora: PackedStringArray = lotes.escalados()
 	fora.append_array(TerreiroCena.em_treino(Dados.get_galos(), agora))
+	var galos: Array[Galo] = Dados.get_galos()
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
+	for i: int in galos.size():
+		if galos[i].no_banho():
+			fora.append(chaves[i])
 	quintal.definir_fora(fora)
 	quintal.definir_trabalhando(int(Dados.granja["trabalhando"]))
 	if painel_lote != null:
@@ -997,6 +1094,10 @@ func _aplicar_ajuste_de_debug(ajuste: Dictionary) -> void:
 		return
 	if ajuste.has("terreiro"):
 		abrir_terreiro()
+		return
+	if ajuste.has("banho"):
+		if bool(ajuste.get("ficha_banho", false)):
+			abrir_banho()
 		return
 	rolagem.rolar_para(rolagem.maximo())
 	if ajuste.has("ficha"):

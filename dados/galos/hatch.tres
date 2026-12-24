@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/hatch/hatch.glb"
+tamanho = 1.0
+velocidade_maxima = 74
+forca = 113
+resistencia = 35
+raca = "Hatch"
+familia = "turma_do_esporte"
+temperamento = "pesado"
+descricao = "Verde de perna grossa. Carrega o amplificador e depois carrega o golpe."

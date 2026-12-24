@@ -308,12 +308,14 @@ func plantel_cheio() -> bool:
 func preco_na_banca(preco: float) -> float:
 	return GranjaRegras.preco_com_desconto(preco, granja, EstruturaDef.catalogo())
 
-## Galos ocupados fora do milharal: com tarefa num lote de mato ou treinando no terreiro.
+## Galos ocupados fora do milharal: com tarefa num lote de mato, treinando no terreiro ou no banho de areia.
 func galos_nos_lotes() -> int:
 	var total: int = 0
 	var chaves: PackedStringArray = LotesRegras.chaves(galos)
 	for i: int in galos.size():
-		if LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()) or Treino.treinando(galos[i], agora()):
+		var galo: Galo = galos[i]
+		var ocupado: bool = galo.no_banho() or Treino.treinando(galo, agora())
+		if ocupado or LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()):
 			total += 1
 	return total
 
@@ -324,7 +326,8 @@ func _atualiza_bonus_do_milharal() -> void:
 	var chaves: PackedStringArray = LotesRegras.chaves(galos)
 	for i: int in galos.size():
 		var galo: Galo = galos[i]
-		if not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()) and not Treino.treinando(galo, agora()):
+		var livre: bool = not galo.no_banho() and not Treino.treinando(galo, agora())
+		if livre and not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()):
 			ganhos.append(Familias.fator_colheita(galo.familia) / Familias.fator_trabalho(galo.familia) - 1.0)
 	ganhos.sort()
 	ganhos.reverse()
@@ -386,6 +389,8 @@ func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 		return LotesRegras.MOTIVO_SEM_GALO
 	if Treino.treinando(galo, agora()):
 		return Treino.MOTIVO_JA_TREINA
+	if galo.no_banho():
+		return MOTIVO_NO_BANHO
 	var resultado: Dictionary = LotesRegras.rocar(
 		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
 	)
@@ -404,6 +409,8 @@ func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
 		return LotesRegras.MOTIVO_SEM_GALO
 	if Treino.treinando(galo, agora()):
 		return Treino.MOTIVO_JA_TREINA
+	if galo.no_banho():
+		return MOTIVO_NO_BANHO
 	var resultado: Dictionary = LotesRegras.ciscar(
 		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
 	)
@@ -584,6 +591,8 @@ func motivo_para_nao_treinar(galo: Galo, atributo: String) -> String:
 	var indice: int = galos.find(galo)
 	if indice < 0:
 		return Treino.MOTIVO_SEM_GALO
+	if galo.no_banho():
+		return MOTIVO_NO_BANHO
 	var no_lote: bool = LotesRegras.galo_ocupado(granja["lotes"], LotesRegras.chaves(galos)[indice], agora())
 	return Treino.motivo(galo, atributo, grau_maximo_de_treino(), float(granja["milho"]), no_lote, agora())
 
@@ -611,6 +620,65 @@ func conclui_treinos() -> PackedStringArray:
 		var feito: String = Treino.concluir(galo, agora())
 		if feito != "":
 			avisos.append("%s: %s no grau %d!" % [galo.get_raca(), str(Treino.NOMES[feito]), Treino.grau(galo, feito)])
+	if not avisos.is_empty():
+		salva()
+	return avisos
+
+# --- Banho de areia (fase 6): descansar rende Conexao ---
+
+const MOTIVO_NO_BANHO: String = "Ele está no banho de areia."
+const MOTIVO_BANHO_CHEIO: String = "Só cabe um Galo no banho de areia."
+## Conexao por dia de descanso e quantos dias acumulam com o jogo fechado.
+const CONEXAO_POR_DIA_DE_BANHO: int = 1
+const DIAS_DE_BANHO_ACUMULADOS: int = 7
+
+## O banho de areia abre quando o Maneka e vencido, na granja ja sua.
+func banho_aberto() -> bool:
+	return granja_aberta() and Campanha.maneka_vencido(lutas_vencidas)
+
+## Por que `galo` nao pode ir para o banho; vazio = pode.
+func motivo_para_nao_descansar(galo: Galo) -> String:
+	var indice: int = galos.find(galo)
+	if not banho_aberto() or indice < 0:
+		return Treino.MOTIVO_SEM_GALO
+	if galos.any(func(outro: Galo) -> bool: return outro.no_banho()):
+		return MOTIVO_BANHO_CHEIO
+	if Treino.treinando(galo, agora()):
+		return Treino.MOTIVO_JA_TREINA
+	if LotesRegras.galo_ocupado(granja["lotes"], LotesRegras.chaves(galos)[indice], agora()):
+		return "Ele está trabalhando no mato."
+	return ""
+
+## Poe `galo` no banho. Devolve o motivo de nao poder; vazio = foi.
+func descansa(galo: Galo) -> String:
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	var motivo: String = motivo_para_nao_descansar(galo)
+	if motivo != "":
+		return motivo
+	galo.banho_dia = dia_de_hoje()
+	_tira_do_milharal_quem_foi_ao_lote()
+	salva()
+	return ""
+
+func levanta(galo: Galo) -> void:
+	conclui_banho()
+	galo.banho_dia = -1
+	salva()
+
+## Soma a Conexao dos dias descansados desde a ultima conta. Devolve as frases de aviso.
+func conclui_banho() -> PackedStringArray:
+	var avisos: PackedStringArray = []
+	var hoje: int = dia_de_hoje()
+	for galo: Galo in galos:
+		if not galo.no_banho():
+			continue
+		var dias: int = mini(hoje - galo.banho_dia, DIAS_DE_BANHO_ACUMULADOS)
+		if dias <= 0:
+			continue
+		var ganho: int = dias * CONEXAO_POR_DIA_DE_BANHO
+		galo.conexao = mini(galo.conexao + ganho, SaveUsuario.MAX_ATRIBUTO)
+		galo.banho_dia = hoje
+		avisos.append("%s descansou no banho de areia: Conexão +%d." % [galo.get_raca(), ganho])
 	if not avisos.is_empty():
 		salva()
 	return avisos

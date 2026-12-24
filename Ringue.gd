@@ -241,6 +241,14 @@ const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
 const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
 var _avisou_o_escuro: bool = false
+## Regra `amplificadores`: o ritmo do tranco e o desenho dele (null fora dela); a faixa "TRANCO!" sai so no primeiro
+## aviso.
+var amplificadores: Amplificadores = null
+var palco: PalcoRingue = null
+const TEXTO_TRANCO: String = "TRANCO!"
+const TREMIDA_DO_TRANCO: float = 0.8
+## Faixa das notas de atualizacao (truque `notas`); null ate a primeira.
+var nota_de_versao: NotaDeVersao = null
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
 const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
@@ -635,7 +643,8 @@ static func insets_do_hud(insets: Dictionary) -> Dictionary:
 	var hud: Variant = insets.get("hud", null)
 	return hud as Dictionary if hud is Dictionary else insets
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_passo_do_palco(delta)
 	GameState.atualizar_posicoes()
 
 # Relogio da luta, pausa de impacto e tremida. Roda em tempo real (o hitstop para os galos, nao o relogio).
@@ -698,6 +707,12 @@ func _aplicar_fase() -> void:
 		_vestir_ringue(bairro.ringue)
 		if regra_ringue == RegraRingue.ESCURO:
 			add_child(EscuridaoRingue.new())
+		if regra_ringue == RegraRingue.AMPLIFICADORES:
+			amplificadores = Amplificadores.new()
+			palco = PalcoRingue.new()
+			palco.name = "Palco"
+			add_child(palco)
+			palco.montar_caixas(get_node("Ringue/RingueSprite") as Sprite2D)
 	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
 		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
@@ -705,8 +720,10 @@ func _aplicar_fase() -> void:
 		if inimigo.truque != null:
 			inimigo.truque.avisou.connect(_ao_avisar_truque)
 			inimigo.truque.continuou.connect(_ao_continuar)
+			inimigo.truque.anunciou.connect(_ao_anunciar_nota)
 			inimigo.golpe_atravessou.connect(_ao_atravessar)
 			inimigo.truque.preparar(inimigo)
+			inimigo.truque.semear(Global.rng_plateia.randi())
 			_vestir_controlador_do_chefe()
 
 
@@ -771,6 +788,35 @@ func _ao_avisar_truque(texto: String) -> void:
 	if leitura != null:
 		leitura.faixa(texto)
 	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
+
+## Nota de atualizacao do chefe: a faixa de changelog, criada na primeira.
+func _ao_anunciar_nota(texto: String, antes: float, duracao: float) -> void:
+	if hud_luta == null:
+		return
+	if nota_de_versao == null:
+		nota_de_versao = NotaDeVersao.new()
+		hud_luta.add_child(nota_de_versao)
+		nota_de_versao.position = Vector2(roundf((PecasUI.QUADRO.x - NotaDeVersao.TAMANHO.x) / 2.0), NotaDeVersao.TOPO)
+	if leitura != null:
+		leitura.esconder_faixa()
+	nota_de_versao.anunciar(texto, antes, duracao)
+	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
+
+
+## Regra `amplificadores`: avanca o ritmo junto com os galos (o hitstop para os dois).
+func _passo_do_palco(delta: float) -> void:
+	if amplificadores == null or terminou or em_pausa_de_impacto() or _continue_resto > 0.0:
+		return
+	var evento: Amplificadores.Evento = amplificadores.passo(delta, [jogador, inimigo], GeometriaRingue.centro())
+	if evento == Amplificadores.Evento.TRANCO:
+		palco.trancar()
+		_tremida_forca = balanceamento.tremida_pesado * TREMIDA_DO_TRANCO
+		_tremida_resto = balanceamento.tremida_duracao
+		return
+	palco.mostrar_aviso(amplificadores.avisando, amplificadores.fracao_do_aviso())
+	if evento == Amplificadores.Evento.AVISO and amplificadores.trancos == 0 and leitura != null:
+		leitura.faixa(TEXTO_TRANCO)
+
 
 ## Carga do jogador a cada tick: o truque do chefe pode avisar antes do golpe que o afeta.
 func _avisa_truque_da_carga() -> void:
@@ -996,8 +1042,26 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
 		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())
 		_segura_continue()
+	if ajuste.has("tranco") and amplificadores != null:
+		_segura_tranco(bool(ajuste["tranco"]))
+	if bool(ajuste.get("nota_de_versao", false)) and inimigo.truque != null:
+		inimigo.truque.anunciou.emit(str(TruqueChefe.Notas.FIXAS[0]["texto"]), 0.0, TruqueChefe.Notas.DURACAO)
+		nota_de_versao.set_process(false)
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: o palco parado no meio do aviso (com a faixa "TRANCO!") ou logo depois do tranco.
+func _segura_tranco(no_tranco: bool) -> void:
+	amplificadores.relogio = amplificadores.proximo - (0.0 if no_tranco else Amplificadores.AVISO * 0.45)
+	_passo_do_palco(0.0)
+	if no_tranco:
+		palco.onda = PalcoRingue.DURACAO_DA_ONDA * 0.6
+	else:
+		_segura_faixa()
+	palco.set_process(false)
+	palco.tremer()
+	palco.queue_redraw()
 
 
 ## Debug: a faixa do continue assenta e para no meio da contagem.

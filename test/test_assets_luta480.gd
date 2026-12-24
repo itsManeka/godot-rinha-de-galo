@@ -8,9 +8,9 @@ extends GutTest
 const PASTA := "res://assets/luta480/"
 const MANIFESTO := "origem.json"
 const EXPORT_RELATIVO := "../../../esteira-sprites/jogos/rinha-de-galo/export/"
-## 20 arquivos de dado: chao_giz e chao_terreiro (M1), chao_praca e chao_encruzilhada (M4) entraram no manifesto junto
-## com os de antes.
-const QUANTIDADE_ESPERADA: int = 20
+## 22 arquivos de dado: chao_giz e chao_terreiro (M1), chao_praca, chao_encruzilhada (M4) e chao_palco (M5) entraram no
+## manifesto junto com os de antes.
+const QUANTIDADE_ESPERADA: int = 22
 
 
 func _arquivos_do_manifesto() -> Dictionary:

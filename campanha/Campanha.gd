@@ -17,8 +17,11 @@ static func proxima_luta(campanha: CampanhaDef, vencidas: PackedStringArray) -> 
 ## Numero da fase no design (beco e Sarjeta sao a fase 1).
 const NUMERO_DA_FASE: Dictionary = {
 	"beco": 1, "sarjeta": 1, "granja_lenora": 2, "vila_pintinho": 3, "centrao": 4, "estrada_velha": 5,
-	"baixada_do_metal": 6, "arena_alpha_zero": 7,
+	"baixada_metal": 6, "arena_alpha_zero": 7,
 }
+## Vencer o Maneka libera o banho de areia e inscreve no Desafio Alpha Zero (a fase 7 ainda nao tem dado).
+const LUTA_DO_MANEKA: String = "baixada_maneka"
+const PONTO_DA_ARENA: String = "arena_alpha_zero"
 ## A virada do Centrao racha a Conexao do Galo do protagonista; o fim da Estrada Velha a refaz.
 const LUTA_DA_RACHADURA: String = "centrao_viniboy"
 const FASE_DO_REPARO: String = "estrada_velha"
@@ -39,6 +42,11 @@ static func conexao_rachada(campanha: CampanhaDef, lutas_feitas: PackedStringArr
 		return false
 	var reparo: BairroDef = bairro_por_id(campanha, FASE_DO_REPARO)
 	return reparo == null or not bairro_concluido(reparo, lutas_feitas)
+
+
+## O Maneka foi vencido: banho de areia e inscricao no Desafio Alpha Zero.
+static func maneka_vencido(lutas_vencidas: PackedStringArray) -> bool:
+	return lutas_vencidas.has(LUTA_DO_MANEKA)
 
 
 ## A Conexao rachou e ja foi remendada (o marco do Vinculo mostra o remendo dourado).

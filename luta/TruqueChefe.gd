@@ -15,17 +15,22 @@ extends RefCounted
 ##   comeca com a torcida toda do lado dele (regra `torcida`). Ensina a virar a plateia.
 ## `sem_cabeca` (Wilk): o Galo-sem-cabeca nao mostra tontura (sem estrelas, barra escondida a luta toda) e nao tem
 ##   padrao (`ControladorSemCabeca`). Ensina a ler o empurrao, nao a barra.
+## `notas` (Maneka): de tempos em tempos uma nota de atualizacao muda uma regra por poucos segundos, para os dois
+##   lados. Sempre anunciada antes; a ordem sai da semente. Ensina a se adaptar.
 
 const SEM_CABECA: String = "sem_cabeca"
 const LAG: String = "lag"
 const FANTASIA: String = "fantasia"
 const FANTASMA: String = "fantasma"
 const CONTINUE: String = "continue"
+const NOTAS: String = "notas"
 
 ## Emitido quando o truque muda de estado e a tela deve avisar (texto curto, em maiusculas).
 signal avisou(texto: String)
 ## O chefe usou o continue: a tela congela um instante e mostra a contagem.
 signal continuou
+## Uma nota de atualizacao entrou na tela: a mudanca liga depois de `antes` s e vale por `duracao` s.
+signal anunciou(texto: String, antes: float, duracao: float)
 
 var id: String = ""
 
@@ -43,7 +48,14 @@ static func criar(qual: String) -> TruqueChefe:
 			return Lag.new()
 		SEM_CABECA:
 			return SemCabeca.new()
+		NOTAS:
+			return Notas.new()
 	return null
+
+
+## Semente dos sorteios do truque (a mesma semente repete a luta).
+func semear(_semente: int) -> void:
+	pass
 
 
 ## O truque esconde a tontura do chefe (barra, numero, estrelas).
@@ -304,3 +316,107 @@ class Continue:
 			rival.voltar_ao_centro(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0), 0.0)
 		continuou.emit()
 		return true
+
+
+class Notas:
+	extends TruqueChefe
+
+	const EMPURRAO: String = "empurrao"
+	const FOLEGO: String = "folego"
+	const VELOCIDADE: String = "velocidade"
+	const ESQUIVA: String = "esquiva"
+	const NADA: String = ""
+	## As tres do roteiro saem primeiro, nesta ordem (a 1.0.5 so faz sentido depois da 1.0.3).
+	const FIXAS: Array[Dictionary] = [
+		{"texto": "Versão 1.0.3: o empurrão agora é o dobro", "efeito": EMPURRAO, "fator": 2.0},
+		{"texto": "Versão 1.0.4: fôlego infinito para os dois", "efeito": FOLEGO, "fator": 1.0},
+		{"texto": "Versão 1.0.5: revertendo a 1.0.3, desculpa", "efeito": NADA, "fator": 1.0},
+	]
+	## As demais saem em ordem sorteada; o numero da versao e dado na hora, sempre crescente.
+	const EXTRAS: Array[Dictionary] = [
+		{"texto": "os controles NÃO foram invertidos. Juro.", "efeito": NADA, "fator": 1.0},
+		{"texto": "todo mundo 20% mais rápido", "efeito": VELOCIDADE, "fator": 1.2},
+		{"texto": "esquiva de graça. Foi sem querer.", "efeito": ESQUIVA, "fator": 1.0},
+		{"texto": "empurrão pela metade. Era um teste.", "efeito": EMPURRAO, "fator": 0.5},
+	]
+	const VERSAO_DA_PRIMEIRA_EXTRA: int = 6
+	## A primeira nota sai depois do primeiro tranco, para os dois avisos nao se cruzarem.
+	const PRIMEIRA: float = 8.0
+	const PERIODO: float = 10.0
+	const ANTECEDENCIA: float = 1.0
+	const DURACAO: float = 5.0
+	## O HellGalo do chefe entra um pouco mais rapido e mais forte que o da raca.
+	const FATOR_VELOCIDADE: float = 1.18
+	const FATOR_FORCA: float = 1.18
+
+	var relogio: float = 0.0
+	var anunciadas: int = 0
+	## Nota anunciada ou valendo ({} = nenhuma) e se a regra dela ja ligou.
+	var nota: Dictionary = {}
+	var ligada: bool = false
+	var _ordem: Array[int] = [0, 1, 2, 3]
+
+	func _init() -> void:
+		id = NOTAS
+
+	func preparar(dono: Lutador) -> void:
+		dono.turbinar(FATOR_VELOCIDADE, FATOR_FORCA)
+
+	func semear(semente: int) -> void:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = semente
+		for i: int in range(_ordem.size() - 1, 0, -1):
+			var outro: int = rng.randi_range(0, i)
+			var guardado: int = _ordem[i]
+			_ordem[i] = _ordem[outro]
+			_ordem[outro] = guardado
+
+	## A nota de numero `indice` (0 = a primeira da luta): {texto, efeito, fator}.
+	func nota_de_numero(indice: int) -> Dictionary:
+		if indice < FIXAS.size():
+			return FIXAS[indice]
+		var extra: Dictionary = EXTRAS[_ordem[(indice - FIXAS.size()) % _ordem.size()]]
+		var versao: int = VERSAO_DA_PRIMEIRA_EXTRA + indice - FIXAS.size()
+		return {"texto": "Versão 1.0.%d: %s" % [versao, extra["texto"]], "efeito": extra["efeito"], "fator": extra["fator"]}
+
+	func ao_passo(dono: Lutador, delta: float) -> void:
+		relogio += delta
+		if relogio >= PRIMEIRA + PERIODO * float(anunciadas):
+			_desligar(dono)
+			nota = nota_de_numero(anunciadas)
+			anunciadas += 1
+			anunciou.emit(str(nota["texto"]), ANTECEDENCIA, DURACAO)
+			return
+		if nota.is_empty():
+			return
+		var comecou: float = PRIMEIRA + PERIODO * float(anunciadas - 1)
+		if not ligada and relogio >= comecou + ANTECEDENCIA:
+			_ligar(dono)
+		elif ligada and relogio >= comecou + ANTECEDENCIA + DURACAO:
+			_desligar(dono)
+
+	func _ligar(dono: Lutador) -> void:
+		ligada = true
+		var fator: float = float(nota["fator"])
+		for galo: Lutador in _os_dois(dono):
+			match str(nota["efeito"]):
+				EMPURRAO:
+					galo.fator_empurrao_da_regra = fator
+				FOLEGO:
+					galo.folego_infinito = true
+				VELOCIDADE:
+					galo.fator_velocidade_da_regra = fator
+				ESQUIVA:
+					galo.esquiva_gratis = true
+
+	func _desligar(dono: Lutador) -> void:
+		ligada = false
+		nota = {}
+		for galo: Lutador in _os_dois(dono):
+			galo.restaurar_regras()
+
+	func _os_dois(dono: Lutador) -> Array[Lutador]:
+		var galos: Array[Lutador] = [dono]
+		if dono.oponente != null:
+			galos.append(dono.oponente)
+		return galos

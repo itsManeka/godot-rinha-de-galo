@@ -34,6 +34,10 @@ const FASE_DE_ENTRADA: Dictionary = {
 	"Modern Game": 4, "Serama": 4, "Cochin": 4, "Sultan": 4,
 	# Lutam na Estrada Velha (os ovos delas tambem saem no ninhal do Wilk)
 	"Gigante Negro de Jersey": 5, "Barbuda": 5, "Sumatra": 5, "Onagadori": 5, "Ayam Cemani": 5,
+	# "Banca, fase 6" sem luta propria: entra quando a fase 6 comeca (a Estrada Velha concluida)
+	"Malaio": 5,
+	# Os uniformes do American Game lutam na Baixada do Metal
+	"Sweater": 6, "Hatch": 6, "Kelso": 6, "Albany": 6, "Roundhead": 6,
 }
 
 

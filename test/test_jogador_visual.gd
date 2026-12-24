@@ -148,7 +148,7 @@ func _dif_angular(a: float, b: float) -> float:
 
 func test_C275_colisao_efetiva_igual_ao_calculo_antigo_nos_12_tamanhos() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 34, "34 .tres em dados/galos/")
+	assert_eq(tres.size(), 40, "40 .tres em dados/galos/")
 	var tamanhos: Dictionary = {}
 	var pos: Vector2 = Vector2(120.0, 70.0)
 	var rot: float = 0.7

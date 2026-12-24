@@ -49,6 +49,7 @@ static func lutar(
 	b.truque = TruqueChefe.criar(truque_b)
 	if b.truque != null:
 		b.truque.preparar(b)
+		b.truque.semear(semente)
 		var padrao: ControladorIA = b.truque.criar_controlador(
 			Temperamento.por_id(galo_b.temperamento), NivelIA.por_numero(nivel_b)
 		)
@@ -56,6 +57,9 @@ static func lutar(
 			padrao.centro_do_ringue = centro
 			padrao.rng = rng_b
 			b.controlador = padrao
+	# Dom Arvore confusa: o sorteio sai da semente, para a mesma semente repetir a luta
+	a.atributo_sorteado = posmod(semente, Dom.ATRIBUTOS_DO_SORTEIO)
+	b.atributo_sorteado = posmod(semente / Dom.ATRIBUTOS_DO_SORTEIO, Dom.ATRIBUTOS_DO_SORTEIO)
 	if opcoes.has("conexao_a"):
 		a.aplicar_conexao(int(opcoes["conexao_a"]), true, bool(opcoes.get("garra_a", true)))
 	if opcoes.has("conexao_b"):
@@ -72,6 +76,9 @@ static func lutar(
 	if str(opcoes.get("regra", "")) == RegraRingue.TORCIDA:
 		apoio = ApoioDaTorcida.new(b.truque.torcida_inicial() if b.truque != null else 0)
 		apoio.ligar(a, b)
+	var amplificadores: Amplificadores = null
+	if str(opcoes.get("regra", "")) == RegraRingue.AMPLIFICADORES:
+		amplificadores = Amplificadores.new()
 	a.position = centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	b.position = centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	var tempo_total: float = float(regras.tempo_rinha)
@@ -86,6 +93,8 @@ static func lutar(
 		a.fracao_da_luta = tempo / tempo_total
 		b.fracao_da_luta = tempo / tempo_total
 		var regra: String = str(opcoes.get("regra", ""))
+		if amplificadores != null:
+			amplificadores.passo(PASSO, [a, b], centro)
 		a.na_sombra = RegraRingue.na_sombra(regra, a.position.distance_to(centro), GeometriaRingue.raio_colisao())
 		b.na_sombra = RegraRingue.na_sombra(regra, b.position.distance_to(centro), GeometriaRingue.raio_colisao())
 		a.passo(a.controlador.comando(a, b, PASSO), PASSO)

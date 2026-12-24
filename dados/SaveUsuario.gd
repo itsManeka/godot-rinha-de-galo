@@ -42,6 +42,7 @@ static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictio
 				"treino_resistencia": galo.treino_resistencia,
 				"treinando": galo.treinando,
 				"treino_fim": galo.treino_fim,
+				"banho_dia": galo.banho_dia,
 			}
 		)
 	return {"versao": VERSAO, "dinheiro": dinheiro, "racao": racao, "galos": lista}
@@ -102,6 +103,7 @@ static func de_dicionario(dados: Variant) -> Variant:
 		var vale: bool = typeof(treinando) == TYPE_STRING and Treino.ATRIBUTOS.has(treinando) and fim != null
 		galo.treinando = (treinando as String) if vale else ""
 		galo.treino_fim = maxi(int(fim), 0) if vale else 0
+		galo.banho_dia = _dia(e.get("banho_dia"))
 		galos.append(galo)
 	if galos.is_empty(): return null
 	var din: float = dinheiro

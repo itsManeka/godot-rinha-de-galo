@@ -49,7 +49,7 @@ func _luta(id: String) -> LutaDef:
 func test_a_campanha_jogavel_vai_ate_o_centrao() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
 	assert_false(_centrao().em_producao)
-	assert_eq(campanha.bairros[campanha.bairros.size() - 2].id, "centrao")
+	assert_eq(campanha.bairros[campanha.bairros.size() - 3].id, "centrao")
 	assert_eq(campanha.bairros_em_producao.size(), 0)
 	for bairro: BairroDef in campanha.bairros:
 		assert_false(bairro.em_producao, bairro.id)

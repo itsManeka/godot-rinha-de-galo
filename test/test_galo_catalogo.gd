@@ -157,6 +157,31 @@ const RACAS: Dictionary = {
 		"tamanho": 0.9, "velocidade": 81, "forca": 72, "resistencia": 20, "especial": false,
 		"descricao": "Pena, crista, bico e perna: tudo preto. De noite, só se vê o que ele deixa.",
 	},
+	# Racas da Baixada do Metal (M5), sem sprite 2D legado.
+	"Sweater": {
+		"tamanho": 0.85, "velocidade": 86, "forca": 80, "resistencia": 22, "especial": false,
+		"descricao": "Uniforme de suéter vermelho do American Game. Pressiona sem parar e jura que é a camisa que dá sorte.",
+	},
+	"Hatch": {
+		"tamanho": 1.0, "velocidade": 74, "forca": 113, "resistencia": 35, "especial": false,
+		"descricao": "Verde de perna grossa. Carrega o amplificador e depois carrega o golpe.",
+	},
+	"Kelso": {
+		"tamanho": 0.9, "velocidade": 88, "forca": 96, "resistencia": 25, "especial": false,
+		"descricao": "Dourado de faixa na cabeça. Lê o jogo inteiro antes de decidir, e decide rápido.",
+	},
+	"Albany": {
+		"tamanho": 0.85, "velocidade": 83, "forca": 74, "resistencia": 20, "especial": false,
+		"descricao": "Penas de colcha de retalhos. Nem ele sabe que parente apareceu hoje.",
+	},
+	"Roundhead": {
+		"tamanho": 1.0, "velocidade": 78, "forca": 76, "resistencia": 22, "especial": false,
+		"descricao": "Cabeça redonda enorme. Dura, também: apanha, pisca e já voltou.",
+	},
+	"Malaio": {
+		"tamanho": 1.2, "velocidade": 75, "forca": 88, "resistencia": 26, "especial": false,
+		"descricao": "Altíssimo, de pescoço comprido. Come na mesa sem precisar de cadeira.",
+	},
 }
 
 var _galos_dados: Array[Galo] = []
@@ -257,8 +282,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 34, "34 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 34, "catalogo tem 34 entradas")
+	assert_eq(tres.size(), 40, "40 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 40, "catalogo tem 40 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -270,7 +295,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 25, "25 normais")
+	assert_eq(normais, 31, "31 normais")
 	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
@@ -282,7 +307,7 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 25, "as 25 racas normais aparecem")
+	assert_eq(normais, 31, "as 31 racas normais aparecem")
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

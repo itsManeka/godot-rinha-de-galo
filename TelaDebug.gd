@@ -67,7 +67,24 @@ const PREFIXO_LUTA_RACA: String = "luta_raca_"
 const RACAS_DE_PROVA: Array[String] = [
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
+	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio",
 ]
+## Fase 6: o aviso e o tranco dos amplificadores, a nota de atualizacao do Maneka, as falas no estudio e o banho de
+## areia (cena e ficha). `dialogo_baixada` e `campanha_baixada` apontam a fase `baixada_metal`.
+const TIPO_LUTA_PALCO: String = "luta_ringue_palco"
+const TIPO_LUTA_TRANCO: String = "luta_tranco"
+const TIPO_LUTA_TRUQUE_MANEKA: String = "luta_truque_maneka"
+const TIPO_DIALOGO_ESTUDIO: String = "dialogo_estudio"
+const TIPO_GRANJA_BANHO: String = "granja_banho_areia"
+const TIPO_FICHA_BANHO: String = "ficha_banho_areia"
+const TIPOS_DA_BAIXADA: Array[String] = [
+	TIPO_LUTA_PALCO, TIPO_LUTA_TRANCO, TIPO_LUTA_TRUQUE_MANEKA, TIPO_DIALOGO_ESTUDIO, TIPO_GRANJA_BANHO,
+	TIPO_FICHA_BANHO,
+]
+const APELIDO_DA_BAIXADA: String = "baixada"
+const FASE_DA_BAIXADA: String = "baixada_metal"
+const PRIMEIRA_DA_BAIXADA: String = "baixada_fa"
+const DISTANCIA_DO_TRANCO: float = 62.0
 ## Fase 5: o ringue no escuro (um galo branco na luz, o preto fora), o truque do Wilk, a ficha do reparo (cartao e
 ## marco do Vinculo), o dialogo no cemiterio e o ninhal.
 const TIPO_LUTA_ENCRUZILHADA: String = "luta_ringue_encruzilhada"
@@ -229,6 +246,7 @@ const NOMES_RACAS: Array[String] = [
 	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo",
 	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
+	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -246,6 +264,12 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 		return _alvo(TIPO_HUD_KO, -1, 0)
 	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto) or TIPOS_DA_ESTRADA.has(texto):
 		return _alvo(texto, -1, 0)
+	if TIPOS_DA_BAIXADA.has(texto):
+		return _alvo(texto, -1, 0)
+	if texto == PREFIXO_DIALOGO + APELIDO_DA_BAIXADA:
+		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_BAIXADA, true)
+	if texto == PREFIXO_CAMPANHA + APELIDO_DA_BAIXADA:
+		return _alvo_com_id(TIPO_CAMPANHA_FASE, FASE_DA_BAIXADA, true)
 	if texto == APELIDO_DIALOGO_VILA:
 		return _alvo_com_id(TIPO_DIALOGO_FASE, FASE_DA_VILA, true)
 	if texto == PREFIXO_DIALOGO + APELIDO_DA_ESTRADA:
@@ -416,6 +440,12 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_DIALOGO
 		TIPO_NINHAL:
 			return CENA_NINHAL
+		TIPO_LUTA_PALCO, TIPO_LUTA_TRANCO, TIPO_LUTA_TRUQUE_MANEKA:
+			return CENA_RINGUE
+		TIPO_DIALOGO_ESTUDIO:
+			return Global.CENA_DIALOGO
+		TIPO_GRANJA_BANHO, TIPO_FICHA_BANHO:
+			return Global.CENA_GRANJA
 		TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU:
 			return CENA_RESULTADO
 	return ""
@@ -484,6 +514,10 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		return
 	if TIPOS_DA_ESTRADA.has(tipo):
 		_aplicar_estrada(tipo)
+		trocar.call(cena)
+		return
+	if TIPOS_DA_BAIXADA.has(tipo):
+		_aplicar_baixada(tipo)
 		trocar.call(cena)
 		return
 	if TIPOS_DE_LOTE.has(tipo):
@@ -773,6 +807,39 @@ static func _semear_lotes(tipo: String) -> void:
 		ajuste_granja["ficha"] = "lote_01"
 	elif tipo == TIPO_GRANJA_ACHADO:
 		ajuste_granja["achado"] = "lote_02"
+
+
+static func _aplicar_baixada(tipo: String) -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var fase: BairroDef = Campanha.bairro_por_id(campanha, FASE_DA_BAIXADA)
+	var no_banho: bool = tipo == TIPO_GRANJA_BANHO or tipo == TIPO_FICHA_BANHO
+	_semear_campanha(FASE_DA_BAIXADA, no_banho)
+	_por_galos(GALOS_DO_CENTRAO)
+	var protagonista: Galo = Dados.galos[0]
+	protagonista.conexao = Conexao.LIMIARES[Conexao.NIVEL_GARRA - 1]
+	protagonista.nome = Dados.NOME_INICIAL
+	if no_banho:
+		Dados.fama = GRANJA_FAMA
+		Dados.dinheiro = GRANJA_DINHEIRO
+		Dados.marca_tutorial_granja_visto()
+		Dados.granja["niveis"][EstruturaDef.POLEIRO] = 2
+		Dados.galos[1].banho_dia = Dados.dia_de_hoje()
+		ajuste_granja = {"banho": true, "ficha_banho": tipo == TIPO_FICHA_BANHO}
+		return
+	if tipo == TIPO_DIALOGO_ESTUDIO:
+		Global.falas_pendentes = _luta_por_id(campanha, Campanha.LUTA_DO_MANEKA).falas_antes
+		Global.cena_apos_falas = Global.CENA_CAMPANHA
+		Global.fundo_falas = fase.fundo
+		return
+	var id: String = Campanha.LUTA_DO_MANEKA if tipo == TIPO_LUTA_TRUQUE_MANEKA else PRIMEIRA_DA_BAIXADA
+	Global.prepara_luta_campanha(_luta_por_id(campanha, id))
+	Global.set_galo_selecionado(protagonista)
+	var distancia: float = DISTANCIA_DO_TRANCO if tipo == TIPO_LUTA_TRANCO else DISTANCIA_DE_PERTO
+	ajuste_luta = {"ia_parada": true, "congela": true, "rival_no_centro": true, "jogador_no_centro": distancia}
+	if tipo == TIPO_LUTA_TRUQUE_MANEKA:
+		ajuste_luta["nota_de_versao"] = true
+	else:
+		ajuste_luta["tranco"] = tipo == TIPO_LUTA_TRANCO
 
 
 ## Troca o plantel pelas racas pedidas (arquivos de `dados/galos/`).

@@ -59,6 +59,22 @@ const ALCANCE: String = "alcance"
 const ESCORREGA: String = "escorrega"
 ## Segundos em que o Galo some da vista (e o rival perde a mira) depois de esquivar.
 const BREU: String = "breu"
+## Multiplica a velocidade de andar (sorteio do Albany).
+const VELOCIDADE: String = "velocidade"
+## Multiplica a velocidade de andar perto da borda (alem de `BORDA_DO_SUETER` do raio).
+const VELOCIDADE_NA_BORDA: String = "velocidade_na_borda"
+## Multiplica o empurrao do golpe carregado.
+const EMPURRAO_CARREGADO: String = "empurrao_carregado"
+## Multiplica o empurrao do contra-ataque (rival no meio de um golpe) depois de `SEGUNDOS_DA_LEITURA` de luta.
+const CONTRA_TARDE: String = "contra_tarde"
+## Fracao a mais num atributo sorteado a cada luta (forca, velocidade ou resistencia: `aplicar_sorteio`).
+const SORTEIO: String = "sorteio"
+## Multiplica o tempo atordoado (menor que 1: volta a agir antes; o deslize continua).
+const ATORDOAMENTO: String = "atordoamento"
+const BORDA_DO_SUETER: float = 0.55
+const SEGUNDOS_DA_LEITURA: float = 20.0
+## Atributos que o sorteio pode escolher.
+const ATRIBUTOS_DO_SORTEIO: int = 3
 ## Px do plano por unidade de porte somada em que o colo atrapalha.
 const RAIO_DO_COLO: float = 15.0
 
@@ -68,6 +84,7 @@ const NEUTROS: Dictionary = {
 	PREPARO_EM_SEQUENCIA: 1.0, FORCA_POR_DERROTA: 0.0, POSTURA: -1.0, CORTA_A_CARGA: 1.0, AVISO_ATRASADO: 0.0,
 	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
 	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
+	VELOCIDADE: 1.0, VELOCIDADE_NA_BORDA: 1.0, EMPURRAO_CARREGADO: 1.0, CONTRA_TARDE: 1.0, SORTEIO: 0.0, ATORDOAMENTO: 1.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
@@ -177,6 +194,30 @@ const TABELA: Dictionary = {
 		"nome": "Breu", "texto": "Depois de esquivar, some da vista por um instante.",
 		"mods": {BREU: 0.25}, "reforco": {BREU: 0.4},
 	},
+	"Sweater": {
+		"nome": "Suéter da sorte", "texto": "Anda mais rápido perto da borda.",
+		"mods": {VELOCIDADE_NA_BORDA: 1.18}, "reforco": {VELOCIDADE_NA_BORDA: 1.28},
+	},
+	"Hatch": {
+		"nome": "Peso no peito", "texto": "O golpe carregado empurra mais.",
+		"mods": {EMPURRAO_CARREGADO: 1.14}, "reforco": {EMPURRAO_CARREGADO: 1.22},
+	},
+	"Kelso": {
+		"nome": "Leitura de jogo", "texto": "Depois de 20 s, o contra-ataque empurra mais.",
+		"mods": {CONTRA_TARDE: 1.3}, "reforco": {CONTRA_TARDE: 1.45},
+	},
+	"Albany": {
+		"nome": "Árvore confusa", "texto": "A cada luta, um atributo sorteado fica melhor.",
+		"mods": {SORTEIO: 0.08}, "reforco": {SORTEIO: 0.12},
+	},
+	"Roundhead": {
+		"nome": "Cabeça dura", "texto": "Fica atordoado por menos tempo.",
+		"mods": {ATORDOAMENTO: 0.75}, "reforco": {ATORDOAMENTO: 0.65},
+	},
+	"Malaio": {
+		"nome": "Come na mesa", "texto": "A bicada alcança mais longe.",
+		"mods": {ALCANCE: 1.1}, "reforco": {ALCANCE: 1.15},
+	},
 }
 
 
@@ -203,6 +244,21 @@ static func modificadores(raca: String, ativo: bool, reforcado: bool = false) ->
 	if reforcado:
 		mods.merge(linha["reforco"] as Dictionary, true)
 	return mods
+
+
+## Dom "Arvore confusa": troca o `SORTEIO` por ganho num atributo (0 forca no golpe, 1 velocidade, 2 resistencia como
+## empurrao recebido menor). Muda `mods` no lugar.
+static func aplicar_sorteio(mods: Dictionary, atributo: int) -> void:
+	var ganho: float = float(mods.get(SORTEIO, 0.0))
+	if ganho <= 0.0:
+		return
+	match posmod(atributo, ATRIBUTOS_DO_SORTEIO):
+		0:
+			mods[EMPURRAO_DADO] = float(mods[EMPURRAO_DADO]) * (1.0 + ganho)
+		1:
+			mods[VELOCIDADE] = float(mods[VELOCIDADE]) * (1.0 + ganho)
+		2:
+			mods[EMPURRAO_RECEBIDO] = float(mods[EMPURRAO_RECEBIDO]) * (1.0 - ganho)
 
 
 ## Forca com o Dom "Raca": `derrotas` seguidas para o adversario da luta.

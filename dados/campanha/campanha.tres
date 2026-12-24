@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampanhaDef" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="CampanhaDef" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]
 [ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="2_bairro"]
@@ -8,16 +8,17 @@
 [ext_resource type="Resource" path="res://dados/campanha/bairros/vila_pintinho.tres" id="b_vila_pintinho"]
 [ext_resource type="Resource" path="res://dados/campanha/bairros/centrao.tres" id="b_centrao"]
 [ext_resource type="Resource" path="res://dados/campanha/bairros/estrada_velha.tres" id="b_estrada_velha"]
+[ext_resource type="Resource" path="res://dados/campanha/bairros/baixada_metal.tres" id="b_baixada_metal"]
 
 [resource]
 script = ExtResource("1_campanha")
 prologo = PackedStringArray("@fundo:abertura_celular", "TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! AGORA VAI!", "Saldo: R$ 0,00.", "TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!", "Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.", "@fundo:beco", "Hoje você mora no Beco do Papelão. Dizem que o seu papelão é o melhor do beco.", "No bolso: três moedas e um botão. O botão é o que vale mais.", "ESTRANHO: Ei. Você. O do papelão bom.", "ESTRANHO: Toma. Segura com as duas mãos.", "@fundo:abertura_ovo", "Um ovo. Morno. Pesado demais para um ovo.", "ESTRANHO: Cuida dele direito. Dessa vez.", "ESTRANHO: Quem cuida do parceiro ganha uma segunda chance. Li isso num código.", "Quando você levanta os olhos, só tem um capuz dobrando a esquina.", "@fundo:abertura_nascimento", "Três noites depois, o ovo racha.", "GALO: CÓ.", "Ele olha o beco. Olha você. Dá uma bicada na sua canela.", "Depois sai andando na frente. Acerta todas as esquinas do beco.", "@fundo:abertura_treino", "Você divide a marmita. Ele fica com a parte maior.", "Ele acha um caixote de feira. Agora o caixote é dele. Você carrega.", "Você corre atrás dele. Ele corre atrás de você. Chamam isso de treino.", "Um dia a bicada na canela dói de verdade. Ele está pronto.", "@fundo:beco", "TIÃO MARMITA: Ô do Galo! Esse canto do beco tem dono. E o dono tem Galo também.", "A lixeira se abre. Sai um homem de prancheta.", "FISCAL GALDINO: Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.", "FISCAL GALDINO: Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.")
-fim_por_enquanto = PackedStringArray("FISCAL GALDINO: A Baixada do Metal ainda não tem alvará de barulho. Estou providenciando.", "A Baixada chega numa atualização.")
-bairros = Array[ExtResource("2_bairro")]([ExtResource("b_beco"), ExtResource("b_sarjeta"), ExtResource("b_granja_lenora"), ExtResource("b_vila_pintinho"), ExtResource("b_centrao"), ExtResource("b_estrada_velha")])
+fim_por_enquanto = PackedStringArray("FISCAL GALDINO: Sua inscrição no Desafio Alpha Zero está em análise. São muitos carimbos.", "A Arena Alpha Zero chega numa atualização.")
+bairros = Array[ExtResource("2_bairro")]([ExtResource("b_beco"), ExtResource("b_sarjeta"), ExtResource("b_granja_lenora"), ExtResource("b_vila_pintinho"), ExtResource("b_centrao"), ExtResource("b_estrada_velha"), ExtResource("b_baixada_metal")])
 bairros_em_producao = Array[ExtResource("2_bairro")]([])
 fundo_prologo = "abertura_celular"
 fundo_granja = "quintal"
 mapa_nomes = PackedStringArray("A Sarjeta", "Granja da Lenora", "Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero")
 mapa_pontos = PackedVector2Array(24, 122, 452, 196, 55, 190, 145, 140, 240, 202, 335, 157, 428, 143)
-mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_do_metal", "arena_alpha_zero")
+mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_metal", "arena_alpha_zero")
 fases_novas_v2 = PackedStringArray("beco", "sarjeta", "granja_lenora")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/roundhead/roundhead.glb"
+tamanho = 1.0
+velocidade_maxima = 78
+forca = 76
+resistencia = 22
+raca = "Roundhead"
+familia = "turma_do_esporte"
+temperamento = "agressivo"
+descricao = "Cabeça redonda enorme. Dura, também: apanha, pisca e já voltou."

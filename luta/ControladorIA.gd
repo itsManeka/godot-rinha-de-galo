@@ -60,6 +60,32 @@ const REACAO_AO_CANTO: float = 1.5
 var _canto_visto: bool = false
 var _reage_ao_canto: bool = false
 
+## Regra `amplificadores`: acima desta fracao do raio o tranco pode jogar o galo para fora.
+const BORDA_DO_TRANCO: float = 0.4
+## Chance de perceber o aviso = `mult_esquiva` do nivel vezes isto (no maximo `PERCEBE_MAXIMO`).
+const PERCEBE_O_TRANCO: float = 0.75
+const PERCEBE_MAXIMO: float = 0.95
+
+var _aviso_visto: bool = false
+var _foge_do_aviso: bool = false
+var _foge_em: float = 0.0
+
+
+func _foge_do_tranco(eu: Lutador, minha_borda: float) -> bool:
+	if eu.tranco_em == INF:
+		_aviso_visto = false
+		return false
+	if not _aviso_visto:
+		_aviso_visto = true
+		_foge_do_aviso = rng.randf() < minf(nivel.mult_esquiva * PERCEBE_O_TRANCO, PERCEBE_MAXIMO)
+		_foge_em = _relogio + nivel.tempo_reacao
+	return (
+		_foge_do_aviso
+		and _relogio >= _foge_em
+		and eu.estado == Lutador.Estado.LIVRE
+		and minha_borda > BORDA_DO_TRANCO
+	)
+
 
 func _init(
 	temperamento_da_raca: Temperamento = null, nivel_da_luta: NivelIA = null, sorteio: RandomNumberGenerator = null
@@ -126,6 +152,11 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 		_meus_golpes = eu.ataques_iniciados
 		if rng.randf() < temperamento.recuar_apos_golpe:
 			_recuar_ate = _relogio + RECUO_APOS_GOLPE
+
+	# (1a) Tranco anunciado no chao: quem percebe a tempo (nivel alto percebe mais e antes) sai da borda
+	if _foge_do_tranco(eu, minha_borda):
+		cmd.direcao = (centro - eu.global_position).normalized()
+		return cmd
 
 	# (1b) Canto: so com a Garra cheia e o rival no alcance do Canto deste temperamento (espelho: so contra golpe)
 	var canto_id: String = eu.canto_do_temperamento()

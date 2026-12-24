@@ -35,6 +35,12 @@
       "largura_no_jogo": 41.0,
       "razao": 1.592
     },
+    "sweater": {"largura": 56.5, "quadros": [56, 53, 58, 57, 59, 57, 56, 55], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sweater/sweater.png", "largura_no_jogo": 48.02, "razao": 1.865},
+    "hatch": {"largura": 52.0, "quadros": [51, 50, 53, 53, 53, 53, 51, 51], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/hatch/hatch.png", "largura_no_jogo": 52.0, "razao": 2.019},
+    "kelso": {"largura": 57.0, "quadros": [56, 55, 59, 58, 60, 59, 56, 56], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/kelso/kelso.png", "largura_no_jogo": 51.3, "razao": 1.992},
+    "albany": {"largura": 54.0, "quadros": [53, 52, 56, 55, 56, 55, 53, 53], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/albany/albany.png", "largura_no_jogo": 45.9, "razao": 1.783},
+    "roundhead": {"largura": 51.5, "quadros": [51, 49, 54, 52, 53, 53, 50, 50], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/roundhead/roundhead.png", "largura_no_jogo": 51.5, "razao": 2.0},
+    "malaio": {"largura": 49.5, "quadros": [48, 47, 52, 52, 53, 51, 48, 48], "tamanho": 1.2, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/malaio/malaio.png", "largura_no_jogo": 59.4, "razao": 2.307},
     "ayam_cemani": {
       "largura": 53.5,
       "quadros": [
@@ -649,6 +655,12 @@
     "obs": "o 02-porte media o torcedor nos 11 recortes de Ringue.tscn (24 px); aqui a mediana e dos quadros idle_e_* dos 4 torcedores"
   },
   "razao_com_torcedor_24": {
+    "sweater": 2.001,
+    "hatch": 2.167,
+    "kelso": 2.137,
+    "albany": 1.912,
+    "roundhead": 2.146,
+    "malaio": 2.475,
     "american_game": 2.033,
     "asil": 1.708,
     "brahma": 1.875,

@@ -340,6 +340,72 @@ fase('estrada_velha.tres', dict(id='estrada_velha', nome='Estrada Velha', fundo=
                  '@ficha:beta',
                  'WILK: O ninhal fica aberto. Escolha um ovo sem dono. Eu cobro a palha.']))
 
+# Fase 6. Regra `amplificadores`: o som dá um tranco que empurra os dois para fora; o Maneka usa o truque `notas`.
+# Os cinco da banda são os uniformes do American Game (`04-galos.md`).
+RACAS_DA_BAIXADA = {
+    'fa': 'Sweater', 'roadie': 'Hatch', 'baterista': 'Kelso', 'baixista': 'Albany', 'vocalista': 'Roundhead',
+    'maneka': 'HellGalo',
+}
+MANEKA = 'MANEKA'
+fase('baixada_metal.tres', dict(id='baixada_metal', nome='Baixada do Metal', fundo='baixada', ringue='palco',
+    regra='amplificadores', fundo_encerramento='estudio',
+    descricao='Garagens, bar de rock e estúdio de ensaio. O Festival Crista de Ferro.',
+    introducao=['TIÃO MARMITA: Aqui o silêncio é proibido por lei municipal.',
+                'RUAN BICUDO: Zero. Eu soube que o Galo te perdoou. Parabéns. Sério.',
+                'RUAN BICUDO: Eu estou ótimo. Só preciso ganhar o Desafio. Eles adiantaram umas parcelas.',
+                'A jaqueta dele está mais nova. A olheira, também.'],
+    lutas=[
+      dict(id='baixada_fa', adv='Fã da Primeira Fila', curto='Fã', raca=RACAS_DA_BAIXADA['fa'],
+        ia=1, cache=150, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='O chão avisa o tranco. Saia da borda antes dele: perto do risco, o som te joga fora.',
+        antes=['FÃ DA PRIMEIRA FILA: Eu vi todos os shows. Ensaio também conta.'],
+        depois=['FÃ DA PRIMEIRA FILA: Isso foi melhor que o show. Não conta para eles.']),
+      dict(id='baixada_roadie', adv='Roadie Carregador', curto='Roadie', raca=RACAS_DA_BAIXADA['roadie'],
+        ia=2, cache=160, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='Galo pesado: deixe ele perto do risco e espere o tranco fazer o resto.',
+        antes=['ROADIE CARREGADOR: Eu carrego o amplificador sozinho. O Galo ajuda.'],
+        depois=['ROADIE CARREGADOR: Carregar derrota é novidade. Pesa mais.']),
+      dict(id='baixada_baterista', adv='Baterista Duzentos', curto='Baterista', raca=RACAS_DA_BAIXADA['baterista'],
+        ia=4, cache=170, fama=8, rival_com_canto=True, rival_com_dom=True,
+        dica='Sequência rápida: esquive para quebrar o ritmo e revide quando ele parar.',
+        antes=['BATERISTA DUZENTOS: Duzentas batidas por minuto. O Galo acompanha.'],
+        depois=['BATERISTA DUZENTOS: Perdi o tempo. Pela primeira vez na vida.']),
+      dict(id='baixada_baixista', adv='O Baixista', raca=RACAS_DA_BAIXADA['baixista'],
+        ia=3, cache=185, fama=8, rival_com_canto=True, rival_com_dom=True,
+        dica='Ele some depois de esquivar. Fique no meio e espere ele reaparecer para bater.',
+        antes=['O BAIXISTA: Oi. Eu sou o baixista. Não, da banda. Desta banda.'],
+        depois=['O BAIXISTA: Tudo bem. Ninguém viu mesmo.']),
+      dict(id='baixada_vocalista', adv='Vocalista Gritão', curto='Vocalista', raca=RACAS_DA_BAIXADA['vocalista'],
+        ia=5, cache=200, fama=9, rival_com_canto=True, rival_com_dom=True,
+        dica='Galo alto, de alcance. Esquive para o lado, entre e bata de perto.',
+        antes=['VOCALISTA GRITÃO: EU SÓ FALO ASSIM. É A MINHA VOZ NORMAL.'],
+        depois=['VOCALISTA GRITÃO: perdi.']),
+      dict(id='baixada_maneka', adv='Maneka', raca=RACAS_DA_BAIXADA['maneka'], ia=4, cache=200, fama=14, chefe=True,
+        truque='notas', premio_ovo='chefe:HellGalo', rival_com_canto=True, rival_com_dom=True,
+        dica='Chefe. As notas de atualização mudam a regra por uns segundos. Leia a faixa e adapte.',
+        antes=['@fundo:estudio',
+               MANEKA + ': Você chegou. Eu ia arrumar o estúdio, mas deu um erro. Em mim.',
+               MANEKA + ': Este é o HellGalo. Era para ser "Hello Galo". O texto não coube.',
+               MANEKA + ': A luta está em desenvolvimento. Pode mudar sem aviso. Com aviso, quer dizer.',
+               GALDINO + ': Tem bico? Tem. Tem crista? Em chamas. Tem ficha? Versão beta. É Galo.'],
+        depois=[]),
+    ],
+    enc_vitoria=[MANEKA + ': Perdi. Isso não é bug. Isso está funcionando como deveria.',
+                 'Ele puxa o capuz para trás. Você conhece esse capuz.',
+                 MANEKA + ': Fui eu que te dei o ovo.',
+                 MANEKA + ': Eu programei o tigrinho. Era um freela. Pagaram em exposição.',
+                 MANEKA + ': Assinei um contrato. Não posso desligar aquilo. Não posso nem falar mal.',
+                 MANEKA + ': Mas o Cofre dos Ovos tem uma falha. A de número 13. Nunca corrigi. Nem vou.',
+                 MANEKA + ': Às vezes sai um ovo por ela. Eu levo para alguém que merece outra chance.',
+                 MANEKA + ': Eles querem a granja da Lenora. E o Prata: o único Galo que nunca penhoraram.',
+                 MANEKA + ': O tigrinho tem ficha no Sindicato. Número 22. Registrado como Galo. Não ria.',
+                 MANEKA + ': Quem tem ficha pode ser desafiado. Mas só um Alpha desafia outro registro Alpha.',
+                 MANEKA + ': Ganhe o Desafio Alpha Zero. Depois a gente derruba a casa pelas regras dela.',
+                 'GALO: CÓ.',
+                 MANEKA + ': Ele concorda. Ou está com fome. Nunca programei a diferença.'],
+    oferta=['ÚLTIMA CHANCE DE BÔNUS! SEU LIMITE FOI AUMENTADO SEM VOCÊ PEDIR!',
+            'O Galo bica o celular com tanta força que a tela racha.']))
+
 PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! AGORA VAI!', 'Saldo: R$ 0,00.',
  'TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!',
  'Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.', '@fundo:beco',
@@ -360,10 +426,10 @@ PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! 
  GALDINO + ': Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.',
  GALDINO + ': Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.']
 confere(PROLOGO, 'prologo')
-FIM = ['FISCAL GALDINO: A Baixada do Metal ainda não tem alvará de barulho. Estou providenciando.',
-       'A Baixada chega numa atualização.']
+FIM = ['FISCAL GALDINO: Sua inscrição no Desafio Alpha Zero está em análise. São muitos carimbos.',
+       'A Arena Alpha Zero chega numa atualização.']
 confere(FIM, 'fim')
-ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao', 'estrada_velha']
+ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao', 'estrada_velha', 'baixada_metal']
 em_producao = []
 s = '[gd_resource type="Resource" script_class="CampanhaDef" load_steps=%d format=3]\n\n' % (len(ids + em_producao) + 3)
 s += '[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]\n'
@@ -376,7 +442,7 @@ s += 'bairros_em_producao = Array[ExtResource("2_bairro")]([%s])\n' % ', '.join(
 s += 'fundo_prologo = "abertura_celular"\nfundo_granja = "quintal"\n'
 s += 'mapa_nomes = PackedStringArray("A Sarjeta", "Granja da Lenora", "Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero")\n'
 s += 'mapa_pontos = PackedVector2Array(24, 122, 452, 196, 55, 190, 145, 140, 240, 202, 335, 157, 428, 143)\n'
-s += 'mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_do_metal", "arena_alpha_zero")\n'
+s += 'mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_metal", "arena_alpha_zero")\n'
 s += 'fases_novas_v2 = PackedStringArray("beco", "sarjeta", "granja_lenora")\n'
 open(os.path.join(R, 'dados/campanha/campanha.tres'), 'w', encoding='utf-8', newline='\n').write(s)
 print('ERROS:', erros)
