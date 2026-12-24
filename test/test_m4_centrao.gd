@@ -1,7 +1,7 @@
 extends GutTest
 
-# M4: os dados do Centrao (em producao) nao entram na campanha jogavel; o lag do Viniboy; o rival comum com Canto
-# ponta a ponta.
+# M4: o Centrao jogavel depois da Vila (transicao, virada, encerramento), o lag do Viniboy, o rival comum com Canto
+# ponta a ponta e os provisorios de fundo e ringue.
 
 var _visual_antes: bool = false
 var _antes: Dictionary = {}
@@ -25,7 +25,18 @@ func after_each() -> void:
 
 
 func _centrao() -> BairroDef:
-	return CampanhaDef.padrao().bairros_em_producao[0]
+	return Campanha.bairro_por_id(CampanhaDef.padrao(), "centrao")
+
+
+## Ids das lutas de todas as fases ate `ate` (inclusive).
+func _feitas_ate(ate: String) -> PackedStringArray:
+	var feitas: PackedStringArray = []
+	for bairro: BairroDef in CampanhaDef.padrao().bairros:
+		for luta: LutaDef in bairro.lutas:
+			feitas.append(luta.id)
+		if bairro.id == ate:
+			break
+	return feitas
 
 
 func _luta(id: String) -> LutaDef:
@@ -35,16 +46,84 @@ func _luta(id: String) -> LutaDef:
 	return null
 
 
-func test_com_o_centrao_em_producao_a_campanha_jogavel_termina_na_fase_3() -> void:
+func test_a_campanha_jogavel_vai_ate_o_centrao() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
-	assert_true(_centrao().em_producao)
-	assert_eq(campanha.bairros[campanha.bairros.size() - 1].id, "vila_pintinho")
-	var feitas: PackedStringArray = []
+	assert_false(_centrao().em_producao)
+	assert_eq(campanha.bairros[campanha.bairros.size() - 1].id, "centrao")
+	assert_eq(campanha.bairros_em_producao.size(), 0)
 	for bairro: BairroDef in campanha.bairros:
 		assert_false(bairro.em_producao, bairro.id)
-		for luta: LutaDef in bairro.lutas:
-			feitas.append(luta.id)
-	assert_null(Campanha.proxima_luta(campanha, feitas), "nada jogavel depois da Vila")
+	assert_eq(Campanha.proxima_luta(campanha, _feitas_ate("vila_pintinho")).id, "centrao_camelo")
+	assert_null(Campanha.proxima_luta(campanha, _feitas_ate("centrao")), "nada jogavel depois do Centrao")
+	assert_eq(campanha.mapa_ids[3], "centrao", "o ponto do mapa ja tem fase")
+
+
+func test_da_vila_para_o_centrao_vem_a_classe_gama_e_a_introducao() -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var vila: BairroDef = Campanha.bairro_por_id(campanha, "vila_pintinho")
+	var wendel: LutaDef = Campanha.luta_por_id(campanha, "vila_wendel")
+	var feitas: PackedStringArray = _feitas_ate("vila_pintinho")
+	assert_eq(Classe.do_progresso(campanha, feitas, feitas, PackedStringArray()), Classe.GAMA)
+	var roteiro: Dictionary = Campanha.roteiro_apos_luta(campanha, wendel, true, true, feitas, PackedStringArray(), false)
+	assert_eq(roteiro["intro"], "centrao")
+	var falas: PackedStringArray = roteiro["falas"]
+	assert_true(falas.has(vila.encerramento_vitoria[0]))
+	assert_true(falas.has(Campanha.DIRETIVA_FUNDO + "centrao"), "a introducao troca o lugar")
+	assert_true(falas.has(_centrao().introducao[0]))
+	assert_false(falas.has(campanha.fim_por_enquanto[0]), "a campanha continua")
+
+
+func test_a_virada_do_viniboy_racha_a_conexao_antes_do_ruan_e_o_fim_vem_depois_dele() -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var ids: PackedStringArray = []
+	for luta: LutaDef in _centrao().lutas:
+		ids.append(luta.id)
+	assert_eq(ids.find("centrao_ruan"), ids.find("centrao_viniboy") + 1, "o Ruan e a luta logo depois da virada")
+	var antes: PackedStringArray = _feitas_ate("vila_pintinho")
+	antes.append_array(ids.slice(0, ids.find("centrao_viniboy")))
+	assert_false(Campanha.conexao_rachada(campanha, antes), "antes de vencer o Viniboy o Canto vale")
+	var com_virada: PackedStringArray = antes.duplicate()
+	com_virada.append("centrao_viniboy")
+	assert_true(Campanha.conexao_rachada(campanha, com_virada))
+	var viniboy: Dictionary = Campanha.roteiro_apos_luta(
+		campanha, _luta("centrao_viniboy"), true, true, com_virada, PackedStringArray(["centrao"]), true
+	)
+	assert_true((viniboy["falas"] as PackedStringArray).has("O Galo olha o telão. Depois olha você."))
+	assert_false((viniboy["falas"] as PackedStringArray).has(campanha.fim_por_enquanto[0]), "falta o Ruan")
+	assert_eq(_luta("centrao_viniboy").premio_ovo, "chefe:e-Galo")
+	assert_true(Ovos.valido(_luta("centrao_viniboy").premio_ovo))
+	var feitas: PackedStringArray = _feitas_ate("centrao")
+	for venceu: bool in [true, false]:
+		var roteiro: Dictionary = Campanha.roteiro_apos_luta(
+			campanha, _luta("centrao_ruan"), venceu, true, feitas, PackedStringArray(["centrao"]), true
+		)
+		var falas: PackedStringArray = roteiro["falas"]
+		var encerramento: PackedStringArray = (
+			_centrao().encerramento_vitoria if venceu else _centrao().encerramento_derrota
+		)
+		assert_true(falas.has(encerramento[encerramento.size() - 1]), "encerramento (venceu=%s)" % venceu)
+		assert_true(falas.has(campanha.fim_por_enquanto[0]), "fim por enquanto")
+	assert_string_contains(campanha.fim_por_enquanto[0], "Estrada Velha")
+
+
+func test_fundo_do_centrao_usa_o_arquivo_se_existir_e_senao_o_provisorio() -> void:
+	var proprio: String = "res://assets/campanha/fundo_centrao.png"
+	var tem: Callable = func(_caminho: String) -> bool: return true
+	assert_eq(Campanha.caminho_do_fundo("centrao", tem), proprio)
+	var nao_tem: Callable = func(caminho: String) -> bool: return caminho != proprio and caminho.contains("fundo_")
+	assert_eq(Campanha.caminho_do_fundo("centrao", nao_tem), "res://assets/campanha/fundo_rua_noite.png")
+	assert_true(ResourceLoader.exists(Campanha.caminho_do_fundo(_centrao().fundo)))
+
+
+func test_ringue_da_praca_usa_a_arte_se_existir_e_senao_o_padrao() -> void:
+	assert_eq(_centrao().ringue, "praca")
+	var tem: Callable = func(_caminho: String) -> bool: return true
+	var nao_tem: Callable = func(_caminho: String) -> bool: return false
+	assert_false(ArteRingue.e_padrao("praca", tem))
+	assert_true(ArteRingue.e_padrao("praca", nao_tem))
+	assert_false(ArteRingue.e_padrao("praca"), "a arte da praca chegou")
+	assert_eq(ArteRingue.circulo("praca").resource_path, "res://assets/ringue/ringue_praca.png")
+	assert_eq(ArteRingue.chao("praca").resource_path, "res://assets/luta480/chao_praca.png")
 
 
 func test_dados_do_centrao() -> void:

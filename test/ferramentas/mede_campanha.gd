@@ -6,7 +6,9 @@ extends SceneTree
 ## Jogador = IA nivel 3 com o Indio Combatente de catalogo (o galo nao tem progressao alem da Conexao). Rival = galo da
 ## luta, com o nivel e o truque dela e as flags de Dom/Canto da `LutaDef` (mesma regra do `Inimigo`).
 ## Uso: <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_campanha.gd -- [--lutas=N] [--seed=N]
-##      [--varre=1] [--dom=1] [--canto=1] [--treino=N]
+##      [--varre=1] [--dom=1] [--canto=1] [--treino=N] [--rachada=1]
+## Luta depois da virada do Centrao sai marcada `(rachada)`: o jogador mede sem Garra nem Canto (o Dom fica).
+## `--rachada=1` forca essa condicao em todas.
 ## `--treino=N`: o Galo do jogador treinado no grau N nos tres atributos (`Treino`; 2 = teto da Classe Delta).
 ## `--varre=1`: so as lutas da campanha, nos niveis 1 a 5 do rival (sem rua e Rei). `--dom=1` / `--canto=1`: forca a
 ## flag no rival de todas as lutas da campanha (experimento; a `LutaDef` nao muda).
@@ -49,7 +51,7 @@ func _initialize() -> void:
 			var rival: Galo = _catalogo_galo(luta.raca)
 			var flags: Dictionary = {
 				"dom": luta.rival_com_dom or forca_dom, "canto": luta.rival_com_canto or forca_canto,
-				"regra": bairro.regra_ringue,
+				"regra": bairro.regra_ringue, "rachada": _rachada_antes_de(campanha, luta) or _arg_int("rachada", 0) == 1,
 			}
 			var niveis: PackedInt32Array = [1, 2, 3, 4, 5] if varre else [luta.nivel_ia]
 			for nivel: int in niveis:
@@ -74,6 +76,18 @@ func _initialize() -> void:
 	quit(0)
 
 
+## A Conexao do protagonista ja chega rachada nesta luta (a virada da historia aconteceu antes dela).
+func _rachada_antes_de(campanha: CampanhaDef, luta: LutaDef) -> bool:
+	var feitas: PackedStringArray = []
+	for bairro: BairroDef in campanha.bairros:
+		for anterior: LutaDef in bairro.lutas:
+			if anterior.id == luta.id:
+				var regras: GDScript = load("res://campanha/Campanha.gd") as GDScript
+				return regras.call("conexao_rachada", campanha, feitas) as bool
+			feitas.append(anterior.id)
+	return false
+
+
 ## Uma linha de medicao: a taxa do jogador nas tres condicoes, contra o mesmo rival e a mesma semente.
 func _linha(
 	rotulo: String, raca: String, nivel_rival: int, truque: String, rival: Galo, flags: Dictionary, lutas: int, semente: int
@@ -83,7 +97,8 @@ func _linha(
 		var serie: Dictionary = _serie(rival, nivel_rival, truque, flags, conexao, lutas, semente)
 		var taxa: float = 100.0 * float(serie["vitorias_a"]) / maxf(float(lutas), 1.0)
 		partes.append("C%d %5.1f%% (%d/%d)" % [conexao, taxa, int(serie["vitorias_a"]), lutas])
-	print("CAMP %s raca=%s nivel=%d truque=%s | %s" % [rotulo, raca, nivel_rival, truque if truque != "" else "-", " | ".join(partes)])
+	var marca: String = " (rachada)" if bool(flags.get("rachada", false)) else ""
+	print("CAMP %s%s raca=%s nivel=%d truque=%s | %s" % [rotulo, marca, raca, nivel_rival, truque if truque != "" else "-", " | ".join(partes)])
 
 
 func _serie(
@@ -98,6 +113,7 @@ func _serie(
 	var opcoes: Dictionary = {}
 	if conexao > 1:
 		opcoes["conexao_a"] = conexao
+		opcoes["garra_a"] = not bool(flags.get("rachada", false))
 	if bool(flags["dom"]) or bool(flags["canto"]):
 		var canto: bool = bool(flags["canto"])
 		opcoes["conexao_b"] = 4 if canto else 2

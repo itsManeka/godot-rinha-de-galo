@@ -102,7 +102,7 @@ func test_simulador_aplica_a_regra() -> void:
 
 func test_no_ringue_o_medidor_aparece_e_avisa_a_virada() -> void:
 	var luta: LutaDef = null
-	for candidata: LutaDef in CampanhaDef.padrao().bairros_em_producao[0].lutas:
+	for candidata: LutaDef in Campanha.bairro_por_id(CampanhaDef.padrao(), "centrao").lutas:
 		if candidata.id == "centrao_mototaxi":
 			luta = candidata
 	Global.set_galo_selecionado(GaloManager.get_galo_por_raca("Índio Combatente"))

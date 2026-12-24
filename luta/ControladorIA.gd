@@ -142,7 +142,7 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0) + outro.valor_do_dom(Dom.AVISO_ATRASADO)
 		if _vai_esquivar and _relogio >= _esquivar_em and eu.estado == Lutador.Estado.LIVRE:
 			_vai_esquivar = false
-			if eu.pode_pagar(bal.custo_esquiva):
+			if eu.pode_pagar(eu.custo_da_esquiva()):
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
 				return cmd
@@ -157,7 +157,7 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 			if outro.canto_do_temperamento() == Canto.ESPELHO:
 				cmd.direcao = -frente
 				return cmd
-			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(bal.custo_esquiva):
+			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(eu.custo_da_esquiva()):
 				_reage_ao_canto = false
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)

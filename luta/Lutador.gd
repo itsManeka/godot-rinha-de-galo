@@ -420,7 +420,7 @@ func passo(cmd: Comando, delta: float) -> void:
 			_andar(cmd.direcao, 1.0, delta)
 			if cmd.canto and pode_cantar():
 				_iniciar_canto()
-			elif cmd.esquivar and _gastar(bal.custo_esquiva):
+			elif cmd.esquivar and _gastar(custo_da_esquiva()):
 				_iniciar_esquiva(cmd.direcao)
 			elif _buffer_ataque > 0.0 and _gastar(bal.custo_leve * valor_do_dom(Dom.CUSTO_BICADA)):
 				_iniciar_golpe()
@@ -533,7 +533,7 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 	if direcao.is_zero_approx():
 		direcao = Vector2.from_angle(de.rotation)
 	var empurrao: float = RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
-	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO)
+	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO) * de.fator_do_empurrao_dado()
 	if _postura_ativa():
 		var intervalo: float = valor_do_dom(Dom.POSTURA)
 		_postura_volta_em = _tempo_total + intervalo if intervalo > 0.0 else INF
@@ -550,6 +550,27 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		truque.ao_levar_golpe(self, pesado)
 	foi_atacado.emit()
 	return true
+
+
+## Fator do Dom sobre o empurrao que este galo da agora: o fixo (Cochin), o de quem esta perdendo (Sussex: mais tonto
+## que o rival) e o do primeiro golpe que acerta (Old English Game).
+func fator_do_empurrao_dado() -> float:
+	var fator: float = valor_do_dom(Dom.EMPURRAO_DADO)
+	if oponente != null and tontura > oponente.tontura:
+		fator *= valor_do_dom(Dom.FORCA_PERDENDO)
+	if golpes_acertados == 0:
+		fator *= valor_do_dom(Dom.PRIMEIRO_ATAQUE)
+	return fator
+
+
+## Folego que a esquiva custa a este galo (Dom Passarela barateia).
+func custo_da_esquiva() -> float:
+	return bal.custo_esquiva * valor_do_dom(Dom.CUSTO_ESQUIVA)
+
+
+## Tamanho com que o rival mira neste galo (Dom Peito estufado encolhe o alvo).
+func tamanho_como_alvo() -> float:
+	return tamanho * valor_do_dom(Dom.ALVO)
 
 
 ## Postura do Dom Shamo: parado, o primeiro golpe nao empurra (o intervalo diz quando a postura volta; 0 = uma vez).
@@ -618,7 +639,7 @@ func _iniciar_esquiva(direcao_pedida: Vector2) -> void:
 func _tentar_acertar() -> void:
 	if oponente == null or oponente.terminou:
 		return
-	var alcance_px: float = RegrasLuta.alcance(tamanho, oponente.tamanho, bal)
+	var alcance_px: float = RegrasLuta.alcance(tamanho, oponente.tamanho_como_alvo(), bal)
 	if not RegrasLuta.acerta(global_position, _direcao_golpe, oponente.global_position, alcance_px, bal):
 		return
 	# Uma tentativa por golpe: acertou ou o alvo esquivou, a janela fecha
@@ -821,6 +842,9 @@ func _recuperar_folego(delta: float) -> void:
 	if fracao_da_luta >= 0.5:
 		taxa *= valor_do_dom(Dom.REGEN_SEGUNDA_METADE)
 	taxa *= fator_folego_torcida
+	# Dom Edicao limitada: a pompa do rival atrapalha quem esta perto
+	if oponente != null and position.distance_to(oponente.position) <= Dom.RAIO_DA_POMPA:
+		taxa *= oponente.valor_do_dom(Dom.REGEN_DO_RIVAL)
 	folego = minf(folego + taxa * delta, bal.folego_max)
 
 

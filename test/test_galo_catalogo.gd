@@ -96,6 +96,30 @@ const RACAS: Dictionary = {
 		"tamanho": 0.95, "velocidade": 74, "forca": 77, "resistencia": 22, "especial": false,
 		"descricao": "Baiano invocado, de pena rala e arrepiada. Cada pancada só piora o humor.",
 	},
+	"Modern Game": {
+		"tamanho": 1.0, "velocidade": 82, "forca": 64, "resistencia": 17, "especial": false,
+		"descricao": "Perna e pescoço de pernilongo. Desfila antes de brigar, e o alcance impressiona mais que o peso.",
+	},
+	"Serama": {
+		"tamanho": 0.65, "velocidade": 86, "forca": 88, "resistencia": 22, "especial": false,
+		"descricao": "Cabe numa mão e se acha do tamanho de um boi. Peito estufado desde o ovo.",
+	},
+	"Cochin": {
+		"tamanho": 1.1, "velocidade": 70, "forca": 112, "resistencia": 31, "especial": false,
+		"descricao": "Uma bola de pena do tamanho de um pufe. Por dentro, quase só vento e muita pontaria.",
+	},
+	"Sultan": {
+		"tamanho": 0.85, "velocidade": 80, "forca": 114, "resistencia": 42, "especial": false,
+		"descricao": "Topete, barba e pé de pluma, tudo branco. Edição limitada, segundo ele mesmo.",
+	},
+	"Sussex": {
+		"tamanho": 1.05, "velocidade": 78, "forca": 98, "resistencia": 29, "especial": false,
+		"descricao": "Branco de colar preto, observa tudo da cerca. Só se anima quando a festa vai mal.",
+	},
+	"Old English Game": {
+		"tamanho": 0.8, "velocidade": 88, "forca": 79, "resistencia": 20, "especial": false,
+		"descricao": "Fidalgo de pavio curto e cauda larga. Cumprimenta com a bicada.",
+	},
 	"Galo Esquisito": {
 		"tamanho": 0.7, "velocidade": 90, "forca": 85, "resistencia": 30, "especial": true,
 		"descricao": "Sir Bigodes. Bico de papelão, crista de luva e ficha no Sindicato. Não repare no rabo.",
@@ -212,8 +236,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 23, "23 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 23, "catalogo tem 23 entradas")
+	assert_eq(tres.size(), 29, "29 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 29, "catalogo tem 29 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -225,7 +249,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 14, "14 normais")
+	assert_eq(normais, 20, "20 normais")
 	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
@@ -237,7 +261,7 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> v
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 14, "as 14 racas normais aparecem")
+	assert_eq(normais, 20, "as 20 racas normais aparecem")
 
 
 func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:

@@ -164,7 +164,7 @@ fase('granja_lenora.tres', dict(id='granja_lenora', nome='A Granja da Dona Lenor
                  'DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.',
                  'DONA LENORA: O ovo misterioso fica comigo. Venha buscar quando ganhar do Prata.'] + FINAL))
 
-fase('vila_pintinho.tres', dict(id='vila_pintinho', nome='Vila Pintinho', fundo='boteco',
+fase('vila_pintinho.tres', dict(id='vila_pintinho', nome='Vila Pintinho', fundo='vila',
     descricao='Quintais, boteco, feira e fliperama. A Liga de Bairro do Sindicato começa aqui.',
     introducao=['DONA NEIDE: Então você é o do beco. Aqui a fofoca chega antes da pessoa.',
                 'DONA NEIDE: Quer lutar na Vila? Tem que ter ficha no Sindicato. Sem ficha, é só briga.',
@@ -212,16 +212,15 @@ fase('vila_pintinho.tres', dict(id='vila_pintinho', nome='Vila Pintinho', fundo=
                  'Seu celular velho vibra. Você nem sabia que ele ainda ligava.'],
     oferta=['PARABÉNS PELA VITÓRIA, CAMPEÃO! QUE TAL DOBRAR ESSE PRÊMIO?', 'O Galo dá uma bicada na tela. A oferta some.']))
 
-# Fase 4 pronta em dado, sem arte das raças novas, do ringue e do fundo: `em_producao` a deixa fora da campanha
-# jogável (o mapa segue dizendo "em breve"). Para ligar: apague `em_producao` e rode o gerador.
-# Níveis de IA e cachês provisórios: medir quando as raças novas existirem.
+# Fase 4. Fundo `centrao` e ringue `praca`; sem o arquivo, o jogo cai nos provisórios (`Campanha.FUNDO_PROVISORIO` e
+# `ArteRingue`). Níveis de IA medidos com `mede_campanha.gd`.
 FECHO = ['@fundo:granja_noite',
          'Na granja, o Galo dorme em cima do caixote. De costas para você.',
          'DONA LENORA: Conexão não se conserta com desculpa. Se refaz.',
          'DONA LENORA: Pegue a Estrada Velha. Procure o coveiro. Ele guarda o que os outros esquecem.',
          'TIGRINHO: SENTIMOS SUA FALTA! SEU ANTIGO GALO TAMBÉM.',
          'Dessa vez o Galo não bica o celular. Só vira a cara.']
-fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='rua_noite', em_producao=True, regra='torcida',
+fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='centrao', ringue='praca', regra='torcida',
     descricao='Camelódromo, praça e telão. A torcida pesa, e tudo é filmado por alguém.',
     introducao=['TIÃO MARMITA: Olha o tamanho da plateia. Tem mais celular que gente.',
                 'DONA NEIDE: Cuidado com o Centrão. Aqui todo mundo é patrocinado. Adivinha por quem.',
@@ -230,7 +229,7 @@ fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='rua_noite', em_p
                 'A jaqueta tem um tigrinho bordado.',
                 'RUAN BICUDO: Eles pagam tudo. Eu só preciso continuar ganhando. Moleza.'],
     lutas=[
-      dict(id='centrao_camelo', adv='Camelô Legítimo', raca='Modern Game', ia=2, cache=60, fama=4,
+      dict(id='centrao_camelo', adv='Camelô Legítimo', raca='Modern Game', ia=1, cache=60, fama=4,
         rival_com_canto=True,
         dica='Ganhe a torcida com golpe forte: quem ela apoia recupera o fôlego mais rápido.',
         antes=['CAMELÔ LEGÍTIMO: Galo original, importado. A etiqueta é que veio torta.'],
@@ -245,12 +244,12 @@ fase('centrao.tres', dict(id='centrao', nome='Centrão', fundo='rua_noite', em_p
         dica='Galo minúsculo e confiante: alvo pequeno. Não subestime.',
         antes=['COACH VENCEDOR: Tamanho é mentalidade. Meu Galo se sente enorme.'],
         depois=['COACH VENCEDOR: Eu não perdi. Eu aprendi em público.']),
-      dict(id='centrao_pasteleiro', adv='Pasteleiro Vento', raca='Cochin', ia=3, cache=80, fama=5,
+      dict(id='centrao_pasteleiro', adv='Pasteleiro Vento', raca='Cochin', ia=2, cache=80, fama=5,
         rival_com_canto=True,
         dica='Galo enorme que é só pena: empurra fácil, mas bate forte.',
         antes=['PASTELEIRO VENTO: Olha o tamanho! É grande assim por dentro também.'],
         depois=['PASTELEIRO VENTO: Era pastel de vento. Sempre foi.']),
-      dict(id='centrao_cosplayer', adv='Cosplayer Mirela', curto='Mirela', raca='Sultan', ia=3, cache=90, fama=5,
+      dict(id='centrao_cosplayer', adv='Cosplayer Mirela', curto='Mirela', raca='Sultan', ia=2, cache=90, fama=5,
         rival_com_canto=True,
         dica='Ela muda de estilo no meio da luta. Observe antes de atacar.',
         antes=['COSPLAYER MIRELA: Ele não é um Galo. Ele está de Galo. É diferente.'],
@@ -299,10 +298,11 @@ PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! 
  GALDINO + ': Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.',
  GALDINO + ': Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.']
 confere(PROLOGO, 'prologo')
-FIM = ['FISCAL GALDINO: O Centrão ainda não tem ringue registrado. Estou providenciando.', 'O Centrão chega numa atualização.']
+FIM = ['FISCAL GALDINO: A Estrada Velha ainda não tem porteira registrada. Estou providenciando.',
+       'A Estrada Velha chega numa atualização.']
 confere(FIM, 'fim')
-ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho']
-em_producao = ['centrao']
+ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao']
+em_producao = []
 s = '[gd_resource type="Resource" script_class="CampanhaDef" load_steps=%d format=3]\n\n' % (len(ids + em_producao) + 3)
 s += '[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]\n'
 s += '[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="2_bairro"]\n'

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/modern_game/modern_game.glb"
+tamanho = 1.0
+velocidade_maxima = 82
+forca = 64
+resistencia = 17
+raca = "Modern Game"
+familia = "turma_do_esporte"
+temperamento = "veloz"
+descricao = "Perna e pescoço de pernilongo. Desfila antes de brigar, e o alcance impressiona mais que o peso."

@@ -1,11 +1,19 @@
 extends GutTest
 
-# M4: Silkie, Frizzle e Peloco no catalogo (atributos, familia, temperamento, Dom, arte) e os tres Dons na regra.
+# M4: as nove racas das fases 3 e 4 no catalogo (atributos, familia, temperamento, Dom, arte) e os Dons na regra.
 
 const RACAS: Dictionary = {
 	"Silkie": {"slug": "silkie", "familia": "corte_dos_penachos", "temperamento": "contra_atacador", "tamanho": 0.75},
 	"Frizzle": {"slug": "frizzle", "familia": "corte_dos_penachos", "temperamento": "agressivo", "tamanho": 0.85},
 	"Peloco": {"slug": "peloco", "familia": "prata_da_casa", "temperamento": "agressivo", "tamanho": 0.95},
+	"Modern Game": {"slug": "modern_game", "familia": "turma_do_esporte", "temperamento": "veloz", "tamanho": 1.0},
+	"Serama": {"slug": "serama", "familia": "corte_dos_penachos", "temperamento": "agressivo", "tamanho": 0.65},
+	"Cochin": {"slug": "cochin", "familia": "pesos_pesados", "temperamento": "contra_atacador", "tamanho": 1.1},
+	"Sultan": {"slug": "sultan", "familia": "corte_dos_penachos", "temperamento": "pesado", "tamanho": 0.85},
+	"Sussex": {"slug": "sussex", "familia": "da_granja", "temperamento": "contra_atacador", "tamanho": 1.05},
+	"Old English Game": {
+		"slug": "old_english_game", "familia": "turma_do_esporte", "temperamento": "agressivo", "tamanho": 0.8,
+	},
 }
 
 var _visual_antes: bool = false
@@ -30,7 +38,81 @@ func _lutador(raca: String, nivel: int = 0, reforcado: bool = true) -> Lutador:
 	return lutador
 
 
-func test_as_tres_racas_estao_no_catalogo_com_familia_temperamento_dom_e_arte() -> void:
+func test_passarela_a_esquiva_custa_menos_folego() -> void:
+	var com: Lutador = _lutador("Modern Game", 2)
+	var sem: Lutador = _lutador("Modern Game")
+	assert_almost_eq(sem.custo_da_esquiva(), sem.bal.custo_esquiva, 0.001)
+	assert_lt(com.custo_da_esquiva(), sem.custo_da_esquiva())
+	var folego: float = com.folego
+	var comando: Comando = Comando.new()
+	comando.esquivar = true
+	com.passo(comando, 1.0 / 60.0)
+	assert_almost_eq(folego - com.folego, com.custo_da_esquiva(), 0.01)
+
+
+func test_peito_estufado_o_golpe_do_rival_alcanca_menos() -> void:
+	var serama: Lutador = _lutador("Serama", 2)
+	var rival: Lutador = _lutador("Asil")
+	assert_lt(serama.tamanho_como_alvo(), serama.tamanho)
+	var cheio: float = RegrasLuta.alcance(rival.tamanho, serama.tamanho, rival.bal)
+	var curto: float = RegrasLuta.alcance(rival.tamanho, serama.tamanho_como_alvo(), rival.bal)
+	rival.oponente = serama
+	rival.rotation = 0.0
+	serama.position = Vector2((cheio + curto) / 2.0, 0.0)
+	rival._direcao_golpe = 0.0
+	rival._tentar_acertar()
+	assert_eq(rival.golpes_acertados, 0, "a essa distancia o Serama nao e alcancado")
+
+
+func test_pastel_de_vento_empurra_e_e_empurrado_mais() -> void:
+	var cochin: Lutador = _lutador("Cochin", 2)
+	assert_gt(cochin.valor_do_dom(Dom.EMPURRAO_RECEBIDO), 1.0)
+	assert_gt(cochin.fator_do_empurrao_dado(), 1.0)
+
+
+func test_edicao_limitada_o_rival_perto_recupera_menos_folego() -> void:
+	var sultan: Lutador = _lutador("Sultan", 2)
+	var perto: Lutador = _lutador("Asil")
+	var longe: Lutador = _lutador("Asil")
+	perto.oponente = sultan
+	longe.oponente = sultan
+	perto.position = Vector2(Dom.RAIO_DA_POMPA - 1.0, 0.0)
+	longe.position = Vector2(Dom.RAIO_DA_POMPA + 1.0, 0.0)
+	perto.folego = 0.0
+	longe.folego = 0.0
+	perto._recuperar_folego(0.5)
+	longe._recuperar_folego(0.5)
+	assert_almost_eq(perto.folego, longe.folego * sultan.valor_do_dom(Dom.REGEN_DO_RIVAL), 0.001)
+
+
+func test_festa_cancelada_so_vale_mais_tonto_que_o_rival() -> void:
+	var sussex: Lutador = _lutador("Sussex", 2)
+	sussex.oponente = _lutador("Asil")
+	assert_eq(sussex.fator_do_empurrao_dado(), 1.0, "empatados em tontura")
+	sussex.tontura = 10.0
+	assert_almost_eq(sussex.fator_do_empurrao_dado(), sussex.valor_do_dom(Dom.FORCA_PERDENDO), 0.001)
+	assert_gt(sussex.fator_do_empurrao_dado(), 1.0)
+
+
+func test_fidalgo_so_o_primeiro_golpe_que_acerta_e_mais_forte() -> void:
+	var galo: Lutador = _lutador("Old English Game", 2)
+	assert_almost_eq(galo.fator_do_empurrao_dado(), galo.valor_do_dom(Dom.PRIMEIRO_ATAQUE), 0.001)
+	assert_gt(galo.fator_do_empurrao_dado(), 1.0)
+	galo.golpes_acertados = 1
+	assert_eq(galo.fator_do_empurrao_dado(), 1.0)
+
+
+func test_banca_vende_sussex_e_old_english_na_fase_4_e_as_de_luta_depois() -> void:
+	var fase_4: PackedStringArray = BancaRegras.racas_da_historia(3, PackedStringArray())
+	assert_true(fase_4.has("Sussex") and fase_4.has("Old English Game"))
+	assert_false(fase_4.has("Cochin"), "so depois de enfrentada")
+	assert_false(BancaRegras.racas_da_historia(2, PackedStringArray()).has("Sussex"))
+	var depois: PackedStringArray = BancaRegras.racas_da_historia(4, PackedStringArray())
+	for raca: String in ["Modern Game", "Serama", "Cochin", "Sultan"]:
+		assert_true(depois.has(raca), raca)
+
+
+func test_as_nove_racas_estao_no_catalogo_com_familia_temperamento_dom_e_arte() -> void:
 	for raca: String in RACAS:
 		var esperado: Dictionary = RACAS[raca]
 		var galo: Galo = GaloManager.get_galo_por_raca(raca)

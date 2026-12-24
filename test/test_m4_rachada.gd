@@ -42,7 +42,7 @@ func after_each() -> void:
 
 
 func _luta(id: String) -> LutaDef:
-	for luta: LutaDef in CampanhaDef.padrao().bairros_em_producao[0].lutas:
+	for luta: LutaDef in Campanha.bairro_por_id(CampanhaDef.padrao(), "centrao").lutas:
 		if luta.id == id:
 			return luta
 	return null

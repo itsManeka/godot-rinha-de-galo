@@ -391,6 +391,108 @@
       "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/peloco/peloco.png",
       "largura_no_jogo": 47.97,
       "razao": 1.863
+    },
+    "modern_game": {
+      "largura": 41.0,
+      "quadros": [
+        41,
+        39,
+        43,
+        41,
+        42,
+        42,
+        41,
+        41
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/modern_game/modern_game.png",
+      "largura_no_jogo": 41.0,
+      "razao": 1.592
+    },
+    "serama": {
+      "largura": 42.0,
+      "quadros": [
+        44,
+        42,
+        42,
+        41,
+        41,
+        41,
+        42,
+        44
+      ],
+      "tamanho": 0.65,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/serama/serama.png",
+      "largura_no_jogo": 27.3,
+      "razao": 1.06
+    },
+    "cochin": {
+      "largura": 43.5,
+      "quadros": [
+        43,
+        42,
+        45,
+        44,
+        45,
+        45,
+        43,
+        42
+      ],
+      "tamanho": 1.1,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/cochin/cochin.png",
+      "largura_no_jogo": 47.85,
+      "razao": 1.858
+    },
+    "sultan": {
+      "largura": 56.0,
+      "quadros": [
+        56,
+        56,
+        62,
+        57,
+        62,
+        56,
+        56,
+        56
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sultan/sultan.png",
+      "largura_no_jogo": 47.6,
+      "razao": 1.849
+    },
+    "sussex": {
+      "largura": 52.5,
+      "quadros": [
+        52,
+        50,
+        54,
+        54,
+        54,
+        53,
+        51,
+        51
+      ],
+      "tamanho": 1.05,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sussex/sussex.png",
+      "largura_no_jogo": 55.12,
+      "razao": 2.141
+    },
+    "old_english_game": {
+      "largura": 46.5,
+      "quadros": [
+        46,
+        45,
+        49,
+        48,
+        49,
+        47,
+        46,
+        46
+      ],
+      "tamanho": 0.8,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/old_english_game/old_english_game.png",
+      "largura_no_jogo": 37.2,
+      "razao": 1.445
     }
   },
   "torcedores": {
@@ -484,7 +586,13 @@
     "gamba": 1.969,
     "silkie": 1.328,
     "frizzle": 1.806,
-    "peloco": 1.999
+    "peloco": 1.999,
+    "modern_game": 1.708,
+    "serama": 1.137,
+    "cochin": 1.994,
+    "sultan": 1.983,
+    "sussex": 2.297,
+    "old_english_game": 1.55
   },
   "k_sugerido_com_torcedor_24": 1.356,
   "alguma_passa_de_3_93": false

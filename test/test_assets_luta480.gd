@@ -8,8 +8,8 @@ extends GutTest
 const PASTA := "res://assets/luta480/"
 const MANIFESTO := "origem.json"
 const EXPORT_RELATIVO := "../../../esteira-sprites/jogos/rinha-de-galo/export/"
-## 16 arquivos de dado: chao_giz e chao_terreiro (M1, ringues novos) entraram no manifesto junto com os de antes.
-const QUANTIDADE_ESPERADA: int = 16
+## 18 arquivos de dado: chao_giz e chao_terreiro (M1) e chao_praca (M4) entraram no manifesto junto com os de antes.
+const QUANTIDADE_ESPERADA: int = 18
 
 
 func _arquivos_do_manifesto() -> Dictionary:
@@ -34,7 +34,7 @@ func _sha256_do_dado(caminho: String) -> String:
 
 func test_C499_copias_luta480_iguais_ao_export_da_esteira() -> void:
 	var arquivos: Dictionary = _arquivos_do_manifesto()
-	assert_eq(arquivos.size(), QUANTIDADE_ESPERADA, "manifesto lista os 16 arquivos de dado")
+	assert_eq(arquivos.size(), QUANTIDADE_ESPERADA, "manifesto lista os 18 arquivos de dado")
 
 	var encontrados: Array[String] = []
 	for nome: String in DirAccess.get_files_at(PASTA):

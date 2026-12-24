@@ -344,9 +344,19 @@ static func fala(bruta: String) -> Dictionary:
 	return {"quem": "", "texto": bruta}
 
 
+## Lugar cuja arte ainda nao chegou e o fundo que o representa ate la.
+const FUNDO_PROVISORIO: Dictionary = {"centrao": "rua_noite"}
+
+
 ## `fundo_<id>.png` (lugares) ou `<id>.png` (ilustracoes de tela cheia, como `abertura_ovo`), em `assets/campanha/`.
-static func caminho_do_fundo(id: String) -> String:
+## Sem nenhum dos dois, o provisorio de `FUNDO_PROVISORIO`: basta o arquivo chegar para ele valer. `existe` troca a
+## consulta ao disco nos testes.
+static func caminho_do_fundo(id: String, existe: Callable = Callable()) -> String:
+	var ha: Callable = existe if existe.is_valid() else func(caminho: String) -> bool: return ResourceLoader.exists(caminho)
 	var lugar: String = "res://assets/campanha/fundo_" + id + ".png"
-	if ResourceLoader.exists(lugar):
+	if ha.call(lugar):
 		return lugar
-	return "res://assets/campanha/" + id + ".png"
+	var cheia: String = "res://assets/campanha/" + id + ".png"
+	if ha.call(cheia) or not FUNDO_PROVISORIO.has(id):
+		return cheia
+	return caminho_do_fundo(str(FUNDO_PROVISORIO[id]), existe)

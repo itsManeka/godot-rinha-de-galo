@@ -16,7 +16,7 @@ enum Fim { A_VENCEU, B_VENCEU, EMPATE }
 
 
 ## Opcoes (todas desligadas por padrao, e nesse caso a luta e a mesma de antes): `conexao_a` e `conexao_b` (nivel 1 a 5
-## do vinculo; ausente = sem Conexao), `dom_b` e `canto_b` (o rival so tem o que a luta libera), `trena` e
+## do vinculo; ausente = sem Conexao), `garra_a` (false = Conexao rachada do jogador: sem Garra nem Canto), `dom_b` e `canto_b` (o rival so tem o que a luta libera), `trena` e
 ## `minuto_final` (regras novas do fim de luta), `regra` (`RegraRingue.TORCIDA`: liga o apoio da plateia, que comeca
 ## onde o truque do chefe mandar).
 ## Resultado de uma luta: {fim, saiu_sozinho, duracao, golpes_a, golpes_b, tontura_a, tontura_b, pesados_a, pesados_b, esquivas_a, esquivas_b, canto_a, canto_b, pela_trena}.
@@ -56,7 +56,7 @@ static func lutar(
 			padrao.centro_do_ringue = centro
 			b.controlador = padrao
 	if opcoes.has("conexao_a"):
-		a.aplicar_conexao(int(opcoes["conexao_a"]), true, true)
+		a.aplicar_conexao(int(opcoes["conexao_a"]), true, bool(opcoes.get("garra_a", true)))
 	if opcoes.has("conexao_b"):
 		b.aplicar_conexao(int(opcoes["conexao_b"]), bool(opcoes.get("dom_b", false)), bool(opcoes.get("canto_b", false)))
 	var com_trena: bool = bool(opcoes.get("trena", false))

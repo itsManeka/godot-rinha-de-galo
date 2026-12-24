@@ -64,7 +64,16 @@ const TIPO_CAMPANHA_MAPA: String = "campanha_mapa"
 ## cracha de Classe, o terreiro (cena e ficha) e a introducao da Vila.
 const TIPO_LUTA_RACA: String = "luta_raca"
 const PREFIXO_LUTA_RACA: String = "luta_raca_"
-const RACAS_DE_PROVA: Array[String] = ["silkie", "frizzle", "peloco"]
+const RACAS_DE_PROVA: Array[String] = [
+	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
+]
+## Banca com o Centrao feito e as racas antigas no plantel: cada familia oferece uma raca da fase 4.
+const TIPO_BANCA_CENTRAO: String = "banca_centrao"
+const BANCA_CENTRAO_GALOS: Array[String] = [
+	"indio_combatente", "rhode_island_red", "plymouth_rock", "leghorn", "brahma", "indio_gigante", "american_game",
+	"polonesa", "silkie", "frizzle",
+]
+const FASE_DO_CENTRAO: String = "centrao"
 const TIPO_LUTA_CONTINUE: String = "luta_continue"
 const TIPO_FICHA_SINDICATO: String = "campanha_ficha_sindicato"
 const TIPO_MAPA_CLASSE: String = "campanha_mapa_classe"
@@ -78,7 +87,7 @@ const TIPOS_M4: Array[String] = [
 	TIPO_LUTA_CONTINUE, TIPO_FICHA_SINDICATO, TIPO_MAPA_CLASSE, TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA,
 	"falas_vila_zuleide", "falas_vila_juninho",
 ]
-## Centrao (em producao) e a Conexao rachada: a torcida pendendo e no aviso da virada, a ficha do Vinculo e a Garra
+## Centrao e a Conexao rachada: a torcida pendendo e no aviso da virada, a ficha do Vinculo e a Garra
 ## rachadas, a selecao com o Galo obrigatorio e o lag do Viniboy.
 const TIPO_LUTA_TORCIDA: String = "luta_torcida"
 const TIPO_LUTA_TORCIDA_VIROU: String = "luta_torcida_virou"
@@ -86,9 +95,12 @@ const TIPO_LUTA_TRUQUE_VINIBOY: String = "luta_truque_viniboy"
 const TIPO_LUTA_RACHADA: String = "luta_rachada"
 const TIPO_VINCULO_RACHADO: String = "vinculo_rachado"
 const TIPO_SELECAO_OBRIGATORIO: String = "selecao_galo_obrigatorio"
+## O ringue da praca com os dois galos quase saindo (a borda desenhada e o limite de saida), com o medidor da torcida.
+const TIPO_LUTA_RINGUE_PRACA: String = "luta_ringue_praca"
+const DISTANCIA_NA_BORDA: float = GeometriaRingue.RAIO_COLISAO - 4.0
 const TIPOS_DO_CENTRAO: Array[String] = [
 	TIPO_LUTA_TORCIDA, TIPO_LUTA_TORCIDA_VIROU, TIPO_LUTA_TRUQUE_VINIBOY, TIPO_LUTA_RACHADA, TIPO_VINCULO_RACHADO,
-	TIPO_SELECAO_OBRIGATORIO,
+	TIPO_SELECAO_OBRIGATORIO, TIPO_LUTA_RINGUE_PRACA,
 ]
 const LUTA_DA_TORCIDA: String = "centrao_mototaxi"
 const LUTA_DO_VINIBOY: String = "centrao_viniboy"
@@ -156,7 +168,7 @@ const TIPOS_SIMPLES: Array[String] = [
 	TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE, TIPO_RESULTADO_CONEXAO, TIPO_RESULTADO_CONEXAO_SUBIU,
 	TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA, TIPO_GRANJA_LOTES, TIPO_GRANJA_LOTE_FICHA, TIPO_GRANJA_ACHADO,
 	TIPO_BANCA, TIPO_BANCA_OVO_FICHA, TIPO_GALO_FICHA_FAMILIA, TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE,
-	TIPO_LUTA_FANTASIA,
+	TIPO_LUTA_FANTASIA, TIPO_BANCA_CENTRAO,
 ]
 ## Ajuste de estado da luta que o `Ringue` le no `_ready` (e zera): relogio, Garra, IA parada, posicao do jogador.
 ## Vazio = luta normal. Quem monta o alvo preenche; `aplicar` zera antes de cada alvo.
@@ -192,7 +204,7 @@ const PASTA_RACAS: String = "res://dados/galos/"
 const NOMES_RACAS: Array[String] = [
 	"american_game", "asil", "brahma", "canela_preta", "e_galo", "galo_16_bits", "galo_3d", "galo_sem_cabeca",
 	"hell_galo", "indio_combatente", "indio_gigante", "leghorn", "plymouth_rock", "polonesa", "rhode_island_red", "shamo",
-	"silkie", "frizzle", "peloco"
+	"silkie", "frizzle", "peloco", "modern_game", "serama", "cochin", "sultan", "sussex", "old_english_game",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -340,7 +352,7 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_GRANJA
 		TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE:
 			return Global.CENA_GRANJA
-		TIPO_BANCA, TIPO_BANCA_OVO_FICHA:
+		TIPO_BANCA, TIPO_BANCA_OVO_FICHA, TIPO_BANCA_CENTRAO:
 			return CENA_LOJA
 		TIPO_GALO_FICHA_FAMILIA:
 			return CENA_AVIARIO
@@ -360,7 +372,7 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return Global.CENA_CAMPANHA
 		TIPO_GRANJA_TERREIRO, TIPO_GRANJA_TERREIRO_FICHA:
 			return Global.CENA_GRANJA
-		TIPO_LUTA_TORCIDA, TIPO_LUTA_TORCIDA_VIROU, TIPO_LUTA_TRUQUE_VINIBOY, TIPO_LUTA_RACHADA:
+		TIPO_LUTA_TORCIDA, TIPO_LUTA_TORCIDA_VIROU, TIPO_LUTA_TRUQUE_VINIBOY, TIPO_LUTA_RACHADA, TIPO_LUTA_RINGUE_PRACA:
 			return CENA_RINGUE
 		TIPO_VINCULO_RACHADO:
 			return CENA_AVIARIO
@@ -447,6 +459,11 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		ajuste_loja = {"sem_cheats": true}
 		if tipo == TIPO_BANCA_OVO_FICHA:
 			ajuste_loja["ficha"] = Familias.MESTRES_DO_ORIENTE
+	elif tipo == TIPO_BANCA_CENTRAO:
+		_semear_campanha(FASE_DO_CENTRAO, true)
+		_por_galos(BANCA_CENTRAO_GALOS)
+		Dados.dinheiro = BANCA_DINHEIRO
+		ajuste_loja = {"sem_cheats": true}
 	elif tipo == TIPO_GALO_FICHA_FAMILIA:
 		_semear_campanha(FASE_DA_GRANJA, true)
 		_por_galos(FAMILIA_GALOS)
@@ -628,18 +645,18 @@ static func _aplicar_centrao(tipo: String) -> void:
 		id = LUTA_DO_VINIBOY
 	elif tipo == TIPO_LUTA_RACHADA:
 		id = LUTA_DO_RUAN
-	var luta: LutaDef = null
-	for bairro: BairroDef in CampanhaDef.padrao().bairros_em_producao:
-		for candidata: LutaDef in bairro.lutas:
-			if candidata.id == id:
-				luta = candidata
-	Global.prepara_luta_campanha(luta)
+	Global.prepara_luta_campanha(_luta_por_id(CampanhaDef.padrao(), id))
 	if tipo == TIPO_SELECAO_OBRIGATORIO:
 		return
 	Global.set_galo_selecionado(protagonista)
 	match tipo:
 		TIPO_LUTA_TORCIDA:
 			ajuste_luta = {"torcida": 2, "ia_parada": true, "congela": true}
+		TIPO_LUTA_RINGUE_PRACA:
+			ajuste_luta = {
+				"torcida": -1, "ia_parada": true, "congela": true,
+				"jogador_no_centro": DISTANCIA_NA_BORDA, "rival_no_centro": true,
+			}
 		TIPO_LUTA_TORCIDA_VIROU:
 			ajuste_luta = {"torcida_virou": true, "ia_parada": true, "congela": true}
 		TIPO_LUTA_TRUQUE_VINIBOY:

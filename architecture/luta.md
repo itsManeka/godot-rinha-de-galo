@@ -112,6 +112,12 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Silkie | Pelúcia | o primeiro golpe recebido quase não soma tontura |
 | Frizzle | Arrepio | quem a acerta também é empurrado um pouco |
 | Peloco | Orgulho | apanhar enche mais a Garra |
+| Modern Game | Passarela | a esquiva custa menos fôlego |
+| Serama | Peito estufado | alvo pequeno: o golpe do rival alcança menos |
+| Cochin | Pastel de vento | empurra mais forte e também é empurrado mais |
+| Sultan | Edição limitada | o rival a até 60 px recupera fôlego mais devagar |
+| Sussex | Festa cancelada | empurra mais forte enquanto está mais tonto que o rival |
+| Old English Game | Fidalgo | o primeiro golpe que acerta empurra bem mais |
 
 ### Truques de chefe
 

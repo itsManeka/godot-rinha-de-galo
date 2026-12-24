@@ -119,7 +119,10 @@ func test_ringue_e_regra_de_cada_fase_sao_conhecidos() -> void:
 		if bairro.ringue != "":
 			assert_false(ArteRingue.e_padrao(bairro.ringue), "ringue da fase %s conhecido: %s" % [bairro.id, bairro.ringue])
 		if bairro.regra_ringue != "":
-			assert_eq(bairro.regra_ringue, RegraRingue.MATO, "regra do ringue da fase %s conhecida" % bairro.id)
+			assert_true(
+				[RegraRingue.MATO, RegraRingue.TORCIDA].has(bairro.regra_ringue),
+				"regra do ringue da fase %s conhecida" % bairro.id
+			)
 		for o_que: String in bairro.abre:
 			assert_true(
 				[Campanha.ABRE_GRANJA, Campanha.ABRE_MAPA, Campanha.ABRE_CHOCADEIRA].has(o_que),

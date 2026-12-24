@@ -21,8 +21,11 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   vencida ou quando passou por uma derrota que segue na história (abaixo). Uma fase abre quando todas as lutas das
   anteriores estão feitas. A última luta da fase é o chefe.
 - Fases atuais, na ordem: `beco` (uma luta, o Tião Marmita, com tutorial), `sarjeta` (seis lutas, chefe Rei dos
-  Mendigos), `granja_lenora` (seis lutas: cinco criaturas da noite e a Dona Lenora como chefe) e `vila_pintinho` (quatro
-  lutas, chefe Wendel).
+  Mendigos), `granja_lenora` (seis lutas: cinco criaturas da noite e a Dona Lenora como chefe), `vila_pintinho` (seis
+  lutas, chefe Wendel) e `centrao` (sete lutas: o chefe é o Viniboy, penúltimo; a luta extra com o Ruan fecha a fase e
+  segue na derrota). Os `.tres` das fases saem de `test/ferramentas/gera_fases.py` (`python test/ferramentas/gera_fases.py .`).
+- No Centrão, vencer o Viniboy racha a Conexão do Galo do protagonista (sem Garra nem Canto, até o fim da Estrada
+  Velha). Fundo sem arte cai no provisório (`Campanha.FUNDO_PROVISORIO`); ringue sem arte, no padrão (`ArteRingue`).
 - A `LutaDef` define adversário, raça, nível da IA, cachê, fama, dica, falas de antes e de depois e, quando couber,
   `chefe`, `tutorial`, `criatura`, `segue_na_derrota`, `truque`, `premio_ovo` e `premio_raca`. O `id` vai para o save:
   nunca renomear depois de publicado.
@@ -65,10 +68,10 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 
 ### Ringue e truque da fase
 
-- `BairroDef.ringue`: arte do chão e do círculo (`ArteRingue`). Hoje `giz` (beco e sarjeta), `terreiro` (granja) e vazio
-  (padrão, na vila).
-- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja. Detalhes em
-  [`luta.md`](luta.md).
+- `BairroDef.ringue`: arte do chão e do círculo (`ArteRingue`). Hoje `giz` (beco e sarjeta), `terreiro` (granja), `praca`
+  (Centrão) e vazio (padrão, na vila).
+- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja e `torcida` no Centrão.
+  Detalhes em [`luta.md`](luta.md).
 - `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos, `fantasma` na Dona Lenora e
   `continue` no Wendel.
 - `LutaDef.nome_curto`: nome na placa da luta quando o do adversário não cabe nela.
@@ -80,8 +83,8 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   letra e o "Nº 13"; a ficha do Sindicato é a linha `@ficha:<classe>` nas falas.
 - A Classe limita o grau de treino (0, 2, 4, 6, 8). O teto de estrutura segue a fase alcançada
   (`GranjaRegras.TETO_POR_FASE`: 1 na fase 2, 2 na 3, 3 na 5, 4 na 6, 5 na 7); save acima do teto não rebaixa.
-- `BairroDef.em_producao` + `CampanhaDef.bairros_em_producao`: fase com dados prontos e sem arte (Centrão), fora da
-  campanha jogável.
+- `BairroDef.em_producao` + `CampanhaDef.bairros_em_producao`: fase com dados prontos e sem arte, fora da campanha
+  jogável (hoje nenhuma).
 - `LutaDef.galo_obrigatorio`: a seleção tranca os outros Galos.
 - Terreiro (abre em Delta): três atributos por Galo, graus 0 a 8, cada um +3% na luta (`Treino.aplica`). Custo em milho
   e tempo real por grau (10 min a 8 h); um Mestre treinando ao lado encurta. Galo treinando luta, mas não vai ao

@@ -35,15 +35,30 @@ const PRIMEIRO_GOLPE: String = "primeiro_golpe"
 const ARREPIO: String = "arrepio"
 ## Multiplica a Garra ganha ao apanhar.
 const GARRA_AO_APANHAR: String = "garra_ao_apanhar"
+## Multiplica o custo de folego da esquiva.
+const CUSTO_ESQUIVA: String = "custo_esquiva"
+## Multiplica o tamanho do Galo como alvo (alcance do golpe do rival).
+const ALVO: String = "alvo"
+## Multiplica o empurrao dado.
+const EMPURRAO_DADO: String = "empurrao_dado"
+## Multiplica a recuperacao de folego do rival que esta a ate `RAIO_DA_POMPA` px.
+const REGEN_DO_RIVAL: String = "regen_do_rival"
+## Multiplica o empurrao dado enquanto o Galo esta mais tonto que o rival.
+const FORCA_PERDENDO: String = "forca_perdendo"
+## Multiplica o empurrao do primeiro golpe que o Galo acerta na luta.
+const PRIMEIRO_ATAQUE: String = "primeiro_ataque"
 
 const NEUTROS: Dictionary = {
 	CUSTO_BICADA: 1.0, REGEN: 1.0, REGEN_SEGUNDA_METADE: 1.0, EMPURRAO_RECEBIDO: 1.0, PORTE: 1.0,
 	PREPARO_EM_SEQUENCIA: 1.0, FORCA_POR_DERROTA: 0.0, POSTURA: -1.0, CORTA_A_CARGA: 1.0, AVISO_ATRASADO: 0.0,
 	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
+	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
 const JANELA_DA_SEQUENCIA: float = 0.6
+## Distancia (px do plano) em que a pompa do Sultan atrapalha a respiracao do rival.
+const RAIO_DA_POMPA: float = 60.0
 
 ## raca -> {nome, texto, mods (Conexao 2), reforco (Conexao 4)}
 const TABELA: Dictionary = {
@@ -102,6 +117,30 @@ const TABELA: Dictionary = {
 	"Peloco": {
 		"nome": "Orgulho", "texto": "Cada golpe levado enche mais a Garra.",
 		"mods": {GARRA_AO_APANHAR: 1.8}, "reforco": {GARRA_AO_APANHAR: 2.2},
+	},
+	"Modern Game": {
+		"nome": "Passarela", "texto": "A esquiva custa menos fôlego.",
+		"mods": {CUSTO_ESQUIVA: 0.7}, "reforco": {CUSTO_ESQUIVA: 0.55},
+	},
+	"Serama": {
+		"nome": "Peito estufado", "texto": "Alvo pequeno: o golpe do rival alcança menos.",
+		"mods": {ALVO: 0.65}, "reforco": {ALVO: 0.5},
+	},
+	"Cochin": {
+		"nome": "Pastel de vento", "texto": "É empurrado mais fácil, mas empurra mais forte.",
+		"mods": {EMPURRAO_RECEBIDO: 1.1, EMPURRAO_DADO: 1.1}, "reforco": {EMPURRAO_RECEBIDO: 1.08, EMPURRAO_DADO: 1.14},
+	},
+	"Sultan": {
+		"nome": "Edição limitada", "texto": "Perto dele, o rival recupera o fôlego mais devagar.",
+		"mods": {REGEN_DO_RIVAL: 0.9}, "reforco": {REGEN_DO_RIVAL: 0.85},
+	},
+	"Sussex": {
+		"nome": "Festa cancelada", "texto": "Empurra mais forte quando está mais tonto que o rival.",
+		"mods": {FORCA_PERDENDO: 1.12}, "reforco": {FORCA_PERDENDO: 1.18},
+	},
+	"Old English Game": {
+		"nome": "Fidalgo", "texto": "O primeiro golpe que acerta é bem mais forte.",
+		"mods": {PRIMEIRO_ATAQUE: 1.6}, "reforco": {PRIMEIRO_ATAQUE: 1.9},
 	},
 }
 
