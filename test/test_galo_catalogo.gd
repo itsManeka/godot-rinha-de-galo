@@ -136,6 +136,11 @@ const RACAS: Dictionary = {
 		"tamanho": 0.9, "velocidade": 70, "forca": 90, "resistencia": 40, "especial": true,
 		"descricao": "Ladrão de ovo. Aguenta pancada, finge desmaio e deixa o cheiro de lembrança.",
 	},
+	# Adversario raro da luta de rua (fora do plantel).
+	"O Ganso": {
+		"tamanho": 1.2, "velocidade": 76, "forca": 118, "resistencia": 42, "especial": true,
+		"descricao": "Sebastopol de cachos brancos e crista de papelão. Jura que é Galo, e ninguém teve coragem de contar.",
+	},
 	# Racas da Estrada Velha (M4), sem sprite 2D legado.
 	"Gigante Negro de Jersey": {
 		"tamanho": 1.25, "velocidade": 72, "forca": 136, "resistencia": 40, "especial": false,
@@ -331,8 +336,8 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 53, "53 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 53, "catalogo tem 53 entradas")
+	assert_eq(tres.size(), 54, "54 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 54, "catalogo tem 54 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -345,7 +350,7 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_es
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
 	assert_eq(normais, 43, "43 normais")
-	assert_eq(especiais, 10, "10 especiais (4 fora do plantel: Raposa, Gambá, Fantasma Prateado, Gato da Sorte)")
+	assert_eq(especiais, 11, "11 especiais (5 fora do plantel: Raposa, Gambá, Fantasma Prateado, Gato da Sorte, O Ganso)")
 
 
 func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> void:

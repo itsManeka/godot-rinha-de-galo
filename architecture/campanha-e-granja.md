@@ -126,6 +126,7 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
   cartão mostra etapa, adversário, galo, cachê, fama, prêmio e dica; "Lutar" leva à seleção de galo ou direto às falas,
   "Voltar" leva à base.
 - Cidade (botão no mapa): Loja e Luta de rua. O Fliperama (Rei dos Galos) entra depois de vencer o Wendel.
+- Na luta de rua, o rival raramente é o Ganso (fora do plantel, do álbum, da banca e do ninhal).
 
 ### Pós-jogo
 

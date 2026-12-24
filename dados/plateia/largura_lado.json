@@ -12,6 +12,7 @@
     "sebright": {"largura": 47.5, "quadros": [48, 45, 49, 47, 48, 48, 47, 47], "tamanho": 0.65, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sebright/sebright.png", "largura_no_jogo": 30.88, "razao": 1.199},
     "araucana": {"largura": 39.0, "quadros": [38, 37, 41, 41, 41, 40, 38, 38], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/araucana/araucana.png", "largura_no_jogo": 35.1, "razao": 1.363},
     "ameraucana": {"largura": 52.0, "quadros": [52, 49, 53, 52, 53, 53, 50, 51], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ameraucana/ameraucana.png", "largura_no_jogo": 52.0, "razao": 2.019},
+    "ganso": {"largura": 50.0, "quadros": [49, 48, 51, 51, 52, 51, 49, 49], "tamanho": 1.2, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ganso/ganso.png", "largura_no_jogo": 60.0, "razao": 2.33},
     "gato_da_sorte": {"largura": 35.0, "quadros": [35, 35, 35, 35, 35, 35, 35, 35], "tamanho": 1.4, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/tigrinho_sorte/tigrinho_sorte.png", "largura_no_jogo": 49.0, "razao": 1.903},
     "american_game": {
       "largura": 61.0,

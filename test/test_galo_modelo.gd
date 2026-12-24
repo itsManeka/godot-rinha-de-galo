@@ -38,10 +38,10 @@ func test_C262_todo_tres_tem_modelo_com_glb_e_materiais_lado_a_lado() -> void:
 
 func test_C263_vinte_tres_com_modelo_e_modelos_distintos() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 53, "53 .tres em dados/galos/")
+	assert_eq(tres.size(), 54, "54 .tres em dados/galos/")
 	var modelos: Dictionary = {}
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
 		if galo != null and galo.modelo != "":
 			modelos[galo.modelo] = true
-	assert_eq(modelos.size(), 53, "53 .tres com modelo, cada um com o seu .glb")
+	assert_eq(modelos.size(), 54, "54 .tres com modelo, cada um com o seu .glb")

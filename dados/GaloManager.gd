@@ -56,7 +56,12 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/raposa.tres"),
 	preload("res://dados/galos/gamba.tres"),
 	preload("res://dados/galos/gato_da_sorte.tres"),
+	preload("res://dados/galos/ganso.tres"),
 ]
+
+## Chance de o rival sorteado da luta de rua ser o Ganso (fora do plantel: so aparece ali).
+const CHANCE_GANSO_NA_RUA: float = 0.04
+const RACA_GANSO: String = "O Ganso"
 
 
 # Sorteia um da lista e devolve uma copia; lista vazia devolve null (sem loop).
@@ -114,6 +119,14 @@ func racas_comuns() -> PackedStringArray:
 
 func get_galo_aleatorio_normal() -> Galo:
 	return _sortear(_filtrar(false))
+
+
+## Rival da luta de rua: quase sempre uma raca normal; com `chance_do_ganso`, o Ganso. Usa o RNG global, como o resto
+## dos sorteios (a seed de debug reproduz o rival).
+func sortear_rival_da_rua(chance_do_ganso: float = CHANCE_GANSO_NA_RUA) -> Galo:
+	if randf() < chance_do_ganso:
+		return get_galo_por_raca(RACA_GANSO)
+	return get_galo_aleatorio_normal()
 
 
 func get_galo_aleatorio_especial() -> Galo:

@@ -240,7 +240,7 @@ func prepara_luta_de_rua() -> void:
 	luta_campanha = null
 	tipo_luta_iniciado = tipo_luta.RINHA
 	# Rival sorteado aqui (e nao no ringue) para a revanche repetir o mesmo galo
-	galo_inimigo = GaloManager.get_galo_aleatorio_normal()
+	galo_inimigo = GaloManager.sortear_rival_da_rua()
 	nivel_ia = NivelIA.PADRAO
 
 ## Base do jogador: para onde "Voltar" e o fim de luta levam. O menu ate a granja abrir (a fase que a entrega); a
