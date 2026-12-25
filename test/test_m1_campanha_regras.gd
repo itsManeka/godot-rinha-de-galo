@@ -76,7 +76,10 @@ func test_bairro_seguinte_segue_a_ordem_e_termina_na_ultima() -> void:
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("granja_lenora")).id, "vila_pintinho", "granja -> vila")
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("vila_pintinho")).id, "centrao", "vila -> centrao")
 	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("centrao")).id, "estrada_velha", "centrao -> estrada")
-	assert_null(Campanha.bairro_seguinte(campanha, _bairro("estrada_velha")), "ultima fase: sem seguinte")
+	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("estrada_velha")).id, "baixada_metal", "estrada -> baixada")
+	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("baixada_metal")).id, "arena_alpha_zero", "baixada -> arena")
+	assert_eq(Campanha.bairro_seguinte(campanha, _bairro("arena_alpha_zero")).id, "torre_tigrinho", "arena -> torre")
+	assert_null(Campanha.bairro_seguinte(campanha, _bairro("torre_tigrinho")), "ultima fase: sem seguinte")
 
 
 func test_introducao_pendente_exige_texto_e_nao_vista() -> void:
@@ -175,20 +178,20 @@ func test_roteiro_so_fecha_fase_quando_fechou_agora() -> void:
 
 
 func test_roteiro_fim_de_conteudo_entra_quando_a_ultima_fase_fecha() -> void:
-	var wilk: LutaDef = _luta("estrada_wilk")
-	var estrada: BairroDef = _bairro("estrada_velha")
+	# Derrota nao existe na final: a ultima fase so fecha na vitoria, com o fim depois da oferta
+	var ultima: LutaDef = _luta("torre_tigrinho_chefe")
+	var torre: BairroDef = _bairro("torre_tigrinho")
 	var todas: PackedStringArray = PackedStringArray()
 	for bairro: BairroDef in campanha.bairros:
 		todas.append_array(_ids_de(bairro.id))
-	var roteiro: Dictionary = Campanha.roteiro_apos_luta(campanha, wilk, true, true, todas, PackedStringArray(), false)
+	var roteiro: Dictionary = Campanha.roteiro_apos_luta(campanha, ultima, true, true, todas, PackedStringArray(), false)
 	var falas: PackedStringArray = roteiro["falas"]
 	assert_eq(
 		falas.size(),
-		# +1: a diretiva do fundo do encerramento (cemiterio)
-		wilk.falas_depois.size() + 1 + estrada.encerramento_vitoria.size() + campanha.fim_por_enquanto.size(),
-		"falas da ultima luta, encerramento da Estrada e fim por enquanto"
+		# +1: a diretiva do fundo do encerramento (cofre)
+		ultima.falas_depois.size() + 1 + torre.encerramento_vitoria.size(),
+		"falas da ultima luta e encerramento da Torre"
 	)
-	assert_true(falas.has(campanha.fim_por_enquanto[0]), "fim por enquanto no roteiro")
 	assert_eq(roteiro["intro"], "", "nao ha fase seguinte: sem introducao")
 
 

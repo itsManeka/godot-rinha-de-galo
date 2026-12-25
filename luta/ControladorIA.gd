@@ -31,6 +31,11 @@ var rng: RandomNumberGenerator = null
 var parada: bool = false
 ## Multiplica o intervalo entre golpes do nível (o tutorial deixa a IA lenta).
 var fator_intervalo: float = 1.0
+## Manja o rival (truque `manjado`): esquiva mais do golpe que ele mais usa.
+var estuda_o_rival: bool = false
+## Golpes do rival antes de haver um mais usado, e quanto a chance de esquiva cresce quando o golpe e esse.
+const GOLPES_PARA_MANJAR: int = 3
+const FATOR_DO_MANJADO: float = 2.0
 ## Centro e raio do ringue; vazio usa `GeometriaRingue`.
 var centro_do_ringue: Variant = null
 ## Finta a cada N s (0 = nenhuma): comeca um golpe leve e o desfaz logo no preparo, para atrair a esquiva do rival.
@@ -59,6 +64,32 @@ const REACAO_AO_CANTO: float = 1.5
 
 var _canto_visto: bool = false
 var _reage_ao_canto: bool = false
+
+## Regra `amplificadores`: acima desta fracao do raio o tranco pode jogar o galo para fora.
+const BORDA_DO_TRANCO: float = 0.4
+## Chance de perceber o aviso = `mult_esquiva` do nivel vezes isto (no maximo `PERCEBE_MAXIMO`).
+const PERCEBE_O_TRANCO: float = 0.75
+const PERCEBE_MAXIMO: float = 0.95
+
+var _aviso_visto: bool = false
+var _foge_do_aviso: bool = false
+var _foge_em: float = 0.0
+
+
+func _foge_do_tranco(eu: Lutador, minha_borda: float) -> bool:
+	if eu.tranco_em == INF:
+		_aviso_visto = false
+		return false
+	if not _aviso_visto:
+		_aviso_visto = true
+		_foge_do_aviso = rng.randf() < minf(nivel.mult_esquiva * PERCEBE_O_TRANCO, PERCEBE_MAXIMO)
+		_foge_em = _relogio + nivel.tempo_reacao
+	return (
+		_foge_do_aviso
+		and _relogio >= _foge_em
+		and eu.estado == Lutador.Estado.LIVRE
+		and minha_borda > BORDA_DO_TRANCO
+	)
 
 
 func _init(
@@ -127,6 +158,11 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 		if rng.randf() < temperamento.recuar_apos_golpe:
 			_recuar_ate = _relogio + RECUO_APOS_GOLPE
 
+	# (1a) Tranco anunciado no chao: quem percebe a tempo (nivel alto percebe mais e antes) sai da borda
+	if _foge_do_tranco(eu, minha_borda):
+		cmd.direcao = (centro - eu.global_position).normalized()
+		return cmd
+
 	# (1b) Canto: so com a Garra cheia e o rival no alcance do Canto deste temperamento (espelho: so contra golpe)
 	var canto_id: String = eu.canto_do_temperamento()
 	if (
@@ -139,9 +175,13 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 
 	# (2) Reacao ao golpe do adversario: uma decisao de esquiva por golpe visto
 	if outro.esta_golpeando() and distancia <= alcance * 1.4:
-		if _golpe_visto != outro.ataques_iniciados:
-			_golpe_visto = outro.ataques_iniciados
+		# Quem estuda o rival decide de novo quando a bicada vira golpe carregado
+		var visto: int = outro.ataques_iniciados * 2 + int(estuda_o_rival and outro.golpe_pesado())
+		if _golpe_visto != visto:
+			_golpe_visto = visto
 			var chance: float = temperamento.chance_esquiva * nivel.mult_esquiva
+			if estuda_o_rival and manjou(outro.ataques_iniciados, outro.golpes_carregados, outro.golpe_pesado()):
+				chance *= FATOR_DO_MANJADO
 			var antes: float = eu.valor_do_dom(Dom.ANTECIPA_CARREGADO) if outro.golpe_pesado() else 0.0
 			if antes > 0.0:
 				chance *= CHANCE_DA_BARBA
@@ -260,6 +300,13 @@ func _mover(
 	if distancia < preferida * (1.0 - FAIXA):
 		return (-frente + de_lado * temperamento.circular).normalized()
 	return de_lado * temperamento.circular
+
+
+## O golpe que vem (`pesado` ou bicada) e o que o rival mais usou ate aqui.
+static func manjou(golpes: int, carregados: int, pesado: bool) -> bool:
+	if golpes < GOLPES_PARA_MANJAR:
+		return false
+	return (carregados * 2 > golpes) == pesado
 
 
 ## Direcao de esquiva: de lado em relacao ao golpe, para o lado que aproxima do centro.

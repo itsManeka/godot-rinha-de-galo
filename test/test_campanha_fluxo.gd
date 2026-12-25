@@ -35,6 +35,8 @@ func after_each() -> void:
 	Dados.caminho_save = _caminho_anterior
 	Global.prepara_luta_de_rua()
 	Global.falas_pendentes = PackedStringArray()
+	Global.falas_apos_oferta = PackedStringArray()
+	Global.oferta_pendente = PackedStringArray()
 	Global.marcar_prologo_ao_concluir = false
 	Global.feitos_luta = {}
 	if FileAccess.file_exists(CAMINHO):
@@ -265,7 +267,7 @@ func test_dialogo_retrato_so_para_quem_tem_e_fundo_troca_pela_diretiva() -> void
 	assert_false(retrato.visible, "narracao sem retrato")
 	assert_not_null((tela.get("cenario") as TextureRect).texture)
 	_proxima(tela)
-	assert_false(retrato.visible, "o galo nao tem retrato")
+	assert_true(retrato.visible, "o galo tem busto desde o M5")
 
 
 func test_prologo_passa_pelas_ilustracoes_de_abertura_ate_o_titulo() -> void:
@@ -368,8 +370,9 @@ func test_mapa_tocar_bairro_trancado_diz_por_que() -> void:
 	assert_true(info.visible)
 	assert_string_contains(info.text, "Centrão")
 	assert_string_contains(info.text, "Vila Pintinho")
-	_botao(tela, "Bairro5").pressed.emit()
-	assert_string_contains(info.text, "em breve")
+	_botao(tela, "Bairro6").pressed.emit()
+	assert_string_contains(info.text, "Arena Alpha Zero")
+	assert_string_contains(info.text, "vença o chefe")
 	for i: int in campanha.mapa_nomes.size():
 		var alvo: Button = _botao(tela, "Bairro%d" % i)
 		assert_gte(minf(alvo.size.x, alvo.size.y), PecasUI.ALVO_MINIMO, "alvo do bairro %d" % i)
@@ -655,7 +658,7 @@ func test_derrota_na_campanha_nao_paga_e_volta_para_a_campanha() -> void:
 		assert_eq(tela.get("destino"), Global.CENA_CAMPANHA)
 
 
-func test_ultima_luta_mostra_o_fim_por_enquanto() -> void:
+func test_ultima_luta_leva_ao_epilogo_aos_creditos_e_ao_mapa() -> void:
 	var ultimo: BairroDef = campanha.bairros[campanha.bairros.size() - 1]
 	var final: LutaDef = ultimo.lutas[ultimo.lutas.size() - 1]
 	for bairro: BairroDef in campanha.bairros:
@@ -664,9 +667,13 @@ func test_ultima_luta_mostra_o_fim_por_enquanto() -> void:
 				Dados.lutas_vencidas.append(luta.id)
 	Global.prepara_luta_campanha(final)
 	_resultado(Global.resultado.GANHOU, 0.0, {})
-	var fim: PackedStringArray = campanha.fim_por_enquanto
-	assert_gt(fim.size(), 0)
-	assert_eq(Global.falas_pendentes[Global.falas_pendentes.size() - 1], fim[fim.size() - 1])
+	assert_true(Global.falas_pendentes.has(ultimo.encerramento_vitoria[1]))
+	assert_eq(Global.oferta_unico_botao, "Desinstalar")
+	assert_eq(Global.cena_apos_oferta, Global.CENA_CREDITOS)
+	assert_eq(Global.cena_apos_creditos, Global.CENA_CAMPANHA)
+	assert_eq(Global.falas_apos_creditos, ultimo.falas_apos_creditos)
+	Global.oferta_unico_botao = ""
+	Global.falas_apos_creditos = PackedStringArray()
 
 
 func test_resultado_da_luta_de_rua_volta_para_a_base() -> void:

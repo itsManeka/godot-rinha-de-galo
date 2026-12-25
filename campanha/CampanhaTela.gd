@@ -45,8 +45,10 @@ const CENA_SELECAO_REI: String = "res://menus/SelecionarGalo.tscn"
 const LUTA_DO_FLIPERAMA: String = "vila_wendel"
 const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
-const TEXTO_FIM: String = "Você venceu tudo o que a cidade tem por enquanto. O próximo bairro chega numa atualização."
+const TEXTO_FIM: String = "Fim da história. O Galo cantou. A granja segue aberta; o pós-jogo chega numa atualização."
 const TEXTO_EM_BREVE: String = "em breve"
+## Marco no mapa: a etiqueta da Arena depois do Laerte.
+const TEXTO_CAMPEAO: String = "Alpha Zero: campeão"
 const TEXTO_FASE_VENCIDA: String = "Você venceu todas as lutas desta fase. Toque outra fase no mapa."
 
 var luta: LutaDef = null
@@ -151,10 +153,21 @@ static func estado_do_marcador(campanha: CampanhaDef, indice: int, vencidas: Pac
 	return ESTADO_VENCIDO if Campanha.bairro_concluido(do_ponto, vencidas) else ESTADO_ATUAL
 
 
+## O ponto e a Arena e o torneio foi vencido: o jogador e o Alpha Zero.
+static func campeao_no_ponto(campanha: CampanhaDef, indice: int, vencidas: PackedStringArray) -> bool:
+	return (
+		indice < campanha.mapa_ids.size()
+		and campanha.mapa_ids[indice] == Campanha.PONTO_DA_ARENA
+		and estado_do_marcador(campanha, indice, vencidas) == ESTADO_VENCIDO
+	)
+
+
 ## O que se diz ao tocar o ponto `indice` do mapa.
 static func texto_do_bairro(campanha: CampanhaDef, indice: int, vencidas: PackedStringArray) -> String:
 	var nome: String = campanha.mapa_nomes[indice]
 	var do_ponto: BairroDef = bairro_do_ponto(campanha, indice)
+	if campeao_no_ponto(campanha, indice, vencidas):
+		return "%s: o cinturão Alpha Zero é seu." % nome
 	if do_ponto == null:
 		return "%s: %s, numa atualização." % [nome, TEXTO_EM_BREVE]
 	match estado_do_marcador(campanha, indice, vencidas):
@@ -180,7 +193,11 @@ func _monta_marcadores() -> void:
 			texto = _campanha.mapa_nomes[i]
 		elif bairro_do_ponto(_campanha, i) == null:
 			texto = TEXTO_EM_BREVE
+		if campeao_no_ponto(_campanha, i, feitas):
+			texto = TEXTO_CAMPEAO
 		var marcador: Dictionary = _marcador(ponto, estado, texto, "Marcador%d" % i, "Bairro%d" % i)
+		if texto == TEXTO_CAMPEAO:
+			(marcador["etiqueta"] as Label).add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
 		marcador["nome"] = _campanha.mapa_nomes[i]
 		(marcador["alvo"] as Button).pressed.connect(_ao_tocar_bairro.bind(i))
 		marcadores.append(marcador)
@@ -195,8 +212,9 @@ func _marcador(ponto: Vector2, estado: String, texto: String, nome_imagem: Strin
 	imagem.name = nome_imagem
 	var alvo: Button = PecasUI.alvo(self, Rect2(ponto - Vector2(ALVO_MARCADOR.x / 2.0, 30.0), ALVO_MARCADOR))
 	alvo.name = nome_alvo
+	var etiqueta: Label = null
 	if texto != "":
-		var etiqueta: Label = PecasUI.rotulo(self, texto, Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
+		etiqueta = PecasUI.rotulo(self, texto, Rect2(), HORIZONTAL_ALIGNMENT_CENTER)
 		etiqueta.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 		if estado == ESTADO_ATUAL:
 			etiqueta.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
@@ -204,7 +222,7 @@ func _marcador(ponto: Vector2, estado: String, texto: String, nome_imagem: Strin
 		etiqueta.position = Vector2(
 			clampf(ponto.x - etiqueta.size.x / 2.0, 2.0, PecasUI.QUADRO.x - etiqueta.size.x - 2.0), ponto.y - 2.0
 		).round()
-	return {"nome": texto, "estado": estado, "imagem": imagem, "alvo": alvo}
+	return {"nome": texto, "estado": estado, "imagem": imagem, "alvo": alvo, "etiqueta": etiqueta}
 
 
 ## Estado da marca de cada luta da fase, no cartaz: vencida, a atual (a primeira por fazer) ou trancada.
@@ -428,11 +446,19 @@ func _ao_lutar() -> void:
 	if luta == null:
 		return
 	Global.prepara_luta_campanha(luta)
+	# No meio do torneio quem chama a luta e o corner do ringue
+	if no_intervalo_do_torneio(Campanha.bairro_da_luta(_campanha, luta), Dados.torneio):
+		_trocar(Global.CENA_TORNEIO)
+		return
 	var galo: Galo = Global.galo_da_luta_campanha(luta)
 	# Luta de historia com o Galo obrigatorio e mais de um no plantel: passa pela selecao, que tranca os outros
 	if luta.galo_obrigatorio != "" and Dados.get_galos().size() > 1:
 		galo = null
 	_trocar(Global.cena_da_luta_campanha(galo) if galo != null else Global.CENA_SELECAO)
+
+
+static func no_intervalo_do_torneio(da_luta: BairroDef, torneio: Dictionary) -> bool:
+	return da_luta != null and da_luta.regra_ringue == RegraRingue.TORNEIO and not torneio.is_empty()
 
 
 func _ao_voltar() -> void:

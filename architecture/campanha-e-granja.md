@@ -23,7 +23,12 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 - Fases atuais, na ordem: `beco` (uma luta, o Tião Marmita, com tutorial), `sarjeta` (seis lutas, chefe Rei dos
   Mendigos), `granja_lenora` (seis lutas: cinco criaturas da noite e a Dona Lenora como chefe), `vila_pintinho` (seis
   lutas, chefe Wendel), `centrao` (sete lutas: o chefe é o Viniboy, penúltimo; a luta extra com o Ruan fecha a fase e
-  segue na derrota) e `estrada_velha` (seis lutas, chefe Wilk; no fim a Conexão é refeita, com o cartão
+  segue na derrota), `baixada_metal` (seis lutas, chefe Maneka com o HellGalo; vencê-lo libera o banho de areia e
+  inscreve no Desafio Alpha Zero), `arena_alpha_zero` (fase 7, torneio: cinco lutas e o Laerte; depois do
+  encerramento vem a oferta do tigrinho e, recusada, `falas_apos_oferta` e o fim provisório; marca "Alpha Zero:
+  campeão" no mapa), `torre_tigrinho` (fase 8: cinco andares e o Tigrinho; a notificação tem um botão só,
+  "Desinstalar" (`BairroDef.unico_botao`), depois vêm `Creditos` e as falas finais; a vitória grava os marcos de
+  `PosJogo` no bloco `posjogo` do save e deixa o Galo desperto) e `estrada_velha`, que vem antes da Baixada (seis lutas, chefe Wilk; no fim a Conexão é refeita, com o cartão
   `@ficha:vinculo`, vem a Classe Beta e a Cidade ganha o Ninhal, `menus/Ninhal`, com os ovos das cinco raças a
   R$ 300). Os `.tres` das fases saem de `test/ferramentas/gera_fases.py` (`python test/ferramentas/gera_fases.py .`).
 - No Centrão, vencer o Viniboy racha a Conexão do Galo do protagonista (sem Garra nem Canto, até o fim da Estrada
@@ -71,11 +76,13 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 ### Ringue e truque da fase
 
 - `BairroDef.ringue`: arte do chão e do círculo (`ArteRingue`). Hoje `giz` (beco e sarjeta), `terreiro` (granja), `praca`
-  (Centrão), `encruzilhada` (Estrada Velha) e vazio (padrão, na vila).
-- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja, `torcida` no Centrão e
-  `escuro` na Estrada Velha. Detalhes em [`luta.md`](luta.md).
+  (Centrão), `encruzilhada` (Estrada Velha), `palco` (Baixada do Metal), `arena` (fase 7) e vazio (padrão, na vila).
+- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja, `torcida` no Centrão,
+  `escuro` na Estrada Velha, `amplificadores` na Baixada do Metal e `torneio` na Arena. Detalhes em
+  [`luta.md`](luta.md).
 - `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos, `fantasma` na Dona Lenora,
-  `continue` no Wendel, `lag` no Viniboy e `sem_cabeca` no Wilk.
+  `continue` no Wendel, `lag` no Viniboy, `sem_cabeca` no Wilk e `notas` no Maneka; na Arena, `manjado` (Tião),
+  `fantasia` (Rei), `mascarado`, `turbo` (Ruan) e `quina` (Laerte).
 - `LutaDef.nome_curto`: nome na placa da luta quando o do adversário não cabe nela.
 
 ### Classe do Sindicato e terreiro
@@ -88,6 +95,13 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 - `BairroDef.em_producao` + `CampanhaDef.bairros_em_producao`: fase com dados prontos e sem arte, fora da campanha
   jogável (hoje nenhuma).
 - `LutaDef.galo_obrigatorio`: a seleção tranca os outros Galos.
+- Banho de areia (abre com o Maneka vencido): um Galo por vez, +1 ponto de Conexão por dia de descanso (acumula até 7
+  com o jogo fechado; `Dados.conclui_banho`). Descansando ele pode lutar, mas não vai ao milharal, lotes nem terreiro.
+  `granja/BanhoCena` troca entre a arte vazia e a com o galo deitado. O banho também tira o cansaço do torneio.
+- Torneio (fase 7): `Galo.cansaco` (0 a 5; `Cansaco`) tira 6% do fôlego máximo por ponto, só nas lutas do torneio.
+  Vitória: quem lutou +2, o resto do plantel -1. Derrota não cansa. No intervalo (`campanha/Torneio`, o corner do
+  ringue) o jogador escolhe uma coisa: descansar no caixote (-1) ou trocar de galo. O intervalo é gravado no bloco
+  `torneio` do save (`Dados.torneio`); ao vencer a final todos descansam.
 - Terreiro (abre em Delta): três atributos por Galo, graus 0 a 8, cada um +3% na luta (`Treino.aplica`). Custo em milho
   e tempo real por grau (10 min a 8 h); um Mestre treinando ao lado encurta. Galo treinando luta, mas não vai ao
   milharal nem aos lotes.
@@ -95,7 +109,8 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 ### Prêmio em ovo e notificação
 
 - `LutaDef.premio_ovo` (`Ovos`): ovo entregue na primeira vitória e guardado em `Dados.ovos`, até 99. Hoje o Rei dos
-  Mendigos entrega `chefe:Galo Esquisito`, a Dona Lenora entrega `misterioso` e o Wendel entrega `chefe:Galo 16 Bits`.
+  Mendigos entrega `chefe:Galo Esquisito`, a Dona Lenora entrega `misterioso`, o Wendel entrega `chefe:Galo 16 Bits` e
+  o Maneka entrega `chefe:HellGalo`; o Laerte entrega `chefe:Galo 3D`.
   `premio_raca` continua no dado, mas nenhuma fase atual o usa.
 - Notificação (`campanha/Notificacao`): mostra a oferta e só um botão funciona, "Recusar". "DOBRAR!" foge do dedo e
   encolhe duas vezes; na terceira tentativa o Galo bica o botão e ele some. Não existe caminho de código que aceite a

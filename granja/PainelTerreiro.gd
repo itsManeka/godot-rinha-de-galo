@@ -180,7 +180,7 @@ func _refaz_retratos() -> void:
 		_moldura(botao, galo == escolhido)
 
 
-func _moldura(botao: Button, marcado: bool) -> void:
+static func _moldura(botao: Button, marcado: bool) -> void:
 	var caixa: StyleBoxFlat = StyleBoxFlat.new()
 	caixa.bg_color = Color(0.95, 0.71, 0.2, 0.35) if marcado else Color(0.55, 0.36, 0.18, 0.12)
 	caixa.border_color = Color("c9571b") if marcado else PecasUI.COR_CONTORNO

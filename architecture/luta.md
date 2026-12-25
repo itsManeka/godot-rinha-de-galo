@@ -118,6 +118,12 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Sultan | Edição limitada | o rival a até 60 px recupera fôlego mais devagar |
 | Sussex | Festa cancelada | empurra mais forte enquanto está mais tonto que o rival |
 | Old English Game | Fidalgo | o primeiro golpe que acerta empurra bem mais |
+| Sweater | Suéter da sorte | anda mais rápido perto da borda (além de 0,55 do raio) |
+| Hatch | Peso no peito | o golpe carregado empurra mais |
+| Kelso | Leitura de jogo | depois de 20 s, golpe que pega o rival no meio do próprio golpe empurra mais |
+| Albany | Árvore confusa | a cada luta, um atributo sorteado melhora (no simulador, pela semente) |
+| Roundhead | Cabeça dura | fica atordoado por menos tempo |
+| Malaio | Come na mesa | a bicada alcança mais longe |
 
 ### Truques de chefe
 
@@ -136,6 +142,23 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
   simulador aplica o reforço, o controlador e a ficha.
 - `sem_cabeca` (Wilk): a tontura do chefe nunca aparece (barra "??", sem estrelas nem cara de tonto) e
   `ControladorSemCabeca` troca de temperamento a cada poucos segundos.
+- `notas` (Maneka): aos 8 s e depois a cada 10 s uma faixa de "notas de atualização" (`NotaDeVersao`) anuncia uma
+  mudança que liga 1 s depois e vale 5 s para os dois. As três primeiras são fixas (empurrão dobrado, fôlego infinito,
+  volta ao normal); as demais saem em ordem pela semente.
+- `manjado` (Tião, fase 7): depois de 3 golpes, a IA esquiva em dobro do tipo que o jogador mais usa.
+- `mascarado` (fase 7): o `fantasma` com janela de acerto de 0,75 s (a do Prata é 0,9 s).
+- `turbo` (Ruan, fase 7): porte e força maiores, nenhum golpe o empurra ("NEM SE MEXEU!"); aos 20 s ele anda para
+  fora sozinho (`ControladorTurbo`, `Lutador.sem_borda`). Vence quem aguentar.
+- `quina` (Laerte): melhor de três (`MelhorDeTres`; o `Ringue` e o simulador fecham o round na saída ou no tempo).
+  A cada round o temperamento troca: veloz, pesado, contra-atacador. Entre rounds os dois voltam inteiros.
+- Torre (fase 8), uma trapaça por andar (`TruqueChefe.Trapaca`, anunciada na faixa e no selo sob o relógio):
+  `relogio` (45 s), `cupom` (fôlego em dobro), `bonus` (jogador 30% tonto), `clausula` (encolhe em dobro),
+  `previsao` (esquiva o golpe mais usado). O Galo de aluguel chega reforçado (`reforco_forca`/`reforco_resistencia`).
+- `tigrinho` (chefe final): reveza as cinco a cada 9 s e segura a saída (CASHBACK); aos 45 s vem a PRORROGAÇÃO: a
+  cena (`LutaDef.falas_prorrogacao`, `Dialogo` sobre a luta pausada) e o Despertar (`Lutador.despertar`, Conexão 5,
+  `AuraDespertar`), com o modelo `tigrinho_sorte_erro`.
+- A faixa de aviso mais larga que `LeituraLuta.FAIXA_LARGURA_MAXIMA` quebra em duas linhas (não passa por baixo dos
+  botões de toque).
 
 ### Regras de ringue
 
@@ -149,6 +172,13 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `escuro` (Estrada Velha): luz no meio (0,6 do raio; `EscuridaoRingue` desenha a noite em volta). Fora dela não se lê
   a tontura do rival (barra, número, estrelas, "+N%"); a do próprio galo sempre aparece. A IA vê o golpe de quem está
   no escuro 0,06 s mais tarde (é o efeito mecânico no simulador).
+- `amplificadores` (Baixada do Metal): aos 6 s e a cada 9 s o som empurra os dois para fora a partir do centro
+  (cerca de 24 px; resistência alta, menos). Aviso de 1,2 s no chão e nas caixas (`PalcoRingue`), faixa "TRANCO!" só no
+  primeiro. `Amplificadores` marca o ritmo (Ringue e simulador); a IA sai da borda conforme o nível.
+- `torneio` (Arena Alpha Zero): o cansaço do Galo corta o fôlego máximo (`Lutador.cansar`; o simulador usa
+  `opcoes["cansaco_a"]`) e a plataforma acende uma lâmpada por luta vencida (`LampadasDoTorneio`).
+- `torre` (Torre da Fortuna): no lugar do minuto final, o círculo encolhe o tempo todo (25% do raio por minuto, mínimo
+  0,7; `RegraRingue.encolher`); para no Despertar.
 - `Galo.deslocamento_sprite`: recua o desenho de galos de cauda longa (Sumatra, Onagadori), sem mexer na física.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
 - Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a

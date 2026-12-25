@@ -158,15 +158,15 @@ func test_simulador_e_deterministico_com_o_truque_e_o_escuro() -> void:
 
 func test_a_estrada_vem_depois_do_centrao_com_classe_beta_no_fim() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
-	assert_eq(campanha.bairros[campanha.bairros.size() - 1].id, "estrada_velha")
+	assert_eq(Campanha.bairro_seguinte(campanha, Campanha.bairro_por_id(campanha, "centrao")).id, "estrada_velha")
 	assert_eq(Campanha.proxima_luta(campanha, _feitas_ate("centrao")).id, "estrada_caminhoneiro")
-	assert_null(Campanha.proxima_luta(campanha, _feitas_ate("estrada_velha")))
+	assert_eq(Campanha.proxima_luta(campanha, _feitas_ate("estrada_velha")).id, "baixada_fa")
 	assert_eq(_estrada().regra_ringue, RegraRingue.ESCURO)
 	assert_eq(_estrada().ringue, "encruzilhada")
 	assert_false(ArteRingue.e_padrao("encruzilhada"))
 	var feitas: PackedStringArray = _feitas_ate("estrada_velha")
 	assert_eq(Classe.do_progresso(campanha, feitas, feitas, PackedStringArray()), Classe.BETA)
-	assert_true(campanha.fim_por_enquanto[0].contains("Baixada"))
+	assert_eq(campanha.fim_por_enquanto.size(), 0, "a historia esta completa")
 
 
 func test_dados_das_lutas_da_estrada() -> void:

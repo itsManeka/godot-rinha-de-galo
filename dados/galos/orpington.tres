@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/orpington/orpington.glb"
+tamanho = 1.15
+velocidade_maxima = 72
+forca = 96
+resistencia = 30
+raca = "Orpington"
+familia = "pesos_pesados"
+temperamento = "contra_atacador"
+descricao = "Redondo, dourado e sem pressa nenhuma. Galo de feira da Dona Neide: já ouviu de tudo e nada o abala."

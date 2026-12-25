@@ -76,6 +76,11 @@ Cada galo tambem pode trazer os campos da Conexao (vinculo com o mestre, de 1 a 
 O treino termina offline; `treino_fim` adiante demais (relogio mexido) e cortado para a duracao do grau. A Classe do
 Sindicato nao e gravada: sai do progresso da campanha.
 
+### Cansaco e torneio (opcionais)
+
+`galos[].cansaco` (0 a 5) e o bloco `torneio` (`{ "veio": <raca>, "galo": <raca>, "escolha": "" | "descanso" |
+"troca" }`, o intervalo entre duas lutas do torneio). Ausentes = sem cansaco e fora do torneio.
+
 ### Campanha e granja (blocos opcionais)
 
 O mesmo arquivo guarda o progresso da campanha e o estado da granja. A versao do arquivo continua `1`; o bloco `campanha`

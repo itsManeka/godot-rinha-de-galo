@@ -109,7 +109,7 @@ func _mediana_real() -> float:
 
 func test_c501_razao_galo_torcedor_nas_12_racas_dentro_do_limite() -> void:
 	var nomes: Array[String] = _nomes_racas_do_diretorio()
-	assert_eq(nomes.size(), 34, "devem existir 34 racas em dados/galos")
+	assert_eq(nomes.size(), 46, "devem existir 46 racas em dados/galos")
 	var medidas: Dictionary = _bloco(_ler_json(CAMINHO_GALOS), "racas")
 	var largura_torcedor: float = _mediana_real()
 	assert_gt(largura_torcedor, 0.0, "largura do torcedor deve ser > 0")

@@ -49,7 +49,7 @@ func _luta(id: String) -> LutaDef:
 func test_a_campanha_jogavel_vai_ate_o_centrao() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
 	assert_false(_centrao().em_producao)
-	assert_eq(campanha.bairros[campanha.bairros.size() - 2].id, "centrao")
+	assert_eq(campanha.bairros[campanha.bairros.size() - 5].id, "centrao")
 	assert_eq(campanha.bairros_em_producao.size(), 0)
 	for bairro: BairroDef in campanha.bairros:
 		assert_false(bairro.em_producao, bairro.id)
@@ -70,8 +70,6 @@ func test_da_vila_para_o_centrao_vem_a_classe_gama_e_a_introducao() -> void:
 	assert_true(falas.has(vila.encerramento_vitoria[0]))
 	assert_true(falas.has(Campanha.DIRETIVA_FUNDO + "centrao"), "a introducao troca o lugar")
 	assert_true(falas.has(_centrao().introducao[0]))
-	assert_false(falas.has(campanha.fim_por_enquanto[0]), "a campanha continua")
-
 
 func test_a_virada_do_viniboy_racha_a_conexao_antes_do_ruan_e_o_fim_vem_depois_dele() -> void:
 	var campanha: CampanhaDef = CampanhaDef.padrao()
@@ -89,7 +87,7 @@ func test_a_virada_do_viniboy_racha_a_conexao_antes_do_ruan_e_o_fim_vem_depois_d
 		campanha, _luta("centrao_viniboy"), true, true, com_virada, PackedStringArray(["centrao"]), true
 	)
 	assert_true((viniboy["falas"] as PackedStringArray).has("O Galo olha o telão. Depois olha você."))
-	assert_false((viniboy["falas"] as PackedStringArray).has(campanha.fim_por_enquanto[0]), "falta o Ruan")
+	assert_eq(viniboy["intro"], "", "falta o Ruan: a fase seguinte nao abre")
 	assert_eq(_luta("centrao_viniboy").premio_ovo, "chefe:e-Galo")
 	assert_true(Ovos.valido(_luta("centrao_viniboy").premio_ovo))
 	var feitas: PackedStringArray = _feitas_ate("centrao")
@@ -102,7 +100,7 @@ func test_a_virada_do_viniboy_racha_a_conexao_antes_do_ruan_e_o_fim_vem_depois_d
 			_centrao().encerramento_vitoria if venceu else _centrao().encerramento_derrota
 		)
 		assert_true(falas.has(encerramento[encerramento.size() - 1]), "encerramento (venceu=%s)" % venceu)
-		assert_false(falas.has(campanha.fim_por_enquanto[0]), "a campanha segue para a Estrada Velha")
+		assert_eq(campanha.fim_por_enquanto.size(), 0, "a campanha segue para a Estrada Velha")
 
 
 func test_fundo_do_centrao_usa_o_arquivo_se_existir_e_senao_o_provisorio() -> void:

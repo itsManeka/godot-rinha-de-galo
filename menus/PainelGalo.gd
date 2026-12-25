@@ -34,6 +34,11 @@ const RESUMO_DIREITA: float = 286.0
 const BOTAO_MAIS: Rect2 = Rect2(294.0, 148.0, 58.0, 36.0)
 const TOPO_DO_TEXTO_ABERTO: float = 30.0
 const COR_PAPEL: Color = Color(0.93, 0.85, 0.66)
+## Cansaco do torneio: faixa com a barrinha no pe do retrato, so com o Galo cansado.
+const AREA_CANSADO: Rect2 = Rect2(41.0, 108.0, 96.0, 18.0)
+const PONTO_CANSADO: Vector2 = Vector2(15.0, 3.0)
+const COR_CANSADO: Color = Color("e8622c")
+const COR_CANSADO_VAZIO: Color = Color(0.35, 0.3, 0.3, 1.0)
 ## Vinculo (Conexao): botao no canto que abre a caixa por cima dos atributos; a Raca encolhe para dar lugar a ele.
 const BOTAO_VINCULO: Rect2 = Rect2(292.0, 2.0, 60.0, 34.0)
 const RACA_COM_VINCULO_DIREITA: float = 284.0
@@ -99,6 +104,8 @@ var _familia_nome: Label = null
 var _familia_dom: Label = null
 ## A rachadura sobre o marco Sintonia (Garra e Canto) quando a Conexao do galo esta rachada.
 var _rachadura: Control = null
+## A faixa de cansaco (null com o Galo descansado).
+var cansado: Control = null
 
 @onready var raca: Label = $Raca
 @onready var retrato: TextureRect = $Retrato
@@ -278,8 +285,36 @@ func preenche(galo: Galo) -> void:
 	_galo = galo
 	if _vinculo_aviso != null:
 		_vinculo_aviso.text = TEXTO_RACHADA if Dados.conexao_rachada(galo) else ""
+	_mostra_cansaco(galo)
 	atualiza_vinculo()
 	_atualiza_indicio.call_deferred()
+
+
+func _mostra_cansaco(galo: Galo) -> void:
+	if cansado != null:
+		cansado.free()
+		cansado = null
+	if galo.cansaco <= 0:
+		return
+	cansado = Control.new()
+	cansado.name = "Cansado"
+	cansado.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cansado)
+	move_child(cansado, retrato.get_index() + 1)
+	PecasUI.faixa(cansado, AREA_CANSADO)
+	var rotulo: Label = PecasUI.rotulo(
+		cansado, "Cansado -%d%%" % Cansaco.perda_em_porcento(galo.cansaco),
+		Rect2(AREA_CANSADO.position, Vector2(AREA_CANSADO.size.x, 12.0)), HORIZONTAL_ALIGNMENT_CENTER
+	)
+	rotulo.name = "Texto"
+	for i: int in Cansaco.MAXIMO:
+		var ponto: ColorRect = ColorRect.new()
+		ponto.name = "Ponto%d" % i
+		ponto.position = AREA_CANSADO.position + Vector2(11.0 + PONTO_CANSADO.x * float(i), 13.0)
+		ponto.size = Vector2(PONTO_CANSADO.x - 2.0, PONTO_CANSADO.y)
+		ponto.color = COR_CANSADO if i < galo.cansaco else COR_CANSADO_VAZIO
+		ponto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cansado.add_child(ponto)
 
 
 ## Liga o Vinculo (Conexao): um botao "Vínculo" abre, por cima dos atributos, o nivel com a barra, o gosto, o Dom e o

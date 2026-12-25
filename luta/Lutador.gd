@@ -39,6 +39,10 @@ signal cantou(id: String)
 signal canto_pisou
 signal canto_bicou(indice: int)
 signal canto_devolveu(alvo: Lutador)
+## Dom Ainda nao acabou: o empurrao parou na borda.
+signal parou_na_borda
+## O golpe de `de` foi previsto (truque da Torre) e este galo saiu da frente.
+signal previu_o_golpe(de: Lutador)
 
 enum Estado { LIVRE, PREPARANDO, CARREGANDO, ATIVO, RECUPERANDO, ESQUIVANDO, ATORDOADO, CANTANDO }
 
@@ -57,6 +61,10 @@ const ATORDOADO_MINIMO: float = 0.12
 
 ## Distancia (px do plano) que o movimento proprio guarda da borda do ringue.
 const FOLGA_DA_BORDA: float = 8.0
+## Forma desperta (a Conexao chega ao 5): o Galo empurra mais, corre mais e aguenta mais.
+const DESPERTO_FORCA: float = 1.25
+const DESPERTO_VELOCIDADE: float = 1.12
+const DESPERTO_RESISTENCIA: float = 1.25
 ## Opacidade do Galo enquanto o Dom Breu o esconde (quem joga ainda acha o proprio).
 const BREU_OPACIDADE: float = 0.3
 ## Marca de "nunca" para os relogios de feito (longe o bastante para nao contar como recente).
@@ -80,6 +88,12 @@ var estado: Estado = Estado.LIVRE
 var velocidade: Vector2 = Vector2.ZERO
 var tontura: float = 0.0
 var folego: float = 0.0
+## Folego maximo desta luta: o do balanceamento, menos o cansaco do torneio.
+var folego_teto: float = 0.0
+## Golpes em que este galo entrou em carga nesta luta (a IA que manja o rival le).
+var golpes_carregados: int = 0
+## Truque Turbo na saida: o movimento proprio deixa de parar na borda.
+var sem_borda: bool = false
 var terminou: bool = false
 ## Integra a posicao sem o motor de fisica (lutador fora da arvore: simulacao).
 var fisica_manual: bool = false
@@ -122,6 +136,24 @@ var truque: TruqueChefe = null
 var opacidade_regra: float = 1.0
 ## Regra `escuro`: o galo esta fora da luz do lampiao (quem informa e o `Ringue` ou o simulador, a cada tick).
 var na_sombra: bool = false
+## Regra `amplificadores`: segundos para o tranco ja anunciado no chao (INF sem aviso). Le a IA.
+var tranco_em: float = INF
+## Dom Arvore confusa: atributo sorteado desta luta (-1 = sorteia ao ligar a Conexao; o simulador informa o seu).
+var atributo_sorteado: int = -1
+## Quanto do atordoamento atual corta o Dom Cabeca dura (s; 0 = o deslize decide).
+var _fim_do_atordoado: float = 0.0
+## Mudancas temporarias de regra (truque `notas`, valem para os dois lados): empurrao recebido, velocidade, folego que
+## nao gasta e esquiva que nao custa.
+var fator_empurrao_da_regra: float = 1.0
+var fator_velocidade_da_regra: float = 1.0
+var folego_infinito: bool = false
+var esquiva_gratis: bool = false
+## Trapaca da Torre (`Cupom`): multiplica a recuperacao de folego.
+var fator_folego_da_trapaca: float = 1.0
+## O Galo despertou no meio desta luta (`despertar`).
+var despertou: bool = false
+## Vezes que o Dom Ainda nao acabou ja segurou o galo na borda.
+var bordas_usadas: int = 0
 var _breu_ate: float = 0.0
 ## Freio do deslize do ultimo golpe levado (Dom Tapete de quem bateu).
 var _freio_do_golpe: float = 1.0
@@ -235,6 +267,13 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	fracao_da_luta = 0.0
 	fator_folego_torcida = 1.0
 	na_sombra = false
+	tranco_em = INF
+	atributo_sorteado = -1
+	_fim_do_atordoado = 0.0
+	restaurar_regras()
+	fator_folego_da_trapaca = 1.0
+	despertou = false
+	bordas_usadas = 0
 	_breu_ate = 0.0
 	_freio_do_golpe = 1.0
 	canto_rachado = false
@@ -251,10 +290,51 @@ func configurar(galo: Galo, quem_dirige: Controlador, balanceamento: Balanceamen
 	_tempo_total = 0.0
 	_preparo_atual = bal.golpe_preparo
 	tontura = 0.0
-	folego = bal.folego_max
+	folego_teto = bal.folego_max
+	folego = folego_teto
+	sem_borda = false
+	golpes_carregados = 0
 	estado = Estado.LIVRE
 	velocidade = Vector2.ZERO
 	terminou = false
+
+
+## Cansaco do torneio: corta o folego maximo desta luta.
+func cansar(pontos: int) -> void:
+	folego_teto = bal.folego_max * valor_do_dom(Dom.FOLEGO_MAXIMO) * Cansaco.fator_folego(pontos)
+	folego = minf(folego, folego_teto)
+
+
+## Truque Turbo: o corpo (e o alcance) cresce.
+func agigantar(fator: float) -> void:
+	_tamanho_base *= fator
+	tamanho *= fator
+	if corpo != null:
+		corpo.scale = Vector2(tamanho, tamanho)
+	if area_limite != null:
+		area_limite.scale = Vector2(tamanho, tamanho)
+	if visual != null and dados_galo != null:
+		var maior: Galo = dados_galo.duplicate() as Galo
+		maior.tamanho = tamanho
+		visual.configurar(maior)
+
+
+## Entre um round e outro: volta ao ponto de entrada, inteiro. A Garra e o Canto gasto continuam.
+func novo_round(posicao: Vector2) -> void:
+	position = posicao
+	velocidade = Vector2.ZERO
+	_recuo = Vector2.ZERO
+	tontura = 0.0
+	folego = folego_teto
+	_pausa_folego = 0.0
+	terminou = false
+	_clipe = ""
+	_clipe_fim = ""
+	_buffer_ataque = 0.0
+	restaurar_regras()
+	_cancelar_canto()
+	_trocar(Estado.LIVRE)
+	sincronizar_visual()
 
 
 ## Gosto do galo: o campo `gosto` (quando existir) ou o do temperamento.
@@ -284,8 +364,57 @@ func aplicar_conexao(nivel: int, dom_permitido: bool, garra_permitida: bool, der
 		garra = 0.0
 	var raca: String = dados_galo.raca if dados_galo != null else ""
 	mods = Dom.modificadores(raca, com_dom, Conexao.reforcado(conexao_nivel))
+	if float(mods[Dom.SORTEIO]) > 0.0:
+		if atributo_sorteado < 0:
+			atributo_sorteado = randi() % Dom.ATRIBUTOS_DO_SORTEIO
+		Dom.aplicar_sorteio(mods, atributo_sorteado)
 	forca = Dom.forca_com_derrotas(_forca_base, mods, derrotas)
 	tamanho = _tamanho_base * float(mods[Dom.PORTE])
+	folego_teto = bal.folego_max * valor_do_dom(Dom.FOLEGO_MAXIMO)
+	folego = folego_teto
+	if garra_ativa:
+		garra = maxf(garra, valor_do_dom(Dom.GARRA_INICIAL))
+
+
+## A Conexao chega ao 5 no meio da luta: Dom reforcado, Garra cheia (o unico segundo Canto do jogo), folego e tontura
+## zerados, mais forte.
+func despertar() -> void:
+	if despertou:
+		return
+	despertou = true
+	canto_rachado = false
+	aplicar_conexao(Conexao.NIVEL_DESPERTAR, true, true)
+	forca = roundi(float(forca) * DESPERTO_FORCA)
+	resistencia = roundi(float(resistencia) * DESPERTO_RESISTENCIA)
+	velocidade_maxima *= DESPERTO_VELOCIDADE
+	garra = Canto.GARRA_MAXIMA
+	canto_usado = false
+	canto_id = ""
+	tontura = 0.0
+	_pausa_folego = 0.0
+	_cancelar_canto()
+	_trocar(Estado.LIVRE)
+
+
+## Poe o galo parado em `posicao`, sem mexer na tontura nem no folego (cashback, segundo tempo).
+func reposicionar(posicao: Vector2) -> void:
+	position = posicao
+	velocidade = Vector2.ZERO
+	_recuo = Vector2.ZERO
+	_cancelar_canto()
+	_trocar(Estado.LIVRE)
+	sincronizar_visual()
+
+
+## Golpe previsto: sai da frente de lado, sem gastar folego.
+func esquivar_previsto(de: Lutador) -> void:
+	var frente: Vector2 = (de.global_position - global_position).normalized()
+	var lado: Vector2 = frente.orthogonal()
+	if (global_position + lado).distance_to(_centro_do_ringue()) > (global_position - lado).distance_to(_centro_do_ringue()):
+		lado = -lado
+	_cancelar_canto()
+	_iniciar_esquiva(lado)
+	previu_o_golpe.emit(de)
 
 
 ## Feitos do gosto deste galo nesta luta (contagem pelo id do `Gosto`).
@@ -398,7 +527,20 @@ func tontura_oculta() -> bool:
 
 
 func pode_pagar(custo: float) -> bool:
-	return folego >= custo
+	return folego_infinito or folego >= custo
+
+
+## Tira as mudancas temporarias de regra (inicio da luta e fim de cada nota de atualizacao).
+func restaurar_regras() -> void:
+	fator_empurrao_da_regra = 1.0
+	fator_velocidade_da_regra = 1.0
+	folego_infinito = false
+	esquiva_gratis = false
+
+
+## Tranco dos amplificadores: empurra para fora do centro sem atordoar (o galo ainda pode andar contra).
+func tranco(centro: Vector2) -> void:
+	recuar(RegraRingue.impulso_do_tranco(global_position, centro, resistencia))
 
 
 ## Fracao da carga do golpe carregado (0 a 1); 0 fora do estado CARREGANDO.
@@ -451,6 +593,7 @@ func passo(cmd: Comando, delta: float) -> void:
 				# Ainda segurando no fim do preparo do golpe leve: vira carga (paga a diferenca do golpe carregado)
 				if not _pesado and cmd.atacar and _gastar(bal.custo_pesado - bal.custo_leve):
 					_carga = 0.0
+					golpes_carregados += 1
 					_trocar(Estado.CARREGANDO)
 				else:
 					_acertou = false
@@ -493,6 +636,10 @@ func passo(cmd: Comando, delta: float) -> void:
 			velocidade = velocidade.move_toward(Vector2.ZERO, bal.freio_ao_ser_atacado * _freio_do_golpe * delta)
 			_mover(delta)
 			if velocidade.is_zero_approx() and _t_estado >= ATORDOADO_MINIMO:
+				_trocar(Estado.LIVRE)
+			elif _fim_do_atordoado > 0.0 and _t_estado >= _fim_do_atordoado:
+				recuar(velocidade)
+				velocidade = Vector2.ZERO
 				_trocar(Estado.LIVRE)
 		Estado.CANTANDO:
 			_passo_canto(delta)
@@ -545,6 +692,8 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 		esquivou_de_golpe.emit()
 		return false
 	var ganho: float = RegrasLuta.ganho_tontura(tontura_base, float(resistencia), bal)
+	if _tempo_total < Dom.SEGUNDOS_DO_COMECO:
+		ganho *= valor_do_dom(Dom.TONTURA_NO_COMECO)
 	if _golpes_levados == 0:
 		ganho *= valor_do_dom(Dom.PRIMEIRO_GOLPE)
 	_golpes_levados += 1
@@ -554,7 +703,12 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 	if direcao.is_zero_approx():
 		direcao = Vector2.from_angle(de.rotation)
 	var empurrao: float = RegrasLuta.empurrao(float(de.forca), float(resistencia), mult_golpe, tontura, bal)
-	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO) * de.fator_do_empurrao_dado()
+	empurrao *= valor_do_dom(Dom.EMPURRAO_RECEBIDO) * de.fator_do_empurrao_dado() * fator_empurrao_da_regra
+	if pesado:
+		empurrao *= de.valor_do_dom(Dom.EMPURRAO_CARREGADO)
+	# Dom Leitura de jogo: contra-ataque (pega o galo no meio do proprio golpe) depois de um tempo de luta
+	if de._tempo_total >= Dom.SEGUNDOS_DA_LEITURA and (esta_golpeando() or estado == Estado.RECUPERANDO):
+		empurrao *= de.valor_do_dom(Dom.CONTRA_TARDE)
 	if _postura_ativa():
 		var intervalo: float = valor_do_dom(Dom.POSTURA)
 		_postura_volta_em = _tempo_total + intervalo if intervalo > 0.0 else INF
@@ -568,6 +722,12 @@ func receber_golpe(de: Lutador, mult_golpe: float, tontura_base: float, pesado: 
 	_ganhar_garra(Canto.GARRA_POR_APANHAR * valor_do_dom(Dom.GARRA_AO_APANHAR))
 	_cancelar_canto()
 	_trocar(Estado.ATORDOADO)
+	# Dom Cabeca dura: corta parte do tempo atordoado (o que restar do deslize continua sem travar o galo)
+	_fim_do_atordoado = 0.0
+	var atordoamento: float = valor_do_dom(Dom.ATORDOAMENTO)
+	if atordoamento < 1.0:
+		var freio: float = maxf(bal.freio_ao_ser_atacado * _freio_do_golpe, 1.0)
+		_fim_do_atordoado = maxf(empurrao / freio, ATORDOADO_MINIMO) * atordoamento
 	if truque != null:
 		truque.ao_levar_golpe(self, pesado)
 	foi_atacado.emit()
@@ -587,7 +747,7 @@ func fator_do_empurrao_dado() -> float:
 
 ## Folego que a esquiva custa a este galo (Dom Passarela barateia).
 func custo_da_esquiva() -> float:
-	return bal.custo_esquiva * valor_do_dom(Dom.CUSTO_ESQUIVA)
+	return 0.0 if esquiva_gratis else bal.custo_esquiva * valor_do_dom(Dom.CUSTO_ESQUIVA)
 
 
 ## Tamanho com que o rival mira neste galo (Dom Peito estufado encolhe o alvo).
@@ -672,6 +832,11 @@ func _tentar_acertar() -> void:
 		return
 	# Uma tentativa por golpe: acertou ou o alvo esquivou, a janela fecha
 	_acertou = true
+	if oponente.truque != null and oponente.estado != Estado.ATORDOADO and oponente.truque.preve(oponente, self, _pesado):
+		oponente.esquivar_previsto(self)
+		golpes_errados += 1
+		golpe_errou.emit(_pesado)
+		return
 	var mult: float = RegrasLuta.mult_pesado(_carga, bal) if _pesado else 1.0
 	var base: float = RegrasLuta.tontura_pesado(_carga, bal) if _pesado else bal.tontura_leve
 	# Dom Asil: acertar o rival que prepara ou carrega deixa mais tonto (checado antes do golpe mudar o estado dele)
@@ -854,6 +1019,8 @@ func _trocar(novo: Estado) -> void:
 
 
 func _gastar(custo: float) -> bool:
+	if folego_infinito:
+		return true
 	if folego < custo:
 		faltou_folego.emit()
 		return false
@@ -863,17 +1030,20 @@ func _gastar(custo: float) -> bool:
 
 
 func _recuperar_folego(delta: float) -> void:
+	if folego_infinito:
+		folego = folego_teto
+		return
 	if _pausa_folego > 0.0:
 		_pausa_folego = maxf(_pausa_folego - delta, 0.0)
 		return
 	var taxa: float = RegrasLuta.regen_folego(velocidade_maxima, bal) * valor_do_dom(Dom.REGEN)
 	if fracao_da_luta >= 0.5:
 		taxa *= valor_do_dom(Dom.REGEN_SEGUNDA_METADE)
-	taxa *= fator_folego_torcida
+	taxa *= fator_folego_torcida * fator_folego_da_trapaca
 	# Dom Edicao limitada: a pompa do rival atrapalha quem esta perto
 	if oponente != null and position.distance_to(oponente.position) <= Dom.RAIO_DA_POMPA:
 		taxa *= oponente.valor_do_dom(Dom.REGEN_DO_RIVAL)
-	folego = minf(folego + taxa * delta, bal.folego_max)
+	folego = minf(folego + taxa * delta, folego_teto)
 
 
 func _encarar_oponente() -> void:
@@ -885,9 +1055,18 @@ func _andar(direcao: Vector2, fator: float, delta: float) -> void:
 	if direcao.is_zero_approx():
 		velocidade = velocidade.move_toward(Vector2.ZERO, bal.friccao * delta)
 	else:
-		var alvo: Vector2 = direcao.normalized() * velocidade_maxima * fator * _fator_do_colo()
+		var alvo: Vector2 = direcao.normalized() * velocidade_maxima * fator * _fator_do_colo() * fator_velocidade_da_regra * _fator_do_dom_na_velocidade()
 		velocidade = velocidade.move_toward(alvo, bal.aceleracao * delta)
 	_mover(delta)
+
+
+## Dons de velocidade: o sorteio do Albany e o Sueter da sorte (so perto da borda).
+func _fator_do_dom_na_velocidade() -> float:
+	var fator: float = valor_do_dom(Dom.VELOCIDADE)
+	var na_borda: float = GeometriaRingue.raio_colisao() * Dom.BORDA_DO_SUETER
+	if position.distance_to(_centro_do_ringue()) > na_borda:
+		fator *= valor_do_dom(Dom.VELOCIDADE_NA_BORDA)
+	return fator
 
 
 ## Dom Colo do rival: quem encosta nele anda mais devagar.
@@ -908,8 +1087,25 @@ func _mover(delta: float) -> void:
 		set_velocity(velocidade)
 		move_and_slide()
 		velocidade = velocity
-	if estado != Estado.ATORDOADO:
+	if estado != Estado.ATORDOADO and not sem_borda:
 		_segurar_na_borda(distancia_antes)
+	elif estado == Estado.ATORDOADO:
+		_parar_na_borda()
+
+
+## Dom Ainda nao acabou: o empurrao que tiraria o galo do ringue para na borda (uma vez por luta).
+func _parar_na_borda() -> void:
+	if bordas_usadas >= roundi(valor_do_dom(Dom.PARA_NA_BORDA)):
+		return
+	var centro: Vector2 = _centro_do_ringue()
+	var do_centro: Vector2 = global_position - centro
+	var limite: float = GeometriaRingue.raio_colisao() - FOLGA_DA_BORDA / 2.0
+	if do_centro.length() <= limite:
+		return
+	bordas_usadas += 1
+	global_position = centro + do_centro.normalized() * (GeometriaRingue.raio_colisao() - FOLGA_DA_BORDA)
+	velocidade = Vector2.ZERO
+	parou_na_borda.emit()
 
 
 func _centro_do_ringue() -> Vector2:

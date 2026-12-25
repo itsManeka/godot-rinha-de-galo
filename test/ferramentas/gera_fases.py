@@ -32,10 +32,13 @@ def luta(i, d):
     if d.get('finta'): l.append('finta_a_cada = %.1f' % d['finta'])
     l.append('falas_antes = ' + psa(d.get('antes', [])))
     l.append('falas_depois = ' + psa(d.get('depois', [])))
+    if d.get('prorrogacao'):
+        confere(d['prorrogacao'], d['id'])
+        l.append('falas_prorrogacao = ' + psa(d['prorrogacao']))
     return '\n'.join(l) + '\n'
 
 def fase(arq, d):
-    for k in ('introducao', 'enc_vitoria', 'enc_derrota'): confere(d.get(k, []), d['id'] + '.' + k)
+    for k in ('introducao', 'enc_vitoria', 'enc_derrota', 'apos_oferta', 'apos_creditos'): confere(d.get(k, []), d['id'] + '.' + k)
     s = '[gd_resource type="Resource" script_class="BairroDef" load_steps=%d format=3]\n\n' % (len(d['lutas']) + 3)
     s += '[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]\n'
     s += '[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]\n\n'
@@ -53,6 +56,10 @@ def fase(arq, d):
     if d.get('regra'): s += 'regra_ringue = %s\n' % q(d['regra'])
     if d.get('abre'): s += 'abre = %s\n' % psa(d['abre'])
     if d.get('oferta'): s += 'oferta_tigrinho = %s\n' % psa(d['oferta'])
+    if d.get('apos_oferta'): s += 'falas_apos_oferta = %s\n' % psa(d['apos_oferta'])
+    if d.get('unico_botao'): s += 'unico_botao = %s\n' % q(d['unico_botao'])
+    if d.get('creditos'): s += 'creditos = true\n'
+    if d.get('apos_creditos'): s += 'falas_apos_creditos = %s\n' % psa(d['apos_creditos'])
     open(os.path.join(R, 'dados/campanha/bairros', arq), 'w', encoding='utf-8', newline='\n').write(s)
 
 GALDINO = 'FISCAL GALDINO'
@@ -340,6 +347,248 @@ fase('estrada_velha.tres', dict(id='estrada_velha', nome='Estrada Velha', fundo=
                  '@ficha:beta',
                  'WILK: O ninhal fica aberto. Escolha um ovo sem dono. Eu cobro a palha.']))
 
+# Fase 6. Regra `amplificadores`: o som dá um tranco que empurra os dois para fora; o Maneka usa o truque `notas`.
+# Os cinco da banda são os uniformes do American Game (`04-galos.md`).
+RACAS_DA_BAIXADA = {
+    'fa': 'Sweater', 'roadie': 'Hatch', 'baterista': 'Kelso', 'baixista': 'Albany', 'vocalista': 'Roundhead',
+    'maneka': 'HellGalo',
+}
+MANEKA = 'MANEKA'
+fase('baixada_metal.tres', dict(id='baixada_metal', nome='Baixada do Metal', fundo='baixada', ringue='palco',
+    regra='amplificadores', fundo_encerramento='estudio',
+    descricao='Garagens, bar de rock e estúdio de ensaio. O Festival Crista de Ferro.',
+    introducao=['TIÃO MARMITA: Aqui o silêncio é proibido por lei municipal.',
+                'RUAN BICUDO: Zero. Eu soube que o Galo te perdoou. Parabéns. Sério.',
+                'RUAN BICUDO: Eu estou ótimo. Só preciso ganhar o Desafio. Eles adiantaram umas parcelas.',
+                'A jaqueta dele está mais nova. A olheira, também.'],
+    lutas=[
+      dict(id='baixada_fa', adv='Fã da Primeira Fila', curto='Fã', raca=RACAS_DA_BAIXADA['fa'],
+        ia=2, cache=150, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='O chão avisa o tranco. Saia da borda antes dele: perto do risco, o som te joga fora.',
+        antes=['FÃ DA PRIMEIRA FILA: Eu vi todos os shows. Ensaio também conta.'],
+        depois=['FÃ DA PRIMEIRA FILA: Isso foi melhor que o show. Não conta para eles.']),
+      dict(id='baixada_roadie', adv='Roadie Carregador', curto='Roadie', raca=RACAS_DA_BAIXADA['roadie'],
+        ia=2, cache=160, fama=7, rival_com_canto=True, rival_com_dom=True,
+        dica='Galo pesado: deixe ele perto do risco e espere o tranco fazer o resto.',
+        antes=['ROADIE CARREGADOR: Eu carrego o amplificador sozinho. O Galo ajuda.'],
+        depois=['ROADIE CARREGADOR: Carregar derrota é novidade. Pesa mais.']),
+      dict(id='baixada_baterista', adv='Baterista Duzentos', curto='Baterista', raca=RACAS_DA_BAIXADA['baterista'],
+        ia=4, cache=170, fama=8, rival_com_canto=True, rival_com_dom=True,
+        dica='Sequência rápida: esquive para quebrar o ritmo e revide quando ele parar.',
+        antes=['BATERISTA DUZENTOS: Duzentas batidas por minuto. O Galo acompanha.'],
+        depois=['BATERISTA DUZENTOS: Perdi o tempo. Pela primeira vez na vida.']),
+      dict(id='baixada_baixista', adv='O Baixista', raca=RACAS_DA_BAIXADA['baixista'],
+        ia=3, cache=185, fama=8, rival_com_canto=True, rival_com_dom=True,
+        dica='Ele some depois de esquivar. Fique no meio e espere ele reaparecer para bater.',
+        antes=['O BAIXISTA: Oi. Eu sou o baixista. Não, da banda. Desta banda.'],
+        depois=['O BAIXISTA: Tudo bem. Ninguém viu mesmo.']),
+      dict(id='baixada_vocalista', adv='Vocalista Gritão', curto='Vocalista', raca=RACAS_DA_BAIXADA['vocalista'],
+        ia=5, cache=200, fama=9, rival_com_canto=True, rival_com_dom=True,
+        dica='Galo alto, de alcance. Esquive para o lado, entre e bata de perto.',
+        antes=['VOCALISTA GRITÃO: EU SÓ FALO ASSIM. É A MINHA VOZ NORMAL.'],
+        depois=['VOCALISTA GRITÃO: perdi.']),
+      dict(id='baixada_maneka', adv='Maneka', raca=RACAS_DA_BAIXADA['maneka'], ia=5, cache=200, fama=14, chefe=True,
+        truque='notas', premio_ovo='chefe:HellGalo', rival_com_canto=True, rival_com_dom=True,
+        dica='Chefe. As notas de atualização mudam a regra por uns segundos. Leia a faixa e adapte.',
+        antes=['@fundo:estudio',
+               MANEKA + ': Você chegou. Eu ia arrumar o estúdio, mas deu um erro. Em mim.',
+               MANEKA + ': Este é o HellGalo. Era para ser "Hello Galo". O texto não coube.',
+               MANEKA + ': A luta está em desenvolvimento. Pode mudar sem aviso. Com aviso, quer dizer.',
+               GALDINO + ': Tem bico? Tem. Tem crista? Em chamas. Tem ficha? Versão beta. É Galo.'],
+        depois=[]),
+    ],
+    enc_vitoria=[MANEKA + ': Perdi. Isso não é bug. Isso está funcionando como deveria.',
+                 'Ele puxa o capuz para trás. Você conhece esse capuz.',
+                 MANEKA + ': Fui eu que te dei o ovo.',
+                 MANEKA + ': Eu programei o tigrinho. Era um freela. Pagaram em exposição.',
+                 MANEKA + ': Assinei um contrato. Não posso desligar aquilo. Não posso nem falar mal.',
+                 MANEKA + ': Mas o Cofre dos Ovos tem uma falha. A de número 13. Nunca corrigi. Nem vou.',
+                 MANEKA + ': Às vezes sai um ovo por ela. Eu levo para alguém que merece outra chance.',
+                 MANEKA + ': Eles querem a granja da Lenora. E o Prata: o único Galo que nunca penhoraram.',
+                 MANEKA + ': O tigrinho tem ficha no Sindicato. Número 22. Registrado como Galo. Não ria.',
+                 MANEKA + ': Quem tem ficha pode ser desafiado. Mas só um Alpha desafia outro registro Alpha.',
+                 MANEKA + ': Ganhe o Desafio Alpha Zero. Depois a gente derruba a casa pelas regras dela.',
+                 'GALO: CÓ.',
+                 MANEKA + ': Ele concorda. Ou está com fome. Nunca programei a diferença.'],
+    oferta=['ÚLTIMA CHANCE DE BÔNUS! SEU LIMITE FOI AUMENTADO SEM VOCÊ PEDIR!',
+            'O Galo bica o celular com tanta força que a tela racha.']))
+
+# Fase 7. Regra `torneio`: o cansaço passa de uma luta para a outra (`Cansaco`) e a plataforma acende uma lâmpada por
+# vitória. Truques: `manjado` (Tião), `fantasia` (Rei 2.0), `mascarado`, `turbo` (Ruan) e `quina` (Laerte, melhor de três).
+LAERTE = 'LAERTE'
+fase('arena_alpha_zero.tres', dict(id='arena_alpha_zero', nome='Arena Alpha Zero', fundo='arena', ringue='arena',
+    regra='torneio', fundo_encerramento='arena',
+    descricao='O Desafio Alpha Zero: cinco lutas e a final. O cansaço passa de uma luta para a outra.',
+    introducao=['@fundo:arena',
+                GALDINO + ': Desafio Alpha Zero! Em cinquenta anos, nenhum Zero chegou ao fim!',
+                GALDINO + ': Estatística, não desânimo.',
+                'TIÃO MARMITA: Eu me inscrevi. A Quentinha insistiu. A gente se vê na primeira luta.',
+                'TIÃO MARMITA: Pega leve? Não. Pega pesado. Eu quero perder para o campeão.',
+                'O Galo põe o caixote no canto do ringue. Agora é o banquinho oficial.'],
+    lutas=[
+      dict(id='arena_tiao', adv='Tião Marmita', raca='Rhode Island Red', ia=3, cache=210, fama=9, truque='manjado',
+        rival_com_canto=True, rival_com_dom=True,
+        dica='Ele manja o golpe que você mais usa: alterne bicada e golpe carregado.',
+        antes=['TIÃO MARMITA: Eu sei tudo o que você faz. Eu segurava a marmita.'],
+        depois=['TIÃO MARMITA: Perdi alimentado e orgulhoso. Vai lá, campeão.']),
+      dict(id='arena_rei', adv='Rei dos Mendigos', raca='Galo Esquisito', ia=3, cache=225, fama=9, truque='fantasia',
+        rival_com_canto=True, rival_com_dom=True,
+        dica='Fantasia tripla, mesmo truque: o golpe carregado arranca. Depois ele fica rápido e leve.',
+        antes=['REI DOS MENDIGOS: Voltei com patrocínio. Papelão ondulado. Triplo.'],
+        depois=['REI DOS MENDIGOS: A coroa continua sendo minha. O resto é seu.']),
+      dict(id='arena_neide', adv='Dona Neide', raca='Orpington', ia=3, cache=240, fama=10,
+        rival_com_canto=True, rival_com_dom=True,
+        dica='Galo de feira: paciente e difícil de entontecer no começo. Guarde fôlego para o fim.',
+        antes=['DONA NEIDE: Eu sei de tudo nesta cidade. Inclusive de você.'],
+        depois=['DONA NEIDE: Agora vou espalhar que perdi para o campeão.']),
+      dict(id='arena_mascarado', adv='Mascarado Prateado', curto='Mascarado', raca='Fantasma Prateado', ia=2,
+        cache=260, fama=10, truque='mascarado', rival_com_canto=True, rival_com_dom=True,
+        dica='Só é sólido quando brilha para atacar, e por menos tempo que o Prata. Bata logo.',
+        antes=['MASCARADO PRATEADO: Eu não sou a Dona Lenora. Sou um mascarado. De prata.'],
+        depois=['MASCARADO PRATEADO: Não vou repetir o elogio. Você sabe qual é.']),
+      dict(id='arena_ruan', adv='Ruan Bicudo', raca='Shamo', ia=4, cache=280, fama=11, truque='turbo',
+        rival_com_canto=True, rival_com_dom=True,
+        dica='Turbo: nada empurra o Xogum. Não bata: esquive e fique longe da borda até ele estourar.',
+        antes=['RUAN BICUDO: Eu preciso ganhar. Você só quer. É diferente.',
+               'O tigrinho deu um brinde. Ruan aperta o botão escrito TURBO.',
+               'O Xogum incha até tapar o telão. Ele não escuta mais ninguém.'],
+        depois=['O Xogum sai do risco sozinho. Não olha para o Ruan.',
+                GALDINO + ': Saiu do risco. Perdeu. Eu... sinto muito, rapaz.',
+                'TIGRINHO: RUAN BICUDO! PARCELAS VENCIDAS. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!',
+                'O Xogum encolhe. Brilha. Onde havia um Galo, há um ovo.',
+                'Um funcionário de colete põe o ovo numa caixa. Tem um caminhão na porta.',
+                'A arena inteira fica quieta. Ninguém faz piada.',
+                'RUAN BICUDO: Eu ia pagar. Eu só precisava ganhar mais uma.',
+                'O seu Galo empurra o caixote com o bico até o Ruan. Para ele sentar.']),
+      dict(id='arena_laerte', adv='Laerte', raca='Galo 3D', ia=3, cache=350, fama=20, chefe=True, truque='quina',
+        premio_ovo='chefe:Galo 3D', rival_com_canto=True, rival_com_dom=True,
+        dica='Final em melhor de três. A cada round ele vira a quina: veloz, pesado, contra-atacador.',
+        antes=['@fundo:camarote',
+               LAERTE + ': Um Zero na final. Eu torci por você. Daqui de cima, mas torci.',
+               LAERTE + ': Este é o Galo 3D. Voltou de onde nada volta. Voltou com quinas.',
+               LAERTE + ': Eu já estive aí embaixo. A diferença é que eu aceitei a proposta deles.',
+               GALDINO + ': Tem bico? Triangular. Tem crista? Em baixa resolução. Tem ficha? Tem. É Galo.'],
+        depois=['@fundo:camarote',
+                LAERTE + ': O cinturão é seu. Alpha Zero. O primeiro.',
+                LAERTE + ': O meu Galo saiu do Cofre dos Ovos. Todos os Reis têm um que voltou errado.',
+                LAERTE + ': Eles devolvem. Em troca, a gente sorri na propaganda e não pergunta do resto.',
+                LAERTE + ': Tem uma prateleira lá com o seu número. Vazia. Achei que você devia saber.']),
+    ],
+    enc_vitoria=[GALDINO + ': Pela primeira vez na história: ALPHA ZERO!',
+                 GALDINO + ': Classe Alpha. Na granja as estruturas agora vão até o nível 5.',
+                 'O telão acende sozinho.'],
+    oferta=['PARABÉNS, ALPHA ZERO! OFERTA EXCLUSIVA: DOBRE O SEU CINTURÃO!', 'O Galo vira as costas para a tela.'],
+    apos_oferta=['TIGRINHO: RECUSA REGISTRADA. QUE PENA.',
+                 'TIGRINHO: CONSTA UMA DÍVIDA ANTIGA NO SEU CADASTRO. CLÁUSULA 22. O GALO É NOSSO.',
+                 'O caminhão encosta na porta da arena.',
+                 'O placar se abre. Sai um homem de prancheta.',
+                 GALDINO + ': Parágrafo único: Galo sob desafio formal não pode ser penhorado.',
+                 GALDINO + ': Alpha Zero. Você tem um desafio a registrar?',
+                 GALDINO + ': Contra quem? Leia o número da ficha. Bem alto.',
+                 'Ficha 22.',
+                 GALDINO + ': Desafio do Alpha Zero contra a Ficha 22: protocolado.']))
+
+# Fase 8: cinco andares de Galos de aluguel (quem os segura e um aliado) e o chefe final. O Tiao abre cada andar.
+def andar(primeiro, segundo, antes, extra=()):
+    return [primeiro + ': Deixa esse comigo! Vai na frente!', 'Um segundo depois.',
+            segundo + ': Perdi! Vai você mesmo!', antes] + list(extra)
+
+fase('torre_tigrinho.tres', dict(id='torre_tigrinho', nome='A Torre da Fortuna', fundo='torre', ringue='torre',
+    regra='torre', fundo_encerramento='cofre',
+    descricao='A casa mexe: o círculo encolhe e cada andar trapaceia. No alto, o Cofre dos Ovos.',
+    introducao=['@fundo:torre',
+                'Na porta da Torre: a Lenora, a Neide, o Tião, o Rei, os Reis e o Ruan.',
+                'DONA LENORA: A gente segura os andares. Você sobe.',
+                'MANEKA: Eu abro as portas. A senha é "senha". Eu avisei que era freela.',
+                'RUAN BICUDO: Zero. Quer dizer, Alpha. Traz o Xogum de volta. Por favor.'],
+    lutas=[
+      dict(id='torre_suporte', adv='Suporte Nível 1', raca='Leghorn', ia=5, cache=360, fama=12, truque='relogio',
+        dica='O relógio começa em 45: pressione cedo. O círculo encolhe: fique no meio.',
+        antes=andar('TIÃO MARMITA', 'TIÃO MARMITA',
+                    'SUPORTE NÍVEL 1: Seu protocolo é 000000000013. Aguarde na linha.'),
+        depois=['SUPORTE NÍVEL 1: Transferindo para o setor responsável. Tum-tum.']),
+      dict(id='torre_afiliado', adv='Afiliado Top', raca='New Hampshire', ia=5, cache=370, fama=12, truque='cupom',
+        dica='Ele recupera fôlego em dobro: não espere ele cansar, empurre quando estiver tonto.',
+        antes=andar('REI DOS MENDIGOS', 'REI DOS MENDIGOS',
+                    'AFILIADO TOP: Usa o meu cupom! Eu ganho quando você perde.'),
+        depois=['AFILIADO TOP: Eu ganho quando você perde. E quando eu perco?']),
+      dict(id='torre_gerente', adv='Gerente de Bônus', raca='Australorp', ia=5, cache=380, fama=13, truque='bonus',
+        dica='Você começa 30% tonto: segure o centro e só ataque depois de recuperar.',
+        antes=andar('WENDEL', 'VINIBOY', 'GERENTE DE BÔNUS: Ganhe 30% de bônus! Liberado após oitenta lutas.'),
+        depois=['GERENTE DE BÔNUS: O bônus era meu. Sempre foi meu.']),
+      dict(id='torre_clausula', adv='Doutor Cláusula', curto='Dr. Cláusula', raca='Wyandotte', ia=5, cache=390,
+        fama=13, truque='clausula',
+        dica='O círculo encolhe em dobro. A Wyandotte dele para na borda uma vez: empurre duas.',
+        antes=andar('WILK', 'LAERTE', 'DOUTOR CLÁUSULA: Conforme o item 22.4, o senhor já perdeu.'),
+        depois=['DOUTOR CLÁUSULA: Vou recorrer. Para quem, eu não sei.']),
+      dict(id='torre_algoritmo', adv='O Algoritmo', raca='Marans', ia=4, cache=400, fama=14, truque='previsao',
+        dica='Ele prevê o golpe que você mais usa e sai da frente. Alterne bicada e carregado.',
+        antes=andar('MANEKA', 'MANEKA', 'O ALGORITMO: PREVISÃO: SUA DERROTA. CONFIANÇA: 97%.'),
+        depois=['O ALGORITMO: RECALCULANDO. RECALCULANDO. RECAL']),
+      dict(id='torre_tigrinho_chefe', adv='O Tigrinho', raca='Gato da Sorte', ia=4, cache=500, fama=30,
+        chefe=True, criatura=True, truque='tigrinho', galo_obrigatorio='Índio Combatente',
+        rival_com_canto=True,
+        dica='Ele usa as cinco trapaças, uma por vez. Aguente o minuto: a casa vai prorrogar.',
+        antes=['@fundo:cofre',
+               'O Cofre dos Ovos. Prateleiras até onde a vista alcança. Milhares. Todos mornos.',
+               'No meio, num pedestal, um gato da sorte dourado. A patinha sobe e desce.',
+               'Tem listras pintadas. A tinta está descascando.',
+               'TIGRINHO: BEM-VINDO DE VOLTA, CAMPEÃO! SENTIU SAUDADE?',
+               'O chão se abre. Sai um homem de prancheta. Ele também não esperava estar ali.',
+               GALDINO + ': Tem bico? Tem um adesivo. Tem crista? Pintada. Tem ficha? Tem. Número 22.',
+               GALDINO + ': É Galo. Que vergonha. Um minuto, ou até sair do risco.',
+               'TIGRINHO: A CASA SEMPRE GANHA.'],
+        prorrogacao=['@fundo:cofre',
+               'TIGRINHO: PRORROGAÇÃO! A CASA DECIDE QUANDO ACABA!',
+               GALDINO + ': Isso não está no regulamento! Eu vou... eu vou anotar!',
+               'O ringue encolhe. O caixote, no canto, fica para fora. O Galo vê.',
+               'O Galo para. Olha uma prateleira. Número 13. Vazia.',
+               'Ele olha a prateleira. Olha você.',
+               'Ele lembra.',
+               'Do saldo zero. Do caminhão. De você não ter ido atrás.',
+               'O Galo vem andando até você. Devagar.',
+               'Dá uma bicada na sua canela. Com toda a força. Você mereceu.',
+               'E depois fica do seu lado.',
+               'DONA LENORA: É isso. Era isso que eu queria ver.',
+               'A Conexão chega ao 5. O Galo brilha.',
+               'Os ovos brilham junto: a sorte muda de lado.'],
+        depois=['TIGRINHO: ERRO. ERRO. A CASA SEMPRE... A CASA...',
+                'TIÃO MARMITA: AGORA!',
+                '@fundo:chafariz',
+                'O gato da sorte sai do risco. Sai da sala. Sai pela janela.',
+                'Cai no chafariz da praça. A patinha ainda balança. Para.',
+                GALDINO + ': Saiu do risco. Perdeu.',
+                GALDINO + ': Ficha 22: cancelada. Motivo: nunca foi Galo. Eu devia ter olhado melhor.']),
+    ],
+    enc_vitoria=['@fundo:cofre',
+                 'As prateleiras se abrem. Milhares de ovos racham ao mesmo tempo.',
+                 '@fundo:amanhecer',
+                 'Amanhece em Canto Alto. A cidade inteira acorda com o mesmo barulho.',
+                 'O Ruan está sentado no caixote, com um ovo no colo. O ovo racha.',
+                 'RUAN BICUDO: Oi. Eu sou o Ruan. Você não lembra de mim. Eu vou merecer.',
+                 'O Laerte tira o adesivo do tigrinho da jaqueta. Fica a marca.',
+                 'O Rei dos Mendigos é nomeado Fiscal Honorário. Recusa. Rei não é funcionário.',
+                 'A Dona Lenora volta para a granja. O Prata segue assombrando o milharal. Gosta.',
+                 'O Maneka corrige a falha 13. Depois desfaz. "Vai que precisa."',
+                 'A Dona Neide espalha a história inteira antes do almoço. Aumenta um pouco.'],
+    oferta=['A tela do celular. O ícone do tigrinho.'], unico_botao='Desinstalar',
+    apos_oferta=['@fundo:amanhecer',
+                 'Aplicativo removido.',
+                 'O Galo sobe no caixote, no meio da granja. Canta.',
+                 '@fundo:beco',
+                 'Tempos depois. Beco do Papelão. Alguém dorme num papelão bom.',
+                 'Você para na frente. Tira um ovo do bolso do casaco.',
+                 'Você não fala. Nunca falou. Só entrega.',
+                 'GALO: CÓ.',
+                 '@fundo:abertura_titulo',
+                 'SUPER GALO FIGHTER ALPHA ZERO'],
+    creditos=True,
+    apos_creditos=['@fundo:granja_noite',
+                   GALDINO + ': Alpha Zero. Agora que você é Classe Alpha, eu posso explicar o "Galáctico".',
+                   'Uma luz desce do céu em cima do ringue da granja.',
+                   GALDINO + ': Tem bico? Tem três. Tem ficha? Em outro idioma. É Galo.',
+                   'CONTINUA.']))
+
 PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! AGORA VAI!', 'Saldo: R$ 0,00.',
  'TIGRINHO: SALDO INSUFICIENTE. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!',
  'Primeiro foi o dinheiro. Depois a fama. Depois o seu Galo.', '@fundo:beco',
@@ -360,10 +609,10 @@ PROLOGO = ['@fundo:abertura_celular', 'TIGRINHO: SÓ MAIS UMA RODADA, CAMPEÃO! 
  GALDINO + ': Sindicato Galáctico, boa noite. Um minuto, ou até um sair do risco.',
  GALDINO + ': Ninguém se machuca. Quem sai fica tonto e vê estrelinha. Assinem aqui.']
 confere(PROLOGO, 'prologo')
-FIM = ['FISCAL GALDINO: A Baixada do Metal ainda não tem alvará de barulho. Estou providenciando.',
-       'A Baixada chega numa atualização.']
-confere(FIM, 'fim')
-ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao', 'estrada_velha']
+# A historia inteira esta na campanha: nada mais "chega numa atualizacao"
+FIM = []
+ids = ['beco', 'sarjeta', 'granja_lenora', 'vila_pintinho', 'centrao', 'estrada_velha', 'baixada_metal', 'arena_alpha_zero',
+       'torre_tigrinho']
 em_producao = []
 s = '[gd_resource type="Resource" script_class="CampanhaDef" load_steps=%d format=3]\n\n' % (len(ids + em_producao) + 3)
 s += '[ext_resource type="Script" path="res://dados/campanha/CampanhaDef.gd" id="1_campanha"]\n'
@@ -374,9 +623,9 @@ s += 'prologo = %s\nfim_por_enquanto = %s\n' % (psa(PROLOGO), psa(FIM))
 s += 'bairros = Array[ExtResource("2_bairro")]([%s])\n' % ', '.join('ExtResource("b_%s")' % b for b in ids)
 s += 'bairros_em_producao = Array[ExtResource("2_bairro")]([%s])\n' % ', '.join('ExtResource("b_%s")' % b for b in em_producao)
 s += 'fundo_prologo = "abertura_celular"\nfundo_granja = "quintal"\n'
-s += 'mapa_nomes = PackedStringArray("A Sarjeta", "Granja da Lenora", "Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero")\n'
-s += 'mapa_pontos = PackedVector2Array(24, 122, 452, 196, 55, 190, 145, 140, 240, 202, 335, 157, 428, 143)\n'
-s += 'mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_do_metal", "arena_alpha_zero")\n'
+s += 'mapa_nomes = PackedStringArray("A Sarjeta", "Granja da Lenora", "Vila Pintinho", "Centrão", "Estrada Velha", "Baixada do Metal", "Arena Alpha Zero", "Torre da Fortuna")\n'
+s += 'mapa_pontos = PackedVector2Array(24, 122, 452, 196, 55, 190, 145, 140, 240, 202, 335, 157, 428, 143, 195, 118)\n'
+s += 'mapa_ids = PackedStringArray("sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha", "baixada_metal", "arena_alpha_zero", "torre_tigrinho")\n'
 s += 'fases_novas_v2 = PackedStringArray("beco", "sarjeta", "granja_lenora")\n'
 open(os.path.join(R, 'dados/campanha/campanha.tres'), 'w', encoding='utf-8', newline='\n').write(s)
 print('ERROS:', erros)

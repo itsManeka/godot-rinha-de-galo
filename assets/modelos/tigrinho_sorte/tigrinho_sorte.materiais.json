@@ -1,0 +1,6219 @@
+{
+ "materiais": {
+  "perna": {
+   "ramp": [
+    "#26100c",
+    "#a86a14",
+    "#e8a822",
+    "#ffdc50"
+   ],
+   "meio": "#e8a822",
+   "bands": [
+    1,
+    3
+   ],
+   "thresholds": [
+    0.25,
+    0.8
+   ],
+   "gamma": 1.05,
+   "emissive": false,
+   "band": null,
+   "outline": true,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "ouro": {
+   "ramp": [
+    "#26100c",
+    "#a86a14",
+    "#e8a822",
+    "#ffdc50"
+   ],
+   "meio": "#e8a822",
+   "bands": [
+    1,
+    3
+   ],
+   "thresholds": [
+    0.25,
+    0.8
+   ],
+   "gamma": 1.05,
+   "emissive": false,
+   "band": null,
+   "outline": true,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "listra": {
+   "ramp": [
+    "#26100c",
+    "#26100c"
+   ],
+   "meio": "#26100c",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 1,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "tinta": {
+   "ramp": [
+    "#26100c",
+    "#a8461a",
+    "#ee7a1e",
+    "#ffa03c"
+   ],
+   "meio": "#ee7a1e",
+   "bands": [
+    1,
+    3
+   ],
+   "thresholds": [
+    0.25,
+    0.8
+   ],
+   "gamma": 1.05,
+   "emissive": false,
+   "band": null,
+   "outline": true,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "creme": {
+   "ramp": [
+    "#26100c",
+    "#d8c49a",
+    "#fff2cc"
+   ],
+   "meio": "#d8c49a",
+   "bands": [
+    1,
+    2
+   ],
+   "thresholds": [
+    0.4
+   ],
+   "gamma": 1.05,
+   "emissive": false,
+   "band": null,
+   "outline": true,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "vermc": {
+   "ramp": [
+    "#26100c",
+    "#8c1426",
+    "#e02c34"
+   ],
+   "meio": "#8c1426",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 2,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#8c1426"
+  },
+  "verm": {
+   "ramp": [
+    "#26100c",
+    "#8c1426",
+    "#e02c34"
+   ],
+   "meio": "#8c1426",
+   "bands": [
+    1,
+    2
+   ],
+   "thresholds": [
+    0.4
+   ],
+   "gamma": 1.05,
+   "emissive": false,
+   "band": null,
+   "outline": true,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "papel": {
+   "ramp": [
+    "#26100c",
+    "#ffe45c",
+    "#ffffff"
+   ],
+   "meio": "#ffe45c",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 2,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "neon": {
+   "ramp": [
+    "#26100c",
+    "#14783a",
+    "#3cf06a"
+   ],
+   "meio": "#14783a",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 2,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  },
+  "adesivo": {
+   "ramp": [
+    "#26100c",
+    "#ffe45c",
+    "#ffffff"
+   ],
+   "meio": "#ffe45c",
+   "bands": null,
+   "thresholds": null,
+   "gamma": 1.05,
+   "emissive": true,
+   "band": 1,
+   "outline": false,
+   "cor_contorno": "#26100c",
+   "linha_tom": "#26100c"
+  }
+ },
+ "pecas": {
+  "perna_L": {
+   "materiais": [
+    "perna"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "tronco_gato": {
+   "materiais": [
+    "ouro",
+    "listra",
+    "tinta",
+    "creme"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "anca_L": {
+   "materiais": [
+    "ouro",
+    "listra"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "pata_pe_L": {
+   "materiais": [
+    "ouro",
+    "creme"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "braco_L": {
+   "materiais": [
+    "tinta",
+    "ouro",
+    "listra"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "mao_L": {
+   "materiais": [
+    "ouro",
+    "vermc"
+   ],
+   "prioridade": 2.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "rabo": {
+   "materiais": [
+    "tinta",
+    "listra",
+    "ouro"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "coleira": {
+   "materiais": [
+    "verm"
+   ],
+   "prioridade": 2.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "guizo": {
+   "materiais": [
+    "ouro",
+    "listra"
+   ],
+   "prioridade": 4.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "ficha_22": {
+   "materiais": [
+    "papel",
+    "listra"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "cabecona": {
+   "materiais": [
+    "tinta",
+    "listra",
+    "ouro",
+    "vermc"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "cifrao_L": {
+   "materiais": [
+    "neon"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "cifrao_L__pv1": {
+   "materiais": [
+    "listra"
+   ],
+   "prioridade": 3.0,
+   "when": "paint:canal",
+   "repouso": false,
+   "linha": false,
+   "peca": "cifrao_L"
+  },
+  "cifrao_L__comum": {
+   "materiais": [
+    "listra",
+    "neon"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false,
+   "peca": "cifrao_L"
+  },
+  "sobr_L": {
+   "materiais": [
+    "listra"
+   ],
+   "prioridade": 4.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "orelha_L": {
+   "materiais": [
+    "tinta",
+    "vermc"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "focinho": {
+   "materiais": [
+    "listra",
+    "papel",
+    "adesivo",
+    "creme"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "focinho__pv1": {
+   "materiais": [
+    "papel",
+    "listra",
+    "adesivo",
+    "creme"
+   ],
+   "prioridade": 1.0,
+   "when": "paint:canal",
+   "repouso": false,
+   "linha": true,
+   "peca": "focinho"
+  },
+  "focinho__comum": {
+   "materiais": [
+    "creme",
+    "listra",
+    "papel",
+    "adesivo"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true,
+   "peca": "focinho"
+  },
+  "bico_adesivo": {
+   "materiais": [
+    "papel"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "bico_amarelo": {
+   "materiais": [
+    "adesivo"
+   ],
+   "prioridade": 4.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "perna_R": {
+   "materiais": [
+    "perna"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "anca_R": {
+   "materiais": [
+    "ouro",
+    "listra"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "pata_pe_R": {
+   "materiais": [
+    "ouro",
+    "creme"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "braco_R": {
+   "materiais": [
+    "ouro",
+    "listra",
+    "tinta"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "mao_R": {
+   "materiais": [
+    "ouro",
+    "vermc"
+   ],
+   "prioridade": 2.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  },
+  "cifrao_R": {
+   "materiais": [
+    "neon"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "cifrao_R__pv1": {
+   "materiais": [
+    "listra"
+   ],
+   "prioridade": 3.0,
+   "when": "paint:canal",
+   "repouso": false,
+   "linha": false,
+   "peca": "cifrao_R"
+  },
+  "cifrao_R__comum": {
+   "materiais": [
+    "listra",
+    "neon"
+   ],
+   "prioridade": 3.0,
+   "when": null,
+   "repouso": true,
+   "linha": false,
+   "peca": "cifrao_R"
+  },
+  "sobr_R": {
+   "materiais": [
+    "listra"
+   ],
+   "prioridade": 4.0,
+   "when": null,
+   "repouso": true,
+   "linha": false
+  },
+  "orelha_R": {
+   "materiais": [
+    "tinta",
+    "vermc"
+   ],
+   "prioridade": 1.0,
+   "when": null,
+   "repouso": true,
+   "linha": true
+  }
+ },
+ "estilo": {
+  "camera": {
+   "pitch": 50,
+   "scale": 0.05,
+   "center": [
+    0,
+    1.2,
+    0
+   ],
+   "supersample": 3,
+   "coverage": 4
+  },
+  "luz": {
+   "dir": [
+    -0.55,
+    1.0,
+    0.45
+   ],
+   "rim": [
+    0.8,
+    0.35,
+    -0.9
+   ],
+   "rim_strength": 0.45,
+   "ambient": 0.12,
+   "shadows": true,
+   "ao": true,
+   "mode": "baked"
+  },
+  "render": {
+   "outline": "selective",
+   "outline_color": null,
+   "shading": "toon",
+   "lines": "depth",
+   "highlights": false,
+   "dither": "none",
+   "light": "classic",
+   "snap": true,
+   "crease_angle": 50.0,
+   "min_run": 2
+  },
+  "sombra": {
+   "rx": 11,
+   "ry": 4,
+   "alpha": 110
+  }
+ },
+ "animacoes": {
+  "idle": {
+   "frame_ms": [
+    140,
+    140,
+    140,
+    140,
+    140,
+    140,
+    140,
+    140
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "walk": {
+   "frame_ms": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "jump": {
+   "frame_ms": [
+    70,
+    120,
+    70,
+    100
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "rise": {
+   "frame_ms": [
+    110,
+    110
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1
+    ]
+   }
+  },
+  "fall": {
+   "frame_ms": [
+    110,
+    110
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1
+    ]
+   }
+  },
+  "land": {
+   "frame_ms": [
+    70,
+    90,
+    100,
+    110
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "powerup": {
+   "frame_ms": [
+    80,
+    130,
+    70,
+    150,
+    130,
+    80,
+    100,
+    120
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "hurt": {
+   "frame_ms": [
+    70,
+    100,
+    90,
+    100
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "lose": {
+   "frame_ms": [
+    80,
+    100,
+    110,
+    90,
+    80,
+    100,
+    110,
+    700
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "attack": {
+   "frame_ms": [
+    60,
+    90,
+    150,
+    60,
+    70,
+    90,
+    110,
+    120
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "charge": {
+   "frame_ms": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "heavy": {
+   "frame_ms": [
+    120,
+    130,
+    70,
+    100,
+    80,
+    100,
+    110,
+    130
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "dodge": {
+   "frame_ms": [
+    70,
+    60,
+    60,
+    50,
+    50,
+    50
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "dizzy": {
+   "frame_ms": [
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130,
+    130
+   ],
+   "visibilidade": {
+    "cranio": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bico_baixo_ab": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "boca": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "barbela": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra3": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra4": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_serra5": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_ervilha": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "crista_bola": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "peito_vol": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_peito": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cranio_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pescoco_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "corpo_cx": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "testa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "pupila_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "palpebra_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "olho_feliz_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "sobrancelha_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "bota_pe_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_coxa_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_bota_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "fofo_cauda_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_L__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_L": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "focinho__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "focinho": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "cifrao_R__comum": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R__pv1": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "cifrao_R": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}

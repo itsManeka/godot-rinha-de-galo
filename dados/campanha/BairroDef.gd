@@ -31,3 +31,10 @@ extends Resource
 @export var abre: PackedStringArray = []
 ## Oferta do tigrinho depois do encerramento de vitoria (`Notificacao`): [texto da oferta, reacao do Galo]. Vazio = nao ha.
 @export var oferta_tigrinho: PackedStringArray = []
+## Falas depois de recusar a oferta (o fim da fase continua ali).
+@export var falas_apos_oferta: PackedStringArray = []
+## Rotulo do unico botao da notificacao ("Desinstalar"): sem o botao de aceitar. "" = a oferta comum, com "Recusar".
+@export var unico_botao: String = ""
+## Fim da historia: os creditos entram depois das falas da oferta, e `falas_apos_creditos` depois deles.
+@export var creditos: bool = false
+@export var falas_apos_creditos: PackedStringArray = []

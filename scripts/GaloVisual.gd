@@ -248,6 +248,12 @@ func _sincronizar_quadro() -> void:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## Pede o quadro atual outra vez: o primeiro render de um modelo recem-montado pode sair incompleto.
+func renderizar_de_novo() -> void:
+	_ultimo_render = {}
+	avancar(0.0)
+
+
 ## `frame_ms` do `clipe` no sidecar do modelo; vazio sem quadro, sem modelo ou sem a lista.
 func _ler_frame_ms(clipe: String) -> Array:
 	if quadro == null or quadro.cor == null:

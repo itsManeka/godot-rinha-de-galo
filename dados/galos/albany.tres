@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/albany/albany.glb"
+tamanho = 0.85
+velocidade_maxima = 83
+forca = 74
+resistencia = 20
+raca = "Albany"
+familia = "turma_do_esporte"
+temperamento = "veloz"
+descricao = "Penas de colcha de retalhos. Nem ele sabe que parente apareceu hoje."

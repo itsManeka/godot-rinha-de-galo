@@ -21,6 +21,12 @@
     "torcedor_palha.json": "492a514372314de239fb1542ea5c78200ca1ff7cc005b61cc13b916bcc6e80d2",
     "torcedor_palha.png": "9f2d5a03e916c9991b4cfcd33c7b8a160e57c5d8b9ee8183e4ab870b639e1797",
     "chao_encruzilhada.json": "99ebe553a02f9817f0dccb00e9a7243346f5ba0470cc4650a83919292e6f1422",
-    "chao_encruzilhada.png": "51664736e62d5504b5b995061db1423ec8baa3a448ad281d07df01ff4f2f871d"
+    "chao_encruzilhada.png": "51664736e62d5504b5b995061db1423ec8baa3a448ad281d07df01ff4f2f871d",
+    "chao_palco.json": "8c242742c5085bc69a6749cbb2ce1216b1d1fca3c978fb241d8f31b6dd06520d",
+    "chao_palco.png": "c74941fb2b5d4ea69e5ae1dbc1bdbeba682d6487a46f981f878dc7a1a70e8c8b",
+    "chao_arena.json": "eb04db0f3139d1c122e0bda6141c76e729990d4efe7c511c15fb798b8c07b683",
+    "chao_arena.png": "01883d30a1817beaf04c66b7747f9f89982770a60dfc4c5f4215ee955395a39e",
+    "chao_torre.json": "ea01b1d6a244d70a7aa648c17aadd526ddac0048ea840c120898380fcc52a44c",
+    "chao_torre.png": "29e40fde8c60108c99ed35245c2262c34eb52008f5b679fdecebe919fcee4823"
   }
 }
