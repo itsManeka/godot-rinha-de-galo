@@ -11,6 +11,7 @@ extends RefCounted
 ##   numero e estrelas), e a IA ve o golpe de quem esta no escuro um instante mais tarde.
 ## `amplificadores` (Baixada do Metal): a cada poucos segundos o som da um tranco que empurra os dois para fora, a
 ##   partir do centro (`Amplificadores` marca o ritmo); o chao avisa antes. Galo resistente e empurrado menos.
+## `breu` (Defesa do cinturao, Wilk): o `escuro` com um toco de vela: a luz e bem menor.
 ## `torneio` (Arena Alpha Zero): o cansaco (`Cansaco`) passa de uma luta para a outra.
 ## `torre` (Torre da Fortuna): a casa mexe. O circulo encolhe aos poucos (no lugar do minuto final) e cada andar
 ##   trapaceia (`TruqueChefe`).
@@ -23,6 +24,7 @@ const TORRE_MINIMO: float = 0.7
 const MATO: String = "mato"
 const TORCIDA: String = "torcida"
 const ESCURO: String = "escuro"
+const BREU: String = "breu"
 const AMPLIFICADORES: String = "amplificadores"
 ## Velocidade (px/s) que o tranco da a um galo de resistencia `TRANCO_RESISTENCIA_BASE`; o deslize freia como o de um
 ## golpe (cerca de 24 px).
@@ -34,6 +36,8 @@ const TRANCO_FATOR_MINIMO: float = 0.7
 const TRANCO_FATOR_MAXIMO: float = 1.12
 ## Raio do circulo de luz, em fracao do raio do ringue.
 const LUZ_FRACAO: float = 0.6
+## O mesmo na regra `breu`.
+const LUZ_DO_BREU: float = 0.4
 ## Largura (px do plano) da faixa de mato, da borda do ringue para dentro, e a parte dela em que o galo vai sumindo.
 const MATO_LARGURA: float = 16.0
 const MATO_TRANSICAO: float = 8.0
@@ -54,9 +58,17 @@ static func opacidade_no_mato(distancia: float, raio: float) -> float:
 	return lerpf(1.0, MATO_OPACIDADE, clampf((distancia - entrada) / MATO_TRANSICAO, 0.0, 1.0))
 
 
-## Na regra `escuro`, o galo a `distancia` do centro esta fora da luz; em qualquer outra regra, nunca.
+## Fracao do raio que a luz cobre na regra `regra`; 0 = a regra nao escurece nada.
+static func fracao_da_luz(regra: String) -> float:
+	if regra == ESCURO:
+		return LUZ_FRACAO
+	return LUZ_DO_BREU if regra == BREU else 0.0
+
+
+## Na regra `escuro` (ou `breu`), o galo a `distancia` do centro esta fora da luz; em qualquer outra regra, nunca.
 static func na_sombra(regra: String, distancia: float, raio: float) -> bool:
-	return regra == ESCURO and distancia > raio * LUZ_FRACAO
+	var luz: float = fracao_da_luz(regra)
+	return luz > 0.0 and distancia > raio * luz
 
 
 ## Impulso (px/s) do tranco dos amplificadores sobre um galo em `posicao`: para fora do centro. Parado bem no centro

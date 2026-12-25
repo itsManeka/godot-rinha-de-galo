@@ -5,7 +5,11 @@ extends Panel
 ## ao tocar uma achada, o titulo e a historia dela (`Reliquias`). So mostra.
 
 signal fechar_pedido
+## O jogador quer a luta secreta (so ha botao com `oferecer_secreta`).
+signal secreta_pedida
 
+const TEXTO_SECRETA: String = "Acordar o Prata"
+const AREA_SECRETA: Rect2 = Rect2(228.0, 6.0, 142.0, 36.0)
 const TAMANHO: Vector2 = Vector2(424.0, 196.0)
 const COLUNAS: int = 4
 const LADO: float = 42.0
@@ -24,6 +28,7 @@ var rotulo_contador: Label = null
 var rotulo_titulo: Label = null
 var rotulo_texto: Label = null
 var botao_fechar: Button = null
+var botao_secreta: Button = null
 ## Medalhao aberto; -1 sem nenhum.
 var escolhida: int = -1
 var _achadas: Array[bool] = []
@@ -81,6 +86,17 @@ func atualizar(reliquias: Array, aberta: int = -1) -> void:
 	_pintar()
 	rotulo_titulo.text = TITULO_VAZIO
 	rotulo_texto.text = TEXTO_ENTERRADA
+
+
+## Com as doze achadas, o contador da lugar ao botao da luta secreta.
+func oferecer_secreta() -> void:
+	if botao_secreta != null:
+		return
+	rotulo_contador.visible = false
+	botao_secreta = PecasUI.botao(self, TEXTO_SECRETA, AREA_SECRETA, true)
+	botao_secreta.name = "Secreta"
+	PecasUI.texto_escuro(botao_secreta)
+	botao_secreta.pressed.connect(func() -> void: secreta_pedida.emit())
 
 
 func achada(indice: int) -> bool:

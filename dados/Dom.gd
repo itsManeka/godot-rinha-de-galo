@@ -82,6 +82,21 @@ const FOLEGO_MAXIMO: String = "folego_maximo"
 const PARA_NA_BORDA: String = "para_na_borda"
 ## Garra com que o Galo (com Canto) comeca a luta.
 const GARRA_INICIAL: String = "garra_inicial"
+## Fracao da velocidade enquanto carrega o golpe (0 = a regra comum do `Balanceamento`).
+const MOVIMENTO_NA_CARGA: String = "movimento_na_carga"
+## Multiplica o empurrao recebido com o Galo parado perto do centro.
+const FIRME_NO_CENTRO: String = "firme_no_centro"
+## Maior que 0: o Galo luta com o Dom do adversario.
+const COPIA_DO_RIVAL: String = "copia_do_rival"
+## Multiplica a tontura quando o empurrao para na borda (`PARA_NA_BORDA`).
+const TONTURA_NA_BORDA: String = "tontura_na_borda"
+## Fracao a mais na duracao da esquiva por esquiva limpa ja feita na luta (ate `ESQUIVAS_QUE_CONTAM`).
+const ESQUIVA_APRENDE: String = "esquiva_aprende"
+## Ganho do efeito surpresa sorteado a cada luta e mostrado no comeco (`aplicar_surpresa`).
+const OVO_AZUL: String = "ovo_azul"
+const RAIO_DO_CENTRO: float = 0.4
+const ESQUIVAS_QUE_CONTAM: int = 4
+const SURPRESAS: PackedStringArray = ["empurra mais", "corre mais", "fôlego maior"]
 const BORDA_DO_SUETER: float = 0.55
 const SEGUNDOS_DA_LEITURA: float = 20.0
 ## Atributos que o sorteio pode escolher.
@@ -97,6 +112,8 @@ const NEUTROS: Dictionary = {
 	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
 	VELOCIDADE: 1.0, VELOCIDADE_NA_BORDA: 1.0, EMPURRAO_CARREGADO: 1.0, CONTRA_TARDE: 1.0, SORTEIO: 0.0, ATORDOAMENTO: 1.0,
 	TONTURA_NO_COMECO: 1.0, FEITO_TORCIDA: 1.0, FOLEGO_MAXIMO: 1.0, PARA_NA_BORDA: 0.0, GARRA_INICIAL: 0.0,
+	MOVIMENTO_NA_CARGA: 0.0, FIRME_NO_CENTRO: 1.0, COPIA_DO_RIVAL: 0.0, TONTURA_NA_BORDA: 1.0, ESQUIVA_APRENDE: 0.0,
+	OVO_AZUL: 0.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
@@ -250,6 +267,34 @@ const TABELA: Dictionary = {
 		"nome": "Come na mesa", "texto": "A bicada alcança mais longe.",
 		"mods": {ALCANCE: 1.1}, "reforco": {ALCANCE: 1.15},
 	},
+	"Caneludo do Catolé": {
+		"nome": "Passada", "texto": "Anda sem perder velocidade enquanto carrega o golpe.",
+		"mods": {MOVIMENTO_NA_CARGA: 1.0}, "reforco": {MOVIMENTO_NA_CARGA: 1.15},
+	},
+	"Cornish": {
+		"nome": "Vocação errada", "texto": "Parado no centro, é quase impossível de empurrar.",
+		"mods": {FIRME_NO_CENTRO: 0.35}, "reforco": {FIRME_NO_CENTRO: 0.25},
+	},
+	"Bankiva": {
+		"nome": "Avô de todos", "texto": "Usa o Dom de luta do adversário.",
+		"mods": {COPIA_DO_RIVAL: 1.0}, "reforco": {COPIA_DO_RIVAL: 1.0},
+	},
+	"Phoenix": {
+		"nome": "Fênix", "texto": "Uma vez por luta, volta da borda com a tontura pela metade.",
+		"mods": {PARA_NA_BORDA: 1.0, TONTURA_NA_BORDA: 0.5}, "reforco": {PARA_NA_BORDA: 1.0, TONTURA_NA_BORDA: 0.4},
+	},
+	"Sebright": {
+		"nome": "Citado por Darwin", "texto": "A esquiva melhora a cada esquiva limpa.",
+		"mods": {ESQUIVA_APRENDE: 0.1}, "reforco": {ESQUIVA_APRENDE: 0.14},
+	},
+	"Araucana": {
+		"nome": "Ovo azul", "texto": "Cada luta começa com um efeito surpresa pequeno, mostrado antes.",
+		"mods": {OVO_AZUL: 0.1}, "reforco": {OVO_AZUL: 0.14},
+	},
+	"Ameraucana": {
+		"nome": "Remasterizado", "texto": "Copia o Dom da Araucana e diz que é melhor.",
+		"mods": {OVO_AZUL: 0.1}, "reforco": {OVO_AZUL: 0.14},
+	},
 }
 
 
@@ -291,6 +336,25 @@ static func aplicar_sorteio(mods: Dictionary, atributo: int) -> void:
 			mods[VELOCIDADE] = float(mods[VELOCIDADE]) * (1.0 + ganho)
 		2:
 			mods[EMPURRAO_RECEBIDO] = float(mods[EMPURRAO_RECEBIDO]) * (1.0 - ganho)
+
+
+## Dom "Ovo azul": troca o `OVO_AZUL` pelo efeito sorteado (0 empurra mais, 1 corre mais, 2 barra de folego maior).
+## Muda `mods` no lugar.
+static func aplicar_surpresa(mods: Dictionary, qual: int) -> void:
+	var ganho: float = float(mods.get(OVO_AZUL, 0.0))
+	if ganho <= 0.0:
+		return
+	var chave: String = [EMPURRAO_DADO, VELOCIDADE, FOLEGO_MAXIMO][posmod(qual, SURPRESAS.size())]
+	mods[chave] = float(mods[chave]) * (1.0 + ganho)
+
+
+static func texto_da_surpresa(qual: int) -> String:
+	return SURPRESAS[posmod(qual, SURPRESAS.size())]
+
+
+## O Galo desta raca luta com o Dom do adversario.
+static func copia_o_rival(raca: String) -> bool:
+	return float(modificadores(raca, true)[COPIA_DO_RIVAL]) > 0.0
 
 
 ## Forca com o Dom "Raca": `derrotas` seguidas para o adversario da luta.

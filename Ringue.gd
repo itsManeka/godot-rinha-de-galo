@@ -241,6 +241,9 @@ const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
 const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
 var _avisou_o_escuro: bool = false
+const AVISO_DO_POS_JOGO_EM: float = 4.4
+const DURACAO_DO_AVISO_NOVO: float = 2.2
+var _anunciou_truque_novo: bool = false
 ## Segundos no relogio quando a luta comeca (uma trapaca pode encurtar).
 var tempo_total: int = 0
 ## Trapacas da Torre: o selo debaixo do relogio (null sem truque que o use).
@@ -254,6 +257,7 @@ var aura: AuraDespertar = null
 const TEXTO_DESPERTAR: String = "DESPERTAR! CONEXÃO 5"
 const TEXTO_PREVIU: String = "PREVI!"
 const TEXTO_NA_BORDA: String = "AINDA NÃO!"
+const TEXTO_FENIX: String = "FÊNIX!"
 const COR_DESPERTO: Color = Color(1.2, 1.08, 0.7)
 const DURACAO_DO_CLARAO: float = 0.7
 const TREMIDA_DO_DESPERTAR: float = 2.5
@@ -387,6 +391,7 @@ func _ready() -> void:
 	jogador.parou_na_borda.connect(_ao_parar_na_borda.bind(jogador))
 	inimigo.parou_na_borda.connect(_ao_parar_na_borda.bind(inimigo))
 	controles.acompanhar(jogador)
+	_mostrar_surpresa()
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
 		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas
@@ -704,6 +709,8 @@ func _process(delta: float) -> void:
 			_aplicar_minuto_final()
 		_atualizar_selo()
 		_avisa_truque_da_carga()
+		if duracao_luta >= AVISO_DO_POS_JOGO_EM:
+			_anunciar_truque_novo()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
 	if _pausa_impacto > 0.0:
@@ -717,6 +724,16 @@ func _process(delta: float) -> void:
 		)
 	elif camera_legado.offset != Vector2.ZERO:
 		camera_legado.offset = Vector2.ZERO
+
+## A faixa do truque novo (pos-jogo), uma vez por luta, depois das faixas de abertura do truque original.
+func _anunciar_truque_novo() -> void:
+	var pos: LutaPosJogo = Global.luta_campanha as LutaPosJogo
+	if _anunciou_truque_novo or pos == null or pos.aviso == "" or leitura == null:
+		return
+	if Global.get_tipo_luta_iniciado() != Global.tipo_luta.CAMPANHA:
+		return
+	_anunciou_truque_novo = leitura.faixa(pos.aviso, LeituraLuta.COR_CARGA, DURACAO_DO_AVISO_NOVO) != null
+
 
 ## Os galos param por um instante no acerto (hitstop): o `Lutador` consulta antes de cada tick.
 func em_pausa_de_impacto() -> bool:
@@ -746,19 +763,24 @@ func _preparar_torcida() -> void:
 func _aplicar_fase() -> void:
 	var luta: LutaDef = Global.luta_campanha if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA else null
 	var bairro: BairroDef = Campanha.bairro_da_luta(CampanhaDef.padrao(), luta)
-	if bairro != null:
-		regra_ringue = bairro.regra_ringue
-		_vestir_ringue(bairro.ringue)
-		if regra_ringue == RegraRingue.ESCURO:
-			add_child(EscuridaoRingue.new())
+	# Pos-jogo: nao ha fase, a propria luta diz o ringue e a regra
+	var pos: LutaPosJogo = luta as LutaPosJogo
+	if bairro != null or pos != null:
+		regra_ringue = pos.regra_ringue if pos != null else bairro.regra_ringue
+		_vestir_ringue(pos.ringue if pos != null else bairro.ringue)
+		if RegraRingue.fracao_da_luz(regra_ringue) > 0.0:
+			add_child(EscuridaoRingue.new(RegraRingue.fracao_da_luz(regra_ringue)))
 		if regra_ringue == RegraRingue.AMPLIFICADORES:
 			amplificadores = Amplificadores.new()
 			palco = PalcoRingue.new()
 			palco.name = "Palco"
 			add_child(palco)
 			palco.montar_caixas(get_node("Ringue/RingueSprite") as Sprite2D)
-		if regra_ringue == RegraRingue.TORNEIO:
+		if regra_ringue == RegraRingue.TORNEIO and bairro != null:
 			_montar_torneio(bairro)
+	if pos != null:
+		inimigo.turbinar(pos.fator_velocidade, pos.fator_forca)
+		inimigo.resistencia = roundi(float(inimigo.resistencia) * pos.fator_resistencia)
 	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
 		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
@@ -943,7 +965,7 @@ func _aplicar_regra() -> void:
 		var distancia: float = galo.global_position.distance_to(centro)
 		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, distancia, raio)
 		galo.na_sombra = RegraRingue.na_sombra(regra_ringue, distancia, raio)
-	if regra_ringue == RegraRingue.ESCURO and not _avisou_o_escuro and leitura != null:
+	if RegraRingue.fracao_da_luz(regra_ringue) > 0.0 and not _avisou_o_escuro and leitura != null:
 		_avisou_o_escuro = leitura.faixa(TEXTO_ESCURO) != null
 
 
@@ -1088,7 +1110,18 @@ func _ao_prever(_de: Lutador) -> void:
 
 func _ao_parar_na_borda(galo: Lutador) -> void:
 	if leitura != null:
-		leitura.soltar_texto(TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+		var fenix: bool = galo.valor_do_dom(Dom.TONTURA_NA_BORDA) < 1.0
+		leitura.soltar_texto(TEXTO_FENIX if fenix else TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+
+
+## Dom Ovo azul: a surpresa sorteada aparece na faixa antes de a luta andar (a do jogador tem a vez).
+func _mostrar_surpresa() -> void:
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.valor_do_dom(Dom.OVO_AZUL) > 0.0:
+			var surpresa: String = Dom.texto_da_surpresa(galo.atributo_sorteado)
+			var dom: String = Dom.nome(galo.dados_galo.raca)
+			leitura.faixa("%s: %s!" % [dom, surpresa], LeituraLuta.COR_ESQUIVA, DURACAO_DO_AVISO_NOVO)
+			return
 
 
 ## PRORROGACAO: a luta para, a cena da prateleira 13 toca por cima e o Despertar vem quando ela acaba. Sem falas
@@ -1290,6 +1323,9 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		inimigo.truque.acabou_o_tempo(inimigo)
 	if ajuste.has("despertar"):
 		_segura_despertar(str(ajuste["despertar"]) == "instante")
+	if bool(ajuste.get("faixa_pos", false)):
+		_anunciar_truque_novo()
+		_segura_faixa()
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
 

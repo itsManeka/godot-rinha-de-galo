@@ -18,6 +18,8 @@ class_name Galo
 @export var especial: bool = false
 ## Nunca entra no plantel do jogador nem em sorteio (bicho do mato, o Fantasma): so aparece como adversario de historia.
 @export var fora_do_plantel: bool = false
+## Raca do cofre do pos-jogo: so chega por ovo do ninhal depois do final; fica fora da banca, e fora da rua antes do fim.
+@export var so_no_ninhal: bool = false
 ## Jeito de lutar quando a IA dirige: id de `dados/temperamentos/` (vazio = padrao).
 @export var temperamento: String = ""
 ## Racoes ja dadas a este galo (teto em `Balanceamento.racao_teto`).

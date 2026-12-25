@@ -38,17 +38,20 @@ void fragment() {
 
 var _tempo: float = 0.0
 var _enfeites: Node2D = null
+## Fracao do raio do ringue que a luz cobre (`RegraRingue.fracao_da_luz`).
+var fracao: float = RegraRingue.LUZ_FRACAO
 
 
 ## Semieixos (px na tela) do circulo de luz para um ringue de raio `raio` no plano.
-static func raios_da_luz(raio: float) -> Vector2:
-	var luz: float = raio * RegraRingue.LUZ_FRACAO
+static func raios_da_luz(raio: float, fracao_coberta: float = RegraRingue.LUZ_FRACAO) -> Vector2:
+	var luz: float = raio * fracao_coberta
 	return Vector2(luz, luz * ProjecaoChao.fator_vertical())
 
 
-func _init() -> void:
+func _init(fracao_coberta: float = RegraRingue.LUZ_FRACAO) -> void:
 	name = "Escuridao"
 	z_index = PROFUNDIDADE
+	fracao = fracao_coberta
 
 
 func _ready() -> void:
@@ -62,7 +65,7 @@ func _ready() -> void:
 	var material_da_noite: ShaderMaterial = ShaderMaterial.new()
 	material_da_noite.shader = sombreador
 	material_da_noite.set_shader_parameter("centro", GeometriaRingue.centro())
-	material_da_noite.set_shader_parameter("raios", raios_da_luz(GeometriaRingue.raio_colisao()))
+	material_da_noite.set_shader_parameter("raios", raios_da_luz(GeometriaRingue.raio_colisao(), fracao))
 	material_da_noite.set_shader_parameter("origem", AREA.position)
 	material_da_noite.set_shader_parameter("cor", COR_NOITE)
 	material_da_noite.set_shader_parameter("penumbra", PENUMBRA)
@@ -78,13 +81,13 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	var material_da_noite: ShaderMaterial = (get_node("Noite") as ColorRect).material as ShaderMaterial
 	# O minuto final encolhe o ringue, e a luz junto
-	material_da_noite.set_shader_parameter("raios", raios_da_luz(GeometriaRingue.raio_colisao()))
+	material_da_noite.set_shader_parameter("raios", raios_da_luz(GeometriaRingue.raio_colisao(), fracao))
 	_enfeites.queue_redraw()
 
 
 func _desenhar_enfeites() -> void:
 	var centro: Vector2 = GeometriaRingue.centro()
-	var raios: Vector2 = raios_da_luz(GeometriaRingue.raio_colisao())
+	var raios: Vector2 = raios_da_luz(GeometriaRingue.raio_colisao(), fracao)
 	for i: int in PONTOS_DA_BORDA:
 		var angulo: float = TAU * float(i) / float(PONTOS_DA_BORDA)
 		var ponto: Vector2 = centro + Vector2(cos(angulo), sin(angulo)) * raios

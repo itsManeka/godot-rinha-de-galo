@@ -240,6 +240,56 @@ func _conclui_a_historia() -> void:
 		parceiro.desperto = true
 
 
+# --- Pos-jogo (M6) ---
+
+## A historia acabou (o chefe final caiu): abre a Defesa, o album, o ninhal completo e os eventos.
+func pos_jogo_aberto() -> bool:
+	return bool(posjogo.get(PosJogo.HISTORIA, false))
+
+
+func coroas() -> PackedStringArray:
+	return PosJogo.coroas(posjogo)
+
+
+## As reliquias da Lenora ja achadas.
+func reliquias() -> Array:
+	return granja.get("reliquias", []) as Array
+
+
+## A luta secreta: historia acabada, as 12 reliquias e o Prata ainda nao vencido.
+func luta_secreta_aberta() -> bool:
+	return pos_jogo_aberto() and PosJogo.tem_todas(reliquias()) and not bool(posjogo.get(PosJogo.CHAVE_PRATA, false))
+
+
+## Vitoria numa luta do pos-jogo. Devolve o premio que ela deu agora: {texto, dinheiro} (dinheiro ja somado ao saldo).
+func registra_vitoria_pos_jogo(luta: LutaPosJogo) -> Dictionary:
+	var premio: Dictionary = {"texto": "", "dinheiro": 0.0}
+	match luta.modo:
+		LutaPosJogo.MODO_DEFESA:
+			if not coroas().has(luta.chave):
+				posjogo = PosJogo.com_coroa(posjogo, luta.chave)
+				premio["texto"] = "Coroa de %s!" % str(DefesaCinturao.chefe(luta.chave).get("curto", ""))
+		LutaPosJogo.MODO_SECRETA:
+			if not bool(posjogo.get(PosJogo.CHAVE_PRATA, false)):
+				posjogo[PosJogo.CHAVE_PRATA] = true
+				# O Prata entra mesmo com o poleiro cheio: e unico e nao volta ao ovo
+				var prata: Galo = GaloManager.get_galo_por_raca(LutaSecreta.RACA)
+				if prata != null and not racas_do_plantel().has(LutaSecreta.RACA):
+					prata.nome = LutaSecreta.NOME_DO_GALO
+					galos.append(prata)
+				premio["texto"] = "O Prata é seu!"
+		LutaPosJogo.MODO_EVENTO:
+			var evento: EventoDef = EventoCatalogo.por_id(luta.chave)
+			if evento != null and PosJogo.lutas_do_evento(posjogo, evento.id) == luta.indice:
+				posjogo = PosJogo.com_lutas_do_evento(posjogo, evento.id, luta.indice + 1)
+				if luta.indice + 1 == evento.lutas.size():
+					dinheiro += evento.premio_dinheiro
+					premio["dinheiro"] = evento.premio_dinheiro
+					premio["texto"] = "Circuito completo!"
+	salva()
+	return premio
+
+
 ## Registra a vitoria numa luta da campanha. So a primeira vitoria da fama e o premio; devolve true nela. Vitoria por
 ## saida do ringue soma a fama extra (`Balanceamento.fama_saida_do_ringue`) so nessa primeira vitoria.
 func registra_vitoria_campanha(luta: LutaDef, saiu_do_ringue: bool = false) -> bool:

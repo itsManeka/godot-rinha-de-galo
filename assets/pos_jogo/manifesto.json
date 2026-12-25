@@ -1,0 +1,487 @@
+{
+  "fonte": "esteira-sprites/jogos/rinha-de-galo (pos_jogo/; specs/ui/coroa_*, specs/props/camp_foguet*, campanha/fundo_galactico.yaml)",
+  "quadro": [
+    480,
+    270
+  ],
+  "arquivos": {
+    "coroa_sarjeta.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Rei da Sarjeta)"
+    },
+    "enfeite_coroa_sarjeta.png": {
+      "tamanho": [
+        32,
+        31
+      ],
+      "ancora": [
+        16,
+        30
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_lenora.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Dona Lenora)"
+    },
+    "enfeite_coroa_lenora.png": {
+      "tamanho": [
+        32,
+        31
+      ],
+      "ancora": [
+        16,
+        30
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_wendel.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Wendel)"
+    },
+    "enfeite_coroa_wendel.png": {
+      "tamanho": [
+        30,
+        31
+      ],
+      "ancora": [
+        15,
+        30
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_viniboy.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Viniboy)"
+    },
+    "enfeite_coroa_viniboy.png": {
+      "tamanho": [
+        32,
+        31
+      ],
+      "ancora": [
+        16,
+        30
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_wilk.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Wilk)"
+    },
+    "enfeite_coroa_wilk.png": {
+      "tamanho": [
+        30,
+        32
+      ],
+      "ancora": [
+        15,
+        31
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_maneka.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Maneka)"
+    },
+    "enfeite_coroa_maneka.png": {
+      "tamanho": [
+        32,
+        30
+      ],
+      "ancora": [
+        16,
+        29
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "coroa_laerte.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "uso": "icone da coroa (Laerte)"
+    },
+    "enfeite_coroa_laerte.png": {
+      "tamanho": [
+        32,
+        31
+      ],
+      "ancora": [
+        16,
+        30
+      ],
+      "uso": "enfeite da granja; a ancora vai no `apoio` do nicho (ou no chao)"
+    },
+    "prateleira_trofeus.png": {
+      "tamanho": [
+        160,
+        104
+      ],
+      "ancora": [
+        80,
+        101
+      ],
+      "nichos": [
+        {
+          "nicho": 0,
+          "chefe": "sarjeta",
+          "retangulo": [
+            6,
+            59,
+            34,
+            32
+          ],
+          "apoio": [
+            23,
+            90
+          ]
+        },
+        {
+          "nicho": 1,
+          "chefe": "lenora",
+          "retangulo": [
+            44,
+            59,
+            34,
+            32
+          ],
+          "apoio": [
+            61,
+            90
+          ]
+        },
+        {
+          "nicho": 2,
+          "chefe": "wendel",
+          "retangulo": [
+            82,
+            59,
+            34,
+            32
+          ],
+          "apoio": [
+            99,
+            90
+          ]
+        },
+        {
+          "nicho": 3,
+          "chefe": "viniboy",
+          "retangulo": [
+            120,
+            59,
+            34,
+            32
+          ],
+          "apoio": [
+            137,
+            90
+          ]
+        },
+        {
+          "nicho": 4,
+          "chefe": "wilk",
+          "retangulo": [
+            25,
+            21,
+            34,
+            32
+          ],
+          "apoio": [
+            42,
+            52
+          ]
+        },
+        {
+          "nicho": 5,
+          "chefe": "laerte",
+          "retangulo": [
+            63,
+            17,
+            34,
+            36
+          ],
+          "apoio": [
+            80,
+            52
+          ]
+        },
+        {
+          "nicho": 6,
+          "chefe": "maneka",
+          "retangulo": [
+            101,
+            21,
+            34,
+            32
+          ],
+          "apoio": [
+            118,
+            52
+          ]
+        }
+      ],
+      "uso": "estante vazia; canto da coroa = canto da estante + apoio - ancora do enfeite"
+    },
+    "marco_circuito_galactico.png": {
+      "tamanho": [
+        34,
+        48
+      ],
+      "ancora": [
+        17,
+        43
+      ],
+      "uso": "marco do mapa da campanha (ancora = base no chao)"
+    },
+    "fundo_galactico.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ],
+      "uso": "fundo de dialogo"
+    },
+    "album_capa.png": {
+      "tamanho": [
+        183,
+        194
+      ],
+      "uso": "capa do album fechado (painel fixo, altura da ficha do galo)"
+    },
+    "album_pagina.png": {
+      "tamanho": [
+        366,
+        194
+      ],
+      "uso": "pagina dupla aberta, painel fixo 366x194 (a placa da ficha do galo); nao estica",
+      "vagas": [
+        [
+          32,
+          36
+        ],
+        [
+          104,
+          36
+        ],
+        [
+          32,
+          110
+        ],
+        [
+          104,
+          110
+        ],
+        [
+          206,
+          36
+        ],
+        [
+          278,
+          36
+        ],
+        [
+          206,
+          110
+        ],
+        [
+          278,
+          110
+        ]
+      ],
+      "titulo": [
+        [
+          52,
+          12,
+          84,
+          17
+        ],
+        [
+          230,
+          13,
+          84,
+          17
+        ]
+      ],
+      "abas": {
+        "y_da_base": 3,
+        "x": [
+          9,
+          45,
+          81,
+          117,
+          153,
+          189,
+          225
+        ],
+        "ordem": [
+          "prata_da_casa",
+          "da_granja",
+          "pesos_pesados",
+          "mestres_do_oriente",
+          "turma_do_esporte",
+          "corte_dos_penachos",
+          "ocultas"
+        ],
+        "desenho": "antes da pagina (a base fica por baixo dela)"
+      },
+      "selo": {
+        "canto": [
+          284,
+          108
+        ]
+      }
+    },
+    "figurinha_colada.png": {
+      "tamanho": [
+        56,
+        64
+      ],
+      "icone_em": [
+        4,
+        4
+      ],
+      "uso": "fundo, depois o icone 48x48, depois figurinha_brilho"
+    },
+    "figurinha_brilho.png": {
+      "tamanho": [
+        56,
+        64
+      ],
+      "uso": "camada por cima do icone na figurinha colada (tem alfa)"
+    },
+    "figurinha_silhueta.png": {
+      "tamanho": [
+        56,
+        64
+      ],
+      "icone_em": [
+        4,
+        4
+      ],
+      "tinta_do_icone": "#6e5434",
+      "uso": "o codigo desenha o icone da raca chapado na tinta (mesmo alfa)"
+    },
+    "figurinha_vazia.png": {
+      "tamanho": [
+        56,
+        64
+      ],
+      "uso": "raca ainda nao vista"
+    },
+    "selo_familia_completa.png": {
+      "tamanho": [
+        72,
+        84
+      ]
+    },
+    "aba_prata_da_casa_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_prata_da_casa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_da_granja_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_da_granja.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_pesos_pesados_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_pesos_pesados.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_mestres_do_oriente_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_mestres_do_oriente.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_turma_do_esporte_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_turma_do_esporte.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_corte_dos_penachos_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_corte_dos_penachos.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_ocultas_ativa.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    },
+    "aba_ocultas.png": {
+      "tamanho": [
+        34,
+        34
+      ]
+    }
+  }
+}

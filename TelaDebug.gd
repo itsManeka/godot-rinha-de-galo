@@ -69,6 +69,7 @@ const RACAS_DE_PROVA: Array[String] = [
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 	"new_hampshire", "australorp", "wyandotte", "marans",
+	"caneludo_catole", "cornish", "bankiva", "phoenix", "sebright", "araucana", "ameraucana", "ganso",
 ]
 ## Fase 7: o ringue da arena com lampadas acesas, o corner entre as lutas, o truque do Laerte, as falas na arena e no
 ## camarote e a ficha do galo cansado. `campanha_arena` aponta a fase `arena_alpha_zero`.
@@ -268,6 +269,8 @@ const TIPOS_SIMPLES: Array[String] = [
 static var ajuste_luta: Dictionary = {}
 ## O que a `Granja` faz ao abrir (le no `_ready` e zera): {} = nada; {"rolagem": "mato", "ficha"/"achado": id}.
 static var ajuste_granja: Dictionary = {}
+## Pagina em que o album abre: {"pagina": n}.
+static var ajuste_album: Dictionary = {}
 ## O mesmo para a `Loja` e o `Aviario`.
 static var ajuste_loja: Dictionary = {}
 static var ajuste_aviario: Dictionary = {}
@@ -301,6 +304,7 @@ const NOMES_RACAS: Array[String] = [
 	"gigante_negro", "barbuda", "sumatra", "onagadori", "ayam_cemani",
 	"sweater", "hatch", "kelso", "albany", "roundhead", "malaio", "orpington",
 	"new_hampshire", "australorp", "wyandotte", "marans",
+	"caneludo_catole", "cornish", "bankiva", "phoenix", "sebright", "araucana", "ameraucana", "ganso",
 ]
 
 # Save temporario do debug: o save real (`user://save.json`) nunca e tocado
@@ -319,6 +323,8 @@ static func decide(raw: Variant, is_debug: bool) -> Dictionary:
 	if TIPOS_SIMPLES.has(texto) or TIPOS_M4.has(texto) or TIPOS_DO_CENTRAO.has(texto) or TIPOS_DA_ESTRADA.has(texto):
 		return _alvo(texto, -1, 0)
 	if TIPOS_DA_BAIXADA.has(texto) or TIPOS_DA_ARENA.has(texto) or TIPOS_DA_TORRE.has(texto):
+		return _alvo(texto, -1, 0)
+	if TelaDebugPosJogo.reconhece(texto):
 		return _alvo(texto, -1, 0)
 	if texto == PREFIXO_CAMPANHA + APELIDO_DA_ARENA:
 		return _alvo_com_id(TIPO_CAMPANHA_FASE, FASE_DA_ARENA, true)
@@ -445,6 +451,8 @@ static func _alvo_galos(tipo: String, digitos: String) -> Dictionary:
 
 ## Cena de destino do alvo (vazio para alvo vazio).
 static func cena_do_alvo(alvo: Dictionary) -> String:
+	if TelaDebugPosJogo.reconhece(str(alvo.get("tipo", ""))):
+		return TelaDebugPosJogo.cena(str(alvo["tipo"]))
 	match alvo.get("tipo", ""):
 		TIPO_HUD_KO:
 			return CENA_RINGUE
@@ -580,6 +588,11 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 			for galo: Galo in semeados:
 				Dados.adiciona_galo(galo)
 	forcar_ko = false
+	ajuste_album = {}
+	if TelaDebugPosJogo.reconhece(tipo):
+		TelaDebugPosJogo.aplicar(tipo, _galos_por_nome(TelaDebugPosJogo.GALOS_DO_ALBUM))
+		trocar.call(cena)
+		return
 	if TIPOS_M4.has(tipo) or tipo == TIPO_LUTA_RACA:
 		_aplicar_m4(tipo, str(alvo.get("raca", "")))
 		trocar.call(cena)
@@ -1033,6 +1046,13 @@ static func _por_galos(nomes: Array[String]) -> void:
 	Dados.galos.clear()
 	for galo: Galo in _galos_por_nome(nomes):
 		Dados.galos.append(galo)
+
+
+## Devolve e zera o ajuste do album.
+static func consome_ajuste_album() -> Dictionary:
+	var ajuste: Dictionary = ajuste_album
+	ajuste_album = {}
+	return ajuste
 
 
 ## Devolve e zera o ajuste da loja.

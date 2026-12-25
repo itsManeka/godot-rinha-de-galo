@@ -20,9 +20,9 @@ func test_especial_e_fora_do_plantel_nao_tem_familia() -> void:
 func test_contagem_de_racas_comuns_por_familia_segue_o_doc() -> void:
 	# 04-galos.md, tabela de familias, so as racas que ja estao no catalogo.
 	var esperado: Dictionary = {
-		Familias.PRATA_DA_CASA: 4, Familias.DA_GRANJA: 8, Familias.PESOS_PESADOS: 5,
-		Familias.MESTRES_DO_ORIENTE: 4, Familias.TURMA_DO_ESPORTE: 8,Familias.CORTE_DOS_PENACHOS: 6,
-		Familias.OCULTAS: 1,
+		Familias.PRATA_DA_CASA: 5, Familias.DA_GRANJA: 8, Familias.PESOS_PESADOS: 6,
+		Familias.MESTRES_DO_ORIENTE: 5, Familias.TURMA_DO_ESPORTE: 8,Familias.CORTE_DOS_PENACHOS: 8,
+		Familias.OCULTAS: 3,
 	}
 	for familia: String in esperado:
 		var total: int = 0

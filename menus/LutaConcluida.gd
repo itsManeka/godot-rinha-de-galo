@@ -268,6 +268,9 @@ func _vai_para(cena: String) -> void:
 # campanha, a nao ser na luta que segue na derrota (a historia anda com o encerramento de derrota da fase).
 func _conclui_campanha() -> void:
 	var luta: LutaDef = Global.luta_campanha
+	if luta is LutaPosJogo:
+		_conclui_pos_jogo(luta as LutaPosJogo)
+		return
 	var bal: Balanceamento = Balanceamento.padrao()
 	var feitos: Dictionary = Global.feitos_luta
 	var venceu: bool = Global.get_resultado_luta() == Global.resultado.GANHOU
@@ -330,6 +333,32 @@ func _conclui_campanha() -> void:
 	if venceu and fechou_agora and bairro != null and bairro.regra_ringue == RegraRingue.TORNEIO:
 		final = _segue_o_torneio(bairro, final)
 	destino = Global.cena_com_falas(roteiro["falas"], final, fundo)
+
+
+## Fim de uma luta do pos-jogo (Defesa, secreta ou evento): nao mexe na campanha. Vitoria paga e guarda o premio
+## (coroa, o Prata ou o passo do evento); derrota e empate so voltam para a tela de onde se saiu.
+func _conclui_pos_jogo(luta: LutaPosJogo) -> void:
+	destino = Global.cena_do_pos_jogo(luta)
+	if Global.get_resultado_luta() != Global.resultado.GANHOU:
+		titulo.text = "Empate!" if Global.get_resultado_luta() == Global.resultado.EMPATE else "Derrota!"
+		valor.text = Formato.dinheiro(0.0)
+		detalhe.text = "Sem cachê. %s continua esperando." % luta.adversario
+		return
+	titulo.text = "Vitória!"
+	var bal: Balanceamento = Balanceamento.padrao()
+	var feitos: Dictionary = Global.feitos_luta
+	var pagamento: Dictionary = pagamento_da_campanha(luta, Global.get_valor_aposta(), feitos, bal)
+	var total: float = pagamento["total"]
+	Dados.soma_dinheiro(total)
+	detalhe.text = texto_detalhe(pagamento, feitos, bal)
+	var premio: Dictionary = Dados.registra_vitoria_pos_jogo(luta)
+	total += float(premio["dinheiro"])
+	valor.text = Formato.dinheiro(total)
+	if str(premio["texto"]) != "":
+		var linhas: PackedStringArray = detalhe.text.split("\n")
+		linhas[0] += "   " + str(premio["texto"])
+		detalhe.text = "\n".join(linhas)
+	destino = Global.cena_com_falas(luta.falas_depois, destino, luta.fundo)
 
 
 ## Luta do torneio vencida: quem lutou cansa e a proxima passa pelo corner; na final, todo mundo descansa.

@@ -20,15 +20,19 @@ func _initialize() -> void:
 	var simulador: GDScript = load("res://luta/SimuladorLuta.gd") as GDScript
 	var gerente: Node = root.get_node("GaloManager")
 	var racas: Array = Dom.TABELA.keys()
+	# `--so=A,B`: so os pares com essas racas (ajuste rapido; a taxa delas sai igual a da rodada completa)
+	# `--fora=A,B`: sem os pares com essas racas; somado ao `--so` das mesmas, da a rodada completa
+	var so: PackedStringArray = _arg("so", "").split(",", false)
+	var fora: PackedStringArray = _arg("fora", "").split(",", false)
+	# Raca sem Dom (adversario como o Ganso) so entra quando pedida no `--so`, no fim: as sementes das outras nao mudam
+	for pedida: String in so:
+		if not racas.has(pedida):
+			racas.append(pedida)
 	var vitorias: Dictionary = {}
 	var jogos: Dictionary = {}
 	for raca: String in racas:
 		vitorias[raca] = 0
 		jogos[raca] = 0
-	# `--so=A,B`: so os pares com essas racas (ajuste rapido; a taxa delas sai igual a da rodada completa)
-	# `--fora=A,B`: sem os pares com essas racas; somado ao `--so` das mesmas, da a rodada completa
-	var so: PackedStringArray = _arg("so", "").split(",", false)
-	var fora: PackedStringArray = _arg("fora", "").split(",", false)
 	for i: int in racas.size():
 		for j: int in range(i + 1, racas.size()):
 			if not so.is_empty() and not so.has(racas[i]) and not so.has(racas[j]):

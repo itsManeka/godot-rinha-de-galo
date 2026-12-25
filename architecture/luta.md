@@ -124,6 +124,13 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Albany | Árvore confusa | a cada luta, um atributo sorteado melhora (no simulador, pela semente) |
 | Roundhead | Cabeça dura | fica atordoado por menos tempo |
 | Malaio | Come na mesa | a bicada alcança mais longe |
+| Caneludo do Catolé | Passada | corre mais enquanto carrega o golpe |
+| Cornish | Vocação errada | parado no centro do ringue, é empurrado bem menos |
+| Bankiva | Avô de todos | luta com o Dom do rival |
+| Phoenix | Fênix | uma vez por luta, para na borda em vez de cair (e fica tonto) |
+| Sebright | Citado por Darwin | cada esquiva boa encurta a recarga da próxima (até quatro) |
+| Araucana | Ovo azul | a cada luta, uma surpresa anunciada: empurrão, velocidade ou fôlego |
+| Ameraucana | Remasterizado | o mesmo Ovo azul, com números próprios |
 
 ### Truques de chefe
 
@@ -159,6 +166,11 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
   `AuraDespertar`), com o modelo `tigrinho_sorte_erro`.
 - A faixa de aviso mais larga que `LeituraLuta.FAIXA_LARGURA_MAXIMA` quebra em duas linhas (não passa por baixo dos
   botões de toque).
+- Defesa do cinturão (pós-jogo): o truque original mais um. `cerco` (fantasia + ringue da `torre` em dobro),
+  `fantasma_duas_vidas` (volta uma vez), `ficha_cronometrada` (continue + 45 s), `lag_previsao` (lag + golpe repetido
+  lido), `notas_diarias` (nota a cada 6 s); Wilk é `sem_cabeca` na regra `breu` e Laerte é `quina` nos
+  `amplificadores`. A faixa do truque novo sai aos 4,4 s. O Prata secreto é `fantasma_auge` (janela sólida de 0,65 s e
+  uma volta).
 
 ### Regras de ringue
 
@@ -175,6 +187,7 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `amplificadores` (Baixada do Metal): aos 6 s e a cada 9 s o som empurra os dois para fora a partir do centro
   (cerca de 24 px; resistência alta, menos). Aviso de 1,2 s no chão e nas caixas (`PalcoRingue`), faixa "TRANCO!" só no
   primeiro. `Amplificadores` marca o ritmo (Ringue e simulador); a IA sai da borda conforme o nível.
+- `breu` (só na Defesa): o `escuro` com a luz em 0,4 do raio.
 - `torneio` (Arena Alpha Zero): o cansaço do Galo corta o fôlego máximo (`Lutador.cansar`; o simulador usa
   `opcoes["cansaco_a"]`) e a plataforma acende uma lâmpada por luta vencida (`LampadasDoTorneio`).
 - `torre` (Torre da Fortuna): no lugar do minuto final, o círculo encolhe o tempo todo (25% do raio por minuto, mínimo

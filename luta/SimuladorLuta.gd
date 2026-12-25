@@ -66,6 +66,9 @@ static func lutar(
 		b.aplicar_conexao(int(opcoes["conexao_b"]), bool(opcoes.get("dom_b", false)), bool(opcoes.get("canto_b", false)))
 	# Cansaco do torneio do lado do jogador (depois da Conexao, que nao mexe no folego)
 	a.cansar(int(opcoes.get("cansaco_a", 0)))
+	# Reforco do rival no pos-jogo (`LutaPosJogo`), como no ringue
+	b.turbinar(float(opcoes.get("fator_velocidade_b", 1.0)), float(opcoes.get("fator_forca_b", 1.0)))
+	b.resistencia = roundi(float(b.resistencia) * float(opcoes.get("fator_resistencia_b", 1.0)))
 	var com_trena: bool = bool(opcoes.get("trena", false))
 	var com_minuto: bool = bool(opcoes.get("minuto_final", false))
 	a.fisica_manual = true

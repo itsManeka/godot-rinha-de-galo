@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/araucana/araucana.glb"
+tamanho = 0.9
+velocidade_maxima = 82
+forca = 92
+resistencia = 28
+raca = "Araucana"
+familia = "ocultas"
+temperamento = "contra_atacador"
+so_no_ninhal = true
+descricao = "Tufos nas orelhas, sem cauda e ovo azul. Cada luta começa com uma surpresa, inclusive para ela."

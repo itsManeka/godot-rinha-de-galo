@@ -11,6 +11,8 @@ const COR_TERRENO: Color = Color("646b32")
 const AREA_BARRA: Rect2 = Rect2(6.0, 4.0, 468.0, 20.0)
 const AREA_AVISO: Rect2 = Rect2(80.0, 27.0, 320.0, 15.0)
 const AVISO_SEGUNDOS: float = 3.5
+## Altura da seta da direita quando ha a estante das coroas (acima dela).
+const SETA_COM_ESTANTE_Y: float = 30.0
 const PAINEL_Y: float = 45.0
 const PAINEL_MARGEM: float = 8.0
 ## Botoes da base: [nome do no, rotulo, x, largura].
@@ -61,6 +63,9 @@ var painel_banho: PainelBanho = null
 ## Album das reliquias, aberto pelo caixote; null fechado.
 var painel_album: AlbumReliquias = null
 var alvo_caixote: Button = null
+## Prateleira das coroas (so depois do fim da historia).
+var prateleira: PrateleiraCoroas = null
+var _etiqueta_coroas: Label = null
 var _etiqueta_caixote: Label = null
 
 var _relogio_lotes: float = 0.0
@@ -90,10 +95,13 @@ func _ready() -> void:
 	_monta_lotes(chao)
 	_monta_terreiro(chao)
 	_monta_banho(chao)
-	rolagem = RolagemGranja.new()
+	_monta_coroas(chao)
+	rolagem =RolagemGranja.new()
 	rolagem.name = "Rolagem"
 	add_child(rolagem)
 	rolagem.montar(self, mundo, get_node("Fundo") as Control)
+	if prateleira != null:
+		rolagem.seta_direita_y = SETA_COM_ESTANTE_Y
 	_monta_barra()
 	_monta_destinos()
 	_veu = PecasUI.alvo(self, Rect2(Vector2.ZERO, PecasUI.QUADRO))
@@ -257,7 +265,30 @@ func _atualizar_zonas() -> void:
 		gerais.append(_zona_da_etiqueta(banho.etiqueta))
 	for destino: Array in DESTINOS:
 		gerais.append(Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA))
+	if prateleira != null:
+		gerais.append(Rect2(PrateleiraCoroas.POSICAO, PrateleiraCoroas.TAMANHO))
+		gerais.append(_zona_da_etiqueta(_etiqueta_coroas))
 	quintal.definir_zonas(gerais, do_milharal)
+
+
+## Depois do fim da historia, a prateleira das coroas com a etiqueta dela.
+func _monta_coroas(chao: Node2D) -> void:
+	if not Dados.pos_jogo_aberto():
+		return
+	var ganhas: PackedStringArray = Dados.coroas()
+	prateleira = PrateleiraCoroas.new(ganhas)
+	chao.add_child(prateleira)
+	var area: Rect2 = Rect2(PrateleiraCoroas.POSICAO + Vector2(40.0, 104.0), Vector2(80.0, 13.0))
+	_etiqueta_coroas = PecasUI.rotulo(
+		mundo, "Coroas %d/%d" % [ganhas.size(), PosJogo.COROAS.size()], area, HORIZONTAL_ALIGNMENT_CENTER
+	)
+	_etiqueta_coroas.name = "EtiquetaCoroas"
+	_etiqueta_coroas.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
+
+
+## Entra nas falas e segue para o ringue contra o Prata (ou passa antes pela selecao do galo).
+func _lutar_com_o_prata() -> void:
+	_trocar(Global.cena_para_lutar(LutaSecreta.luta()))
 
 
 func _zona_da_etiqueta(etiqueta: Label) -> Rect2:
@@ -297,6 +328,8 @@ func _atualiza_etiquetas() -> void:
 		_etiqueta_chocadeira.visible = not aberto
 	if _etiqueta_caixote != null:
 		_etiqueta_caixote.visible = not aberto
+	if _etiqueta_coroas != null:
+		_etiqueta_coroas.visible = not aberto
 	if terreiro != null:
 		terreiro.etiqueta.visible = not aberto
 	if banho != null:
@@ -709,8 +742,7 @@ func _ao_recolher() -> void:
 		return
 	avisar("Nasceu: %s! Já está no seu plantel." % nascido.get_raca())
 	_avanca_tutorial(TutorialGranja.Passo.RECOLHER)
-	var novos: Array[Galo] = [nascido]
-	quintal.povoar(novos, int(Dados.granja["trabalhando"]))
+	quintal.povoar(Dados.get_galos(), int(Dados.granja["trabalhando"]))
 	atualizar()
 
 
@@ -1047,6 +1079,9 @@ func abrir_album(aberta: int = -1) -> void:
 	add_child(painel_album)
 	painel_album.fechar_pedido.connect(fechar_painel)
 	painel_album.atualizar(Dados.granja["reliquias"] as Array, aberta)
+	if Dados.luta_secreta_aberta():
+		painel_album.oferecer_secreta()
+		painel_album.secreta_pedida.connect(_lutar_com_o_prata)
 	_por_por_cima()
 	_atualiza_etiquetas()
 	_focar.call_deferred(painel_album.botao_fechar)
@@ -1083,6 +1118,9 @@ func _aplicar_ajuste_de_debug(ajuste: Dictionary) -> void:
 		return
 	if ajuste.has("album"):
 		abrir_album(int(ajuste["album"]))
+		return
+	if ajuste.has("rolagem"):
+		rolagem.rolar_para(float(ajuste["rolagem"]))
 		return
 	if ajuste.has("tutorial"):
 		if tutorial == null:

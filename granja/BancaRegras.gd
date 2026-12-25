@@ -107,4 +107,4 @@ static func motivo_compra_racao(dinheiro: float, preco: float) -> String:
 
 
 static func _e_comum_da_familia(galo: Galo, familia: String) -> bool:
-	return galo.familia == familia and not galo.especial and not galo.fora_do_plantel
+	return galo.familia == familia and not galo.especial and not galo.fora_do_plantel and not galo.so_no_ninhal
