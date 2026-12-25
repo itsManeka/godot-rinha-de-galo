@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt5i4slmv70yu"
-path="res://.godot/imported/icone-sobre.png-1e94af1ec368c8a4da46072fe9d81d04.ctex"
+uid="uid://h5px3whn1jc0"
+path="res://.godot/imported/asil_retrato_galo.png-22a058277baf8f9181a854846955d330.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/icone-sobre.png"
-dest_files=["res://.godot/imported/icone-sobre.png-1e94af1ec368c8a4da46072fe9d81d04.ctex"]
+source_file="res://assets/composicao/retratos/asil_retrato_galo.png"
+dest_files=["res://.godot/imported/asil_retrato_galo.png-22a058277baf8f9181a854846955d330.ctex"]
 
 [params]
 

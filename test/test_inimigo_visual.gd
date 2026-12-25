@@ -359,6 +359,9 @@ func test_C283_inimigo_sorteia_a_raca_e_so_mais_a_seed_da_ia() -> void:
 		direto.append(GaloManager.get_galo_aleatorio_normal().get_raca())
 		randi()
 	var depois_direto: int = randi()
+	# Sem galo definido pela luta (`Global.get_galo_inimigo() == null`), o Inimigo sorteia a raca sozinho; o before_each
+	# deixa o Plymouth definido, que faria todo Inimigo devolver o mesmo galo sem consumir o sorteio.
+	Global.set_galo_inimigo(null)
 	seed(RACA_SEED)
 	var pelo_inimigo: Array[String] = []
 	for i: int in range(8):

@@ -23,6 +23,10 @@ const UI_CIMA: String = "ui_up"
 const UI_BAIXO: String = "ui_down"
 const ACAO_ATAQUE: String = "ataque"
 const ACAO_ESQUIVA: String = "esquiva"
+## Tinta (`self_modulate`) dos botoes: normal, acao indisponivel e carga cheia. A opacidade segue no `modulate`.
+const TINTA_NORMAL: Color = Color(1.0, 1.0, 1.0, 1.0)
+const TINTA_APAGADA: Color = Color(0.42, 0.42, 0.48, 0.7)
+const TINTA_CARGA_CHEIA: Color = Color(1.0, 0.86, 0.3, 1.0)
 ## As 6 acoes que a camada de toque pode pressionar (ADR 0007 d7).
 const ACOES_JOGO: Array[String] = [UI_ESQUERDA, UI_DIREITA, UI_CIMA, UI_BAIXO, ACAO_ATAQUE, ACAO_ESQUIVA]
 const ACOES_PRIVADAS: Array[String] = [
@@ -63,6 +67,8 @@ var _nossas: Dictionary = {}
 var _ataque_pendente: bool = false
 ## Mesma trava para a esquiva.
 var _esquiva_pendente: bool = false
+## Galo do jogador: os botoes mostram o que ele pode fazer agora (`acompanhar`).
+var _galo: Lutador = null
 
 @onready var stick: VirtualJoystick = $Stick
 @onready var botao_ataque: TouchScreenButton = $Ataque
@@ -219,6 +225,33 @@ func _mostrar_ataque(apertado: bool) -> void:
 		ControlesToqueAparencia.Peca.ATAQUE_PRESSIONADO if apertado else ControlesToqueAparencia.Peca.ATAQUE_NORMAL
 	)
 	fundo_ataque.add_theme_stylebox_override("panel", ControlesToqueAparencia.caixa(ControlesToqueAparencia.textura(peca)))
+
+
+## Liga os botoes ao galo do jogador: eles apagam quando a acao nao esta disponivel e o de ataque acende com a carga.
+func acompanhar(galo: Lutador) -> void:
+	_galo = galo
+
+
+## O botao de esquiva vale agora? So com o galo livre e com folego para pagar.
+static func esquiva_disponivel(estado: Lutador.Estado, folego: float, custo: float) -> bool:
+	return estado == Lutador.Estado.LIVRE and folego >= custo
+
+
+## Tinta do botao de ataque: apagado sem folego para a bicada, dourado com a carga cheia, normal no resto.
+static func tinta_do_ataque(folego: float, custo_leve: float, fracao_carga: float) -> Color:
+	if fracao_carga >= 1.0:
+		return TINTA_CARGA_CHEIA
+	if fracao_carga > 0.0:
+		return TINTA_NORMAL.lerp(TINTA_CARGA_CHEIA, fracao_carga * 0.6)
+	return TINTA_NORMAL if folego >= custo_leve else TINTA_APAGADA
+
+
+func _process(_delta: float) -> void:
+	if _galo == null or not is_instance_valid(_galo) or fundo_ataque == null or fundo_esquiva == null:
+		return
+	var pode_esquivar: bool = esquiva_disponivel(_galo.estado, _galo.folego, _galo.bal.custo_esquiva)
+	fundo_esquiva.self_modulate = TINTA_NORMAL if pode_esquivar else TINTA_APAGADA
+	fundo_ataque.self_modulate = tinta_do_ataque(_galo.folego, _galo.bal.custo_leve, _galo.fracao_carga())
 
 
 func _ao_apertar_esquiva() -> void:

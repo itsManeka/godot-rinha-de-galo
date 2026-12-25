@@ -73,6 +73,9 @@ static func retrato_de(galo: Galo) -> Texture2D:
 	if galo == null:
 		return null
 	var textura: Texture2D = RecorteFolha.icone_composicao(galo.raca)
+	if textura == null:
+		# Raca sem icone proprio: o retrato da ficha, antes de cair no sprite antigo
+		textura = RecorteFolha.retrato_composicao(galo.raca)
 	if textura == null and galo.sprite != null:
 		textura = RecorteFolha.quadro_frente(galo.sprite)
 	return _sem_margem(textura)

@@ -207,9 +207,11 @@ func test_C2228_opcoes_e_quadro_novo_sem_deslocamento_nem_placa_legada_e_caminho
 	for caminho: String in ["Placa", "Titulo", "Modo", "Canhoto", "Voltar"]:
 		assert_not_null(cena.get_node_or_null(caminho), "C2228: no %s preservado" % caminho)
 	assert_ne((cena.get_node("Placa") as Control).position, Vector2(24, 8), "C2228: Placa nao esta mais em 24,8")
-	assert_eq((cena.get_node("Placa") as Control).position, Vector2(104, 40), "C2228: Placa na posicao da yaml aprovada")
-	assert_eq((cena.get_node("Titulo") as Label).text, "Opções de toque", "C2228: literal do titulo")
-	assert_true((cena.get_node("Modo") as Button).text.begins_with("Stick: "), "C2228: literal do Modo comeca em Stick")
+	assert_eq((cena.get_node("Placa") as Control).position, Vector2(48, 52), "C2228: Placa na posicao da tela refeita (48,52)")
+	assert_eq((cena.get_node("Titulo") as Label).text, "Opções", "C2228: literal do titulo")
+	# O rotulo "Stick" e um Label proprio (RotuloModo); o Modo so mostra o valor (Fixo/Flutuante).
+	assert_eq((cena.get_node("RotuloModo") as Label).text, "Stick", "C2228: rotulo Stick separado do valor")
+	assert_true((cena.get_node("Modo") as Button).text in ["Fixo", "Flutuante"], "C2228: o Modo mostra so o valor do stick")
 
 
 func test_C443_ringue_fundo_cobre_o_quadro_na_tela() -> void:

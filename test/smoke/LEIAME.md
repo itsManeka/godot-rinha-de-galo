@@ -16,7 +16,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
 | `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
 | `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico do botao de modo no quadro 480x270 + barra (y logico + 291; x * 0,75); `tela.escala` 1 |
-| `tela-menu-inicial.smoke.json` | menu inicial (`fase` menu): toca `Sobre` e `Fechar`, depois `Opções` e `Voltar` (fase `menu` nas quatro telas; `menu.sub` `""`, `sobre`, `""`, `opcoes`, `""`; prints `menu-*`) |
+| `tela-menu-inicial.smoke.json` | menu inicial (`fase` menu): toca `Opções` e `Voltar` (fase `menu` nas tres telas; `menu.sub` `""`, `opcoes`, `""`; prints `menu-*`) |
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
@@ -27,12 +27,12 @@ Parametro de debug `racas=<arquivo>,<arquivo>` (so build debug; nome de arquivo 
 Os roteiros `tela-*` de entrada direta (menos os `tela-safe-area-*`) so valem em export debug (`?tela=` e ignorado no release) e
 nao alteram o save: o do `?tela=` e um temporario (`TelaDebug`); so `tela-selecao-descricao-longa` toca (troca de galo na lista). Validacao estatica: `test_smoke_roteiros.gd` (C383).
 
-A rajada de `tela-aviario-galos`, `tela-hud-ko`, `tela-rei-*` e `tela-selecao-galos` leva `"still": true` (os prints tem de
+A rajada de `tela-aviario-galos`, `tela-rei-*` e `tela-selecao-galos` leva `"still": true` (a luta do `tela-hud-ko` nao: a torcida comemora em laco depois do K.O.; os prints tem de
 ser identicos): o jogo ja abre na tela pedida, e sem isso o `game-bot` reprova o roteiro por nao sair da tela inicial.
 
 Menu e selecao so por toque (`tap`), nunca `click` (o mouse nao vira toque no export; `test_smoke_roteiros.gd` reprova
-`click`). `tela-menu-inicial` toca `Sobre`/`Fechar` (794, 58)/(120, 472) e `Opções`/`Voltar` (878, 58)/(120, 472): a ponte publica a fase `menu` em
-`Opções` e com o Sobre aberto, e a subtela vai em `menu.sub` (`""` no menu e fora dele, `sobre`, `opcoes`; valor fora da lista vira `""`):
+`click`). `tela-menu-inicial` toca `Opções`/`Voltar` (878, 58)/(120, 472): a ponte publica a fase `menu` em `Opções`, e a subtela vai em
+`menu.sub` (`""` no menu e fora dele, `opcoes`; valor fora da lista vira `""`):
 o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem dos prints `menu-*`).
 Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
 88x69 ficam, com a granja fechada, em x 52/148/244/340, y 170; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)

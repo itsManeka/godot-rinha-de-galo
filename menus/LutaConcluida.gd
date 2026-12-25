@@ -11,8 +11,10 @@ const BOTAO_REVANCHE: Rect2 = Rect2(96.0, 212.0, 136.0, 40.0)
 const BOTAO_CONTINUAR: Rect2 = Rect2(248.0, 212.0, 136.0, 40.0)
 const AREA_MOTIVO: Rect2 = Rect2(40.0, 253.0, 248.0, 13.0)
 const PLACA_DA_LUTA: Rect2 = Rect2(112.0, 68.0, 256.0, 142.0)
-const RESUMO_TOPO: float = 73.0
-const RESUMO_PASSO: float = 15.0
+const RESUMO_TOPO: float = 76.0
+const RESUMO_PASSO: float = 22.0
+## x das duas colunas da grade do resumo.
+const RESUMO_COLUNAS: Array[float] = [122.0, 246.0]
 const CENTRO_DA_FAIXA: Vector2 = Vector2(240.0, 36.0)
 
 @onready var titulo: Label = $Titulo
@@ -33,7 +35,7 @@ var _revanche_pedida: bool = false
 
 
 func _ready() -> void:
-	destino = Global.cena_base()
+	destino = Global.cena_de_volta()
 	botao_voltar.text = ROTULO_CONTINUAR
 	MovimentoUI.entra_tela(titulo)
 	var venceu: bool = (
@@ -111,9 +113,9 @@ func _mostrar_faixa() -> void:
 static func linhas_do_resumo(feitos: Dictionary) -> Array[Array]:
 	var segundos: int = roundi(float(feitos.get("duracao", 0.0)))
 	return [
-		["menus_fundo/ic_velocidade", "Tempo de luta", "%d s" % segundos],
-		["menus_fundo/ic_forca", "Golpes carregados certeiros", str(int(feitos.get("pesados", 0)))],
-		["menus_fundo/ic_resistencia", "Esquivas no tempo certo", str(int(feitos.get("esquivas", 0)))],
+		["menus_fundo/ic_velocidade", "Tempo", "%d s" % segundos],
+		["menus_fundo/ic_forca", "Golpes fortes", str(int(feitos.get("pesados", 0)))],
+		["menus_fundo/ic_resistencia", "Esquivas", str(int(feitos.get("esquivas", 0)))],
 		["hud_luta/ic_trofeu_16", "Virada", "sim" if bool(feitos.get("virada", false)) else "não"],
 	]
 
@@ -126,30 +128,33 @@ func _monta_resumo(feitos: Dictionary) -> void:
 	resumo.name = "Resumo"
 	resumo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(resumo)
-	var y: float = RESUMO_TOPO
-	for linha: Array in linhas_do_resumo(feitos):
-		PecasUI.imagem(resumo, load("res://assets/%s.png" % str(linha[0])) as Texture2D, Vector2(122.0, y - 1.0))
-		PecasUI.rotulo_placa(resumo, str(linha[1]), Rect2(142.0, y, 170.0, 14.0))
-		var numero: Label = PecasUI.rotulo_placa(resumo, str(linha[2]), Rect2(310.0, y, 48.0, 14.0))
+	# Grade 2x2: quatro linhas empilhadas nao cabem na placa sem os icones de 16 px se encostarem
+	var linhas: Array[Array] = linhas_do_resumo(feitos)
+	for i: int in linhas.size():
+		var linha: Array = linhas[i]
+		var x: float = RESUMO_COLUNAS[i % 2]
+		var y: float = RESUMO_TOPO + RESUMO_PASSO * floorf(float(i) / 2.0)
+		PecasUI.imagem(resumo, load("res://assets/%s.png" % str(linha[0])) as Texture2D, Vector2(x, y - 1.0))
+		PecasUI.rotulo_placa(resumo, str(linha[1]), Rect2(x + 20.0, y, 66.0, 14.0))
+		var numero: Label = PecasUI.rotulo_placa(resumo, str(linha[2]), Rect2(x + 84.0, y, 28.0, 14.0))
 		numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		y += RESUMO_PASSO
 	var risco: ColorRect = ColorRect.new()
 	risco.color = Color(PecasUI.COR_CONTORNO, 0.45)
-	risco.position = Vector2(122.0, 134.0)
+	risco.position = Vector2(122.0, 121.0)
 	risco.size = Vector2(236.0, 1.0)
 	risco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resumo.add_child(risco)
 	PecasUI.imagem(resumo, load("res://assets/hud_luta/ic_moeda_12.png") as Texture2D, Vector2(244.0, 180.0))
 	var saldo: Label = PecasUI.rotulo_placa(
-		resumo, "Saldo: R$ %s" % Formato.dinheiro(Dados.get_dinheiro()), Rect2(122.0, 195.0, 236.0, 14.0)
+		resumo, "Saldo: R$ %s" % Formato.dinheiro(Dados.get_dinheiro()), Rect2(122.0, 192.0, 236.0, 14.0)
 	)
 	saldo.name = "Saldo"
 	saldo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	detalhe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detalhe.clip_text = true
-	detalhe.position = Vector2(120.0, 136.0)
-	detalhe.size = Vector2(240.0, 40.0)
+	detalhe.position = Vector2(120.0, 124.0)
+	detalhe.size = Vector2(240.0, 44.0)
 	detalhe.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	detalhe.add_theme_color_override("font_color", PecasUI.COR_CONTORNO)
 	detalhe.add_theme_constant_override("outline_size", 0)
@@ -182,7 +187,7 @@ static func info_revanche(tipo: Variant, resultado: Variant, saldo: float, tem_l
 
 
 ## Prepara a mesma luta de novo com o mesmo galo, sem falas, e devolve a cena do ringue; "" quando nao pode (nada muda).
-## Na luta de rua cobra a entrada; o rival e sorteado pelo ringue, como em toda luta de rua.
+## Na luta de rua cobra a entrada; o rival e o mesmo galo (`Global.galo_inimigo` nao muda).
 func prepara_revanche() -> String:
 	var info: Dictionary = info_revanche(
 		Global.get_tipo_luta_iniciado(), Global.get_resultado_luta(), Dados.get_dinheiro(), Global.luta_campanha != null

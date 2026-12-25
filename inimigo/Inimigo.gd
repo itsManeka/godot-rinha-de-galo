@@ -12,7 +12,7 @@ var _valor_flag_injetado: Variant = null
 
 func _galo_da_luta() -> Galo:
 	var definido: Galo = Global.get_galo_inimigo()
-	if definido != null and Global.get_tipo_luta_iniciado() != Global.tipo_luta.RINHA:
+	if definido != null:
 		return definido
 	return GaloManager.get_galo_aleatorio_normal()
 

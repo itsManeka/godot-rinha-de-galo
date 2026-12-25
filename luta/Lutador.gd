@@ -41,6 +41,9 @@ const VELOCIDADE_PARADO: float = 4.0
 ## Tempo minimo atordoado, mesmo com empurrao curto.
 const ATORDOADO_MINIMO: float = 0.12
 
+## Distancia (px do plano) que o movimento proprio guarda da borda do ringue.
+const FOLGA_DA_BORDA: float = 8.0
+
 ## Simulacao e testes de regra: nenhum lutador monta `GaloVisual`.
 static var sem_visual: bool = false
 
@@ -62,6 +65,8 @@ var folego: float = 0.0
 var terminou: bool = false
 ## Integra a posicao sem o motor de fisica (lutador fora da arvore: simulacao).
 var fisica_manual: bool = false
+## Centro do ringue no plano; vazio usa `GeometriaRingue`. A simulacao injeta o dela.
+var centro_do_ringue: Variant = null
 
 # Contadores lidos pela ponte de estado, pela gorjeta e pela simulacao
 var ataques_iniciados: int = 0
@@ -358,12 +363,36 @@ func _andar(direcao: Vector2, fator: float, delta: float) -> void:
 
 
 func _mover(delta: float) -> void:
+	var distancia_antes: float = global_position.distance_to(_centro_do_ringue())
 	if fisica_manual or not is_inside_tree():
 		position += velocidade * delta
+	else:
+		set_velocity(velocidade)
+		move_and_slide()
+		velocidade = velocity
+	if estado != Estado.ATORDOADO:
+		_segurar_na_borda(distancia_antes)
+
+
+func _centro_do_ringue() -> Vector2:
+	if centro_do_ringue != null:
+		return centro_do_ringue as Vector2
+	return GeometriaRingue.centro()
+
+
+## Movimento proprio (andar, esquiva, avanco do golpe) nao cruza a borda: so o empurrao de um golpe tira do ringue.
+## Quem ja passou da borda empurrado nao e puxado de volta, so nao se afasta mais.
+func _segurar_na_borda(distancia_antes: float) -> void:
+	var centro: Vector2 = _centro_do_ringue()
+	var limite: float = maxf(GeometriaRingue.raio_colisao() - FOLGA_DA_BORDA, distancia_antes)
+	var do_centro: Vector2 = global_position - centro
+	if do_centro.length() <= limite:
 		return
-	set_velocity(velocidade)
-	move_and_slide()
-	velocidade = velocity
+	var para_fora: Vector2 = do_centro.normalized()
+	global_position = centro + para_fora * limite
+	var saindo: float = velocidade.dot(para_fora)
+	if saindo > 0.0:
+		velocidade -= para_fora * saindo
 
 
 ## Clipe do kit para o estado atual.

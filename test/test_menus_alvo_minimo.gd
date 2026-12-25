@@ -76,10 +76,6 @@ func _cena(caminho: String) -> Control:
 	assert_not_null(cena, "%s carrega" % caminho)
 	var no: Control = cena.instantiate() as Control
 	add_child_autofree(no)
-	# Painel de Infos do MenuIniciar nasce fechado: abre para medir os botoes dele.
-	var infos: Control = no.get_node_or_null("Infos") as Control
-	if infos != null:
-		infos.visible = true
 	await get_tree().process_frame
 	await get_tree().process_frame
 	return no
@@ -150,9 +146,8 @@ func test_C2224_alvo_de_34_reprova_botao_de_30_e_aprova_botao_de_34() -> void:
 	assert_true(_atende_alvo_tela_fixa(Vector2(34, 34)), "C2224: botao de 34x34 passa")
 	assert_gte(30.0, ControlesToqueConfig.ALVO, "C2224: o ALVO legado (24) aprovaria o botao de 30: nao serve de criterio da tela fixa")
 	var raiz: Control = await _cena(MENU_NOVO)
-	for nome: String in ["Sobre", "Opcoes"]:
-		var no: Control = raiz.get_node(nome) as Control
-		assert_true(_atende_alvo_tela_fixa(no.size), "C2224: %s do MenuIniciar atende o alvo de 34 (%s)" % [nome, no.size])
+	var opcoes: Control = raiz.get_node("Opcoes") as Control
+	assert_true(_atende_alvo_tela_fixa(opcoes.size), "C2224: Opcoes do MenuIniciar atende o alvo de 34 (%s)" % [opcoes.size])
 
 
 # C2267 (f853 T3): nenhum no interativo de Selecao/Aviario sai do quadro 0-480 x 0-270; botao >= 34 de lado e >= 8 px entre irmaos.
@@ -190,13 +185,12 @@ func _retangulo_desenhado(botao: Control, raiz: Control, estado: String) -> Rect
 	)
 
 
-# C2378 [mutacao] (f857 T5, f862c): Voltar da Loja, Voltar de Opcoes e X (Fechar) do Sobre tem o mesmo tamanho e a mesma
-# posicao na tela (1 px logico) e alvo >= 34 (ADR 0011). Compara o Control e o retangulo desenhado (normal e focus).
-func test_C2378_voltar_da_loja_voltar_de_opcoes_e_fechar_do_sobre_tem_mesmo_retangulo_e_alvo_minimo() -> void:
+# C2378 [mutacao] (f857 T5, f862c): Voltar da Loja e Voltar de Opcoes tem o mesmo tamanho e a mesma posicao na tela
+# (1 px logico) e alvo >= 34 (ADR 0011). Compara o Control e o retangulo desenhado (normal e focus).
+func test_C2378_voltar_da_loja_e_voltar_de_opcoes_tem_mesmo_retangulo_e_alvo_minimo() -> void:
 	var alvos: Array[Array] = [
 		["res://menus/Loja.tscn", "Voltar"],
 		["res://menus/Opcoes.tscn", "Voltar"],
-		["res://menus/MenuIniciar.tscn", "Infos/Fechar"],
 	]
 	var controles: Array[Rect2] = []
 	var desenhados_normal: Array[Rect2] = []
@@ -222,30 +216,6 @@ func test_C2378_voltar_da_loja_voltar_de_opcoes_e_fechar_do_sobre_tem_mesmo_reta
 		assert_almost_eq(desenhados_normal[i].size.y, desenhados_normal[0].size.y, 1.0, "C2378: altura desenhada (normal) de %s %s = %s" % [nome, desenhados_normal[i].size.y, desenhados_normal[0].size.y])
 		assert_almost_eq(desenhados_foco[i].size.x, desenhados_foco[0].size.x, 1.0, "C2378: largura desenhada (focus) de %s %s = %s" % [nome, desenhados_foco[i].size.x, desenhados_foco[0].size.x])
 		assert_almost_eq(desenhados_foco[i].size.y, desenhados_foco[0].size.y, 1.0, "C2378: altura desenhada (focus) de %s %s = %s" % [nome, desenhados_foco[i].size.y, desenhados_foco[0].size.y])
-
-
-# f857 T5 (correcao 1, item 2): o X (Fechar) do Sobre fica inteiro dentro ou inteiro fora do papel (Infos); nunca cruza a borda.
-func test_x_do_sobre_fica_inteiro_dentro_do_papel_e_nao_cruza_a_borda() -> void:
-	var raiz: Control = await _cena("res://menus/MenuIniciar.tscn")
-	var papel: Rect2 = _rect_na_cena(raiz.get_node("Infos") as Control, raiz)
-	var x: Rect2 = _retangulo_desenhado(raiz.get_node("Infos/Fechar") as Control, raiz, "normal")
-	assert_true(papel.encloses(x) or not papel.intersects(x), "X do Sobre %s cruza a borda do papel %s" % [x, papel])
-
-
-# f857 T5 (correcao 3, item 08-game-retest-1): o X do Sobre tem a mesma folga desenhada a esquerda e embaixo ate a borda
-# interna do papel (Infos), e essa folga e >= 4 px. Papel alargado 4 px a esquerda; filhos compensados para nao mudar de lugar.
-func test_f857_c2_folga_esquerda_e_inferior_do_x_do_sobre_sao_iguais_e_ao_menos_4() -> void:
-	var raiz: Control = await _cena("res://menus/MenuIniciar.tscn")
-	var papel: Rect2 = _rect_na_cena(raiz.get_node("Infos") as Control, raiz)
-	var x: Rect2 = _retangulo_desenhado(raiz.get_node("Infos/Fechar") as Control, raiz, "normal")
-	var folga_esquerda: float = x.position.x - papel.position.x
-	var folga_inferior: float = papel.end.y - x.end.y
-	assert_gte(folga_esquerda, 4.0 - EPS, "folga esquerda do X %s >= 4 (papel %s, X %s)" % [folga_esquerda, papel, x])
-	assert_gte(folga_inferior, 4.0 - EPS, "folga inferior do X %s >= 4 (papel %s, X %s)" % [folga_inferior, papel, x])
-	assert_almost_eq(folga_esquerda, folga_inferior, EPS, "folga esquerda %s = folga inferior %s do X do Sobre" % [folga_esquerda, folga_inferior])
-	# O X continua no lugar comum do Voltar das irmas (24,214): o papel alargou, o X nao andou.
-	assert_almost_eq(x.position.x, 24.0, EPS, "X do Sobre x %s = 24 (lugar comum do Voltar)" % x.position.x)
-	assert_almost_eq(x.position.y, 214.0, EPS, "X do Sobre y %s = 214 (lugar comum do Voltar)" % x.position.y)
 
 
 # C382 (f770 T13): cena nova ou alterada de `menus/` entra em CENAS; sem isso o C327 nao a varre

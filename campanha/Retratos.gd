@@ -6,6 +6,9 @@ extends RefCounted
 
 const PASTA: String = "res://assets/retratos/"
 const LADO: float = 96.0
+const QUEM_JOGADOR: String = "VOCÊ"
+const PROTAGONISTA_M: String = "protagonista"
+const PROTAGONISTA_F: String = "protagonista_f"
 const POR_NOME: Dictionary = {
 	"DONA NEIDE": "dona_neide",
 	"VOCÊ": "protagonista",
@@ -21,7 +24,14 @@ const POR_NOME: Dictionary = {
 static func folha(quem: String) -> Texture2D:
 	if not POR_NOME.has(quem):
 		return null
-	return load(PASTA + str(POR_NOME[quem]) + ".png") as Texture2D
+	return load(PASTA + arquivo(quem, Dados.protagonista) + ".png") as Texture2D
+
+
+## Nome do arquivo (sem `.png`) de quem fala. "VOCÊ" segue a escolha do jogador (`Dados.protagonista`).
+static func arquivo(quem: String, protagonista: String) -> String:
+	if quem == QUEM_JOGADOR and protagonista == "f":
+		return PROTAGONISTA_F
+	return str(POR_NOME[quem])
 
 
 ## Folha do adversario pelo comeco do nome dele ("Seu Zé do Boteco" -> SEU ZÉ); null sem retrato.

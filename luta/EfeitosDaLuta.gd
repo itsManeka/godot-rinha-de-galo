@@ -15,6 +15,11 @@ const TONTO: String = "fx_tonto"
 ## Alturas (px na tela, para um galo de porte 1) acima do pé: meio do corpo (golpe) e cabeça (tontura).
 const ALTURA_CORPO: float = 12.0
 const ALTURA_CABECA: float = 30.0
+## Transparencia dos laços: as estrelas e a carga cobriam a arte do galo opacas. Tontura acima do perigo (sem estar
+## atordoado) usa a versao discreta.
+const ALFA_TONTO: float = 0.6
+const ALFA_TONTURA_DISCRETA: float = 0.35
+const ALFA_CARGA: float = 0.75
 
 var lutadores: Array[Lutador] = []
 ## Efeitos em laço vivos, por "<id do lutador>:<nome>".
@@ -34,6 +39,17 @@ static func quer_tonto(estado: Lutador.Estado, tontura: float, perigo: float, te
 	return not terminou and (estado == Lutador.Estado.ATORDOADO or tontura >= perigo)
 
 
+## Atordoado (estrelas normais) e distinto de so tontura acima do perigo (versao discreta).
+static func e_atordoado(estado: Lutador.Estado, terminou: bool) -> bool:
+	return not terminou and estado == Lutador.Estado.ATORDOADO
+
+
+static func alfa_do_laco(nome: String, atordoado: bool) -> float:
+	if nome == CARGA:
+		return ALFA_CARGA
+	return ALFA_TONTO if atordoado else ALFA_TONTURA_DISCRETA
+
+
 func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
 	lutadores = [galo_jogador, galo_adversario]
 	for galo: Lutador in lutadores:
@@ -49,9 +65,14 @@ func _process(_delta: float) -> void:
 ## Cria, move e encerra os efeitos em laço conforme o estado de cada galo.
 func atualizar() -> void:
 	for galo: Lutador in lutadores:
-		_manter(galo, CARGA, quer_carga(galo.estado, galo.terminou), 0.0)
+		var atordoado: bool = e_atordoado(galo.estado, galo.terminou)
+		_manter(galo, CARGA, quer_carga(galo.estado, galo.terminou), 0.0, alfa_do_laco(CARGA, atordoado))
 		_manter(
-			galo, TONTO, quer_tonto(galo.estado, galo.tontura, galo.bal.tontura_perigo, galo.terminou), ALTURA_CABECA
+			galo,
+			TONTO,
+			quer_tonto(galo.estado, galo.tontura, galo.bal.tontura_perigo, galo.terminou),
+			ALTURA_CABECA,
+			alfa_do_laco(TONTO, atordoado)
 		)
 
 
@@ -88,7 +109,7 @@ func _soltar(nome: String, ponto: Vector2, profundidade: float) -> EfeitoLuta:
 	return efeito
 
 
-func _manter(galo: Lutador, nome: String, quer: bool, altura: float) -> void:
+func _manter(galo: Lutador, nome: String, quer: bool, altura: float, alfa: float) -> void:
 	var chave: String = "%d:%s" % [galo.get_instance_id(), nome]
 	var vivo: EfeitoLuta = lacos.get(chave) as EfeitoLuta
 	var ponto: Vector2 = _pe(galo) - Vector2(0.0, roundf(altura * galo.tamanho))
@@ -103,3 +124,5 @@ func _manter(galo: Lutador, nome: String, quer: bool, altura: float) -> void:
 	elif vivo != null:
 		vivo.position = ponto
 		vivo.z_index = roundi(_pe(galo).y) + 1
+	if vivo != null:
+		vivo.modulate = Color(1.0, 1.0, 1.0, alfa)

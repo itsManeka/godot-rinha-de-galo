@@ -5,6 +5,7 @@ extends GutTest
 # descricao longa fica dentro da placa nas 3 cenas consumidoras e o tamanho sai com virgula. Galos REAIS do catalogo
 # (`dados/galos/*.tres`) e dos campeoes (`Global.get_galo_campeao`). Nada grava em `user://`.
 
+const RACA_SEM_ARTE: String = "Raça Sem Arte"
 const CENA_SELECAO: String = "res://menus/SelecionarGalo.tscn"
 const CENA_AVIARIO: String = "res://menus/Aviario.tscn"
 const CENA_REI: String = "res://menus/ReiDosGalos.tscn"
@@ -55,6 +56,13 @@ func after_each() -> void:
 
 func _galo(raca: String) -> Galo:
 	return (GaloManager.get_galo_por_raca(raca) as Galo).duplicate() as Galo
+
+
+# Todas as racas do catalogo tem retrato e icone novos: a reserva (sprite antigo) so se testa com uma raca sem arte
+func _galo_sem_arte() -> Galo:
+	var galo: Galo = _galo("Asil")
+	galo.raca = RACA_SEM_ARTE
+	return galo
 
 
 func _catalogo() -> Array[Galo]:
@@ -171,8 +179,8 @@ func test_retrato_hellgalo_e_quadro_96_no_rei_campeao_3() -> void:
 func test_retrato_de_raca_sem_composicao_e_o_quadro_de_frente_em_escala_inteira() -> void:
 	var cena: Control = await _monta(CENA_SELECAO)
 	var painel: Panel = _painel(cena)
-	for raca: String in ["Asil", "Galo 3D", "Galo-sem-cabeça"]:
-		painel.preenche(_galo(raca))
+	for raca: String in [RACA_SEM_ARTE]:
+		painel.preenche(_galo_sem_arte())
 		var textura: Texture2D = _retrato(painel).texture
 		assert_not_null(textura, "%s: tem retrato (fallback)" % raca)
 		assert_eq(textura.get_size(), QUADRO_RETRATO, "%s: no mesmo quadro 96x96 do retrato da composicao" % raca)
@@ -189,7 +197,7 @@ func test_slug_da_raca_cobre_espaco_e_emenda_minuscula_maiuscula() -> void:
 	assert_eq(RecorteFolha.slug_raca("Galo 3D"), "galo_3d", "3D nao quebra")
 	assert_eq(RecorteFolha.slug_raca(""), "", "raca vazia")
 	assert_not_null(RecorteFolha.retrato_composicao("HellGalo"), "HellGalo acha o retrato da composicao")
-	assert_null(RecorteFolha.retrato_composicao("Asil"), "raca sem retrato da composicao devolve null")
+	assert_null(RecorteFolha.retrato_composicao(RACA_SEM_ARTE), "raca sem retrato da composicao devolve null")
 
 
 # 2. Icone do GaloPanel = quadro 48x48 (composicao) ou 32x32 coerente (fallback), inclusive com no reusado
@@ -227,7 +235,7 @@ func test_icone_com_composicao_e_quadro_48_por_48() -> void:
 
 
 func test_icone_sem_composicao_cai_no_quadro_de_frente_32_por_32() -> void:
-	var item: Panel = await _item(_galo("Asil"))
+	var item: Panel = await _item(_galo_sem_arte())
 	var sprite: Sprite2D = item.get_node("Sprite2D") as Sprite2D
 	assert_eq(_quadro_do_sprite(item), QUADRO_SHEET, "Asil: quadro 32x32 da folha 3x3")
 	assert_eq(sprite.hframes, RecorteFolha.FRAMES_SHEET, "Asil: hframes da folha 3x3")
@@ -240,7 +248,7 @@ func test_no_reusado_icone_para_fallback_e_de_volta_nao_herda_frames() -> void:
 	var item: Panel = await _item(_galo("Brahma"))
 	var sprite: Sprite2D = item.get_node("Sprite2D") as Sprite2D
 	assert_eq(_quadro_do_sprite(item), QUADRO_ICONE, "comeca com o icone 48x48")
-	item.set_dados(_galo("Asil"))
+	item.set_dados(_galo_sem_arte())
 	assert_eq(_quadro_do_sprite(item), QUADRO_SHEET, "icone -> raca sem icone: quadro 32x32")
 	assert_eq([sprite.hframes, sprite.vframes, sprite.frame], [3, 3, 6], "icone -> fallback: hframes/vframes/frame explicitos")
 	_confere_sprite_dentro_do_cartao(item, "reusado fallback")

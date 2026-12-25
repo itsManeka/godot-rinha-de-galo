@@ -275,7 +275,7 @@ func test_C287_pessoas_oculta_no_rei_dos_galos_e_visivel_na_rinha() -> void:
 	assert_true(rinha.pessoas.visible, "C287 Pessoas visivel na rinha")
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	var rei: Ringue = _ringue()
-	assert_false(rei.pessoas.visible, "C287 Pessoas oculta no Rei dos Galos")
+	assert_true(rei.pessoas.visible, "C287 (bug 10) Pessoas visivel no Rei dos Galos: a plateia reage na luta do campeao")
 
 
 func test_C493_pessoas_e_faixa_extra_ocultas_no_rei_e_visiveis_na_rinha() -> void:
@@ -287,8 +287,8 @@ func test_C493_pessoas_e_faixa_extra_ocultas_no_rei_e_visiveis_na_rinha() -> voi
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 	var rei: Ringue = _ringue()
 	var faixa_rei: Sprite2D = rei.get_node("FaixaExtra") as Sprite2D
-	assert_false(rei.pessoas.visible, "C493 Pessoas oculta no Rei dos Galos")
-	assert_false(faixa_rei.is_visible_in_tree(), "C493 a faixa extra (plateia lateral) some junto com as pessoas no Rei")
+	assert_true(rei.pessoas.visible, "C493 (bug 10) Pessoas visivel no Rei dos Galos")
+	assert_true(faixa_rei.is_visible_in_tree(), "C493 (bug 10) a faixa extra acompanha a plateia no Rei")
 	assert_true((rei.get_node("Fundo") as ColorRect).is_visible_in_tree(), "C493 no Rei sobra o Fundo")
 	assert_false(faixa_rei.is_ancestor_of(rei.pessoas) or rei.pessoas.is_ancestor_of(faixa_rei), "C493 faixa e pessoas sao ramos separados")
 	assert_eq(faixa_rei.position, Vector2.ZERO, "C493 faixa na origem do quadro (f857 T1: recorte 80,45 da arte no lugar do deslocamento -80,-45)")
@@ -304,7 +304,7 @@ func test_C288_plateia_fora_da_elipse_do_ringue_sem_consumir_rng() -> void:
 	for no: Node in torcedores:
 		var torcedor: Sprite2D = no as Sprite2D
 		assert_not_null(torcedor, "C288 %s e Sprite2D" % no.name)
-		assert_null(no.get_script(), "C288 %s sem script (sem sorteio)" % no.name)
+		assert_true(no is FiguraTorcida, "C288 %s e FiguraTorcida (animacao sem sorteio)" % no.name)
 		var no_plano: Vector2 = GeometriaRingue.tela_para_plano(torcedor.global_position)
 		if no_plano.distance_to(CENTRO) <= RAIO_RINGOUT:
 			dentro.append("%s (%.1f)" % [no.name, no_plano.distance_to(CENTRO)])

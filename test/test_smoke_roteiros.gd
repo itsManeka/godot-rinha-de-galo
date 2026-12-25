@@ -119,7 +119,9 @@ func before_each() -> void:
 func after_each() -> void:
 	get_tree().paused = false
 	for acao: String in ControlesToque.ACOES_JOGO + ControlesToque.ACOES_PRIVADAS:
-		Input.action_release(acao)
+		# As privadas (toque_*) so existem no InputMap depois que um ControlesToque as registra; sem ele, soltar da ERROR
+		if InputMap.has_action(acao):
+			Input.action_release(acao)
 	ControlesToque.esquecer_toque_real()
 	GameState.safe_insets = _insets
 	Global.tipo_luta_iniciado = _tipo_luta
@@ -662,7 +664,7 @@ func test_C252_empate_wait_65000_e_timeout_70000_exatos() -> void:
 	assert_eq(int((passos[i_resultado] as Dictionary).get("timeout_ms", 0)), TIMEOUT_EMPATE_MS, "C252: timeout_ms do resultado exatamente 70000")
 
 
-# C455: os 15 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
+# C455: os 19 roteiros de paisagem declaram viewport 960x540 (quadro 480x270 x fator 2); o de retrato mantem 360x640
 func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	var dir: DirAccess = DirAccess.open(PASTA)
 	assert_not_null(dir, "C455: a pasta de roteiros abre")
@@ -670,7 +672,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 19, "C455: 19 roteiros (18 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 20, "C455: 20 roteiros (19 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -679,7 +681,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 18, "C455: 18 roteiros de paisagem")
+	assert_eq(paisagem, 19, "C455: 19 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:
@@ -962,8 +964,8 @@ func test_C2230_todo_tap_de_modo_dos_roteiros_cai_dentro_do_botao() -> void:
 
 
 # C2231 (f852 T8): `tela-menu-inicial` segue o formato do runner (so operadores do game-smoke, fase da ponte, wait antes
-# de cada expect, tap e nunca click) e cada tap cai no centro de um botao real (Sobre, Fechar, Opcoes na MenuIniciar;
-# Voltar na Opcoes), medido na cena
+# de cada expect, tap e nunca click) e cada tap cai no centro de um botao real (Opcoes na MenuIniciar; Voltar na
+# Opcoes), medido na cena
 func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_real() -> void:
 	var nome: String = "tela-menu-inicial"
 	var spec: Dictionary = _carregar(nome)
@@ -985,8 +987,6 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 	assert_eq(problemas.size(), 0, "C2231: %s: %s" % [nome, str(problemas)])
 	assert_gte(_indice_expect_fase(nome, "menu"), 0, "C2231: %s afirma fase menu" % nome)
 	var alvos: Array = [
-		[CENA_MENU, "Sobre"],
-		[CENA_MENU, "Infos/Fechar"],
 		[CENA_MENU, "Opcoes"],
 		[CENA_OPCOES, "Voltar"],
 	]
@@ -994,7 +994,7 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 	for passo: Dictionary in passos:
 		if passo.has("tap"):
 			toques.append(Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1])))
-	assert_eq(toques.size(), alvos.size(), "C2231: %s: um tap por botao (Sobre, Fechar, Opcoes, Voltar)" % nome)
+	assert_eq(toques.size(), alvos.size(), "C2231: %s: um tap por botao (Opcoes, Voltar)" % nome)
 	for k in mini(toques.size(), alvos.size()):
 		var alvo: Array = alvos[k]
 		var rotulo: String = "%s/%s" % [(alvo[0] as String).get_file(), alvo[1]]
@@ -1107,29 +1107,22 @@ func test_roteiro_descricao_longa_semeia_racas_validas_e_toca_cada_item() -> voi
 	assert_eq(qtd_shots, 3, "um print por galo")
 
 
-# C2237: `tela-menu-inicial` so le chave publicada e seu expect pos-Sobre difere do pos-Opcoes (sobre x opcoes)
-func test_C2237_menu_inicial_distingue_sobre_de_opcoes_por_chave_publicada() -> void:
+# C2237: `tela-menu-inicial` so le chave publicada; o toque em Opcoes leva `menu.sub` a `opcoes`, e nenhum expect
+# do roteiro pede a subtela `sobre` (o painel Sobre saiu do menu)
+func test_C2237_menu_inicial_le_opcoes_pela_chave_publicada_e_nao_pede_sobre() -> void:
 	var nome: String = "tela-menu-inicial"
 	var passos: Array = _passos(nome)
-	var tap_sobre: Array[float] = [794.0, 58.0]
 	var tap_opcoes: Array[float] = [878.0, 58.0]
-	var i_sobre: int = _indice_tap(nome, tap_sobre)
 	var i_opcoes: int = _indice_tap(nome, tap_opcoes)
-	assert_gte(i_sobre, 0, "C2237: o roteiro toca Sobre")
-	assert_gt(i_opcoes, i_sobre, "C2237: o roteiro toca Opcoes depois do Sobre")
+	assert_gte(i_opcoes, 0, "C2237: o roteiro toca Opcoes")
 	for i in _indices_expect(nome):
-		for chave: Variant in _exigencia(nome, i).keys():
+		var exigido: Dictionary = _exigencia(nome, i)
+		for chave: Variant in exigido.keys():
 			assert_true(PonteEstado.CHAVES_PUBLICADAS.has(str(chave)), "C2237: steps[%d] usa chave fora de CHAVES_PUBLICADAS: %s" % [i, str(chave)])
-	var pos_sobre: Dictionary = {}
+		assert_ne(_literal(exigido.get("menu.sub", null)), "sobre", "C2237: steps[%d] nao pede a subtela sobre (saiu com o painel)" % i)
 	var pos_opcoes: Dictionary = {}
-	for i in range(i_sobre + 1, passos.size()):
-		if (passos[i] as Dictionary).has("expect"):
-			pos_sobre = _exigencia(nome, i)
-			break
 	for i in range(i_opcoes + 1, passos.size()):
 		if (passos[i] as Dictionary).has("expect"):
 			pos_opcoes = _exigencia(nome, i)
 			break
-	assert_eq(_literal(pos_sobre.get("menu.sub", null)), PonteEstado.SUB_SOBRE, "C2237: expect pos-Sobre le menu.sub sobre")
 	assert_eq(_literal(pos_opcoes.get("menu.sub", null)), PonteEstado.SUB_OPCOES, "C2237: expect pos-Opcoes le menu.sub opcoes")
-	assert_ne(str(pos_sobre), str(pos_opcoes), "C2237: os expect pos-Sobre e pos-Opcoes diferem")

@@ -29,6 +29,7 @@ var is_rei_dos_galos: bool = false
 var hud_luta: HudLuta = null
 var efeitos: EfeitosDaLuta = null
 var marca: MarcaJogador = null
+var leitura: LeituraLuta = null
 ## Primeira luta guiada; null fora dela.
 var tutorial: TutorialLuta = null
 var _ia_parada_por_flag: bool = false
@@ -202,6 +203,20 @@ var mundo: MundoSubViewport.Montagem = null
 var _usa_raiz: bool = false
 var _reparentando: bool = false
 
+# Plateia viva (luta/Torcida.gd): as figuras de Pessoas/* reagem aos golpes e ao fim; o mestre do galo rival (Rei dos
+# Galos e campanha, com folha em assets/composicao/) nasce no _ready, fora de Pessoas (a contagem dos torcedores nao muda).
+var figuras_torcida: Array[FiguraTorcida] = []
+var mestre: FiguraTorcida = null
+var contador_golpes: int = 0
+const CENTRO_X_TORCIDA: float = 240.0
+const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
+## Torcedor que cede o lugar ao mestre (os dois nao cabem do lado direito sem se cobrir).
+const TORCEDOR_DO_LUGAR_DO_MESTRE: String = "Torcedor3"
+const MESTRE_ESCALA: float = 0.8
+## Folha do retrato (160x160) com os pes no `position`: metade da largura e 122 px de altura (0,76 do quadro)
+const MESTRE_OFFSET: Vector2 = Vector2(-80.0, -122.0)
+const MESTRE_DIRECAO: String = "s"
+
 func _ready() -> void:
 	var variante: MundoSubViewport.Variante = MundoSubViewport.variante_atual(padrao_mundo as MundoSubViewport.Variante)
 	if variante_mundo >= 0:
@@ -222,6 +237,7 @@ func _ready() -> void:
 	for pessoa: Node in pessoas.get_children():
 		if pessoa is Node2D:
 			(pessoa as Node2D).z_index = roundi((pessoa as Node2D).position.y)
+	_preparar_torcida()
 	if not trocar_cena.is_valid():
 		trocar_cena = _trocar_cena
 	_montar_pausa()
@@ -251,11 +267,9 @@ func _ready() -> void:
 	# O 1o disparo do TimerAposta continua o 2.0 da cena (Ringue.tscn); so o intervalo seguinte vem do recurso
 	timer_terminou.wait_time = balanceamento.tempo_ko
 
+	_montar_mestre()
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		is_rei_dos_galos = true
-		pessoas.visible = false
-		# A faixa extra de arte traz plateia lateral: some junto com as pessoas (sobra o Fundo)
-		faixa_extra.visible = false
 		label_tempo.visible = false
 
 	faixa_fim.visible = false
@@ -275,6 +289,17 @@ func _ready() -> void:
 	efeitos.name = "Efeitos"
 	add_child(efeitos)
 	efeitos.ligar(jogador, inimigo)
+	# Leitura da luta: carga do golpe forte, tontura de cada acerto, esquiva e falta de folego, em cima dos galos
+	leitura = LeituraLuta.new()
+	leitura.name = "Leitura"
+	add_child(leitura)
+	leitura.ligar(jogador, inimigo)
+	controles.acompanhar(jogador)
+	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
+	if not controles.visible and not TutorialLuta.deve_ensinar(
+		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas
+	):
+		leitura.mostrar_dica()
 	if not Lutador.sem_visual:
 		marca = MarcaJogador.new()
 		marca.name = "Marca"
@@ -534,7 +559,7 @@ func ir_para_inicio() -> void:
 static func cena_de_saida() -> String:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA:
 		return Global.CENA_CAMPANHA
-	return Global.cena_base()
+	return Global.cena_de_volta()
 
 func _trocar_cena(destino: String) -> void:
 	get_tree().change_scene_to_file(destino)
@@ -588,10 +613,72 @@ func _process(delta: float) -> void:
 func em_pausa_de_impacto() -> bool:
 	return _pausa_impacto > 0.0
 
-func _ao_acertar_golpe(_alvo: Lutador, pesado: bool, _empurrao: float) -> void:
+func _ao_acertar_golpe(alvo: Lutador, pesado: bool, _empurrao: float) -> void:
 	_pausa_impacto = balanceamento.hitstop_pesado if pesado else balanceamento.hitstop_leve
 	_tremida_forca = balanceamento.tremida_pesado if pesado else balanceamento.tremida_leve
 	_tremida_resto = balanceamento.tremida_duracao
+	_reagir_a_golpe(alvo == jogador, pesado)
+
+# Liga cada figura de Pessoas/* a folha do proprio JSON (mesmo nome da textura). A direcao vem da regiao que a cena ja
+# mostra; a fase e o indice, para o idle nao sincronizar.
+func _preparar_torcida() -> void:
+	var indice: int = 0
+	for no: Node in pessoas.get_children():
+		if not (no is FiguraTorcida):
+			continue
+		var figura: FiguraTorcida = no as FiguraTorcida
+		if figura.texture == null:
+			continue
+		figura.configurar(figura.texture.resource_path.get_basename() + ".json", "", indice)
+		figuras_torcida.append(figura)
+		indice += 1
+
+# Mestre do galo rival, em pe na beira do ringue (lado direito, acima dos controles): so com folha do campeao ou do
+# adversario da campanha; sem ela nao ha mestre.
+func _montar_mestre() -> void:
+	var caminho: String = ""
+	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
+		caminho = Torcida.caminho_retrato(str(Global.get_nome_campeao()))
+	elif Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA and Global.luta_campanha != null:
+		caminho = Torcida.caminho_retrato(Global.luta_campanha.adversario)
+	if caminho == "":
+		return
+	mestre = FiguraTorcida.new()
+	mestre.name = "Mestre"
+	mestre.texture = load(caminho.get_basename() + ".png") as Texture2D
+	mestre.region_enabled = true
+	mestre.centered = false
+	mestre.offset = MESTRE_OFFSET
+	mestre.scale = Vector2.ONE * MESTRE_ESCALA
+	mestre.position = MESTRE_POSICAO
+	mestre.z_index = roundi(MESTRE_POSICAO.y)
+	mestre.configurar(caminho, MESTRE_DIRECAO, 0)
+	add_child(mestre)
+	var cede: Node2D = pessoas.get_node_or_null(TORCEDOR_DO_LUGAR_DO_MESTRE) as Node2D
+	if cede != null:
+		cede.visible = false
+
+# Golpe que acertou: uns torcedores comemoram (todos no pesado), e o mestre comemora se o galo dele acertou.
+func _reagir_a_golpe(rival_acertou: bool, pesado: bool) -> void:
+	for i: int in figuras_torcida.size():
+		figuras_torcida[i].reagir_golpe(Torcida.comemora_no_golpe(i, pesado, contador_golpes))
+	contador_golpes += 1
+	if mestre != null:
+		mestre.tocar(Torcida.clipe_do_mestre_no_golpe(rival_acertou), false)
+
+# Fim por K.O. ou tempo: a plateia do lado do vencedor comemora em laco; a outra metade vaia ou fica triste.
+func _reagir_ao_fim() -> void:
+	var vencedor: int = Torcida.Vencedor.EMPATE
+	if resultado_luta == Global.resultado.GANHOU:
+		vencedor = Torcida.Vencedor.JOGADOR
+	elif resultado_luta == Global.resultado.PERDEU:
+		vencedor = Torcida.Vencedor.RIVAL
+	for i: int in figuras_torcida.size():
+		var figura: FiguraTorcida = figuras_torcida[i]
+		var lado: int = Torcida.lado_do_torcedor(figura.position.x, CENTRO_X_TORCIDA)
+		figura.reagir_fim(Torcida.clipe_do_fim(i, lado, vencedor))
+	if mestre != null:
+		mestre.reagir_fim(Torcida.clipe_do_mestre_no_fim(vencedor))
 
 ## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`).
 func feitos() -> Dictionary:
@@ -667,6 +754,7 @@ func _terminar_por_saida(quem_saiu: Node) -> void:
 		resultado_luta = Global.resultado.GANHOU
 		jogador.fim_de_luta(CLIPE_VITORIA)
 		inimigo.fim_de_luta(CLIPE_DERROTA)
+	_reagir_ao_fim()
 
 	efeitos.saiu(quem_saiu as Lutador)
 	_animar_faixa_fim()
@@ -712,6 +800,7 @@ func _on_timeout() -> void:
 		resultado_luta = Global.resultado.EMPATE
 		jogador.fim_de_luta(CLIPE_EMPATE)
 		inimigo.fim_de_luta(CLIPE_EMPATE)
+		_reagir_ao_fim()
 		# "K.O!" so no fim por K.O. (hud_ko, f770): empate por tempo nao mostra o letreiro
 		timer_terminou.start(balanceamento.tempo_ko)
 

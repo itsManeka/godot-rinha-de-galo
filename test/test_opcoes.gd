@@ -70,10 +70,10 @@ func test_C2227_modo_canhoto_e_voltar_com_34_de_altura_gap_8_e_posicoes_da_yaml_
 		assert_gte(botao.size.y, MENU_ALVO_TELA_FIXA, "C2227: %s altura >= 34" % botao.name)
 		assert_true(Rect2(Vector2.ZERO, MENU_QUADRO).encloses(Rect2(botao.position, botao.size)), "C2227: %s dentro de 480x270" % botao.name)
 	assert_gte(canhoto.position.y - (modo.position.y + modo.size.y), MENU_SEPARACAO_TELA_FIXA, "C2227: gap >= 8 entre Modo e Canhoto")
-	assert_eq(modo.position, Vector2(120, 88), "C2227: Modo na posicao da yaml aprovada")
-	assert_eq(modo.size, Vector2(240, 34), "C2227: Modo 240x34 da yaml aprovada")
-	assert_eq(canhoto.position, Vector2(120, 130), "C2227: Canhoto na posicao da yaml aprovada")
-	assert_eq(canhoto.size, Vector2(240, 34), "C2227: Canhoto 240x34 da yaml aprovada")
+	assert_eq(modo.position, Vector2(240, 64), "C2227: valor do Stick a direita do rotulo, na placa")
+	assert_eq(modo.size, Vector2(168, 34), "C2227: valor do Stick 168x34 (alvo de 34 da tela)")
+	assert_eq(canhoto.position, Vector2(240, 106), "C2227: valor do Canhoto abaixo do Stick, na placa")
+	assert_eq(canhoto.size, Vector2(168, 34), "C2227: valor do Canhoto 168x34")
 	assert_eq(voltar.position, Vector2(24, 214), "C2227: Voltar na posicao do Voltar da Loja (f857 T5)")
 	assert_eq(voltar.size, Vector2(72, 44), "C2227: Voltar 72x44 como o da Loja (f857 T5)")
 
@@ -95,7 +95,7 @@ func test_C2227_corr2_titulo_com_topo_das_maiusculas_a_3_px_da_caixa_da_yaml() -
 	var tamanho: int = titulo.get_theme_font_size("font_size")
 	var topo_maiusculas: float = fonte.get_ascent(tamanho) - CAIXA_MAIUSCULA_ARK_PIXEL_20
 	assert_eq(topo_maiusculas, 3.0, "C2227 corr2: topo das maiusculas do titulo a 3 px do topo da caixa (como a tela aprovada)")
-	assert_eq(titulo.position, Vector2(120, 56), "C2227 corr2: a caixa do Titulo segue na posicao da yaml")
+	assert_eq(titulo.position, Vector2(0, 26), "C2227 corr2: a caixa do Titulo centrada no topo da tela, acima da placa")
 
 
 ## f852 corr3: o rotulo dos botoes (Button centra a linha inteira no miolo do estilo) fica 3 px logicos abaixo da tela
@@ -140,7 +140,7 @@ func test_C2227_corr1_botoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados
 			)
 
 
-func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() -> void:
+func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar() -> void:
 	var menu: Control = (load(CENA_MENU) as PackedScene).instantiate() as Control
 	menu.set("trocar_cena", func(destino: String) -> void: _destinos.append(destino))
 	add_child_autofree(menu)
@@ -149,11 +149,8 @@ func test_C322_opcoes_e_alcancavel_por_toque_no_menu_iniciar_ao_lado_do_sobre() 
 	assert_not_null(botao, "C322: MenuIniciar tem o botao Opcoes")
 	if botao == null:
 		return
-	var sobre: Button = menu.get_node("Sobre") as Button
 	assert_gte(botao.size.x, MENU_ALVO_TELA_FIXA, "C322: Opcoes largura >= 34 (D4)")
 	assert_gte(botao.size.y, MENU_ALVO_TELA_FIXA, "C322: Opcoes altura >= 34 (D4)")
-	assert_eq(botao.position.y, sobre.position.y, "C322: Opcoes na mesma linha do Sobre (faixa do logo, f852)")
-	assert_gte(botao.position.x, sobre.position.x + sobre.size.x + MENU_SEPARACAO_TELA_FIXA, "C322: Opcoes ao lado do Sobre, a 8 px (ADR 0011 item 8)")
 	botao.button_down.emit()
 	assert_eq(_destinos.pop_front(), CENA_OPCOES, "C322: tocar Opcoes abre a cena de Opcoes")
 
@@ -175,8 +172,6 @@ func test_C322_opcoes_nao_cobre_titulo_sobre_modos_placa_nem_dinheiro() -> void:
 	assert_false(rect.intersects(titulo), "C322: Opcoes %s nao cobre o titulo %s" % [str(rect), str(titulo)])
 	assert_gte(rect.position.y, titulo.position.y, "C322: Opcoes na faixa vertical do logo (topo)")
 	assert_lte(rect.position.y, titulo.end.y, "C322: Opcoes na faixa vertical do logo (base)")
-	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
-	assert_false(rect.intersects(sobre), "C322: Opcoes nao cobre o Sobre")
 	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
 		var modo: Rect2 = (menu.get_node("GridContainer/%s" % nome_modo) as Control).get_global_rect()
 		assert_false(rect.intersects(modo), "C322: Opcoes nao cobre o modo %s" % nome_modo)

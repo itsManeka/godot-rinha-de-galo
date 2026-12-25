@@ -23,6 +23,25 @@ var _arraste_acumulado: float = 0.0
 @onready var preco_galo_especial_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer2/Preco
 @onready var preco_racao_texto: Label = $ItemList/Rolagem/VBoxContainer/HBoxContainer3/Preco
 
+## Quadros do vendedor atras do balcao (`vendedor_banca.png`, 96x120 cada) e quanto cada um dura (s): o ultimo pisca.
+const VENDEDOR_QUADRO: Vector2 = Vector2(96.0, 120.0)
+const VENDEDOR_SEGUNDOS: Array[float] = [0.7, 0.5, 0.6, 0.14]
+
+var _quadro_vendedor: int = 0
+var _resta_vendedor: float = VENDEDOR_SEGUNDOS[0]
+
+
+func _process(delta: float) -> void:
+	_resta_vendedor -= delta
+	if _resta_vendedor > 0.0:
+		return
+	_quadro_vendedor = (_quadro_vendedor + 1) % VENDEDOR_SEGUNDOS.size()
+	_resta_vendedor = VENDEDOR_SEGUNDOS[_quadro_vendedor]
+	($Vendedor as Sprite2D).region_rect = Rect2(
+		Vector2(VENDEDOR_QUADRO.x * float(_quadro_vendedor), 0.0), VENDEDOR_QUADRO
+	)
+
+
 func _ready() -> void:
 	PecasUI.cenario(self, "fundo_loja")
 	_monta_saldo()
@@ -87,7 +106,7 @@ func _foca_principal() -> void:
 	alvo.grab_focus()
 
 func _on_Voltar_button_down() -> void:
-	get_tree().change_scene_to_file(Global.cena_base())
+	get_tree().change_scene_to_file(Global.cena_de_volta())
 
 # Compra so no toque solto (`pressed`) e se o gesto nao foi um arraste da lista
 func _on_Galo_pressed() -> void:

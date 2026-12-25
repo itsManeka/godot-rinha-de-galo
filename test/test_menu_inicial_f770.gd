@@ -1,7 +1,7 @@
 extends GutTest
 
 # MenuIniciar no quadro 480x270 como tela de titulo (ADR 0013): botao grande da campanha em foco, os outros modos numa
-# fileira de botoes com icone (a Granja so depois de aberta), saldo no topo ao lado do Sobre e das Opcoes e a linha de
+# fileira de botoes com icone (a Granja so depois de aberta), saldo no topo ao lado da engrenagem de Opcoes e a linha de
 # descricao embaixo. O toque entra por um SubViewport proprio + push_input (a GUI do GUT come o evento de um Control filho
 # direto). Posicoes e literais esperados sao os do layout aprovado, nao lidos do SUT.
 
@@ -23,8 +23,7 @@ const SEPARACAO_TELA_FIXA: float = 8.0
 ## Logo x24,y4, escala 1; o PNG tem quadro 264x100.
 const LOGO_POS: Vector2 = Vector2(24, 4)
 const LOGO_QUADRO: Vector2 = Vector2(264, 100)
-## Sobre e Opcoes (botao_hud 34x34, 8 px entre si).
-const SOBRE_POS: Vector2 = Vector2(380, 12)
+## Opcoes (botao_hud 34x34, no canto do topo).
 const OPCOES_POS: Vector2 = Vector2(422, 12)
 ## Com `quadro_novo` ligado no Fundo a raiz fica na origem do retangulo seguro (f852 T5a), sem o (80,45) legado.
 
@@ -37,7 +36,7 @@ const MODOS: Dictionary = {
 }
 const MODO_TAMANHO: Vector2 = Vector2(88, 69)
 const ROTULOS: Dictionary = {"Rinha": "Luta de rua", "Mestre": "Rei dos Galos", "Aviario": "Aviário", "Comprar": "Loja"}
-const CAMPANHA_RECT: Rect2 = Rect2(56, 118, 200, 46)
+const CAMPANHA_RECT: Rect2 = Rect2(56, 118, 230, 46)
 const PLACA_RECT: Rect2 = Rect2(24, 242, 432, 22)
 const GRADE_TOPO: float = 170.0
 
@@ -118,7 +117,7 @@ func test_C347_botao_da_campanha_nasce_em_foco_como_destaque_e_os_modos_sao_boto
 	assert_true(campanha.has_focus(), "C347: a campanha nasce com o foco")
 	assert_eq(menu.get("modo_selecionado"), "Campanha", "C347: o modo selecionado inicial e a campanha")
 	assert_eq(campanha.theme_type_variation, &"Cta", "C347: botao principal em destaque")
-	assert_eq(campanha.text, "Continuar", "C347: prologo ja visto")
+	assert_eq(campanha.text, "Continuar história", "C347: prologo visto e granja fechada: so a campanha")
 	for nome_modo: String in MODOS:
 		assert_ne(_modo(menu, nome_modo).theme_type_variation, &"Cta", "C347: %s e botao comum" % nome_modo)
 		assert_eq(_modo(menu, nome_modo).text, ROTULOS[nome_modo], "C347: rotulo de %s" % nome_modo)
@@ -151,18 +150,24 @@ func test_C347_granja_aberta_entra_na_fileira_centrada() -> void:
 	assert_eq(_destinos.pop_front(), Global.CENA_GRANJA, "tocar Granja leva a granja")
 
 
-func test_fechar_do_sobre_nao_abre_o_modo_que_fica_por_baixo_no_mesmo_toque() -> void:
+## Rotulo e linha de descricao do botao principal conforme o destino (ADR 0013): com a granja aberta o botao e a base.
+func test_C347_granja_aberta_rotulo_minha_granja_e_descricao_de_base() -> void:
+	Dados.lutas_vencidas = PackedStringArray([CampanhaDef.padrao().bairros[0].lutas[0].id])
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
-	menu.call("abre_sobre")
-	await wait_process_frames(2)
-	menu.call("fecha_sobre")
-	assert_false((menu.get_node("Infos") as Control).visible, "o Sobre fechou neste quadro")
-	_modo(menu, "Rinha").button_down.emit()
-	assert_eq(_destinos, [] as Array[String], "o mouse emulado do mesmo quadro e ignorado")
-	await wait_process_frames(2)
-	_modo(menu, "Rinha").button_down.emit()
-	assert_eq(_destinos, [DESTINO_SELECAO] as Array[String], "no quadro seguinte o modo responde")
+	var campanha: Button = menu.get_node("Campanha") as Button
+	assert_eq(campanha.text, "Minha granja", "C347: com a granja aberta o botao principal diz Minha granja")
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
+	assert_eq(descricao.text, "Sua base: daqui você parte para a próxima luta da história.", "C347: a descricao da campanha diz que a base e o ponto de partida")
+
+
+## Sem a granja aberta o botao principal segue para a campanha e a descricao e a da historia.
+func test_C347_sem_granja_a_descricao_da_campanha_e_a_historia() -> void:
+	var cena: Dictionary = await _menu_em_viewport()
+	var menu: Control = cena["menu"] as Control
+	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
+	assert_eq(descricao.text, "A história: conquiste a cidade bairro por bairro.", "C347: sem granja a descricao e a da historia")
+	assert_eq((menu.get("botao_campanha") as Button).text, "Continuar história", "C347: sem granja o rotulo e Continuar história")
 
 
 func test_C350_a_descricao_acompanha_o_foco_em_cada_botao() -> void:
@@ -198,10 +203,10 @@ func test_C348_opcoes_tem_alvo_minimo_dentro_da_area_e_nao_cobre_nada() -> void:
 	assert_lte(rect.end.x, AREA_X_MAX + origem.x, "C348: Opcoes x fim <= 480")
 	assert_gte(rect.position.y, AREA_Y_MIN + origem.y, "C348: Opcoes y >= 0")
 	assert_lte(rect.end.y, AREA_Y_MAX + origem.y, "C348: Opcoes y fim <= 270")
-	assert_eq(rect.position, OPCOES_POS + origem, "C348: engrenagem no topo, ao lado do Sobre (422,12; ADR 0011 item 7)")
+	assert_eq(rect.position, OPCOES_POS + origem, "C348: engrenagem no canto do topo (422,12; ADR 0011 item 7)")
 	assert_not_null(botao.icon, "C348: o botao Opcoes mostra o icone da engrenagem")
 	assert_eq(botao.text, "", "C348: o icone substitui o texto")
-	for nome: String in ["Logo", "Sobre", "Campanha", "FichaSaldo", "Dinheiro"]:
+	for nome: String in ["Logo", "Campanha", "FichaSaldo", "Dinheiro"]:
 		assert_false(rect.intersects((menu.get_node(nome) as Control).get_global_rect()), "C348: Opcoes nao cobre %s" % nome)
 	for nome_modo: String in MODOS:
 		assert_false(rect.intersects(_modo(menu, nome_modo).get_global_rect()), "C348: Opcoes nao cobre o modo %s" % nome_modo)
@@ -264,31 +269,25 @@ func test_C2217_logo_empilhado_em_escala_1_sem_expand_nem_stretch() -> void:
 	assert_eq(logo.stretch_mode, TextureRect.STRETCH_SCALE, "C2217: sem stretch_mode=4 (escala 1)")
 
 
-func test_C2218_sobre_e_opcoes_na_faixa_do_logo_sem_tocar_a_tinta_e_a_8_px_entre_si() -> void:
+func test_C2218_opcoes_na_faixa_do_logo_sem_tocar_a_tinta() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var logo: TextureRect = menu.get_node("Logo") as TextureRect
-	var sobre: Rect2 = (menu.get_node("Sobre") as Control).get_global_rect()
 	var opcoes: Rect2 = (menu.get_node("Opcoes") as Control).get_global_rect()
 	var logo_rect: Rect2 = logo.get_global_rect()
 	var tinta_local: Rect2 = _tinta_do_logo(logo)
 	assert_gt(tinta_local.size.x, 0.0, "C2218: o logo tem tinta")
 	var tinta: Rect2 = Rect2(logo_rect.position + tinta_local.position, tinta_local.size)
-	for par: Array in [["Sobre", sobre], ["Opcoes", opcoes]]:
-		var nome: String = par[0]
-		var rect: Rect2 = par[1]
-		assert_gte(rect.position.y, logo_rect.position.y, "C2218: %s com topo dentro da faixa vertical do Logo (ADR 0011 item 7)" % nome)
-		assert_lte(rect.position.y, logo_rect.end.y, "C2218: %s com topo dentro da faixa vertical do Logo (ADR 0011 item 7)" % nome)
-		assert_false(rect.intersects(tinta), "C2218: %s nao toca a tinta do logo (medida pela tinta, nao pelo quadro 264x100)" % nome)
-	assert_eq(opcoes.position.x - sobre.end.x, SEPARACAO_TELA_FIXA, "C2218: 8 px entre Sobre e Opcoes (ADR 0011 item 8)")
-	assert_eq(opcoes.position.y, sobre.position.y, "C2218: Sobre e Opcoes na mesma linha")
-	assert_eq(sobre.position, SOBRE_POS + _origem(), "C2218: Sobre em 380,12")
+	assert_gte(opcoes.position.y, logo_rect.position.y, "C2218: Opcoes com topo dentro da faixa vertical do Logo (ADR 0011 item 7)")
+	assert_lte(opcoes.position.y, logo_rect.end.y, "C2218: Opcoes com topo dentro da faixa vertical do Logo (ADR 0011 item 7)")
+	assert_false(opcoes.intersects(tinta), "C2218: Opcoes nao toca a tinta do logo (medida pela tinta, nao pelo quadro 264x100)")
+	assert_eq(opcoes.position, OPCOES_POS + _origem(), "C2218: Opcoes em 422,12")
 
 
-func test_C2218_corr1_icones_sobre_e_opcoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:
+func test_C2218_corr1_icone_opcoes_com_expand_3_e_texture_margin_da_arte_nos_4_estados() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
-	for nome: String in ["Sobre", "Opcoes"]:
+	for nome: String in ["Opcoes"]:
 		var botao: Button = menu.get_node(nome) as Button
 		for estado: String in ["normal", "hover", "pressed", "focus"]:
 			var caixa: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
@@ -319,8 +318,7 @@ func test_C2219_botoes_placa_e_dinheiro_nas_posicoes_literais_do_layout() -> voi
 	assert_eq(_rect_no_quadro(menu, "RolagemDescricao"), Rect2(32, 242, 416, 22), "C2219: area do texto da descricao")
 	assert_eq(_rect_no_quadro(menu, "Dinheiro").position, Vector2(308, 20), "C2219: valor do dinheiro no topo, na ficha")
 	assert_true(_rect_no_quadro(menu, "FichaSaldo").encloses(_rect_no_quadro(menu, "Moeda")), "C2219: a moeda fica na ficha")
-	assert_false(_rect_no_quadro(menu, "FichaSaldo").intersects(_rect_no_quadro(menu, "Sobre")), "C2219: a ficha nao encosta no Sobre")
-	assert_eq((menu.get_node("Sobre") as Control).size, Vector2(34, 34), "C2219: Sobre 34x34")
+	assert_false(_rect_no_quadro(menu, "FichaSaldo").intersects(_rect_no_quadro(menu, "Opcoes")), "C2219: a ficha nao encosta na engrenagem")
 	assert_eq((menu.get_node("Opcoes") as Control).size, Vector2(34, 34), "C2219: Opcoes 34x34")
 
 
@@ -350,10 +348,9 @@ func test_C2222_cena_sem_logo_compacto_com_quadro_novo_ligado_e_caminhos_de_no_p
 	var menu: Control = cena["menu"] as Control
 	assert_true((menu.get_node("Fundo") as FundoLegado).quadro_novo, "C2222: o Fundo liga a opcao quadro_novo (T5a)")
 	for caminho: String in [
-		"Logo", "Sobre", "Opcoes", "Infos", "Infos/Fechar", "Infos/FundoSobre", "PlacaDescricao",
+		"Logo", "Opcoes", "PlacaDescricao",
 		"RolagemDescricao/Descricao", "Dinheiro", "FichaSaldo", "Moeda", "Campanha", "GridContainer/Aviario",
-		"GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "GridContainer/Granja", "Infos/Link1J",
-		"Infos/LinkJT", "Infos/LinkLJ", "Infos/LinkiM",
+		"GridContainer/Comprar", "GridContainer/Rinha", "GridContainer/Mestre", "GridContainer/Granja",
 	]:
 		assert_not_null(menu.get_node_or_null(caminho), "C2222: o no %s no caminho esperado" % caminho)
 

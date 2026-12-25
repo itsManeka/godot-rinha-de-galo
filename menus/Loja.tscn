@@ -2,8 +2,8 @@
 
 [ext_resource path="res://menus/Loja.gd" type="Script" id=1]
 [ext_resource path="res://FundoLegado.gd" type="Script" id="fundo_legado"]
-[ext_resource path="res://assets/composicao/vendedor_retrato/vendedor_retrato.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/composicao/balcao/balcao.png" type="Texture2D" id=5]
+[ext_resource path="res://assets/menus_fundo/vendedor_banca.png" type="Texture2D" id=4]
+[ext_resource path="res://assets/menus_fundo/balcao_frente.png" type="Texture2D" id=5]
 [ext_resource path="res://assets/composicao/racao_especial/racao_especial.png" type="Texture2D" id=6]
 [ext_resource path="res://assets/ui/linha-normal.png" type="Texture2D" id=7]
 [ext_resource path="res://assets/ui/linha-apertado.png" type="Texture2D" id=8]
@@ -141,14 +141,13 @@ offset_right = 480.0
 offset_bottom = 270.0
 color = Color( 0.235294, 0.133333, 0.0784314, 1 )
 [node name="Vendedor" type="Sprite2D" parent="."]
-position = Vector2( 32, 55 )
+position = Vector2( 64, 93 )
 texture = ExtResource( 4 )
 centered = false
 region_enabled = true
-region_rect = Rect2( 0, 0, 160, 160 )
+region_rect = Rect2( 0, 0, 96, 120 )
 [node name="Balcao" type="Sprite2D" parent="."]
-visible = false
-position = Vector2( 56, 125 )
+position = Vector2( 43, 194 )
 texture = ExtResource( 5 )
 centered = false
 [node name="RotuloDinheiro" type="Label" parent="."]

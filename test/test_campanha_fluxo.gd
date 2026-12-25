@@ -7,6 +7,7 @@ const CAMINHO: String = "user://t_campanha_fluxo.json"
 const AGORA: int = 2_000_000
 
 var _caminho_anterior: String = ""
+var _origem_anterior: String = ""
 var _agora: int = AGORA
 var campanha: CampanhaDef
 var destinos: Array[String] = []
@@ -20,6 +21,9 @@ func before_each() -> void:
 	_agora = AGORA
 	Dados.relogio = func() -> int: return _agora
 	Dados._estado_inicial()
+	# `origem` da sessao (tela de onde saiu) vaza de um teste para o outro: zera e devolve no after_each
+	_origem_anterior = Global.origem
+	Global.origem = ""
 	campanha = CampanhaDef.padrao()
 	destinos.clear()
 
@@ -27,9 +31,11 @@ func before_each() -> void:
 func after_each() -> void:
 	Dados.relogio = Callable()
 	Dados._estado_inicial()
+	Global.origem = _origem_anterior
 	Dados.caminho_save = _caminho_anterior
 	Global.prepara_luta_de_rua()
 	Global.falas_pendentes = PackedStringArray()
+	Global.marcar_prologo_ao_concluir = false
 	Global.feitos_luta = {}
 	if FileAccess.file_exists(CAMINHO):
 		DirAccess.remove_absolute(CAMINHO)
@@ -241,17 +247,21 @@ func test_dialogo_retrato_so_para_quem_tem_e_fundo_troca_pela_diretiva() -> void
 	assert_false(retrato.visible, "o galo nao tem retrato")
 
 
-func test_prologo_vai_do_tigrinho_ao_quintal() -> void:
-	var falas: Array = (load("res://campanha/Dialogo.gd") as GDScript).call(
-		"separar_falas", campanha.prologo, campanha.fundo_prologo
-	)
+func test_prologo_passa_pelas_ilustracoes_de_abertura_ate_o_titulo() -> void:
+	var dialogo: GDScript = load("res://campanha/Dialogo.gd") as GDScript
+	var falas: Array = dialogo.call("separar_falas", campanha.prologo, campanha.fundo_prologo)
 	var ordem: Array[String] = []
 	for fala: Dictionary in falas:
 		if ordem.is_empty() or ordem[ordem.size() - 1] != str(fala["fundo"]):
 			ordem.append(str(fala["fundo"]))
-	assert_eq(ordem, ["tigrinho", "rua_noite", "quintal"] as Array[String])
+	# Ilustracoes de tela cheia (`<id>.png`) e lugares (`fundo_<id>.png`) passam pelo mesmo caminho_do_fundo
+	assert_eq(
+		ordem,
+		["tigrinho", "abertura_celular", "rua_noite", "abertura_ovo", "abertura_nascimento", "quintal", "abertura_titulo"] as Array[String]
+	)
 	for id: String in ordem + [campanha.fundo_granja, campanha.bairros[0].fundo]:
-		assert_true(ResourceLoader.exists("res://assets/campanha/fundo_%s.png" % id), "fundo %s" % id)
+		var caminho: String = dialogo.call("caminho_do_fundo", id)
+		assert_true(ResourceLoader.exists(caminho), "fundo %s em %s" % [id, caminho])
 
 
 func test_retratos_espelham_o_manifesto_e_cobrem_as_falas() -> void:
@@ -487,23 +497,24 @@ func test_menu_campanha_abre_o_prologo_so_na_primeira_vez() -> void:
 	add_child_autofree(menu)
 	var botao: Button = menu.get("botao_campanha")
 	assert_eq(botao.text, "Jogar")
+	# Sem protagonista escolhido, a escolha vem antes do prologo; as falas ja ficam prontas para depois dela
+	assert_eq(menu.call("destino_da_campanha"), Global.CENA_PROTAGONISTA, "sem protagonista: escolha primeiro")
+	assert_false(Dados.prologo_visto, "o clique nao grava o prologo como visto")
+	assert_true(Global.marcar_prologo_ao_concluir, "o prologo so marca como visto ao concluir")
+	# Com protagonista, o destino e o dialogo do prologo, que segue para a campanha
+	Dados.protagonista = "m"
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_DIALOGO)
 	assert_eq(Global.cena_apos_falas, Global.CENA_CAMPANHA)
-	assert_true(Dados.prologo_visto)
+	assert_false(Dados.prologo_visto, "prologo so visto quando termina")
+	# Concluir o dialogo grava o prologo como visto
+	var tela: Control = _abre(Global.CENA_DIALOGO)
+	tela.call("concluir")
+	assert_true(Dados.prologo_visto, "Dialogo.concluir grava o prologo")
+	assert_false(Global.marcar_prologo_ao_concluir, "a marca e consumida ao concluir")
+	assert_eq(destinos.back(), Global.CENA_CAMPANHA)
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_CAMPANHA, "prologo ja visto: direto")
 	Dados.registra_vitoria_campanha(_luta(0))
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_GRANJA, "granja aberta: a base")
-
-
-func test_menu_sobre_aberto_esconde_o_botao_da_campanha() -> void:
-	var menu: Control = (load(Global.CENA_MENU) as PackedScene).instantiate()
-	add_child_autofree(menu)
-	var botao: Button = menu.get("botao_campanha")
-	menu.call("abre_sobre")
-	assert_false(botao.visible, "o botao da campanha nao fica sobre o Sobre")
-	await wait_process_frames(2)
-	menu.call("fecha_sobre")
-	assert_true(botao.visible, "volta ao fechar o Sobre")
 
 
 func test_telas_montadas_por_codigo_cobrem_a_janela_e_centram_no_quadro() -> void:

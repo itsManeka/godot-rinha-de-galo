@@ -56,7 +56,7 @@ func _abre(valor: String) -> void:
 
 func test_valor_invalido_vazio_ou_maiuscula_errada_devolve_sem_alvo() -> void:
 	for invalido: Variant in [
-		"", "xyz", "HUD_KO", "Hud_ko", "hud_ko ", "rei_", "rei_wendel", "rei_LAERTE", "Rei_laerte", "selecao", "selecao_",
+		"", "xyz", "HUD_KO", "Hud_ko", "hud_ko ", "rei_", "rei_joao", "rei_LAERTE", "Rei_laerte", "selecao", "selecao_",
 		"selecao_0", "selecao_13", "selecao_-1", "selecao_+5", "selecao_x", "selecao_5x", "selecao_005", "aviario_0",
 		"aviario_N", "AVIARIO_5", "aviario_100", null, 5
 	]:

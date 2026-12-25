@@ -14,6 +14,7 @@
 [ext_resource path="res://assets/luta480/faixa_extra_luta.png" type="Texture2D" id=13]
 [ext_resource path="res://GramadoRingue.gd" type="Script" id=14]
 [ext_resource path="res://menus/fontes/FonteNumeroHud.tres" type="FontVariation" id="fonte_numero_hud"]
+[ext_resource path="res://luta/FiguraTorcida.gd" type="Script" id=15]
 
 [sub_resource type="CircleShape2D" id=1]
 radius = 80.0
@@ -186,6 +187,7 @@ texture = ExtResource( 5 )
 [node name="Pessoas" type="Node2D" parent="."]
 
 [node name="Torcedor1" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 100, 150 )
 texture = ExtResource( 11 )
 centered = false
@@ -194,6 +196,7 @@ region_enabled = true
 region_rect = Rect2( 128, 2048, 128, 128 )
 
 [node name="Torcedor2" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 140, 215 )
 texture = ExtResource( 10 )
 centered = false
@@ -202,6 +205,7 @@ region_enabled = true
 region_rect = Rect2( 256, 2816, 128, 128 )
 
 [node name="Torcedor3" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 382, 150 )
 texture = ExtResource( 12 )
 centered = false
@@ -211,6 +215,7 @@ region_enabled = true
 region_rect = Rect2( 384, 128, 128, 128 )
 
 [node name="Torcedor4" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 342, 215 )
 texture = ExtResource( 6 )
 centered = false
@@ -220,6 +225,7 @@ region_enabled = true
 region_rect = Rect2( 0, 2176, 128, 128 )
 
 [node name="Torcedor5" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 195, 264 )
 texture = ExtResource( 10 )
 centered = false
@@ -228,6 +234,7 @@ region_enabled = true
 region_rect = Rect2( 0, 512, 128, 128 )
 
 [node name="Torcedor6" type="Sprite2D" parent="Pessoas"]
+script = ExtResource( 15 )
 position = Vector2( 285, 264 )
 texture = ExtResource( 6 )
 centered = false
