@@ -20,6 +20,9 @@ extends Resource
 @export var fundo_encerramento: String = ""
 ## Fase em sequencia: sem ponto no mapa enquanto e a fase em curso; o jogador vai de luta em luta no cartaz dela.
 @export var em_sequencia: bool = false
+## Fase escrita mas ainda sem arte: fica em `CampanhaDef.bairros_em_producao`, fora da campanha jogavel (no mapa,
+## "em breve").
+@export var em_producao: bool = false
 ## Arte do ringue (`Ringues`): "" = o padrao.
 @export var ringue: String = ""
 ## Regra do ringue da fase (`RegraRingue`): "" = nenhuma.

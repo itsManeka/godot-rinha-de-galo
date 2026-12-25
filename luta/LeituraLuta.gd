@@ -14,6 +14,10 @@ const COR_AVISO: Color = Color("ff8a70")
 const TEXTO_ESQUIVA: String = "ESQUIVOU!"
 const TEXTO_SEM_FOLEGO: String = "SEM FÔLEGO"
 const TEXTO_FORTE: String = "FORTE!"
+const TEXTO_PEGOU: String = "PEGOU!"
+## Marca do Dom Barba de Mestre sobre o rival que comeca a carregar.
+const TEXTO_BARBA: String = "!"
+const ALTURA_BARBA: float = 46.0
 ## Px na tela, do pé à barra de carga e ao texto, para um galo de porte 1.
 ## Negativo = abaixo do pé: em cima do galo ficam a marca "VOCÊ" e as estrelas.
 const ALTURA_CARGA: float = -8.0
@@ -60,6 +64,8 @@ static func cor_da_carga(fracao: float, tempo: float) -> Color:
 
 
 var _faixa: Label = null
+## Topo da faixa de aviso: desce quando o medidor da torcida ocupa o lugar de sempre.
+var faixa_y: float = FAIXA_Y
 
 func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
 	jogador = galo_jogador
@@ -89,14 +95,24 @@ func _draw() -> void:
 		draw_rect(Rect2(canto - Vector2.ONE, BARRA + Vector2(2.0, 2.0)), COR_CONTORNO)
 		draw_rect(Rect2(canto, BARRA), COR_TRILHO)
 		draw_rect(Rect2(canto, Vector2(roundf(BARRA.x * fracao), BARRA.y)), cor_da_carga(fracao, _tempo))
+		if galo != jogador and jogador.valor_do_dom(Dom.ANTECIPA_CARREGADO) > 0.0:
+			var marca: Vector2 = (_acima(galo, ALTURA_BARBA) - Vector2(3.0, 0.0)).round()
+			draw_string_outline(
+				ThemeDB.fallback_font, marca, TEXTO_BARBA, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TAMANHO_FONTE_FAIXA, 4, COR_CONTORNO
+			)
+			draw_string(
+				ThemeDB.fallback_font, marca, TEXTO_BARBA, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TAMANHO_FONTE_FAIXA, COR_AVISO
+			)
 
 
 func _ao_acertar(alvo: Lutador, pesado: bool, _empurrao: float) -> void:
 	var antes: float = float(_tontura_vista.get(alvo.get_instance_id(), 0.0))
 	# Claro sobre a terra do ringue; o golpe forte vem maior e na cor da carga
-	var rotulo: Label = soltar_texto(
-		texto_do_acerto(alvo.tontura - antes, pesado), alvo, COR_CARGA if pesado else COR_ACERTO
-	)
+	var texto: String = texto_do_acerto(alvo.tontura - antes, pesado)
+	# No escuro (ou sem cabeca) o acerto aparece, mas nao quanto ele somou
+	if alvo != jogador and alvo.tontura_oculta():
+		texto = TEXTO_FORTE if pesado else TEXTO_PEGOU
+	var rotulo: Label = soltar_texto(texto, alvo, COR_CARGA if pesado else COR_ACERTO)
 	if rotulo != null and pesado:
 		rotulo.add_theme_font_size_override("font_size", TAMANHO_FONTE_FORTE)
 		rotulo.size = rotulo.get_combined_minimum_size()
@@ -139,7 +155,7 @@ func soltar_texto(texto: String, galo: Lutador, cor: Color) -> Label:
 
 
 ## Aviso grande no alto do ringue (truque do chefe, regra da fase): nao disputa lugar com os textos dos galos.
-func faixa(texto: String, cor: Color = COR_CARGA) -> Label:
+func faixa(texto: String, cor: Color = COR_CARGA, segura: float = FAIXA_DURACAO) -> Label:
 	if Lutador.sem_visual or not is_inside_tree():
 		return null
 	if _faixa != null and is_instance_valid(_faixa):
@@ -156,16 +172,22 @@ func faixa(texto: String, cor: Color = COR_CARGA) -> Label:
 	add_child(rotulo)
 	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
 	rotulo.size = tamanho
-	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, FAIXA_Y).round()
+	rotulo.position = Vector2(GeometriaRingue.centro().x - tamanho.x / 2.0, faixa_y).round()
 	rotulo.pivot_offset = tamanho / 2.0
 	rotulo.scale = Vector2(1.4, 1.4)
 	var animacao: Tween = rotulo.create_tween()
 	animacao.tween_property(rotulo, "scale", Vector2.ONE, 0.18)
-	animacao.tween_interval(FAIXA_DURACAO)
+	animacao.tween_interval(segura)
 	animacao.tween_property(rotulo, "modulate:a", 0.0, 0.4)
 	animacao.tween_callback(rotulo.queue_free)
 	_faixa = rotulo
 	return rotulo
+
+
+## Tira a faixa de aviso da tela (outro aviso vai ocupar o lugar).
+func esconder_faixa() -> void:
+	if _faixa != null and is_instance_valid(_faixa):
+		_faixa.visible = false
 
 
 func _acima(galo: Lutador, altura: float) -> Vector2:
@@ -202,3 +224,65 @@ func mostrar_dica(texto: String = DICA_TECLADO, duracao: float = DICA_DURACAO) -
 	animacao.tween_property(rotulo, "modulate:a", 0.0, 0.6).set_delay(duracao)
 	animacao.tween_callback(rotulo.queue_free)
 	return rotulo
+
+
+## Faixa do continue do chefe: "CONTINUE?" na faixa de sempre, a moeda caindo e a contagem 3, 2, 1.
+func faixa_de_continue(duracao: float) -> Control:
+	var rotulo: Label = faixa(TruqueChefe.Continue.TEXTO, COR_CARGA, maxf(duracao - 0.4, FAIXA_DURACAO))
+	if rotulo == null:
+		return null
+	# A faixa dura o mesmo que a contagem
+	var contagem: ContagemContinue = ContagemContinue.new()
+	contagem.name = "Continue"
+	contagem.duracao = duracao
+	contagem.position = Vector2(GeometriaRingue.centro().x, faixa_y + rotulo.size.y + 2.0).round()
+	add_child(contagem)
+	return contagem
+
+
+class ContagemContinue:
+	extends Control
+
+	const PASSOS: int = 3
+	const MOEDA: String = "res://assets/hud_luta/ic_moeda_16.png"
+
+	var duracao: float = 2.1
+	var tempo: float = 0.0
+	var numero: Label = null
+	var moeda: TextureRect = null
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		moeda = TextureRect.new()
+		moeda.name = "Moeda"
+		moeda.texture = load(MOEDA) as Texture2D
+		moeda.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		moeda.scale = Vector2(2.0, 2.0)
+		moeda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(moeda)
+		numero = Label.new()
+		numero.name = "Numero"
+		numero.add_theme_font_size_override("font_size", 30)
+		numero.add_theme_color_override("font_color", Color("fffdf5"))
+		numero.add_theme_color_override("font_outline_color", Color("26100c"))
+		numero.add_theme_constant_override("outline_size", 5)
+		numero.position = Vector2(6.0, 0.0)
+		add_child(numero)
+		avancar(0.0)
+
+	func _process(delta: float) -> void:
+		avancar(delta)
+
+	## Numero mostrado agora (3 a 1).
+	func contagem() -> int:
+		return clampi(PASSOS - int(tempo / (duracao / float(PASSOS))), 1, PASSOS)
+
+	func avancar(delta: float) -> void:
+		tempo += delta
+		if tempo >= duracao:
+			queue_free()
+			return
+		numero.text = str(contagem())
+		# A moeda cai no primeiro terco, ao lado do numero
+		var queda: float = clampf(tempo / (duracao / float(PASSOS)), 0.0, 1.0)
+		moeda.position = Vector2(-36.0, roundf(lerpf(-28.0, 3.0, queda * queda)))

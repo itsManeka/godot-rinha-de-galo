@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Medicao de equilibrio das racas com Dom (rodada de calibracao): cada raca contra as outras 10, IA nivel 3, sem janela.
-## Uso: <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_racas.gd -- [--lutas=N] [--conexao=0|4] [--nivel=N] [--seed=N]
+## Uso: <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_racas.gd -- [--lutas=N] [--conexao=0|4] [--nivel=N] [--seed=N] [--so=A,B] [--fora=A,B]
 ## Saida: uma linha por raca com a taxa de vitoria (%) contra todas as outras e a media do conjunto.
 
 const LUTAS_PADRAO: int = 60
@@ -25,8 +25,16 @@ func _initialize() -> void:
 	for raca: String in racas:
 		vitorias[raca] = 0
 		jogos[raca] = 0
+	# `--so=A,B`: so os pares com essas racas (ajuste rapido; a taxa delas sai igual a da rodada completa)
+	# `--fora=A,B`: sem os pares com essas racas; somado ao `--so` das mesmas, da a rodada completa
+	var so: PackedStringArray = _arg("so", "").split(",", false)
+	var fora: PackedStringArray = _arg("fora", "").split(",", false)
 	for i: int in racas.size():
 		for j: int in range(i + 1, racas.size()):
+			if not so.is_empty() and not so.has(racas[i]) and not so.has(racas[j]):
+				continue
+			if fora.has(racas[i]) or fora.has(racas[j]):
+				continue
 			var galo_a: Galo = gerente.call("get_galo_por_raca", racas[i]) as Galo
 			var galo_b: Galo = gerente.call("get_galo_por_raca", racas[j]) as Galo
 			if galo_a == null or galo_b == null:

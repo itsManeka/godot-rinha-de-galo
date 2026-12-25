@@ -32,8 +32,10 @@ func test_dados_da_campanha_sao_validos() -> void:
 			assert_gt(luta.cache, 0.0, "luta paga cache: %s" % luta.id)
 			assert_ne(luta.adversario, "", "luta tem adversario: %s" % luta.id)
 			# A fase de luta unica (beco, o tutorial) nao tem chefe; nas demais a ultima luta e o chefe.
-			var chefe_esperado: bool = bairro.lutas.size() > 1 and i == bairro.lutas.size() - 1
-			assert_eq(luta.chefe, chefe_esperado, "chefe so na ultima luta de fase com mais de uma luta: %s" % luta.id)
+			# No Centrao a luta extra com o Ruan vem depois do chefe.
+			var posicao_do_chefe: int = bairro.lutas.size() - (2 if bairro.id == "centrao" else 1)
+			var chefe_esperado: bool = bairro.lutas.size() > 1 and i == posicao_do_chefe
+			assert_eq(luta.chefe, chefe_esperado, "chefe na ultima luta (no Centrao, a penultima): %s" % luta.id)
 			if luta.premio_raca != "":
 				assert_not_null(GaloManager.get_galo_por_raca(luta.premio_raca), "premio do catalogo: %s" % luta.id)
 

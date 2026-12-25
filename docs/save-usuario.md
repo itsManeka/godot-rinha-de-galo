@@ -69,10 +69,18 @@ Cada galo tambem pode trazer os campos da Conexao (vinculo com o mestre, de 1 a 
 - Save antigo, sem esses campos, carrega com zeros e `-1`; o save continua valido e nada se perde.
 - O nivel nao e gravado: sai de `conexao` (e `desperto`) em `Conexao.nivel`.
 
+### Treino por galo (campos opcionais)
+
+`treino_forca`, `treino_velocidade`, `treino_resistencia` (grau de 0 a 8), `treinando` (`"forca"`, `"velocidade"`,
+`"resistencia"` ou `""`) e `treino_fim` (segundos unix). Ausente ou invalido = sem treino; grau acima de 8 e cortado.
+O treino termina offline; `treino_fim` adiante demais (relogio mexido) e cortado para a duracao do grau. A Classe do
+Sindicato nao e gravada: sai do progresso da campanha.
+
 ### Campanha e granja (blocos opcionais)
 
 O mesmo arquivo guarda o progresso da campanha e o estado da granja. A versao do arquivo continua `1`; o bloco `campanha`
-tem versao propria (`"versao": 2`, a atual):
+tem versao propria (`"versao": 3`, a atual; antes da 3, quem ja tinha passado da Vila Pintinho recebe as duas lutas novas
+dela como passadas):
 
 ```json
 {

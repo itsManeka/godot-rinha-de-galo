@@ -145,7 +145,7 @@ func atualizar(lotes: Dictionary, fama: int, agora: int, galos: Array[Galo]) -> 
 	for i: int in galos.size():
 		var galo: Galo = galos[i]
 		tem_faro = tem_faro or Familias.pode_ciscar(galo.familia)
-		if not LotesRegras.galo_ocupado(lotes, chaves[i], agora):
+		if not LotesRegras.galo_ocupado(lotes, chaves[i], agora) and not Treino.treinando(galo, agora):
 			livres.append(galo)
 			chaves_livres.append(chaves[i])
 			if _estado != LotesRegras.ESTADO_LIMPO or Familias.pode_ciscar(galo.familia):

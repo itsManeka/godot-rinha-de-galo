@@ -109,6 +109,15 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 | Asil | Canto cortado | acertar o rival que prepara ou carrega deixa mais tonto |
 | American Game | Chão de academia | recupera fôlego mais rápido |
 | Polonesa | Franja | o rival perde a mira quando ela esquiva |
+| Silkie | Pelúcia | o primeiro golpe recebido quase não soma tontura |
+| Frizzle | Arrepio | quem a acerta também é empurrado um pouco |
+| Peloco | Orgulho | apanhar enche mais a Garra |
+| Modern Game | Passarela | a esquiva custa menos fôlego |
+| Serama | Peito estufado | alvo pequeno: o golpe do rival alcança menos |
+| Cochin | Pastel de vento | empurra mais forte e também é empurrado mais |
+| Sultan | Edição limitada | o rival a até 60 px recupera fôlego mais devagar |
+| Sussex | Festa cancelada | empurra mais forte enquanto está mais tonto que o rival |
+| Old English Game | Fidalgo | o primeiro golpe que acerta empurra bem mais |
 
 ### Truques de chefe
 
@@ -121,6 +130,12 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 - `fantasma` (Dona Lenora): o Galo é sólido só do preparo até a recuperação do golpe, enquanto carrega, e por 0,9 s
   depois de cada golpe (o cansaço). Fora disso o golpe atravessa e o Galo aparece transparente (opacidade 0,4).
   Atordoado segue sólido até parar, para o empurrão de um acerto ainda levar à saída.
+- `continue` (Wendel): o Galo repete um padrão fixo, sem sorteio (avança, bica, bica, recua, carrega;
+  `ControladorPadrao`). Na primeira saída o tempo para, a faixa "CONTINUE?" conta 3, 2, 1 e o Galo volta ao centro mais
+  tonto; a segunda saída encerra. O Galo do chefe entra mais rápido e mais forte que o da raça (`preparar`). O
+  simulador aplica o reforço, o controlador e a ficha.
+- `sem_cabeca` (Wilk): a tontura do chefe nunca aparece (barra "??", sem estrelas nem cara de tonto) e
+  `ControladorSemCabeca` troca de temperamento a cada poucos segundos.
 
 ### Regras de ringue
 
@@ -128,7 +143,18 @@ Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `Lu
 
 - `mato` (Granja da Dona Lenora): a faixa de 16 px da borda é mato alto. Quem entra nela some: a opacidade cai até
   0,18 nos últimos 8 px. A regra é sempre visível no chão.
+- `torcida` (Centrão): medidor de -3 a +3 (`ApoioDaTorcida`); golpe carregado que acerta e esquiva limpa puxam um
+  pedaço para quem fez. O lado apoiado recupera fôlego 25% mais rápido. HUD: `MedidorTorcida` à esquerda do relógio,
+  com o aviso "A TORCIDA VIROU!". `SimuladorLuta` aplica com `opcoes["regra"]`.
+- `escuro` (Estrada Velha): luz no meio (0,6 do raio; `EscuridaoRingue` desenha a noite em volta). Fora dela não se lê
+  a tontura do rival (barra, número, estrelas, "+N%"); a do próprio galo sempre aparece. A IA vê o golpe de quem está
+  no escuro 0,06 s mais tarde (é o efeito mecânico no simulador).
+- `Galo.deslocamento_sprite`: recua o desenho de galos de cauda longa (Sumatra, Onagadori), sem mexer na física.
 - Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
+- Truque `lag` (Viniboy): a cada 3,5 s chia (aviso 0,6 s antes), some 0,25 s e reaparece 30 px adiante; começa com a
+  torcida toda dele.
+- Conexão rachada (depois do Viniboy, até a Estrada Velha): o Galo do protagonista perde Garra e Canto, sem perder
+  pontos nem Dom; a HUD mostra a barra rachada.
 
 ### IA
 

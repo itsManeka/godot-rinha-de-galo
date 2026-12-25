@@ -103,10 +103,10 @@ func test_texto_das_placas_no_piso_de_glifo_de_10_px_e_cabe() -> void:
 	const PISO_GLIFO_PX: int = 10  # ADR 0011: texto de HUD nunca abaixo de 10 px logicos
 	var nomes: Array[String] = [HudLuta.ROTULO_JOGADOR, HudLuta.ROTULO_ADVERSARIO]
 	for galo: Galo in GaloManager.catalogo:
-		nomes.append(galo.raca)
+		nomes.append(HudLuta.nome_do_adversario(null, null, null, galo))
 	for bairro: BairroDef in CampanhaDef.padrao().bairros:
 		for luta: LutaDef in bairro.lutas:
-			nomes.append(luta.adversario)
+			nomes.append(HudLuta.nome_do_adversario(Global.tipo_luta.CAMPANHA, luta, null, null))
 	var placa: PlacaLutador = _placas(_ringue())[0]
 	var tamanho: int = placa.nome.get_theme_font_size("font_size")
 	assert_gte(tamanho, PISO_GLIFO_PX, "font_size %s" % tamanho)

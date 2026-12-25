@@ -39,6 +39,7 @@ var alvo_chocadeira: Button = null
 var tutorial: TutorialGranja = null
 var guia: GuiaGranja = null
 var _sprite_chocadeira: Sprite2D = null
+var _sprite_caixote: Sprite2D = null
 var _etiqueta_chocadeira: Label = null
 var _relogio_chocadeira: float = 0.0
 ## Por id de estrutura: {def, no: Node2D, sprite: Sprite2D, alvo: Button, etiqueta: Label}.
@@ -51,6 +52,9 @@ var mundo: Control = null
 var lotes: LotesCena = null
 var rolagem: RolagemGranja = null
 var painel_lote: PainelLote = null
+## Terreiro (treino): null antes do registro no Sindicato.
+var terreiro: TerreiroCena = null
+var painel_terreiro: PainelTerreiro = null
 ## Album das reliquias, aberto pelo caixote; null fechado.
 var painel_album: AlbumReliquias = null
 var alvo_caixote: Button = null
@@ -81,6 +85,7 @@ func _ready() -> void:
 	_monta_construcoes()
 	_monta_chocadeira()
 	_monta_lotes(chao)
+	_monta_terreiro(chao)
 	rolagem = RolagemGranja.new()
 	rolagem.name = "Rolagem"
 	add_child(rolagem)
@@ -99,11 +104,14 @@ func _ready() -> void:
 	rotulo_mensagem = PecasUI.rotulo(self, "", AREA_AVISO, HORIZONTAL_ALIGNMENT_CENTER)
 	rotulo_mensagem.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
 	rotulo_mensagem.visible = false
+	var formados: PackedStringArray = Dados.conclui_treinos()
 	var colhido: float = Dados.coleta_milho()
 	quintal.povoar(Dados.get_galos(), int(Dados.granja["trabalhando"]))
 	atualizar()
 	if colhido >= 1.0:
 		avisar("Seus galos ciscaram %d de milho enquanto você estava fora." % int(colhido))
+	if not formados.is_empty():
+		avisar(formados[0])
 	if TutorialGranja.deve_ensinar(Dados.granja, Dados.granja_aberta()):
 		_inicia_tutorial()
 	_aplicar_ajuste_de_debug.call_deferred(TelaDebug.consome_ajuste_granja())
@@ -189,7 +197,7 @@ func _vestir(def: EstruturaDef, nivel: int) -> void:
 	alvo.size = area.size.max(Vector2(PecasUI.ALVO_MINIMO, PecasUI.ALVO_MINIMO))
 	var etiqueta: Label = dados["etiqueta"]
 	etiqueta.text = "%s: construir" % def.nome if nivel <= 0 else "%s %d" % [def.nome, nivel]
-	var pode: bool = GranjaRegras.motivo_para_nao_melhorar(Dados.granja, def, Dados.get_dinheiro(), Dados.fama) == ""
+	var pode: bool = GranjaRegras.motivo_para_nao_melhorar(Dados.granja, def, Dados.get_dinheiro(), Dados.fama, Dados.teto_de_estrutura()) == ""
 	etiqueta.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE if pode else PecasUI.COR_TEXTO)
 	etiqueta.size = Vector2.ZERO
 	etiqueta.size = etiqueta.get_combined_minimum_size()
@@ -212,6 +220,39 @@ func atualizar() -> void:
 	_atualizar_chocadeira()
 	_atualizar_caixote()
 	_atualizar_lotes()
+	_atualizar_terreiro()
+	_atualizar_zonas()
+
+
+## Diz ao quintal onde galo nenhum para: construcoes, etiquetas e os botoes da base. Quem trabalha no milharal so
+## respeita a etiqueta dele.
+func _atualizar_zonas() -> void:
+	var gerais: Array[Rect2] = []
+	var do_milharal: Array[Rect2] = []
+	for id: String in construcoes:
+		var sprite: Sprite2D = construcoes[id]["sprite"]
+		var etiqueta: Label = construcoes[id]["etiqueta"]
+		if sprite.texture != null:
+			gerais.append(Rect2(ArteGranja.posicao(id) + sprite.position, sprite.texture.get_size()))
+		gerais.append(_zona_da_etiqueta(etiqueta))
+		if id == EstruturaDef.MILHARAL:
+			do_milharal.append(_zona_da_etiqueta(etiqueta))
+	if alvo_chocadeira != null:
+		for desenho: Sprite2D in [_sprite_chocadeira, _sprite_caixote]:
+			if desenho.texture != null:
+				gerais.append(Rect2((desenho.get_parent() as Node2D).position + desenho.position, desenho.texture.get_size()))
+		gerais.append(_zona_da_etiqueta(_etiqueta_chocadeira))
+		gerais.append(_zona_da_etiqueta(_etiqueta_caixote))
+	if terreiro != null:
+		gerais.append(Rect2(TerreiroCena.POSICAO + TerreiroCena.ALVO.position, TerreiroCena.ALVO.size))
+		gerais.append(_zona_da_etiqueta(terreiro.etiqueta))
+	for destino: Array in DESTINOS:
+		gerais.append(Rect2(float(destino[2]), DESTINO_Y, float(destino[3]), DESTINO_ALTURA))
+	quintal.definir_zonas(gerais, do_milharal)
+
+
+func _zona_da_etiqueta(etiqueta: Label) -> Rect2:
+	return Rect2(etiqueta.position, etiqueta.size).grow(1.0)
 
 
 func abrir_painel(id: String) -> void:
@@ -247,6 +288,8 @@ func _atualiza_etiquetas() -> void:
 		_etiqueta_chocadeira.visible = not aberto
 	if _etiqueta_caixote != null:
 		_etiqueta_caixote.visible = not aberto
+	if terreiro != null:
+		terreiro.etiqueta.visible = not aberto
 	for id: String in construcoes:
 		var etiqueta: Label = construcoes[id]["etiqueta"] as Label
 		if etiqueta != null:
@@ -264,6 +307,9 @@ func _mostrar_destinos(visiveis: bool) -> void:
 func fechar_painel() -> void:
 	if painel_album != null:
 		_fechar_album()
+		return
+	if painel_terreiro != null:
+		_fechar_terreiro()
 		return
 	if painel_lote != null:
 		_fechar_lote()
@@ -303,6 +349,8 @@ func _focar_terreno(ligado: bool) -> void:
 		alvo_chocadeira.focus_mode = modo
 	if alvo_caixote != null:
 		alvo_caixote.focus_mode = modo
+	if terreiro != null:
+		terreiro.alvo.focus_mode = modo
 	for id: String in lotes.vistas:
 		(lotes.vistas[id]["alvo"] as Button).focus_mode = modo
 	rolagem.ligada = ligado and tutorial == null
@@ -403,8 +451,8 @@ func _trocar(destino: String) -> void:
 func _monta_chocadeira() -> void:
 	if not Dados.chocadeira_aberta():
 		return
-	var caixote: Sprite2D = _sprite_do_quintal("Caixote", "caixote", ArteGranja.CAIXOTE_POSICAO, ArteGranja.CAIXOTE_ANCORA)
-	caixote.visible = caixote.texture != null
+	_sprite_caixote = _sprite_do_quintal("Caixote", "caixote", ArteGranja.CAIXOTE_POSICAO, ArteGranja.CAIXOTE_ANCORA)
+	_sprite_caixote.visible = _sprite_caixote.texture != null
 	_sprite_chocadeira = _sprite_do_quintal(
 		"Chocadeira", ArteGranja.CHOCADEIRA_VAZIA, ArteGranja.CHOCADEIRA_POSICAO, ArteGranja.CHOCADEIRA_ANCORA
 	)
@@ -482,7 +530,11 @@ func _process(delta: float) -> void:
 	_relogio_lotes += delta
 	if _relogio_lotes >= 1.0:
 		_relogio_lotes = 0.0
+		var prontos: PackedStringArray = Dados.conclui_treinos()
+		if not prontos.is_empty():
+			avisar(prontos[0])
 		_atualizar_lotes()
+		_atualizar_terreiro()
 	if alvo_chocadeira == null:
 		return
 	_relogio_chocadeira += delta
@@ -583,7 +635,7 @@ func _por_por_cima() -> void:
 
 
 func _painel_na_tela() -> Panel:
-	for candidato: Panel in [painel, painel_chocadeira, painel_lote, painel_album]:
+	for candidato: Panel in [painel, painel_chocadeira, painel_lote, painel_album, painel_terreiro]:
 		if candidato != null:
 			return candidato
 	return null
@@ -644,6 +696,73 @@ func _ao_recolher() -> void:
 	atualizar()
 
 
+# --- Terreiro (M4): treino de atributos, depois do registro no Sindicato ---
+
+func _monta_terreiro(chao: Node2D) -> void:
+	if not Dados.terreiro_aberto():
+		return
+	terreiro = TerreiroCena.new()
+	terreiro.name = "TerreiroCena"
+	add_child(terreiro)
+	terreiro.montar(chao, quintal, mundo)
+	terreiro.tocado.connect(_ao_tocar_terreiro)
+
+
+func _atualizar_terreiro() -> void:
+	if terreiro == null:
+		return
+	terreiro.atualizar(Dados.get_galos(), Dados.agora())
+	if painel_terreiro != null:
+		painel_terreiro.atualizar()
+
+
+func _ao_tocar_terreiro() -> void:
+	if not rolagem.arrastando and tutorial == null:
+		abrir_terreiro()
+
+
+func abrir_terreiro() -> void:
+	if _painel_aberto() or terreiro == null:
+		return
+	painel_terreiro = PainelTerreiro.new()
+	painel_terreiro.position = ((PecasUI.QUADRO - PainelTerreiro.TAMANHO) / 2.0 + Vector2(0.0, 10.0)).round()
+	_cobrir_janela(_veu)
+	_veu.visible = true
+	_mostrar_destinos(false)
+	_focar_terreno(false)
+	add_child(painel_terreiro)
+	painel_terreiro.treinar_pedido.connect(_ao_treinar)
+	painel_terreiro.fechar_pedido.connect(fechar_painel)
+	_por_por_cima()
+	_atualiza_etiquetas()
+	painel_terreiro.atualizar()
+	_focar.call_deferred(painel_terreiro.botao_fechar)
+
+
+func _fechar_terreiro() -> void:
+	remove_child(painel_terreiro)
+	painel_terreiro.queue_free()
+	painel_terreiro = null
+	_veu.visible = false
+	_atualiza_etiquetas()
+	_mostrar_destinos(true)
+	_focar_terreno(true)
+	if terreiro.alvo.is_inside_tree():
+		terreiro.alvo.grab_focus()
+
+
+func _ao_treinar(galo: Galo, atributo: String) -> void:
+	var antes: int = int(Dados.granja["trabalhando"])
+	var motivo: String = Dados.treina(galo, atributo)
+	if motivo != "":
+		avisar(motivo)
+	elif int(Dados.granja["trabalhando"]) < antes:
+		avisar("Ele saiu do milharal para treinar.")
+	else:
+		avisar("%s começou a treinar %s." % [galo.get_raca(), str(Treino.NOMES[atributo]).to_lower()])
+	atualizar()
+
+
 # --- Lotes de mato (M3): tocar abre a ficha; lote com achado entrega o tesouro no proprio toque ---
 
 func _painel_aberto() -> bool:
@@ -684,7 +803,9 @@ func _atualizar_lotes() -> void:
 	var estado: Dictionary = Dados.lotes()
 	var agora: int = Dados.agora()
 	lotes.atualizar(estado, Dados.fama, agora, Dados.get_galos())
-	quintal.definir_fora(lotes.escalados())
+	var fora: PackedStringArray = lotes.escalados()
+	fora.append_array(TerreiroCena.em_treino(Dados.get_galos(), agora))
+	quintal.definir_fora(fora)
 	quintal.definir_trabalhando(int(Dados.granja["trabalhando"]))
 	if painel_lote != null:
 		painel_lote.atualizar(estado, Dados.fama, agora, Dados.get_galos())
@@ -873,6 +994,9 @@ func _aplicar_ajuste_de_debug(ajuste: Dictionary) -> void:
 			tutorial.avanca(tutorial.passo)
 		_ir_ao_primeiro_lote()
 		_mostra_passo_do_tutorial()
+		return
+	if ajuste.has("terreiro"):
+		abrir_terreiro()
 		return
 	rolagem.rolar_para(rolagem.maximo())
 	if ajuste.has("ficha"):

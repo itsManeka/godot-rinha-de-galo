@@ -88,6 +88,30 @@
         270
       ]
     },
+    "fundo_vila.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_centrao.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
     "fundo_beco.png": {
       "tamanho": [
         720,
@@ -219,6 +243,30 @@
       "ancora": [
         12,
         27
+      ]
+    },
+    "fundo_estrada.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_cemiterio.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
       ]
     }
   }

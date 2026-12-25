@@ -20,12 +20,20 @@ const MOTIVO_DINHEIRO: String = "Falta dinheiro."
 
 
 ## Fase em que cada raca comum aparece (coluna "onde entra" do roteiro `04-galos.md`): 0 prologo, 1 Sarjeta, 2 Granja da
-## Lenora, 3 Vila Pintinho. Raca fora da tabela so entra quando enfrentada.
+## Lenora, 3 Vila Pintinho, 4 Centrao. Raca fora da tabela so entra quando enfrentada.
 const FASE_DE_ENTRADA: Dictionary = {
 	"Índio Combatente": 0, "Rhode Island Red": 0,
 	"Plymouth Rock": 1, "Leghorn": 1, "Polonesa": 1, "Brahma": 1, "Asil": 1,
 	"Canela-Preta": 2,
-	"Índio Gigante": 3, "American Game": 3, "Shamo": 3,
+	"Índio Gigante": 3, "American Game": 3, "Shamo": 3, "Silkie": 3, "Frizzle": 3,
+	# Peloco e "Banca, fase 3" sem luta propria: entra quando a fase 3 comeca (a Granja concluida)
+	"Peloco": 2,
+	# "Banca, fase 4" (sem luta propria): entram quando a fase 4 comeca (a Vila concluida)
+	"Sussex": 3, "Old English Game": 3,
+	# Lutam no Centrao: a banca vende depois de enfrentadas ou com a fase concluida
+	"Modern Game": 4, "Serama": 4, "Cochin": 4, "Sultan": 4,
+	# Lutam na Estrada Velha (os ovos delas tambem saem no ninhal do Wilk)
+	"Gigante Negro de Jersey": 5, "Barbuda": 5, "Sumatra": 5, "Onagadori": 5, "Ayam Cemani": 5,
 }
 
 

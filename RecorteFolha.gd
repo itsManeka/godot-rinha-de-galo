@@ -21,6 +21,8 @@ const INDICE_FRENTE: int = LINHA_FRENTE * FRAMES_SHEET + COLUNA_FRENTE
 # Escala inteira do quadro 32x32 quando a raca nao tem retrato da composicao (64 px, cabe no espaco do galo da ref)
 const ESCALA_FALLBACK: int = 2
 const MARGEM_FALLBACK_X: int = 8
+## Racas cujo nome na tela e mais longo que o nome do arquivo da esteira.
+const SLUGS: Dictionary = {"Gigante Negro de Jersey": "gigante_negro"}
 
 
 # Recorte de `regiao` de `folha`.
@@ -34,6 +36,8 @@ static func recorte(folha: Texture2D, regiao: Rect2) -> AtlasTexture:
 # Nome da raca no nome de arquivo da composicao: minusculas, espaco vira `_` e a emenda minuscula->Maiuscula tambem
 # ("Rhode Island Red" -> "rhode_island_red", "HellGalo" -> "hell_galo").
 static func slug_raca(raca: String) -> String:
+	if SLUGS.has(raca):
+		return str(SLUGS[raca])
 	var slug: String = ""
 	for i: int in range(raca.length()):
 		var letra: String = raca[i]

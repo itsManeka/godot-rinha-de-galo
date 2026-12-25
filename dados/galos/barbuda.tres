@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/barbuda/barbuda.glb"
+tamanho = 0.95
+velocidade_maxima = 80
+forca = 103
+resistencia = 28
+raca = "Barbuda"
+familia = "prata_da_casa"
+temperamento = "contra_atacador"
+descricao = "Baiana de barba farta. Olha, coça o queixo e já sabe que golpe vem."

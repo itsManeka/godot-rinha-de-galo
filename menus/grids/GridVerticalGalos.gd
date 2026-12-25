@@ -10,6 +10,17 @@ var pre_painel_galo: PackedScene = preload("res://menus/grids/GaloPanel.tscn")
 @onready var container: VBoxContainer = $VBoxContainer
 
 
+## Luta com Galo obrigatorio: so ele fica disponivel (e ja selecionado); os outros ficam trancados.
+func travar_fora(obrigatorio: Galo) -> void:
+	for painel: Node in container.get_children():
+		if painel.get_galo() != obrigatorio:
+			painel.trancar()
+			painel.set_selecionado(false)
+	for painel: Node in container.get_children():
+		if painel.get_galo() == obrigatorio:
+			painel.seleciona()
+
+
 func preenche(galos: Array) -> void:
 	for galo: Galo in galos:
 		var painel: Panel = pre_painel_galo.instantiate() as Panel

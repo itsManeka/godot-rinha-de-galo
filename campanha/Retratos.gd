@@ -28,6 +28,8 @@ const POR_NOME: Dictionary = {
 	"FLANELINHA SUPREMO": "flanelinha_supremo",
 	"ESTÁTUA VIVA": "estatua_viva",
 	"RUAN BICUDO": "ruan_bicudo",
+	"VÓ ZULEIDE": "vo_zuleide",
+	"JUNINHO": "juninho",
 }
 
 

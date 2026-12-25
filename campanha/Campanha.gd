@@ -14,11 +14,43 @@ static func proxima_luta(campanha: CampanhaDef, vencidas: PackedStringArray) -> 
 	return null
 
 
-## Bairro da luta dada; null se a luta nao pertence a campanha.
+## Numero da fase no design (beco e Sarjeta sao a fase 1).
+const NUMERO_DA_FASE: Dictionary = {
+	"beco": 1, "sarjeta": 1, "granja_lenora": 2, "vila_pintinho": 3, "centrao": 4, "estrada_velha": 5,
+	"baixada_do_metal": 6, "arena_alpha_zero": 7,
+}
+## A virada do Centrao racha a Conexao do Galo do protagonista; o fim da Estrada Velha a refaz.
+const LUTA_DA_RACHADURA: String = "centrao_viniboy"
+const FASE_DO_REPARO: String = "estrada_velha"
+
+
+## Fase mais adiantada em que o jogador ja entrou (viu a introducao ou fez uma luta); 1 no comeco.
+static func fase_alcancada(campanha: CampanhaDef, lutas_feitas: PackedStringArray, vistas: PackedStringArray) -> int:
+	var fase: int = 1
+	for bairro: BairroDef in campanha.bairros:
+		if vistas.has(bairro.id) or progresso_do_bairro(bairro, lutas_feitas).x > 0:
+			fase = maxi(fase, int(NUMERO_DA_FASE.get(bairro.id, 1)))
+	return fase
+
+
+## A Conexao do Galo do protagonista esta rachada (sem Canto). Derivado do progresso: nada vai ao save.
+static func conexao_rachada(campanha: CampanhaDef, lutas_feitas: PackedStringArray) -> bool:
+	if not lutas_feitas.has(LUTA_DA_RACHADURA):
+		return false
+	var reparo: BairroDef = bairro_por_id(campanha, FASE_DO_REPARO)
+	return reparo == null or not bairro_concluido(reparo, lutas_feitas)
+
+
+## A Conexao rachou e ja foi remendada (o marco do Vinculo mostra o remendo dourado).
+static func conexao_reparada(campanha: CampanhaDef, lutas_feitas: PackedStringArray) -> bool:
+	return lutas_feitas.has(LUTA_DA_RACHADURA) and not conexao_rachada(campanha, lutas_feitas)
+
+
+## Bairro da luta dada; null se a luta nao pertence a campanha. Vale tambem para as fases em producao.
 static func bairro_da_luta(campanha: CampanhaDef, luta: LutaDef) -> BairroDef:
 	if luta == null:
 		return null
-	for bairro: BairroDef in campanha.bairros:
+	for bairro: BairroDef in campanha.bairros + campanha.bairros_em_producao:
 		for candidata: LutaDef in bairro.lutas:
 			if candidata.id == luta.id:
 				return bairro
@@ -62,7 +94,10 @@ const ABRE_GRANJA: String = "granja"
 const ABRE_MAPA: String = "mapa"
 const ABRE_CHOCADEIRA: String = "chocadeira"
 ## Versao do bloco `campanha` do save. A 2 trouxe as fases antes da Vila Pintinho (prologo jogavel, Sarjeta, Granja).
-const VERSAO_PROGRESSO: int = 2
+const VERSAO_PROGRESSO: int = 3
+## A 3 pos duas lutas no meio da Vila Pintinho: quem ja tinha passado delas nao volta (seguem abertas).
+const LUTAS_NOVAS_DA_VILA: PackedStringArray = ["vila_zuleide", "vila_juninho"]
+const LUTAS_DEPOIS_DAS_NOVAS: PackedStringArray = ["vila_kelly", "vila_wendel"]
 ## Derrotas seguidas na mesma luta a partir das quais o adversario fica um nivel de IA mais facil.
 const DERROTAS_PARA_AJUDA: int = 3
 const MAX_DERROTAS: int = 99
@@ -225,6 +260,8 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 				for luta: LutaDef in bairro.lutas:
 					if not vencidas.has(luta.id) and not passadas.has(luta.id):
 						passadas.append(luta.id)
+	if typeof(bruto) == TYPE_DICTIONARY:
+		_migra_lutas_da_vila(bruto as Dictionary, campanha, vencidas, passadas)
 	return {
 		"vencidas": vencidas,
 		"passadas": passadas,
@@ -236,6 +273,22 @@ static func progresso_de_dicionario(bruto: Variant, campanha: CampanhaDef) -> Di
 		"protagonista": protagonista,
 		"migrado": migrado,
 	}
+
+
+static func _migra_lutas_da_vila(
+	bloco: Dictionary, campanha: CampanhaDef, vencidas: PackedStringArray, passadas: PackedStringArray
+) -> void:
+	var versao: Variant = bloco.get("versao", 1)
+	if (typeof(versao) == TYPE_INT or typeof(versao) == TYPE_FLOAT) and int(versao) >= 3:
+		return
+	var passou: bool = false
+	for id_luta: String in LUTAS_DEPOIS_DAS_NOVAS:
+		passou = passou or vencidas.has(id_luta)
+	if not passou:
+		return
+	for id_luta: String in LUTAS_NOVAS_DA_VILA:
+		if luta_por_id(campanha, id_luta) != null and not vencidas.has(id_luta) and not passadas.has(id_luta):
+			passadas.append(id_luta)
 
 
 static func _ids_de_luta(lista: Variant, campanha: CampanhaDef, fora: PackedStringArray) -> PackedStringArray:
@@ -276,6 +329,8 @@ static func progresso_para_dicionario(
 
 ## Linha especial das falas que troca o lugar ao fundo (`@fundo:rua_noite`); nunca aparece como texto.
 const DIRETIVA_FUNDO: String = "@fundo:"
+## Linha especial que mostra a ficha do Sindicato (`@ficha:delta`) no lugar de uma fala.
+const DIRETIVA_FICHA: String = "@ficha:"
 ## Escolhas validas de protagonista no save ("" = ainda nao escolheu).
 const PROTAGONISTAS: PackedStringArray = ["m", "f"]
 
@@ -285,6 +340,8 @@ const PROTAGONISTAS: PackedStringArray = ["m", "f"]
 static func fala(bruta: String) -> Dictionary:
 	if bruta.begins_with(DIRETIVA_FUNDO):
 		return {"quem": "", "texto": "", "fundo": bruta.trim_prefix(DIRETIVA_FUNDO).strip_edges()}
+	if bruta.begins_with(DIRETIVA_FICHA):
+		return {"quem": "", "texto": "", "ficha": bruta.trim_prefix(DIRETIVA_FICHA).strip_edges()}
 	var corte: int = bruta.find(": ")
 	# Nome curto e em maiusculas antes dos dois pontos: evita cortar uma narracao que tenha ": " no meio
 	if corte > 0 and corte <= 24 and bruta.substr(0, corte) == bruta.substr(0, corte).to_upper():
@@ -292,9 +349,19 @@ static func fala(bruta: String) -> Dictionary:
 	return {"quem": "", "texto": bruta}
 
 
+## Lugar cuja arte ainda nao chegou e o fundo que o representa ate la.
+const FUNDO_PROVISORIO: Dictionary = {"centrao": "rua_noite"}
+
+
 ## `fundo_<id>.png` (lugares) ou `<id>.png` (ilustracoes de tela cheia, como `abertura_ovo`), em `assets/campanha/`.
-static func caminho_do_fundo(id: String) -> String:
+## Sem nenhum dos dois, o provisorio de `FUNDO_PROVISORIO`: basta o arquivo chegar para ele valer. `existe` troca a
+## consulta ao disco nos testes.
+static func caminho_do_fundo(id: String, existe: Callable = Callable()) -> String:
+	var ha: Callable = existe if existe.is_valid() else func(caminho: String) -> bool: return ResourceLoader.exists(caminho)
 	var lugar: String = "res://assets/campanha/fundo_" + id + ".png"
-	if ResourceLoader.exists(lugar):
+	if ha.call(lugar):
 		return lugar
-	return "res://assets/campanha/" + id + ".png"
+	var cheia: String = "res://assets/campanha/" + id + ".png"
+	if ha.call(cheia) or not FUNDO_PROVISORIO.has(id):
+		return cheia
+	return caminho_do_fundo(str(FUNDO_PROVISORIO[id]), existe)

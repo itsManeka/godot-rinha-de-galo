@@ -59,9 +59,12 @@ var nome_adversario: String = ""
 ## essa diferenca na mesma proporcao, para os dois encolherem a partir do mesmo centro.
 const DESLOCAMENTO_DA_ARTE: Vector2 = Vector2(0.0, 1.0)
 const TEXTO_MINUTO_FINAL: String = "MINUTO FINAL!"
+## Congelamento da faixa "CONTINUE?" (contagem 3, 2, 1).
+const DURACAO_DO_CONTINUE: float = 2.1
 const TEXTO_FISCAL: String = "O FISCAL MEDIU: %s"
 const VIRADA_DIFERENCA: float = 30.0
 var _pausa_impacto: float = 0.0
+var _continue_resto: float = 0.0
 var _tremida_resto: float = 0.0
 var _tremida_forca: float = 0.0
 var _rng_tremida: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -231,7 +234,13 @@ var figuras_torcida: Array[FiguraTorcida] = []
 var mestre: FiguraTorcida = null
 ## Regra do ringue da fase (`RegraRingue`); "" = nenhuma.
 var regra_ringue: String = ""
+## Apoio da plateia (regra `torcida`); null fora dela.
+var apoio: ApoioDaTorcida = null
+## Altura da faixa de aviso quando o medidor da torcida ocupa o alto.
+const FAIXA_Y_COM_TORCIDA: float = 56.0
 const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
+const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
+var _avisou_o_escuro: bool = false
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
 const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
@@ -326,6 +335,9 @@ func _ready() -> void:
 	leitura.name = "Leitura"
 	add_child(leitura)
 	leitura.ligar(jogador, inimigo)
+	_ligar_torcida()
+	if apoio != null:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
 	controles.acompanhar(jogador)
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
@@ -412,7 +424,8 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 		hud_luta.posicionar(
 			(hud["placa_jogador"] as Vector2) - origem_do_mundo,
 			(hud["placa_rival"] as Vector2) - origem_do_mundo,
-			(hud["cartao"] as Rect2).position - origem_do_mundo
+			(hud["cartao"] as Rect2).position - origem_do_mundo,
+			Rect2((hud["tempo"] as Rect2).position - origem_do_mundo, (hud["tempo"] as Rect2).size)
 		)
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
 	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
@@ -630,7 +643,11 @@ func _process(delta: float) -> void:
 	if not terminou:
 		if tutorial != null:
 			tutorial.passar(delta)
-		duracao_luta += delta
+		# A faixa do continue nao gasta o tempo da luta
+		if _continue_resto > 0.0:
+			_continue_resto -= delta
+		else:
+			duracao_luta += delta
 		_aplicar_regra()
 		_aplicar_minuto_final()
 		_avisa_truque_da_carga()
@@ -679,13 +696,58 @@ func _aplicar_fase() -> void:
 	if bairro != null:
 		regra_ringue = bairro.regra_ringue
 		_vestir_ringue(bairro.ringue)
+		if regra_ringue == RegraRingue.ESCURO:
+			add_child(EscuridaoRingue.new())
 	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
 		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
 	if luta != null and luta.truque != "":
 		inimigo.truque = TruqueChefe.criar(luta.truque)
 		if inimigo.truque != null:
 			inimigo.truque.avisou.connect(_ao_avisar_truque)
+			inimigo.truque.continuou.connect(_ao_continuar)
 			inimigo.golpe_atravessou.connect(_ao_atravessar)
+			inimigo.truque.preparar(inimigo)
+			_vestir_controlador_do_chefe()
+
+
+## Regra `torcida`: o medidor comeca onde o truque do chefe mandar e muda com golpe forte e esquiva limpa.
+func _ligar_torcida() -> void:
+	if regra_ringue != RegraRingue.TORCIDA:
+		return
+	apoio = ApoioDaTorcida.new(inimigo.truque.torcida_inicial() if inimigo.truque != null else 0)
+	apoio.ligar(jogador, inimigo)
+	apoio.virou.connect(_ao_virar_torcida)
+	hud_luta.mostrar_torcida(apoio)
+
+
+## A plateia do lado que passou a ter o apoio comemora.
+func _ao_virar_torcida(lado: int) -> void:
+	if leitura != null:
+		leitura.esconder_faixa()
+	var lado_na_tela: int = Torcida.Lado.JOGADOR if lado == ApoioDaTorcida.JOGADOR else Torcida.Lado.RIVAL
+	for figura: FiguraTorcida in figuras_torcida:
+		if Torcida.lado_do_torcedor(figura.position.x, CENTRO_X_TORCIDA) == lado_na_tela:
+			figura.reagir_golpe(true)
+
+
+# Chefe de padrao fixo (continue): troca a IA, mantendo a flag de debug `iaparada`
+func _vestir_controlador_do_chefe() -> void:
+	var padrao: ControladorIA = inimigo.truque.criar_controlador(
+		Temperamento.por_id(inimigo.dados_galo.temperamento), NivelIA.por_numero(Global.nivel_ia)
+	)
+	if padrao != null:
+		padrao.parada = inimigo.ia_parada()
+		inimigo.controlador = padrao
+
+
+## O Wendel pos a ficha: a luta e o relogio congelam enquanto a faixa conta.
+func _ao_continuar() -> void:
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_DO_CONTINUE)
+	_continue_resto = DURACAO_DO_CONTINUE
+	timer_empate.paused = true
+	if leitura != null:
+		leitura.faixa_de_continue(DURACAO_DO_CONTINUE)
+	get_tree().create_timer(DURACAO_DO_CONTINUE).timeout.connect(func() -> void: timer_empate.paused = false)
 
 
 func _vestir_ringue(id: String) -> void:
@@ -703,6 +765,9 @@ func _vestir_ringue(id: String) -> void:
 
 ## Aviso do truque do chefe: a faixa de sempre e um tremor curto no sprite do chefe (o dono do truque).
 func _ao_avisar_truque(texto: String) -> void:
+	# Um aviso por vez debaixo do medidor da torcida: o ultimo ganha
+	if hud_luta != null and hud_luta.torcida != null:
+		hud_luta.torcida.aviso.hide()
 	if leitura != null:
 		leitura.faixa(texto)
 	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
@@ -725,7 +790,11 @@ func _aplicar_regra() -> void:
 	var centro: Vector2 = GeometriaRingue.centro()
 	var raio: float = GeometriaRingue.raio_colisao()
 	for galo: Lutador in [jogador, inimigo]:
-		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, galo.global_position.distance_to(centro), raio)
+		var distancia: float = galo.global_position.distance_to(centro)
+		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, distancia, raio)
+		galo.na_sombra = RegraRingue.na_sombra(regra_ringue, distancia, raio)
+	if regra_ringue == RegraRingue.ESCURO and not _avisou_o_escuro and leitura != null:
+		_avisou_o_escuro = leitura.faixa(TEXTO_ESCURO) != null
 
 
 # Mestre do galo rival, em pe na beira do ringue (lado direito, acima dos controles): so com folha do campeao ou do
@@ -894,11 +963,48 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 		cartao.segurar()
 	if bool(ajuste.get("segura_canto", false)):
 		_segura_canto()
+	if apoio != null and ajuste.has("torcida"):
+		apoio.valor = int(ajuste["torcida"])
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.atualizar()
+	if apoio != null and bool(ajuste.get("torcida_virou", false)):
+		# Do rival para o jogador, com o aviso parado na tela
+		apoio.valor = 0
+		apoio._ultimo_lado = ApoioDaTorcida.RIVAL
+		apoio.feito(ApoioDaTorcida.JOGADOR)
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.segurar_aviso()
+	if bool(ajuste.get("lag", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.Lag.TEXTO)
+		_segura_faixa()
 	if bool(ajuste.get("fantasia_balanca", false)) and inimigo.truque != null:
 		inimigo.truque.ao_carga_do_rival(1.0)
 		_segura_faixa()
+	if bool(ajuste.get("rival_no_centro", false)):
+		var do_rival: float = float(ajuste.get("rival_x", ajuste.get("jogador_no_centro", 0.0)))
+		inimigo.position = GeometriaRingue.centro() + Vector2(do_rival, 0.0)
+		jogador.rotation = 0.0
+		inimigo.rotation = PI
+		# A regra do ringue vale para a posicao nova mesmo com a luta congelada
+		_aplicar_regra()
+		jogador.sincronizar_visual()
+		inimigo.sincronizar_visual()
+	if bool(ajuste.get("sem_cabeca", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.SemCabeca.TEXTO)
+		_segura_faixa()
+	if bool(ajuste.get("continue", false)) and inimigo.truque != null:
+		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
+		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())
+		_segura_continue()
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: a faixa do continue assenta e para no meio da contagem.
+func _segura_continue() -> void:
+	await get_tree().create_timer(0.9).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Debug: espera a faixa de aviso assentar no tamanho normal e a para ali (o tween dela e do proprio rotulo).
@@ -993,6 +1099,10 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		marca.mostrar()
 	if sem_derrota and galo == jogador:
 		return
+	# Truque do chefe: o continue segura a primeira saida
+	if galo == inimigo and inimigo.truque != null and not terminou:
+		if inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro()):
+			return
 	if galo in [jogador, inimigo]:
 		_terminar_por_saida(galo)
 

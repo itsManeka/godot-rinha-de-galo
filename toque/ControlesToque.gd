@@ -314,7 +314,7 @@ static func tinta_do_ataque(folego: float, custo_leve: float, fracao_carga: floa
 func _process(_delta: float) -> void:
 	if _galo == null or not is_instance_valid(_galo) or fundo_ataque == null or fundo_esquiva == null:
 		return
-	var pode_esquivar: bool = esquiva_disponivel(_galo.estado, _galo.folego, _galo.bal.custo_esquiva)
+	var pode_esquivar: bool = esquiva_disponivel(_galo.estado, _galo.folego, _galo.custo_da_esquiva())
 	fundo_esquiva.self_modulate = TINTA_NORMAL if pode_esquivar else TINTA_APAGADA
 	fundo_ataque.self_modulate = tinta_do_ataque(_galo.folego, _galo.bal.custo_leve, _galo.fracao_carga())
 	# Canto: aparece so com a Garra liberada (Conexao 3 ou mais); apagado enquanto `Lutador.pode_cantar` e falso

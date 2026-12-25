@@ -9,6 +9,8 @@ const CAMINHO: String = "res://dados/campanha/campanha.tres"
 ## Falas quando o ultimo chefe disponivel foi vencido.
 @export var fim_por_enquanto: PackedStringArray = []
 @export var bairros: Array[BairroDef] = []
+## Fases escritas e ainda sem arte (`BairroDef.em_producao`): a ordem, o save e o mapa nao as veem.
+@export var bairros_em_producao: Array[BairroDef] = []
 ## Fundo (`assets/campanha/fundo_<id>.png`) em que o prologo comeca; a fala `@fundo:<id>` troca no meio.
 @export var fundo_prologo: String = ""
 ## Fundo das falas depois da vitoria (quando a fase nao tem o seu).

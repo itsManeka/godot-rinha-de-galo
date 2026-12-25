@@ -43,6 +43,7 @@ const CENA_LOJA: String = "res://menus/Loja.tscn"
 const CENA_SELECAO_REI: String = "res://menus/SelecionarGalo.tscn"
 ## Vencer esta luta abre o fliperama (o Rei dos Galos) na Cidade.
 const LUTA_DO_FLIPERAMA: String = "vila_wendel"
+const CENA_NINHAL: String = "res://menus/Ninhal.tscn"
 const TEXTO_AJUDA: String = "Tião: respira. Desta vez ele vem mais devagar. "
 const TEXTO_FIM: String = "Você venceu tudo o que a cidade tem por enquanto. O próximo bairro chega numa atualização."
 const TEXTO_EM_BREVE: String = "em breve"
@@ -63,6 +64,8 @@ var rotulo_premio: Label = null
 ## Explicacao do bairro tocado no mapa.
 var rotulo_info: Label = null
 var rotulo_bairro: Label = null
+## Plaquinha da Classe; null antes do registro no Sindicato.
+var rotulo_cracha: Label = null
 ## Um por ponto do mapa (ou por luta, no cartaz): {nome, estado, imagem: TextureRect, alvo: Button}.
 var marcadores: Array[Dictionary] = []
 ## Injetavel no teste; vazio troca a cena de verdade.
@@ -94,6 +97,7 @@ func _ready() -> void:
 	botao_voltar.pressed.connect(_ao_voltar)
 	botao_lutar = PecasUI.botao(self, "Lutar", AREA_LUTAR, true)
 	botao_lutar.name = "Lutar"
+	PecasUI.texto_escuro(botao_lutar)
 	botao_lutar.pressed.connect(_ao_lutar)
 	_monta_cartao()
 	rotulo_info = PecasUI.rotulo(self, "", AREA_INFO, HORIZONTAL_ALIGNMENT_CENTER)
@@ -110,11 +114,23 @@ func _monta_barra() -> void:
 	PecasUI.faixa(self, Rect2(6.0, 4.0, 468.0, 20.0))
 	rotulo_bairro = PecasUI.rotulo(self, bairro.nome, Rect2(14.0, 7.0, 220.0, 14.0))
 	rotulo_bairro.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
+	_monta_cracha()
 	PecasUI.icone(self, "moeda", Vector2(300.0, 8.0))
 	var saldo: Label = PecasUI.rotulo(self, "R$ " + Formato.dinheiro(Dados.get_dinheiro()), Rect2(315.0, 7.0, 90.0, 14.0))
 	saldo.add_theme_color_override("font_color", PecasUI.COR_DINHEIRO)
 	PecasUI.icone(self, "fama", Vector2(420.0, 8.0))
 	PecasUI.rotulo(self, str(Dados.fama), Rect2(435.0, 7.0, 36.0, 14.0))
+
+
+# A Classe do Sindicato, depois do registro: plaquinha com a letra grega e o numero da ficha.
+func _monta_cracha() -> void:
+	var classe: int = Dados.classe()
+	if classe < Classe.DELTA:
+		return
+	var placa: Panel = PecasUI.faixa(self, Rect2(188.0, 5.0, 104.0, 18.0), PecasUI.COR_DESTAQUE)
+	placa.name = "Cracha"
+	rotulo_cracha = PecasUI.rotulo_placa(self, Classe.cracha(classe), Rect2(188.0, 7.0, 104.0, 14.0))
+	rotulo_cracha.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Fase do ponto `indice` do mapa: pelo `mapa_ids`; sem ele, a fase de mesmo indice. null = ainda nao existe.
@@ -262,18 +278,26 @@ func _monta_cidade() -> void:
 	painel_cidade.name = "PainelCidade"
 	painel_cidade.visible = false
 	add_child(painel_cidade)
-	PecasUI.placa(painel_cidade, AREA_PAINEL_CIDADE)
+	var placa: Panel = PecasUI.placa(painel_cidade, AREA_PAINEL_CIDADE)
 	var destinos: Array[Array] = [["Loja", "Loja"], ["LutaDeRua", "Luta de rua"]]
 	if Dados.lutas_vencidas.has(LUTA_DO_FLIPERAMA):
 		destinos.append(["Fliperama", "Fliperama"])
+	var reparo: BairroDef = Campanha.bairro_por_id(CampanhaDef.padrao(), Campanha.FASE_DO_REPARO)
+	if reparo != null and Campanha.bairro_concluido(reparo, Dados.lutas_feitas()):
+		destinos.append(["Ninhal", "Ninhal"])
 	var area: Rect2 = AREA_PAINEL_CIDADE
+	# Ate tres destinos em coluna; o quarto abre uma segunda coluna sem mexer no lugar dos tres primeiros (a coluna unica
+	# cairia sobre o cartao da luta)
+	const POR_COLUNA: int = 3
+	placa.size = Vector2(area.size.x * float(ceili(float(destinos.size()) / float(POR_COLUNA))), area.size.y)
 	for i: int in destinos.size():
 		var botao: Button = PecasUI.botao(
 			painel_cidade,
 			str(destinos[i][1]),
 			Rect2(
-				area.position.x + 6.0, area.position.y + 4.0 + CIDADE_BOTAO_PASSO * float(i), area.size.x - 12.0,
-				CIDADE_BOTAO_ALTURA
+				area.position.x + 6.0 + area.size.x * float(i / POR_COLUNA),
+				area.position.y + 4.0 + CIDADE_BOTAO_PASSO * float(i % POR_COLUNA),
+				area.size.x - 12.0, CIDADE_BOTAO_ALTURA
 			)
 		)
 		botao.name = str(destinos[i][0])
@@ -297,6 +321,8 @@ func _ao_escolher_da_cidade(nome_no: String) -> void:
 			Global.set_tipo_luta_iniciado(Global.tipo_luta.REI_DOS_GALOS)
 			Global.reseta_campeao()
 			_trocar(CENA_SELECAO_REI)
+		"Ninhal":
+			_trocar(CENA_NINHAL)
 
 
 func _process(delta: float) -> void:
@@ -403,6 +429,9 @@ func _ao_lutar() -> void:
 		return
 	Global.prepara_luta_campanha(luta)
 	var galo: Galo = Global.galo_da_luta_campanha(luta)
+	# Luta de historia com o Galo obrigatorio e mais de um no plantel: passa pela selecao, que tranca os outros
+	if luta.galo_obrigatorio != "" and Dados.get_galos().size() > 1:
+		galo = null
 	_trocar(Global.cena_da_luta_campanha(galo) if galo != null else Global.CENA_SELECAO)
 
 

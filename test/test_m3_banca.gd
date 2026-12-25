@@ -34,7 +34,7 @@ func test_nao_repete_raca_que_o_jogador_ja_tem() -> void:
 
 
 func test_familia_esgotada_mostra_voce_tem_todas() -> void:
-	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente", "Canela-Preta"])
+	var possuidas: PackedStringArray = PackedStringArray(["Índio Combatente", "Canela-Preta", "Peloco", "Barbuda"])
 	assert_eq(BancaRegras.raca_da_familia(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()), "", "nada a vender")
 	assert_eq(BancaRegras.situacao(Familias.PRATA_DA_CASA, possuidas, _comuns(), _catalogo()),
 		BancaRegras.SITUACAO_TEM_TODAS, "voce ja tem todas")
@@ -58,8 +58,11 @@ func test_vitrine_segue_a_ordem_das_familias_e_traz_a_raca_so_a_venda() -> void:
 	var linhas: Array = BancaRegras.vitrine(_vazio(), _comuns(), _catalogo())
 	assert_eq(linhas.size(), 7, "uma linha por familia")
 	assert_eq(str((linhas[0] as Dictionary)["familia"]), Familias.PRATA_DA_CASA, "ordem da granja")
-	assert_eq(str((linhas[6] as Dictionary)["situacao"]), BancaRegras.SITUACAO_EM_BREVE, "ocultas em breve")
-	assert_eq(str((linhas[6] as Dictionary)["raca"]), "", "familia em breve nao mostra raca")
+	assert_eq(str((linhas[6] as Dictionary)["situacao"]), BancaRegras.SITUACAO_A_VENDA, "ocultas tem o Ayam Cemani")
+	assert_eq(str((linhas[6] as Dictionary)["raca"]), "Ayam Cemani")
+	var sem_estrada: Array = BancaRegras.vitrine(_vazio(), PackedStringArray(["Leghorn"]), _catalogo())
+	assert_eq(str((sem_estrada[6] as Dictionary)["situacao"]), BancaRegras.SITUACAO_EM_BREVE, "ocultas em breve")
+	assert_eq(str((sem_estrada[6] as Dictionary)["raca"]), "", "familia em breve nao mostra raca")
 
 
 func test_compra_pede_familia_a_venda_e_dinheiro_suficiente() -> void:

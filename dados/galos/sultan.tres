@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/sultan/sultan.glb"
+tamanho = 0.85
+velocidade_maxima = 80
+forca = 114
+resistencia = 42
+raca = "Sultan"
+familia = "corte_dos_penachos"
+temperamento = "pesado"
+descricao = "Topete, barba e pé de pluma, tudo branco. Edição limitada, segundo ele mesmo."

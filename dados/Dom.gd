@@ -29,15 +29,51 @@ const CORTA_A_CARGA: String = "corta_a_carga"
 const AVISO_ATRASADO: String = "aviso_atrasado"
 ## Segundos em que o rival perde a mira depois que o Galo esquiva.
 const ESQUIVA_OCULTA: String = "esquiva_oculta"
+## Multiplica a tontura do primeiro golpe que o Galo leva na luta.
+const PRIMEIRO_GOLPE: String = "primeiro_golpe"
+## Fracao do empurrao que volta para quem bateu.
+const ARREPIO: String = "arrepio"
+## Multiplica a Garra ganha ao apanhar.
+const GARRA_AO_APANHAR: String = "garra_ao_apanhar"
+## Multiplica o custo de folego da esquiva.
+const CUSTO_ESQUIVA: String = "custo_esquiva"
+## Multiplica o tamanho do Galo como alvo (alcance do golpe do rival).
+const ALVO: String = "alvo"
+## Multiplica o empurrao dado.
+const EMPURRAO_DADO: String = "empurrao_dado"
+## Multiplica a recuperacao de folego do rival que esta a ate `RAIO_DA_POMPA` px.
+const REGEN_DO_RIVAL: String = "regen_do_rival"
+## Multiplica o empurrao dado enquanto o Galo esta mais tonto que o rival.
+const FORCA_PERDENDO: String = "forca_perdendo"
+## Multiplica o empurrao do primeiro golpe que o Galo acerta na luta.
+const PRIMEIRO_ATAQUE: String = "primeiro_ataque"
+## Multiplica a velocidade do rival encostado no Galo (`RAIO_DO_COLO`).
+const LENTIDAO_DO_RIVAL: String = "lentidao_do_rival"
+## Segundos a menos para ver o golpe carregado do rival (a IA tambem decide esquivar mais).
+const ANTECIPA_CARREGADO: String = "antecipa_carregado"
+## Multiplica a duracao da esquiva e a parte dela sem levar golpe.
+const ESQUIVA_LONGA: String = "esquiva_longa"
+## Multiplica o alcance da bicada.
+const ALCANCE: String = "alcance"
+## Multiplica o freio de quem leva o golpe (menor que 1: desliza mais).
+const ESCORREGA: String = "escorrega"
+## Segundos em que o Galo some da vista (e o rival perde a mira) depois de esquivar.
+const BREU: String = "breu"
+## Px do plano por unidade de porte somada em que o colo atrapalha.
+const RAIO_DO_COLO: float = 15.0
 
 const NEUTROS: Dictionary = {
+	LENTIDAO_DO_RIVAL: 1.0, ANTECIPA_CARREGADO: 0.0, ESQUIVA_LONGA: 1.0, ALCANCE: 1.0, ESCORREGA: 1.0, BREU: 0.0,
 	CUSTO_BICADA: 1.0, REGEN: 1.0, REGEN_SEGUNDA_METADE: 1.0, EMPURRAO_RECEBIDO: 1.0, PORTE: 1.0,
 	PREPARO_EM_SEQUENCIA: 1.0, FORCA_POR_DERROTA: 0.0, POSTURA: -1.0, CORTA_A_CARGA: 1.0, AVISO_ATRASADO: 0.0,
-	ESQUIVA_OCULTA: 0.0,
+	ESQUIVA_OCULTA: 0.0, PRIMEIRO_GOLPE: 1.0, ARREPIO: 0.0, GARRA_AO_APANHAR: 1.0,
+	CUSTO_ESQUIVA: 1.0, ALVO: 1.0, EMPURRAO_DADO: 1.0, REGEN_DO_RIVAL: 1.0, FORCA_PERDENDO: 1.0, PRIMEIRO_ATAQUE: 1.0,
 }
 const DERROTAS_QUE_CONTAM: int = 3
 ## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
 const JANELA_DA_SEQUENCIA: float = 0.6
+## Distancia (px do plano) em que a pompa do Sultan atrapalha a respiracao do rival.
+const RAIO_DA_POMPA: float = 60.0
 
 ## raca -> {nome, texto, mods (Conexao 2), reforco (Conexao 4)}
 const TABELA: Dictionary = {
@@ -84,6 +120,62 @@ const TABELA: Dictionary = {
 	"Polonesa": {
 		"nome": "Franja", "texto": "O rival perde a mira quando ela esquiva.",
 		"mods": {ESQUIVA_OCULTA: 0.25}, "reforco": {ESQUIVA_OCULTA: 0.4},
+	},
+	"Silkie": {
+		"nome": "Pelúcia", "texto": "O primeiro golpe da luta quase não soma tontura.",
+		"mods": {PRIMEIRO_GOLPE: 0.3}, "reforco": {PRIMEIRO_GOLPE: 0.1},
+	},
+	"Frizzle": {
+		"nome": "Arrepio", "texto": "Quem bate nele também é empurrado um pouco.",
+		"mods": {ARREPIO: 0.25}, "reforco": {ARREPIO: 0.36},
+	},
+	"Peloco": {
+		"nome": "Orgulho", "texto": "Cada golpe levado enche mais a Garra.",
+		"mods": {GARRA_AO_APANHAR: 2.8}, "reforco": {GARRA_AO_APANHAR: 3.4},
+	},
+	"Modern Game": {
+		"nome": "Passarela", "texto": "A esquiva custa menos fôlego.",
+		"mods": {CUSTO_ESQUIVA: 0.7}, "reforco": {CUSTO_ESQUIVA: 0.55},
+	},
+	"Serama": {
+		"nome": "Peito estufado", "texto": "Alvo pequeno: o golpe do rival alcança menos.",
+		"mods": {ALVO: 0.65}, "reforco": {ALVO: 0.5},
+	},
+	"Cochin": {
+		"nome": "Pastel de vento", "texto": "É empurrado mais fácil, mas empurra mais forte.",
+		"mods": {EMPURRAO_RECEBIDO: 1.1, EMPURRAO_DADO: 1.1}, "reforco": {EMPURRAO_RECEBIDO: 1.08, EMPURRAO_DADO: 1.14},
+	},
+	"Sultan": {
+		"nome": "Edição limitada", "texto": "Perto dele, o rival recupera o fôlego mais devagar.",
+		"mods": {REGEN_DO_RIVAL: 0.9}, "reforco": {REGEN_DO_RIVAL: 0.85},
+	},
+	"Sussex": {
+		"nome": "Festa cancelada", "texto": "Empurra mais forte quando está mais tonto que o rival.",
+		"mods": {FORCA_PERDENDO: 1.12}, "reforco": {FORCA_PERDENDO: 1.18},
+	},
+	"Old English Game": {
+		"nome": "Fidalgo", "texto": "O primeiro golpe que acerta é bem mais forte.",
+		"mods": {PRIMEIRO_ATAQUE: 1.6}, "reforco": {PRIMEIRO_ATAQUE: 1.9},
+	},
+	"Gigante Negro de Jersey": {
+		"nome": "Colo", "texto": "Quem encosta nele anda mais devagar.",
+		"mods": {LENTIDAO_DO_RIVAL: 0.82}, "reforco": {LENTIDAO_DO_RIVAL: 0.75},
+	},
+	"Barbuda": {
+		"nome": "Barba de Mestre", "texto": "Vê antes o golpe carregado do rival.",
+		"mods": {ANTECIPA_CARREGADO: 0.12}, "reforco": {ANTECIPA_CARREGADO: 0.2},
+	},
+	"Sumatra": {
+		"nome": "Elevador", "texto": "A esquiva dura um pouco mais.",
+		"mods": {ESQUIVA_LONGA: 1.25}, "reforco": {ESQUIVA_LONGA: 1.4},
+	},
+	"Onagadori": {
+		"nome": "Tapete", "texto": "A cauda alcança longe, e quem leva o golpe escorrega.",
+		"mods": {ALCANCE: 1.03, ESCORREGA: 0.92}, "reforco": {ALCANCE: 1.05, ESCORREGA: 0.9},
+	},
+	"Ayam Cemani": {
+		"nome": "Breu", "texto": "Depois de esquivar, some da vista por um instante.",
+		"mods": {BREU: 0.25}, "reforco": {BREU: 0.4},
 	},
 }
 

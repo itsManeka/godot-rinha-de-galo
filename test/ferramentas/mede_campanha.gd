@@ -6,7 +6,10 @@ extends SceneTree
 ## Jogador = IA nivel 3 com o Indio Combatente de catalogo (o galo nao tem progressao alem da Conexao). Rival = galo da
 ## luta, com o nivel e o truque dela e as flags de Dom/Canto da `LutaDef` (mesma regra do `Inimigo`).
 ## Uso: <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_campanha.gd -- [--lutas=N] [--seed=N]
-##      [--varre=1] [--dom=1] [--canto=1]
+##      [--varre=1] [--dom=1] [--canto=1] [--treino=N] [--rachada=1]
+## Luta depois da virada do Centrao sai marcada `(rachada)`: o jogador mede sem Garra nem Canto (o Dom fica).
+## `--rachada=1` forca essa condicao em todas.
+## `--treino=N`: o Galo do jogador treinado no grau N nos tres atributos (`Treino`; 2 = teto da Classe Delta).
 ## `--varre=1`: so as lutas da campanha, nos niveis 1 a 5 do rival (sem rua e Rei). `--dom=1` / `--canto=1`: forca a
 ## flag no rival de todas as lutas da campanha (experimento; a `LutaDef` nao muda).
 ## Saida: uma linha `CAMP` por luta (e nivel), com a taxa (%) e o total nas tres condicoes.
@@ -31,6 +34,7 @@ func _initialize() -> void:
 	_gerente = root.get_node("GaloManager")
 	print("CAMP cabecalho lutas_por_condicao=%d seed=%d jogador=%s nivel_jogador=%d conexoes=1,3,4 varre=%d dom=%d canto=%d"
 		% [lutas, semente, RACA_JOGADOR, NIVEL_JOGADOR, _arg_int("varre", 0), _arg_int("dom", 0), _arg_int("canto", 0)])
+	print("CAMP treino=%d" % _arg_int("treino", 0))
 	var varre: bool = _arg_int("varre", 0) == 1
 	var forca_dom: bool = _arg_int("dom", 0) == 1
 	var forca_canto: bool = _arg_int("canto", 0) == 1
@@ -41,8 +45,14 @@ func _initialize() -> void:
 		if fase_alvo != "" and bairro.id != fase_alvo:
 			continue
 		for luta: LutaDef in bairro.lutas:
+			# `--luta=<id>`: so essa luta
+			if _arg("luta", "") != "" and luta.id != _arg("luta", ""):
+				continue
 			var rival: Galo = _catalogo_galo(luta.raca)
-			var flags: Dictionary = {"dom": luta.rival_com_dom or forca_dom, "canto": luta.rival_com_canto or forca_canto}
+			var flags: Dictionary = {
+				"dom": luta.rival_com_dom or forca_dom, "canto": luta.rival_com_canto or forca_canto,
+				"regra": bairro.regra_ringue, "rachada": _rachada_antes_de(campanha, luta) or _arg_int("rachada", 0) == 1,
+			}
 			var niveis: PackedInt32Array = [1, 2, 3, 4, 5] if varre else [luta.nivel_ia]
 			for nivel: int in niveis:
 				_linha("%s/%s" % [bairro.id, luta.id], luta.raca, nivel, luta.truque, rival, flags, lutas, semente)
@@ -66,6 +76,18 @@ func _initialize() -> void:
 	quit(0)
 
 
+## A Conexao do protagonista ja chega rachada nesta luta (a virada da historia aconteceu antes dela).
+func _rachada_antes_de(campanha: CampanhaDef, luta: LutaDef) -> bool:
+	var feitas: PackedStringArray = []
+	for bairro: BairroDef in campanha.bairros:
+		for anterior: LutaDef in bairro.lutas:
+			if anterior.id == luta.id:
+				var regras: GDScript = load("res://campanha/Campanha.gd") as GDScript
+				return regras.call("conexao_rachada", campanha, feitas) as bool
+			feitas.append(anterior.id)
+	return false
+
+
 ## Uma linha de medicao: a taxa do jogador nas tres condicoes, contra o mesmo rival e a mesma semente.
 func _linha(
 	rotulo: String, raca: String, nivel_rival: int, truque: String, rival: Galo, flags: Dictionary, lutas: int, semente: int
@@ -75,21 +97,30 @@ func _linha(
 		var serie: Dictionary = _serie(rival, nivel_rival, truque, flags, conexao, lutas, semente)
 		var taxa: float = 100.0 * float(serie["vitorias_a"]) / maxf(float(lutas), 1.0)
 		partes.append("C%d %5.1f%% (%d/%d)" % [conexao, taxa, int(serie["vitorias_a"]), lutas])
-	print("CAMP %s raca=%s nivel=%d truque=%s | %s" % [rotulo, raca, nivel_rival, truque if truque != "" else "-", " | ".join(partes)])
+	var marca: String = " (rachada)" if bool(flags.get("rachada", false)) else ""
+	print("CAMP %s%s raca=%s nivel=%d truque=%s | %s" % [rotulo, marca, raca, nivel_rival, truque if truque != "" else "-", " | ".join(partes)])
 
 
 func _serie(
 	rival: Galo, nivel_rival: int, truque: String, flags: Dictionary, conexao: int, lutas: int, semente: int
 ) -> Dictionary:
 	var jogador: Galo = _catalogo_galo(RACA_JOGADOR)
+	var grau: int = _arg_int("treino", 0)
+	if grau > 0:
+		var treino: GDScript = load("res://dados/Treino.gd") as GDScript
+		for atributo: String in treino.get("ATRIBUTOS") as PackedStringArray:
+			treino.call("definir_grau", jogador, atributo, grau)
 	var opcoes: Dictionary = {}
 	if conexao > 1:
 		opcoes["conexao_a"] = conexao
+		opcoes["garra_a"] = not bool(flags.get("rachada", false))
 	if bool(flags["dom"]) or bool(flags["canto"]):
 		var canto: bool = bool(flags["canto"])
 		opcoes["conexao_b"] = 4 if canto else 2
 		opcoes["dom_b"] = true
 		opcoes["canto_b"] = canto
+	if str(flags.get("regra", "")) != "":
+		opcoes["regra"] = flags["regra"]
 	# `load` em tempo de execucao (como o `mede_racas.gd`): `class_name` compilaria o `Lutador`, que usa o autoload `Global`.
 	var simulador: GDScript = load("res://luta/SimuladorLuta.gd") as GDScript
 	return simulador.call("serie", jogador, rival, NIVEL_JOGADOR, nivel_rival, lutas, semente, null, truque, opcoes) as Dictionary

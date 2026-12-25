@@ -11,8 +11,12 @@ const CHAO: String = "res://assets/luta480/chao_%s.png"
 const CIRCULO: String = "res://assets/ringue/ringue_%s.png"
 
 
-static func e_padrao(id: String) -> bool:
-	return id == "" or id == PADRAO or not ResourceLoader.exists(CIRCULO % id) or not ResourceLoader.exists(CHAO % id)
+## `existe` troca a consulta ao disco nos testes.
+static func e_padrao(id: String, existe: Callable = Callable()) -> bool:
+	if id == "" or id == PADRAO:
+		return true
+	var ha: Callable = existe if existe.is_valid() else func(caminho: String) -> bool: return ResourceLoader.exists(caminho)
+	return not ha.call(CIRCULO % id) or not ha.call(CHAO % id)
 
 
 static func chao(id: String) -> Texture2D:

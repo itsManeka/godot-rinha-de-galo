@@ -37,6 +37,11 @@ static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictio
 				"dia_da_ultima_luta": galo.dia_da_ultima_luta,
 				"dia_do_milho": galo.dia_do_milho,
 				"nome": galo.nome,
+				"treino_forca": galo.treino_forca,
+				"treino_velocidade": galo.treino_velocidade,
+				"treino_resistencia": galo.treino_resistencia,
+				"treinando": galo.treinando,
+				"treino_fim": galo.treino_fim,
 			}
 		)
 	return {"versao": VERSAO, "dinheiro": dinheiro, "racao": racao, "galos": lista}
@@ -88,6 +93,15 @@ static func de_dicionario(dados: Variant) -> Variant:
 		galo.desperto = (desperto as bool) if typeof(desperto) == TYPE_BOOL else false
 		galo.dia_da_ultima_luta = _dia(e.get("dia_da_ultima_luta"))
 		galo.dia_do_milho = _dia(e.get("dia_do_milho"))
+		# Treino (M4): ausente ou invalido = sem treino (save antigo)
+		for atributo: String in Treino.ATRIBUTOS:
+			var grau: Variant = _inteiro(e.get("treino_" + atributo))
+			Treino.definir_grau(galo, atributo, int(grau) if grau != null else 0)
+		var treinando: Variant = e.get("treinando")
+		var fim: Variant = _inteiro(e.get("treino_fim"))
+		var vale: bool = typeof(treinando) == TYPE_STRING and Treino.ATRIBUTOS.has(treinando) and fim != null
+		galo.treinando = (treinando as String) if vale else ""
+		galo.treino_fim = maxi(int(fim), 0) if vale else 0
 		galos.append(galo)
 	if galos.is_empty(): return null
 	var din: float = dinheiro

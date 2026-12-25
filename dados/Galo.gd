@@ -6,6 +6,8 @@ class_name Galo
 ## Caminho (res://) do .glb do modelo 3D da raca; o .materiais.json fica ao lado, com o mesmo nome base.
 @export var modelo: String = ""
 @export var tamanho: float = 1.0
+## Px (porte 1) que o corpo do modelo fica a frente do centro (cauda longa): o desenho recua isto, sem mexer na fisica.
+@export var deslocamento_sprite: float = 0.0
 @export var velocidade_maxima: int = 80
 @export var forca: int = 100
 @export var resistencia: int = 20
@@ -28,6 +30,13 @@ class_name Galo
 @export var dia_do_milho: int = -1
 ## Nome dado pelo jogador (o primeiro galo nasce "Treze"); vazio = so a raca aparece.
 @export var nome: String = ""
+## Graus de treino do terreiro (0 a `Treino.GRAU_MAXIMO`).
+@export var treino_forca: int = 0
+@export var treino_velocidade: int = 0
+@export var treino_resistencia: int = 0
+## Atributo em treino ("" = nenhum) e o instante (unix s) em que o grau fica pronto.
+@export var treinando: String = ""
+@export var treino_fim: int = 0
 
 func get_sprite() -> Texture2D:
 	return sprite

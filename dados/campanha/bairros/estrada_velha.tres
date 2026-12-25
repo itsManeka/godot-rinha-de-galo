@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "estrada_caminhoneiro"
+adversario = "Caminhoneiro Insone"
+raca = "Gigante Negro de Jersey"
+nivel_ia = 1
+cache = 120.0
+fama = 6
+chefe = false
+nome_curto = "Caminhoneiro"
+premio_raca = ""
+dica = "No escuro a tontura só aparece na luz. Conte os golpes que você acertou."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("CAMINHONEIRO INSONE: Três dias sem dormir. Meu Galo dorme por mim.")
+falas_depois = PackedStringArray("CAMINHONEIRO INSONE: Agora eu durmo. Obrigado. Boa noite.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "estrada_zica"
+adversario = "Benzedeira Dona Zica"
+raca = "Barbuda"
+nivel_ia = 2
+cache = 130.0
+fama = 6
+chefe = false
+nome_curto = "Dona Zica"
+premio_raca = ""
+dica = "Fôlego curto perde a luta: cada bicada e cada esquiva custam. Respire antes de atacar."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("DONA ZICA: Benzo Galo, mau-olhado e boleto. Boleto é mais caro.")
+falas_depois = PackedStringArray("DONA ZICA: Seu Galo não tem mau-olhado. Tem mágoa. É pior.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "estrada_violeiro"
+adversario = "Violeiro do Pacto"
+raca = "Sumatra"
+nivel_ia = 2
+cache = 145.0
+fama = 7
+chefe = false
+nome_curto = "Violeiro"
+premio_raca = ""
+dica = "Golpe carregado no escuro: a barra amarela embaixo dele avisa. Esquive quando encher."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("VIOLEIRO DO PACTO: Fiz um pacto na encruzilhada para tocar assim.")
+falas_depois = PackedStringArray("VIOLEIRO DO PACTO: Mentira. Foi aula de sábado. Não conta para ninguém.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "estrada_noiva"
+adversario = "Noiva da Curva"
+raca = "Onagadori"
+nivel_ia = 2
+cache = 160.0
+fama = 7
+chefe = false
+premio_raca = ""
+dica = "A cauda alcança longe e quem leva escorrega. Entre, bata e não fique parado na frente."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("NOIVA DA CURVA: Faz trinta anos que eu espero aqui nesta curva.")
+falas_depois = PackedStringArray("NOIVA DA CURVA: O ônibus. Eu espero o ônibus. Ele não passa.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "estrada_vigia"
+adversario = "Vigia Noturno"
+raca = "Ayam Cemani"
+nivel_ia = 2
+cache = 175.0
+fama = 8
+chefe = false
+premio_raca = ""
+dica = "Ele some depois de esquivar. Não gaste o golpe no vazio: espere ele aparecer."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("VIGIA NOTURNO: Meu Galo é todo preto. Nem eu sei onde ele está.")
+falas_depois = PackedStringArray("VIGIA NOTURNO: Achou? Então me mostra. Faz uma semana que procuro.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "estrada_wilk"
+adversario = "Wilk"
+raca = "Galo-sem-cabeça"
+nivel_ia = 2
+cache = 200.0
+fama = 12
+chefe = true
+premio_raca = ""
+dica = "Chefe. Sem cabeça não há tontura para ler: leia o empurrão e a distância da borda."
+rival_com_dom = true
+rival_com_canto = true
+truque = "sem_cabeca"
+galo_obrigatorio = "Índio Combatente"
+premio_ovo = "chefe:Galo-sem-cabeça"
+falas_antes = PackedStringArray("@fundo:cemiterio", "WILK: Boa noite. Eu sou o Wilk. Cuido do que os outros esquecem.", "WILK: Esse aí do lado... não sei se é meu. Apareceu. Não reclama. Ficou.", "WILK: Dizem que o mestre dele perdeu a cabeça no jogo. O Galo levou ao pé da letra.", "FISCAL GALDINO: Tem bico? Não tem. Tem crista? Não tem. Tem ficha? Tem. É Galo. Infelizmente.", "WILK: Quer saber para onde vai um Galo penhorado? Primeiro me mostra que merece saber.")
+falas_depois = PackedStringArray()
+
+[resource]
+script = ExtResource("1_bairro")
+id = "estrada_velha"
+nome = "Estrada Velha"
+descricao = "Estrada de terra, encruzilhada e cemitério. Só o lampião ilumina o ringue."
+fundo = "estrada"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("Você, o Galo e o caixote. O Galo vai na frente. Não olha para trás.", "TIÃO MARMITA: Eu vou junto. Alguém tem que falar, já que vocês dois não se falam.", "A porteira range sozinha. Sai um homem de prancheta de trás dela.", "FISCAL GALDINO: Mesmo de noite, mesmo no mato: um minuto, ou até sair do risco.")
+encerramento_vitoria = PackedStringArray("WILK: Merece. Senta aí. Em cima do túmulo não, que tem gente.", "WILK: Galo não morre nem fica abandonado. Cortou a Conexão, volta ao ovo. Esquece.", "WILK: Os ovos de quem deve ao tigrinho vão para a Torre. Um caminhão passa toda noite.", "WILK: Os que caem do caminhão eu guardo aqui. Meu ninhal.", "WILK: O do seu antigo Galo tinha que estar aqui. Ou lá. Procurei nos dois. Não está.", "WILK: Engraçado, né?", "Você tira do bolso as três moedas e o botão. Põe no chão, na frente do Galo.", "É tudo o que você tem. Ele sabe.", "O Galo olha as moedas. Olha o botão. Olha você.", "Ele dá uma bicada na sua canela. De leve.", "Pela primeira vez, não dói.", "@ficha:vinculo", "TIÃO MARMITA: Eu não estou chorando. É o tempero.", "FISCAL GALDINO: Classe Beta. Na granja agora cabe puxadinho no terceiro nível.", "@ficha:beta", "WILK: O ninhal fica aberto. Escolha um ovo sem dono. Eu cobro a palha.")
+encerramento_derrota = PackedStringArray()
+fundo_encerramento = "cemiterio"
+ringue = "encruzilhada"
+regra_ringue = "escuro"

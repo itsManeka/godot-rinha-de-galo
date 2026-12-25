@@ -19,6 +19,10 @@ const FAIXA: float = 0.15
 const RECUO_APOS_GOLPE: float = 0.45
 ## Finta (Gambá Fingido): o preparo do golpe leve e desfeito este tempo depois de comecar (o preparo leve dura 0,16 s).
 const FINTA_CANCELA_EM: float = 0.08
+## Regra `escuro`: o golpe de um rival fora da luz aparece este tanto (s) mais tarde.
+const ATRASO_NO_ESCURO: float = 0.06
+## Dom Barba de Mestre: a chance de esquivar do golpe carregado cresce por este fator.
+const CHANCE_DA_BARBA: float = 1.4
 
 var temperamento: Temperamento = null
 var nivel: NivelIA = null
@@ -80,7 +84,7 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	var ate_outro: Vector2 = outro.global_position - eu.global_position
 	var distancia: float = ate_outro.length()
 	var frente: Vector2 = ate_outro / distancia if distancia > 0.001 else Vector2.RIGHT
-	var alcance: float = RegrasLuta.alcance(eu.tamanho, outro.tamanho, bal)
+	var alcance: float = RegrasLuta.alcance(eu.tamanho, outro.tamanho, bal) * eu.valor_do_dom(Dom.ALCANCE)
 	var centro: Vector2 = _centro()
 	var raio: float = GeometriaRingue.raio_colisao()
 	var minha_borda: float = eu.global_position.distance_to(centro) / raio
@@ -137,12 +141,19 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	if outro.esta_golpeando() and distancia <= alcance * 1.4:
 		if _golpe_visto != outro.ataques_iniciados:
 			_golpe_visto = outro.ataques_iniciados
-			_vai_esquivar = rng.randf() < temperamento.chance_esquiva * nivel.mult_esquiva
-			# Dom Plymouth Rock: o golpe do rival aparece mais tarde para a IA (0 sem Dom)
-			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0) + outro.valor_do_dom(Dom.AVISO_ATRASADO)
+			var chance: float = temperamento.chance_esquiva * nivel.mult_esquiva
+			var antes: float = eu.valor_do_dom(Dom.ANTECIPA_CARREGADO) if outro.golpe_pesado() else 0.0
+			if antes > 0.0:
+				chance *= CHANCE_DA_BARBA
+			_vai_esquivar = rng.randf() < chance
+			# Dom Plymouth Rock: o golpe do rival aparece mais tarde para a IA (0 sem Dom); no escuro tambem
+			_esquivar_em = (
+				_relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0) + outro.valor_do_dom(Dom.AVISO_ATRASADO) - antes
+				+ (ATRASO_NO_ESCURO if outro.na_sombra else 0.0)
+			)
 		if _vai_esquivar and _relogio >= _esquivar_em and eu.estado == Lutador.Estado.LIVRE:
 			_vai_esquivar = false
-			if eu.pode_pagar(bal.custo_esquiva):
+			if eu.pode_pagar(eu.custo_da_esquiva()):
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
 				return cmd
@@ -157,7 +168,7 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 			if outro.canto_do_temperamento() == Canto.ESPELHO:
 				cmd.direcao = -frente
 				return cmd
-			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(bal.custo_esquiva):
+			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(eu.custo_da_esquiva()):
 				_reage_ao_canto = false
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)

@@ -139,7 +139,7 @@ func test_C312_itens_tem_alvo_minimo_e_as_12_racas_resolvem_retrato() -> void:
 		assert_gte(painel.size.x, ControlesToqueConfig.ALVO, "C312: item largura >= ALVO")
 		assert_gte(painel.size.y, ControlesToqueConfig.ALVO, "C312: item altura >= ALVO")
 		assert_not_null((painel.get_node("Sprite2D") as Sprite2D).texture, "C312: item com retrato")
-	assert_eq(GaloManager.catalogo.size(), 20, "C312: o catalogo tem as 20 racas (12 antigas + 8 do M1)")
+	assert_eq(GaloManager.catalogo.size(), 34, "C312: o catalogo tem as 34 racas (12 antigas, 8 do M1, 14 do M4)")
 	# Retrato vem da composicao (`RecorteFolha.retrato_composicao`); racas do M1 nao tem sprite 2D legado
 	for modelo: Galo in GaloManager.catalogo:
 		assert_not_null(RecorteFolha.retrato_composicao(modelo.get_raca()), "C312: %s resolve retrato" % modelo.get_raca())

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/peloco/peloco.glb"
+tamanho = 0.95
+velocidade_maxima = 74
+forca = 77
+resistencia = 22
+raca = "Peloco"
+familia = "prata_da_casa"
+temperamento = "agressivo"
+descricao = "Baiano invocado, de pena rala e arrepiada. Cada pancada só piora o humor."

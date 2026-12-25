@@ -16,8 +16,9 @@ enum Fim { A_VENCEU, B_VENCEU, EMPATE }
 
 
 ## Opcoes (todas desligadas por padrao, e nesse caso a luta e a mesma de antes): `conexao_a` e `conexao_b` (nivel 1 a 5
-## do vinculo; ausente = sem Conexao), `dom_b` e `canto_b` (o rival so tem o que a luta libera), `trena` e
-## `minuto_final` (regras novas do fim de luta).
+## do vinculo; ausente = sem Conexao), `garra_a` (false = Conexao rachada do jogador: sem Garra nem Canto), `dom_b` e `canto_b` (o rival so tem o que a luta libera), `trena` e
+## `minuto_final` (regras novas do fim de luta), `regra` (`RegraRingue.TORCIDA`: liga o apoio da plateia, que comeca
+## onde o truque do chefe mandar).
 ## Resultado de uma luta: {fim, saiu_sozinho, duracao, golpes_a, golpes_b, tontura_a, tontura_b, pesados_a, pesados_b, esquivas_a, esquivas_b, canto_a, canto_b, pela_trena}.
 static func lutar(
 	galo_a: Galo,
@@ -46,8 +47,17 @@ static func lutar(
 	a.configurar(galo_a, dirige_a, regras)
 	b.configurar(galo_b, _ia(galo_b, nivel_b, rng_b, centro), regras)
 	b.truque = TruqueChefe.criar(truque_b)
+	if b.truque != null:
+		b.truque.preparar(b)
+		var padrao: ControladorIA = b.truque.criar_controlador(
+			Temperamento.por_id(galo_b.temperamento), NivelIA.por_numero(nivel_b)
+		)
+		if padrao != null:
+			padrao.centro_do_ringue = centro
+			padrao.rng = rng_b
+			b.controlador = padrao
 	if opcoes.has("conexao_a"):
-		a.aplicar_conexao(int(opcoes["conexao_a"]), true, true)
+		a.aplicar_conexao(int(opcoes["conexao_a"]), true, bool(opcoes.get("garra_a", true)))
 	if opcoes.has("conexao_b"):
 		b.aplicar_conexao(int(opcoes["conexao_b"]), bool(opcoes.get("dom_b", false)), bool(opcoes.get("canto_b", false)))
 	var com_trena: bool = bool(opcoes.get("trena", false))
@@ -58,6 +68,10 @@ static func lutar(
 	b.centro_do_ringue = centro
 	a.oponente = b
 	b.oponente = a
+	var apoio: ApoioDaTorcida = null
+	if str(opcoes.get("regra", "")) == RegraRingue.TORCIDA:
+		apoio = ApoioDaTorcida.new(b.truque.torcida_inicial() if b.truque != null else 0)
+		apoio.ligar(a, b)
 	a.position = centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	b.position = centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	var tempo_total: float = float(regras.tempo_rinha)
@@ -71,12 +85,19 @@ static func lutar(
 			GeometriaRingue.definir_fator_raio(GeometriaRingue.fator_minuto_final(tempo, tempo_total, regras))
 		a.fracao_da_luta = tempo / tempo_total
 		b.fracao_da_luta = tempo / tempo_total
+		var regra: String = str(opcoes.get("regra", ""))
+		a.na_sombra = RegraRingue.na_sombra(regra, a.position.distance_to(centro), GeometriaRingue.raio_colisao())
+		b.na_sombra = RegraRingue.na_sombra(regra, b.position.distance_to(centro), GeometriaRingue.raio_colisao())
 		a.passo(a.controlador.comando(a, b, PASSO), PASSO)
 		b.passo(b.controlador.comando(b, a, PASSO), PASSO)
 		_afastar(a, b)
 		var limite: float = GeometriaRingue.raio_colisao() + FOLGA_SAIDA
 		var a_fora: bool = a.position.distance_to(centro) > limite
 		var b_fora: bool = b.position.distance_to(centro) > limite
+		# Truque do chefe: o continue segura a primeira saida
+		if b_fora and b.truque != null and b.truque.segura_saida(b, centro):
+			b_fora = false
+			a_fora = a.position.distance_to(centro) > limite
 		if a_fora or b_fora:
 			# Os dois no mesmo tick: perde quem esta mais longe
 			if a_fora and (not b_fora or a.position.distance_to(centro) >= b.position.distance_to(centro)):
@@ -111,6 +132,7 @@ static func lutar(
 		"canto_a": a.canto_usado,
 		"canto_b": b.canto_usado,
 		"pela_trena": pela_trena,
+		"torcida": apoio.valor if apoio != null else 0,
 	}
 	a.free()
 	b.free()

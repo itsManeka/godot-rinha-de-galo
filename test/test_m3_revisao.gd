@@ -190,6 +190,7 @@ func test_ovo_enterrado_sem_vaga_fica_no_chao() -> void:
 
 const NA_GRANJA: Array = [
 	"Asil", "Brahma", "Canela-Preta", "Índio Combatente", "Leghorn", "Plymouth Rock", "Polonesa", "Rhode Island Red",
+	"Peloco",
 ]
 
 
@@ -220,10 +221,10 @@ func test_apresentadas_com_a_granja_recem_ganha() -> void:
 
 
 func test_apresentadas_depois_da_vila_e_com_tudo_concluido() -> void:
-	_conclui(PackedStringArray(["beco", "sarjeta", "granja_lenora", "vila_pintinho"]))
+	_conclui(PackedStringArray(["beco", "sarjeta", "granja_lenora", "vila_pintinho", "centrao", "estrada_velha"]))
 	var comuns: Array = Array(GaloManager.racas_comuns())
 	comuns.sort()
-	assert_eq(_apresentadas(), comuns, "depois da Vila toda raca comum do catalogo ja apareceu")
+	assert_eq(_apresentadas(), comuns, "depois da Estrada toda raca comum do catalogo ja apareceu")
 	_soma_galo("Asil")
 	assert_eq(_raca_na_vitrine(Familias.MESTRES_DO_ORIENTE), "Shamo", "Shamo a venda")
 	_soma_galo("Brahma")

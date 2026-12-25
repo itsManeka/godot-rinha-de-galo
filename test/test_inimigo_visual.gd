@@ -92,7 +92,7 @@ func _com_espiao(e: Inimigo, duracoes: Dictionary) -> EspiaoQuadro:
 
 func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
+	assert_eq(tres.size(), 34, "34 .tres em dados/galos/")
 	var posicao: Vector2 = Vector2(57.0, 33.0)
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
@@ -124,7 +124,7 @@ func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
 ## espera Vector2(tamanho, tamanho), false espera Vector2.ONE.
 func _confere_scale_nas_doze_racas(caminho_no: String, com_tamanho: bool, rotulo: String) -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
+	assert_eq(tres.size(), 34, "34 .tres em dados/galos/")
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
 		Global.set_galo_inimigo(galo)

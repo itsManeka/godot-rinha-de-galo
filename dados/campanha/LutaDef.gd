@@ -8,6 +8,8 @@ extends Resource
 @export var id: String = ""
 ## Nome do dono do galo adversario (quem aparece na tela).
 @export var adversario: String = ""
+## Nome na placa da luta quando o completo nao cabe (vazio = `adversario`).
+@export var nome_curto: String = ""
 ## Raca do galo adversario (`Galo.raca`).
 @export var raca: String = ""
 ## Nivel da IA (1 a 5).
