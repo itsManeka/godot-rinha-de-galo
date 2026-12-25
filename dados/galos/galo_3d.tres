@@ -11,6 +11,7 @@ velocidade_maxima = 85
 forca = 160
 resistencia = 45
 raca = "Galo 3D"
+familia = ""
 temperamento = "contra_atacador"
 descricao = "Um galo digno dos grandes modeladores 3D.
 Extremamente forte por ultrapassar as dimensões desse jogo.

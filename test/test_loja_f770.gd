@@ -175,20 +175,24 @@ func test_C362_compra_de_racao_leva_160_para_60_e_atualiza_a_mensagem_sem_saldo_
 	var cena: Dictionary = await _loja_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var racao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
+	var racao: Button = loja.get_node("ItemList/Racao") as Button
 	var mensagem: Label = loja.get_node("Mensagem") as Label
 	var racao_antes: int = Dados.qtd_racao_especial
-	rolagem.ensure_control_visible(racao)
+	await _toca(vp, racao.get_global_rect().get_center())
 	await get_tree().process_frame
-	await get_tree().process_frame
-	var alvo: Vector2 = racao.get_global_rect().get_center()
-	await _toca(vp, alvo)
-	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C362: toque na Racao leva dinheiro 160 -> 60")
+	assert_eq(Dados.get_dinheiro(), SALDO_INICIAL, "C362: tocar o item so abre a ficha")
+	var comprar: Button = loja.find_child("Comprar", true, false) as Button
+	await _toca(vp, comprar.get_global_rect().get_center())
+	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C362: Comprar na ficha da Racao leva dinheiro 160 -> 60")
 	assert_eq(Dados.qtd_racao_especial, racao_antes + 1, "C362: a compra soma 1 racao")
 	assert_eq(mensagem.text, "Comprou ração especial.", "C362: Mensagem do vendedor atualizada")
 	assert_eq((loja.get_node("SeuDinheiro") as Label).text, "60,00", "C362: saldo exibido atualizado")
-	await _toca(vp, alvo)
+	await get_tree().process_frame
+	await _toca(vp, racao.get_global_rect().get_center())
+	await get_tree().process_frame
+	comprar = loja.find_child("Comprar", true, false) as Button
+	assert_true(comprar.disabled, "C362: sem saldo o Comprar fica desligado")
+	await _toca(vp, comprar.get_global_rect().get_center())
 	assert_eq(Dados.get_dinheiro(), SALDO_APOS_RACAO, "C362: sem saldo o dinheiro fica inalterado")
 	assert_eq(Dados.qtd_racao_especial, racao_antes + 1, "C362: sem saldo nao soma racao")
 	assert_eq(mensagem.text, "Dinheiro insuficiente.", "C362: a mensagem diz que nao ha saldo")
@@ -199,43 +203,44 @@ func test_C363_arraste_sobre_a_racao_nao_compra_e_toque_curto_compra() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var racao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
-	assert_eq(rolagem.scroll_vertical, 0, "C363: lista abre no topo")
-	# Arraste curto: o dedo solta ainda sobre a Racao, entao so o `_arrastou` impede a compra. (Sem os galos a lista nao rola.)
+	var racao: Button = loja.get_node("ItemList/Racao") as Button
 	await _arrasta(vp, racao.get_global_rect().get_center(), -14.0)
 	assert_eq(Dados.get_dinheiro(), SALDO_RICO, "C363: arraste sobre o item nao compra")
-	# Aparelho que entrega o `pressed` ao soltar o dedo sobre o item depois do arraste: o gesto nao compra.
+	# Mesmo que o aparelho entregue o `pressed` depois do arraste, o item so abre a ficha
 	racao.pressed.emit()
-	assert_eq(Dados.get_dinheiro(), SALDO_RICO, "C363: pressed depois de um arraste nao compra")
-	await _toca(vp, racao.get_global_rect().get_center())
-	assert_eq(Dados.get_dinheiro(), SALDO_RICO - 100.0, "C363: toque curto apos o arraste compra a Racao")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(Dados.get_dinheiro(), SALDO_RICO, "C363: pressed no item nao compra")
+	var comprar: Button = loja.find_child("Comprar", true, false) as Button
+	await _toca(vp, comprar.get_global_rect().get_center())
+	assert_eq(Dados.get_dinheiro(), SALDO_RICO - 100.0, "C363: toque curto no Comprar compra a Racao")
 
 
-func test_f770_barra_vertical_da_rolagem_nao_e_desenhada_e_sem_o_que_rolar_so_com_racao() -> void:
+func test_f770_prateleira_sem_rolagem_com_os_oito_itens_inteiros_a_vista() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	assert_eq(rolagem.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_SHOW_NEVER, "f770: modo vertical = show never")
-	assert_false(rolagem.get_v_scroll_bar().visible, "f770: a barra vertical nao e desenhada")
-	var barra: VScrollBar = rolagem.get_v_scroll_bar()
-	# Com so a racao (galo nao se compra na loja) a lista cabe: nada para rolar
-	assert_lte(barra.max_value, barra.page, "f770: sem o que rolar (max %s page %s)" % [barra.max_value, barra.page])
-	rolagem.scroll_vertical = 0
+	assert_eq(loja.find_children("*", "ScrollContainer", true, false).size(), 0, "f770: nada para rolar")
+	var estante: Rect2 = (loja.get_node("ItemList") as Control).get_global_rect()
+	var itens: Array[Node] = loja.get_node("ItemList").find_children("*", "Button", false, false)
+	assert_eq(itens.size(), Familias.TODAS.size() + 1, "f770: sete ovos e a racao")
+	for no: Node in itens:
+		var area: Rect2 = (no as Control).get_global_rect()
+		assert_true(estante.encloses(area), "f770: %s %s inteiro dentro da prateleira" % [no.name, area])
 
 
-func test_f770_racao_cabe_na_placa_com_a_largura_da_barra_devolvida() -> void:
+func test_f770_preco_de_cada_item_cabe_na_etiqueta() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
-	var rolagem: ScrollContainer = loja.get_node("ItemList/Rolagem") as ScrollContainer
-	var caixa: VBoxContainer = loja.get_node("ItemList/Rolagem/VBoxContainer") as VBoxContainer
-	var botao: Button = loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao") as Button
-	assert_eq(caixa.size.x, rolagem.size.x, "f770: itens usam a largura inteira da Rolagem (caixa %s rolagem %s)" % [caixa.size.x, rolagem.size.x])
-	var estilo: StyleBox = botao.get_theme_stylebox("normal")
-	var util: float = botao.size.x - estilo.get_margin(SIDE_LEFT) - estilo.get_margin(SIDE_RIGHT)
-	var texto: float = botao.get_theme_font("font").get_string_size(botao.text, HORIZONTAL_ALIGNMENT_LEFT, -1, botao.get_theme_font_size("font_size")).x
-	assert_lte(texto, util, "f770: texto %s cabe na largura util %s do botao" % [texto, util])
-	assert_gte(botao.size.x, rolagem.size.x - 0.5, "f770: botao com a largura toda da Rolagem")
+	var precos: Array[Node] = loja.get_node("ItemList").find_children("Preco", "Label", true, false)
+	assert_eq(precos.size(), Familias.TODAS.size() + 1, "f770: um preco por item")
+	for no: Node in precos:
+		var preco: Label = no as Label
+		var texto: float = preco.get_theme_font("font").get_string_size(
+			preco.text, HORIZONTAL_ALIGNMENT_LEFT, -1, preco.get_theme_font_size("font_size")
+		).x
+		assert_lte(texto, preco.size.x, "f770: texto %s cabe na etiqueta (%s)" % [preco.text, preco.size.x])
+		var etiqueta: Control = preco.get_parent() as Control
+		assert_true(etiqueta.get_global_rect().grow(EPS).encloses(preco.get_global_rect()), "f770: preco dentro da etiqueta")
 
 
 func test_C364_campo_cheat_mais_ok_aplica_o_cheat_com_saldo_em_virgula() -> void:
@@ -286,59 +291,27 @@ func test_C2281_texto_do_cheat_codes_tem_contraste_minimo_de_4_5_sobre_o_fundo_d
 func test_C2282_racao_tem_folga_de_8_px_do_preco_a_borda_e_o_icone_cabe_no_botao() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
-	var base: String = "ItemList/Rolagem/VBoxContainer/HBoxContainer3/"
-	var botao: Rect2 = (loja.get_node(base + "Racao") as Control).get_global_rect()
-	var preco: Rect2 = (loja.get_node(base + "Preco") as Control).get_global_rect()
-	var icone: Sprite2D = loja.get_node(base + "IconeRacao") as Sprite2D
-	var area_icone: Rect2 = icone.get_global_transform() * icone.get_rect()
-	var linha: Rect2 = (loja.get_node("ItemList/Rolagem/VBoxContainer/HBoxContainer3") as Control).get_global_rect()
-	assert_gte(linha.size.y, botao.size.y - EPS, "C2282: a linha da Racao (%s) comporta o botao (%s) sem estourar" % [linha.size.y, botao.size.y])
-	var folga: float = minf(botao.end.y, linha.end.y) - preco.end.y
+	var botao: Rect2 = (loja.get_node("ItemList/Racao") as Control).get_global_rect()
+	var preco: Rect2 = (loja.get_node("ItemList/Racao/Etiqueta/Preco") as Control).get_global_rect()
+	var arte: TextureRect = loja.get_node("ItemList/Racao/Arte") as TextureRect
+	var area_icone: Rect2 = arte.get_global_rect()
+	var folga: float = botao.end.y - preco.end.y
 	assert_gte(folga, FOLGA_PRECO_BORDA_MIN - EPS, "C2282: folga do preco a borda inferior do botao Racao %s >= %s" % [folga, FOLGA_PRECO_BORDA_MIN])
-	assert_eq(area_icone.size, Vector2(LADO_ICONE_RACAO, LADO_ICONE_RACAO), "C2282: IconeRacao mede 32x32")
-	assert_true(botao.grow(EPS).encloses(area_icone), "C2282: IconeRacao %s inteiro dentro do botao Racao %s" % [area_icone, botao])
+	assert_eq(arte.texture.get_size(), Vector2.ONE * LADO_ICONE_RACAO, "C2282: saco da racao mede 32x32")
+	assert_eq(area_icone.size, Vector2.ONE * LADO_ICONE_RACAO * 2.0, "C2282: desenhado em escala inteira 2x")
+	assert_true(botao.grow(EPS).encloses(area_icone), "C2282: saco %s inteiro dentro do botao Racao %s" % [area_icone, botao])
 
 
-# Altura OPACA desenhada de um botao num estado: retangulo do Control acrescido das margens de expansao do StyleBox
-# desse estado, menos a borda transparente da propria textura (bbox de alfa > 0,5, em px da textura = px logicas: a
-# borda de 2 px cai nas quinas de 8 px, sem escala). O Control mede 40 nos 3 botoes; o desenho e que diverge.
-func _altura_opaca_desenhada(botao: Button, estado: String) -> float:
-	var estilo: StyleBoxTexture = botao.get_theme_stylebox(estado) as StyleBoxTexture
-	assert_not_null(estilo, "C2379: %s tem StyleBoxTexture no estado %s" % [botao.name, estado])
-	if estilo == null:
-		return -1.0
-	var imagem: Image = estilo.texture.get_image()
-	var topo_opaco: int = imagem.get_height()
-	var base_opaca: int = -1
-	for y: int in range(imagem.get_height()):
-		for x: int in range(imagem.get_width()):
-			if imagem.get_pixel(x, y).a > 0.5:
-				topo_opaco = mini(topo_opaco, y)
-				base_opaca = maxi(base_opaca, y)
-	var borda_topo: float = float(topo_opaco)
-	var borda_base: float = float(imagem.get_height() - 1 - base_opaca)
-	var desenhado: Rect2 = botao.get_global_rect().grow_individual(
-		estilo.get_expand_margin(SIDE_LEFT),
-		estilo.get_expand_margin(SIDE_TOP),
-		estilo.get_expand_margin(SIDE_RIGHT),
-		estilo.get_expand_margin(SIDE_BOTTOM)
-	)
-	return desenhado.size.y - borda_topo - borda_base
-
-
-# C2379 [mutacao] (f857 T5, D8): o aro do foco da Racao nao pode passar do corpo do item. Sem os irmaos Galo e GaloEsp
-# (galo nao se compra na loja), compara o foco com o normal do proprio botao.
-func test_C2379_racao_tem_a_altura_opaca_do_foco_igual_ao_normal() -> void:
+# C2379 [mutacao] (f857 T5, D8): o aro do foco da Racao nao passa do corpo do item: o item da prateleira usa so o
+# contorno, sem margem de expansao.
+func test_C2379_foco_da_racao_nao_passa_do_corpo_do_item() -> void:
 	var cena: Dictionary = await _loja_em_viewport()
 	var loja: Control = cena["loja"] as Control
-	var base: String = "ItemList/Rolagem/VBoxContainer/"
-	var botoes: Dictionary = {
-		"Racao": loja.get_node(base + "HBoxContainer3/Racao") as Button,
-	}
-	for nome: String in ["Racao"]:
-		var normal: float = _altura_opaca_desenhada(botoes[nome] as Button, "normal")
-		var foco: float = _altura_opaca_desenhada(botoes[nome] as Button, "focus")
-		assert_eq(foco, normal, "C2379: %s com foco tem a mesma altura opaca do proprio normal (%s x %s)" % [nome, foco, normal])
+	var racao: Button = loja.get_node("ItemList/Racao") as Button
+	var aro: StyleBoxFlat = racao.get_theme_stylebox("focus") as StyleBoxFlat
+	for lado: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		assert_eq(aro.get_expand_margin(lado), 0.0, "C2379: aro do foco da Racao sem expansao")
+	assert_false(aro.draw_center, "C2379: o foco e so o contorno, por dentro do corpo do item")
 
 
 # C2283 [mutacao]: raiz na origem do retangulo seguro (sem o deslocamento legado 80,45) e nenhum no interativo fora do quadro.

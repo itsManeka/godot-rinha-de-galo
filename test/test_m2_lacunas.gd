@@ -78,8 +78,13 @@ func test_tutorial_avanca_so_pelo_passo_atual_em_ordem() -> void:
 	assert_true(t.avanca(TutorialGranja.Passo.CHOCAR))
 	assert_false(t.concluido(), "falta recolher")
 	assert_true(t.avanca(TutorialGranja.Passo.RECOLHER))
-	assert_true(t.concluido(), "quatro passos e fim")
-	assert_false(t.avanca(TutorialGranja.Passo.RECOLHER), "fim nao avanca mais")
+	assert_false(t.concluido(), "depois do galo vem o mato")
+	assert_true(t.avanca(TutorialGranja.Passo.ROCAR))
+	assert_true(t.avanca(TutorialGranja.Passo.CISCAR))
+	assert_false(t.concluido(), "falta o tesouro")
+	assert_true(t.avanca(TutorialGranja.Passo.TESOURO))
+	assert_true(t.concluido(), "sete passos e fim")
+	assert_false(t.avanca(TutorialGranja.Passo.TESOURO), "fim nao avanca mais")
 
 
 func test_tutorial_pode_ser_pulado_e_tem_fala() -> void:
@@ -208,7 +213,8 @@ func test_fantasia_caida_nao_avisa_mais() -> void:
 func test_loja_nao_vende_galo_pronto_so_racao() -> void:
 	var cena: PackedScene = load("res://menus/Loja.tscn") as PackedScene
 	var loja: Node = autofree(cena.instantiate())
-	var base: String = "ItemList/Rolagem/VBoxContainer/"
-	assert_null(loja.get_node_or_null(base + "HBoxContainer/Galo"), "sem o Galo Aleatorio")
-	assert_null(loja.get_node_or_null(base + "HBoxContainer2/GaloEsp"), "sem o Galo Especial")
-	assert_not_null(loja.get_node_or_null(base + "HBoxContainer3/Racao"), "a racao continua")
+	# A prateleira e montada no _ready: so dentro da arvore
+	add_child(loja)
+	assert_null(loja.find_child("Galo", true, false), "sem o Galo Aleatorio")
+	assert_null(loja.find_child("GaloEsp", true, false), "sem o Galo Especial")
+	assert_not_null(loja.get_node_or_null("ItemList/Racao"), "a racao continua")

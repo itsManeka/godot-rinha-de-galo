@@ -24,8 +24,11 @@ const TAP_RINHA: Array[float] = [192.0, 409.0]
 const TAP_MESTRE: Array[float] = [384.0, 409.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [816.0, 484.0]
-# Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
-const TAP_RACAO: Array[float] = [656.0, 84.0]
+# Banca (M3): a Racao na prateleira (64x88, 2a fileira, 4a coluna) e o Comprar da ficha, x2 do centro
+const TAP_RACAO: Array[float] = [860.0, 310.0]
+const TAP_COMPRAR: Array[float] = [644.0, 358.0]
+const NO_RACAO: String = "ItemList/Racao"
+const NO_COMPRAR: String = "Comprar"
 # Selecao/Aviario no quadro novo (f853 T3): Voltar (24,214,72x44) e Batalhar cta (360,214,96x44), sem deslocamento: x2 do centro
 const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 # Rei dos Galos no quadro novo (f854 T7; f857 T8 corr. 2): Voltar (24,220,72x44) e Lutar cta (360,220,96x44), descidos 6 px
@@ -155,9 +158,14 @@ func _rect_do_no(caminho: String, no_caminho: String, modo_rei: bool = false) ->
 	var cena: PackedScene = load(caminho) as PackedScene
 	var raiz: Control = cena.instantiate() as Control
 	add_child_autofree(raiz)
+	# O Comprar so existe com a ficha da Racao aberta
+	if no_caminho == NO_COMPRAR:
+		raiz.call("abrir_ficha", "racao")
 	# Mesma espera do roteiro entre o toque e o `expect` (1500 ms): animacoes de entrada ja assentaram
 	await wait_seconds(1.5)
 	var no: Control = raiz.get_node_or_null(no_caminho) as Control
+	if no_caminho == NO_COMPRAR:
+		no = raiz.find_child(NO_COMPRAR, true, false) as Control
 	if no == null:
 		return Rect2()
 	var global: Rect2 = no.get_global_rect()
@@ -322,7 +330,7 @@ func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 		"rinha": [TAP_CIDADE, TAP_CIDADE_LUTA_DE_RUA, TAP_BATALHAR],
 		"rei-dos-galos": [TAP_CIDADE, TAP_CIDADE_FLIPERAMA, TAP_BATALHAR, TAP_LUTAR],
 		"toque-luta": [TAP_CIDADE, TAP_CIDADE_LUTA_DE_RUA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
-		"loja": [TAP_CIDADE, TAP_CIDADE_LOJA, TAP_RACAO],
+		"loja": [TAP_CIDADE, TAP_CIDADE_LOJA, TAP_RACAO, TAP_COMPRAR],
 		"aviario": [TAP_ALVO_POLEIRO, TAP_VER_GALOS, TAP_VOLTAR],
 	}
 	for nome in ROTEIROS:
@@ -383,7 +391,8 @@ func test_C136_loja_valida_passos_expect_de_dinheiro_e_esta_no_leiame() -> void:
 	assert_gt(i_final, i_loja, "loja: o ultimo expect vem depois do expect de abertura")
 	assert_eq(_operador(_exigencia(nome, i_final).get("dinheiro", null), "eq"), 60.0, "loja: dinheiro eq 60 depois da compra da Racao")
 	assert_gt(_indice_tap(nome, TAP_RACAO), i_loja, "loja: toque na Racao depois de abrir a Loja")
-	assert_lt(_indice_tap(nome, TAP_RACAO), i_final, "loja: toque na Racao antes do expect de 60")
+	assert_gt(_indice_tap(nome, TAP_COMPRAR), _indice_tap(nome, TAP_RACAO), "loja: o Comprar vem depois de abrir a ficha")
+	assert_lt(_indice_tap(nome, TAP_COMPRAR), i_final, "loja: toque no Comprar antes do expect de 60")
 	var leiame: String = FileAccess.get_file_as_string(PASTA + "LEIAME.md")
 	assert_true("loja.smoke.json" in leiame, "loja: o roteiro esta listado no LEIAME.md")
 
@@ -751,9 +760,11 @@ func test_C456_toques_de_pausa_stick_e_ataque_batem_com_o_quadro_novo() -> void:
 # C2284 (f854 T5) [mutacao]: TAP_RACAO = 2 x centro do no Racao medido na Loja do quadro novo (sem deslocamento legado) e o
 # roteiro `loja` toca exatamente esse ponto; tap deslocado do centro reprova.
 func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_loja_toca_nele() -> void:
-	var rect: Rect2 = await _rect_do_no(CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao")
+	var rect: Rect2 = await _rect_do_no(CENA_LOJA, NO_RACAO)
 	assert_gt(rect.size.x, 0.0, "C2284: Racao existe e tem largura")
 	var centro: Vector2 = rect.get_center()
+	var comprar: Rect2 = await _rect_do_no(CENA_LOJA, NO_COMPRAR)
+	assert_lte(comprar.get_center().distance_to(Vector2(TAP_COMPRAR[0], TAP_COMPRAR[1])), TOLERANCIA_TAP, "C2284: TAP_COMPRAR no centro medido %s" % comprar.get_center())
 	assert_almost_eq(TAP_RACAO[0], centro.x, TOLERANCIA_TAP, "C2284: TAP_RACAO x = 2 x centro medido do Racao (%s)" % centro.x)
 	assert_almost_eq(TAP_RACAO[1], centro.y, TOLERANCIA_TAP, "C2284: TAP_RACAO y = 2 x centro medido do Racao (%s)" % centro.y)
 	var i_tap: int = _indice_tap("loja", TAP_RACAO)
@@ -766,7 +777,7 @@ func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_l
 		var passo: Dictionary = passos_loja[i_passo]
 		if passo.has("tap"):
 			var ponto: Vector2 = Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1]))
-			assert_lte(ponto.distance_to(centro), TOLERANCIA_TAP, "C2284: o tap %s do roteiro loja depois de abrir a Loja cai no centro do Racao %s" % [ponto, centro])
+			assert_true(_casa_algum_centro(ponto, [centro, comprar.get_center()]), "C2284: o tap %s do roteiro loja depois de abrir a Loja cai no centro da Racao %s ou do Comprar %s" % [ponto, centro, comprar.get_center()])
 
 
 # C482 (f851 T1b) [mutacao]: cada TAP_* de cena legada e o centro do no alvo medido no quadro 480x270 x fator 2 e o toque
@@ -777,7 +788,8 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 		[CENA_SELECAO, "Batalhar", TAP_BATALHAR, false],
 		[CENA_SELECAO, "Voltar", TAP_VOLTAR, false],
 		[CENA_AVIARIO, "Voltar", TAP_VOLTAR, false],
-		[CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao", TAP_RACAO, false],
+		[CENA_LOJA, NO_RACAO, TAP_RACAO, false],
+		[CENA_LOJA, NO_COMPRAR, TAP_COMPRAR, false],
 		[CENA_REI, "Lutar", TAP_LUTAR, true],
 		[CENA_REI, "Voltar", TAP_VOLTAR_REI, true],
 	]
@@ -830,7 +842,8 @@ func _centros_medidos() -> Array[Vector2]:
 		[CENA_SELECAO, "Batalhar", false],
 		[CENA_SELECAO, "Voltar", false],
 		[CENA_AVIARIO, "Voltar", false],
-		[CENA_LOJA, "ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao", false],
+		[CENA_LOJA, NO_RACAO, false],
+		[CENA_LOJA, NO_COMPRAR, false],
 		[CENA_REI, "Lutar", true],
 		[CENA_REI, "Voltar", true],
 	]
@@ -986,7 +999,7 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 # (menu, pausa ou Retomar) e a posicao do jogador esperada depois da seta parte da entrada do jogador (184,133), nao da antiga
 func test_C496_taps_e_posicao_dos_roteiros_de_luta_casam_com_o_centro_novo() -> void:
 	var conhecidos: Array[Vector2] = []
-	for tap: Array[float] in [TAP_MENU_CAMPANHA, TAP_MENU_CONFIGURACOES, TAP_CIDADE, TAP_CIDADE_LOJA, TAP_CIDADE_LUTA_DE_RUA, TAP_CIDADE_FLIPERAMA, TAP_ALVO_POLEIRO, TAP_VER_GALOS, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
+	for tap: Array[float] in [TAP_MENU_CAMPANHA, TAP_MENU_CONFIGURACOES, TAP_CIDADE, TAP_CIDADE_LOJA, TAP_CIDADE_LUTA_DE_RUA, TAP_CIDADE_FLIPERAMA, TAP_ALVO_POLEIRO, TAP_VER_GALOS, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_COMPRAR, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
 		conhecidos.append(Vector2(tap[0], tap[1]))
 	for nome: String in ["rinha", "tela-hud-ko"]:
 		assert_gt(_carregar(nome).size(), 0, "C496: %s existe" % nome)

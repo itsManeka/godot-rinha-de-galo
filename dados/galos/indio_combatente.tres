@@ -10,5 +10,6 @@ velocidade_maxima = 82
 forca = 100
 resistencia = 25
 raca = "Índio Combatente"
+familia = "prata_da_casa"
 temperamento = "contra_atacador"
 descricao = "O galo índio de terreiro: raça, improviso e uma teimosia que não cabe no ovo. Bica canela de quem gosta."

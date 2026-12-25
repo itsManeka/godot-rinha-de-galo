@@ -104,7 +104,14 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 - Subir de nível exige fama mínima (nunca é gasta), dinheiro e milho. A mensagem diz o que falta.
 - A loja não vende galo com o poleiro cheio. Prêmio de chefe entra mesmo com o poleiro cheio.
 - Abertura: a granja, a chocadeira, o caixote e o mapa se abrem com a Granja da Dona Lenora (`BairroDef.abre`). Antes, a
-  base do jogador é o menu. O caixote é enfeite, sem efeito.
+  base do jogador é o menu. O caixote abre o álbum das relíquias (`AlbumReliquias`, 12 medalhões, `granja.reliquias`); ao
+  recolher uma relíquia num lote, o álbum abre nela quando o tesouro acaba de subir.
+- Tutorial (`TutorialGranja`): depois dos passos da chocadeira, roçar o lote 1, mandar o galo com Faro ciscar e recolher
+  o primeiro tesouro. Só nele o ovo e as tarefas do lote levam `SEGUNDOS_DE_TUTORIAL`. Quem já viu não repete.
+- Galo num lote não conta no milharal: no máximo `min(plantel − 1, plantel − galos nos lotes)`, além das vagas. Ao
+  escalar para um lote, o excedente sai do milharal (o milho já produzido é guardado antes).
+- Dons aplicados fora do lote: Colheita e Fôlego somam milho pelos galos livres que mais rendem entre os que trabalham
+  (`granja.bonus_milho`, recalculado por `Dados`); Choco encurta a chocadeira se há um galo das Ocultas no plantel.
 
 ### Chocadeira e ovos
 
@@ -133,6 +140,24 @@ jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem
 | 5 | Despertar | só pela história (`desperto`) | forma desperta |
 
 - Ao subir de nível, o resultado da luta mostra o destaque "Subiu!" com o que foi destravado.
+
+### Famílias, lotes e banca (M3)
+
+- Cada raça do catálogo tem `Galo.familia` (sete famílias, `Familias`). O Dom de granja vem da família, desde a Conexão 1.
+  Mapeamento raça→família provisório (`dados/galos/*.tres`): falta a fonte `04-galos.md`.
+- Lotes (`LotesRegras`): doze lotes além do espaço inicial, com distância (1 a 12) e fama mínima (0 a 10). Roçar leva
+  30 min (lote mais perto) a 8 h (mais longe); Roçado (x0,75) e Fôlego (x0,9) encurtam. Ciscar (só Faro, lote limpo) leva
+  2 h a 8 h; Fôlego encurta. O galo com tarefa fica indisponível para outra tarefa de lote, mas continua podendo lutar
+  (rua, campanha e Rei dos Galos) e o trabalho segue correndo. O plantel pode ter raça repetida: o lote guarda a chave do
+  galo (`LotesRegras.chaves`: a raça; a segunda cópia é `raça#2`).
+- Achados: cada lote tem lista fixa e ordenada (moedas, saco de milho, ovo enterrado, bugiganga, reliquia). Cada ciscagem
+  tira o proximo; lista acabada = lote esgotado. Moedas 40, saco de milho 25. Achado sem lugar (paiol sem espaço para o
+  saco inteiro, ou 99 ovos guardados) não é consumido: o lote segue em "achado" e o aviso diz o que liberar.
+- Banca (`BancaRegras`): familia a venda quando tem raca comum apresentada e ainda nao possuida; a raca que nasce e a
+  primeira dessas no catalogo e vai no id do ovo. Ovo de familia custa 250. Racao segue na mesma banca. Raça de ovo de
+  família ainda por chocar conta como possuída.
+- Apresentada (`Dados.racas_apresentadas`): a fase de entrada da raça (`BancaRegras.FASE_DE_ENTRADA`: prólogo, Sarjeta,
+  Granja, Vila) já foi concluída, ou a raça já foi enfrentada numa luta feita.
 
 ## Integração
 

@@ -18,6 +18,9 @@ func _ready() -> void:
 	painel_galo.dividir_milho_pedido.connect(_on_dividir_milho)
 	grid_galos.preenche(Dados.get_galos())
 	atualiza_quantidade_racao()
+	# Alvo de debug `galo_ficha_familia`: o Vinculo ja aberto
+	if TelaDebug.consome_ajuste_aviario().has("vinculo"):
+		painel_galo.alternar_vinculo.call_deferred()
 	# Ponte do smoke: fase `aviario` (padrao de Loja.gd)
 	GameState.publicar(PonteEstado.FASE_AVIARIO)
 	_foca_principal.call_deferred()

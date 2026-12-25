@@ -10,6 +10,8 @@ class_name Galo
 @export var forca: int = 100
 @export var resistencia: int = 20
 @export var raca: String = ""
+## Familia da granja (`Familias`): id de uma das sete familias; define o ovo que a raca bota e o Dom de granja.
+@export var familia: String = ""
 @export_multiline var descricao: String = ""
 @export var especial: bool = false
 ## Nunca entra no plantel do jogador nem em sorteio (bicho do mato, o Fantasma): so aparece como adversario de historia.

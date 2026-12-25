@@ -33,6 +33,7 @@ func _init() -> void:
 
 ## Poe ate `MAX_GALOS` galos no terreno; `trabalhando` deles vao para o milharal.
 func povoar(galos: Array[Galo], trabalhando: int) -> void:
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
 	for galo: Galo in galos.slice(0, MAX_GALOS):
 		var visual: GaloVisual = GaloVisual.new()
 		visual.name = "Galo%d" % bichos.size()
@@ -47,7 +48,7 @@ func povoar(galos: Array[Galo], trabalhando: int) -> void:
 		)
 		var bicho: Dictionary = {
 			"visual": visual, "pos": partida, "alvo": partida, "espera": rng.randf_range(0.2, ESPERA_MAXIMA),
-			"trabalha": false, "ciscando": 0.0,
+			"trabalha": false, "ciscando": 0.0, "raca": chaves[bichos.size()],
 		}
 		bichos.append(bicho)
 		visual.girar(GaloVisual.yaw_do_angulo(rng.randf_range(0.0, PI)))
@@ -55,12 +56,15 @@ func povoar(galos: Array[Galo], trabalhando: int) -> void:
 	definir_trabalhando(trabalhando, true)
 
 
-## Os ultimos `quantos` galos desenhados trabalham no milharal. `ja_la` poe no lugar sem caminhar (abertura da tela).
+## Os ultimos `quantos` galos desenhados (fora os que estao num lote) trabalham no milharal. `ja_la` poe no lugar sem
+## caminhar (abertura da tela).
 func definir_trabalhando(quantos: int, ja_la: bool = false) -> void:
 	var total: int = bichos.size()
-	for i: int in total:
+	var faltam: int = quantos
+	for i: int in range(total - 1, -1, -1):
 		var bicho: Dictionary = bichos[i]
-		var trabalha: bool = i >= total - quantos
+		var trabalha: bool = faltam > 0 and (bicho["visual"] as GaloVisual).visible
+		faltam -= 1 if trabalha else 0
 		if trabalha == bool(bicho["trabalha"]):
 			continue
 		bicho["trabalha"] = trabalha
@@ -70,6 +74,12 @@ func definir_trabalhando(quantos: int, ja_la: bool = false) -> void:
 			bicho["pos"] = bicho["alvo"]
 			bicho["espera"] = rng.randf_range(0.2, ESPERA_MAXIMA)
 		_desenhar(bicho)
+
+
+## Galos ocupados fora do quintal (lotes de mato) somem do passeio ate voltarem.
+func definir_fora(racas: PackedStringArray) -> void:
+	for bicho: Dictionary in bichos:
+		(bicho["visual"] as GaloVisual).visible = not racas.has(str(bicho["raca"]))
 
 
 func trabalhadores() -> int:
@@ -82,7 +92,8 @@ func trabalhadores() -> int:
 
 func _process(delta: float) -> void:
 	for bicho: Dictionary in bichos:
-		_passo(bicho, delta)
+		if (bicho["visual"] as GaloVisual).visible:
+			_passo(bicho, delta)
 
 
 func _passo(bicho: Dictionary, delta: float) -> void:

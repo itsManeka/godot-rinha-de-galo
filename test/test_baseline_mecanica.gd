@@ -141,7 +141,7 @@ func test_C256_empurrao_para_longe_do_atacante_com_forca_resistencia_e_tontura()
 	var e: Inimigo = par[1]
 	j.global_position = Vector2(100.0, 88.0)
 	e.global_position = Vector2(140.0, 88.0)
-	assert_eq([j.forca, j.resistencia, e.forca], [load(GALO_RHODE).get_forca(), 20, 104], "fixture: atributos dos .tres (Plymouth Rock forca 104)")
+	assert_eq([j.forca, j.resistencia, e.forca], [load(GALO_RHODE).get_forca(), 20, 118], "fixture: atributos dos .tres (Plymouth Rock forca 118)")
 	assert_true(j.receber_golpe(e, 1.0, 11.0), "jogador leva o golpe")
 	assert_true(e.receber_golpe(j, 1.0, 11.0), "inimigo leva o golpe")
 	# tontura = 11 x 50 / (50 + resistencia); empurrao = (45 + 0,25 x (forca - resistencia)) x (1 + tontura/100)

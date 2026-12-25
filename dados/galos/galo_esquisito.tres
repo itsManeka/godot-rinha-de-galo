@@ -10,6 +10,7 @@ velocidade_maxima = 90
 forca = 85
 resistencia = 30
 raca = "Galo Esquisito"
+familia = ""
 temperamento = "veloz"
 descricao = "Sir Bigodes. Bico de papelão, crista de luva e ficha no Sindicato. Não repare no rabo."
 especial = true

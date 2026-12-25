@@ -22,7 +22,10 @@ static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Diction
 	var niveis: Dictionary = {}
 	for def: EstruturaDef in catalogo:
 		niveis[def.id] = def.nivel_inicial
-	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false}
+	return {
+		"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false,
+		"lotes": LotesRegras.inicial(), "enfeites": [], "reliquias": [],
+	}
 
 
 ## Estado valido a partir do bloco do save. Ausente ou invalido = estado inicial; nivel fora da tabela e ajustado; o
@@ -60,6 +63,10 @@ static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: 
 		if typeof(ovo) == TYPE_STRING and Ovos.valido(ovo) and (typeof(pronto) == TYPE_INT or typeof(pronto) == TYPE_FLOAT):
 			# Nunca mais longe que o ovo mais demorado: relogio adulterado nao prende o ovo
 			estado["chocadeira"] = {"ovo": ovo, "pronto_em": clampi(int(pronto), 0, agora + Ovos.segundos(ovo))}
+	# M3: lotes de mato (carimbo de tempo por lote), bugigangas e reliquias. Ausentes no save antigo = iniciais.
+	estado["lotes"] = LotesRegras.de_dicionario(d.get("lotes"), agora)
+	estado["enfeites"] = LotesRegras.enfeites_de(d.get("enfeites"))
+	estado["reliquias"] = LotesRegras.reliquias_de(d.get("reliquias"))
 	return estado
 
 
@@ -135,9 +142,26 @@ static func vagas_de_trabalho(estado: Dictionary, catalogo: Array[EstruturaDef])
 	return def.vagas_no_nivel(nivel(estado, EstruturaDef.MILHARAL)) if def != null else 0
 
 
-## Milho por hora com os galos que estao trabalhando.
+## Chave opcional do estado: quanto os Dons de quem esta no milharal somam, em "galos" (ex.: Colheita = +0,25). Nao vai
+## para a leitura do save: quem tem o plantel (`Dados`) recalcula.
+const CHAVE_BONUS_MILHO: String = "bonus_milho"
+
+
+## Milho por hora com os galos que estao trabalhando (mais o que os Dons deles somam).
 static func producao_por_hora(estado: Dictionary, catalogo: Array[EstruturaDef]) -> float:
-	return _valor(estado, catalogo, EstruturaDef.MILHARAL) * float(int(estado["trabalhando"]))
+	var galos: int = int(estado["trabalhando"])
+	if galos <= 0:
+		return 0.0
+	return _valor(estado, catalogo, EstruturaDef.MILHARAL) * (float(galos) + float(estado.get(CHAVE_BONUS_MILHO, 0.0)))
+
+
+## Teto de galos no milharal: vagas do nivel, um galo sempre livre para lutar e nenhum contado duas vezes (quem esta num
+## lote de mato nao trabalha no milharal ao mesmo tempo).
+static func teto_no_milharal(
+	estado: Dictionary, catalogo: Array[EstruturaDef], tamanho_plantel: int, nos_lotes: int
+) -> int:
+	var livres: int = mini(tamanho_plantel - 1, tamanho_plantel - nos_lotes)
+	return mini(vagas_de_trabalho(estado, catalogo), maxi(livres, 0))
 
 
 ## Milho produzido desde a ultima coleta e ainda nao guardado (ja limitado pelo teto offline e pelo espaco do paiol).
@@ -159,10 +183,10 @@ static func coletar(estado: Dictionary, catalogo: Array[EstruturaDef], agora: in
 ## Poe `quantos` galos no milharal: limitado pelas vagas do nivel e pelo plantel (um galo sempre fica para lutar).
 ## Coleta antes de mudar, para a producao ja feita valer pela taxa antiga.
 static func definir_trabalhando(
-	estado: Dictionary, catalogo: Array[EstruturaDef], quantos: int, tamanho_plantel: int, agora: int
+	estado: Dictionary, catalogo: Array[EstruturaDef], quantos: int, tamanho_plantel: int, agora: int, nos_lotes: int = 0
 ) -> Dictionary:
 	var novo: Dictionary = coletar(estado, catalogo, agora)
-	var teto: int = mini(vagas_de_trabalho(novo, catalogo), maxi(tamanho_plantel - 1, 0))
+	var teto: int = teto_no_milharal(novo, catalogo, tamanho_plantel, nos_lotes)
 	novo["trabalhando"] = clampi(quantos, 0, teto)
 	return novo
 

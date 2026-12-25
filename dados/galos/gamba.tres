@@ -10,6 +10,7 @@ velocidade_maxima = 70
 forca = 90
 resistencia = 40
 raca = "Gambá"
+familia = ""
 temperamento = "pesado"
 descricao = "Ladrão de ovo. Aguenta pancada, finge desmaio e deixa o cheiro de lembrança."
 especial = true

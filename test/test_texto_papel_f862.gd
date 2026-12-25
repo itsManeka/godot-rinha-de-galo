@@ -12,9 +12,6 @@ const NUMERO_HUD: String = "res://menus/fontes/FonteNumeroHud.tres"
 const PROP_FONTE: StringName = &"theme_override_fonts/font"
 const PROP_TAMANHO: StringName = &"theme_override_font_sizes/font_size"
 
-const LINHAS: String = "ItemList/Rolagem/VBoxContainer/"
-
-
 func _propriedade(cena: String, caminho: String, propriedade: StringName) -> Variant:
 	var estado: SceneState = (load(cena) as PackedScene).get_state()
 	for i: int in estado.get_node_count():
@@ -49,11 +46,17 @@ func test_C2243_loja_nos_de_texto_usam_a_fontvariation_do_papel() -> void:
 		"RotuloDinheiro": TEXTO,
 		"SeuDinheiro": TEXTO,
 		"Mensagem": TEXTO,
-		LINHAS + "HBoxContainer3/Preco": TEXTO,
-		LINHAS + "HBoxContainer3/Racao": TEXTO,
 		"Cheat": ROTULO,
 		"Voltar": ROTULO,
 	})
+	# A prateleira e montada no _ready: o preco de cada item so existe com a cena na arvore
+	var loja: Control = (load("res://menus/Loja.tscn") as PackedScene).instantiate() as Control
+	add_child_autofree(loja)
+	var precos: Array[Node] = loja.find_children("Preco", "Label", true, false)
+	assert_eq(precos.size(), Familias.TODAS.size() + 1, "um preco por item da prateleira")
+	for no: Node in precos:
+		var fonte: Font = (no as Label).get_theme_font("font")
+		assert_eq(fonte.resource_path, TEXTO, "%s usa a fonte do papel" % loja.get_path_to(no))
 
 
 func test_C2244_aviario_nos_de_texto_usam_a_fontvariation_do_papel() -> void:

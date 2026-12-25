@@ -18,6 +18,8 @@ var qtd_racao_especial: int = 0
 # Campanha e granja (ADR 0013): blocos opcionais `campanha` e `granja` do mesmo arquivo de save.
 var fama: int = 0
 var lutas_vencidas: PackedStringArray = []
+const MOTIVO_PAIOL: String = "Paiol cheio: libere %d de milho ou melhore o paiol."
+const MOTIVO_OVOS: String = "Ovos demais guardados: choque um antes."
 ## Lutas que ja nao seguram a historia sem terem sido vencidas: perdidas que seguem na derrota e as puladas na
 ## migracao de um save antigo. Seguem abertas para a revanche.
 var lutas_passadas: PackedStringArray = []
@@ -256,8 +258,9 @@ func derrotas_na_luta(luta: LutaDef) -> int:
 
 # --- Ovos e chocadeira ---
 
-## Poe o ovo `indice` da lista na chocadeira. Devolve o motivo de nao poder; vazio = esta chocando.
-func poe_para_chocar(indice: int) -> String:
+## Poe o ovo `indice` da lista na chocadeira. Devolve o motivo de nao poder; vazio = esta chocando. `duracao_fixa` > 0
+## troca o tempo do ovo (so o tutorial).
+func poe_para_chocar(indice: int, duracao_fixa: int = 0) -> String:
 	if not chocadeira_aberta():
 		return "A chocadeira ainda não é sua."
 	if indice < 0 or indice >= ovos.size():
@@ -265,10 +268,18 @@ func poe_para_chocar(indice: int) -> String:
 	if GranjaRegras.chocando(granja) != "":
 		return "A chocadeira já está ocupada."
 	var id: String = ovos[indice]
-	granja = GranjaRegras.por_para_chocar(granja, id, Ovos.segundos(id), agora())
+	var segundos: int = duracao_fixa if duracao_fixa > 0 else roundi(float(Ovos.segundos(id)) * fator_da_chocadeira())
+	granja = GranjaRegras.por_para_chocar(granja, id, segundos, agora())
 	ovos.remove_at(indice)
 	salva()
 	return ""
+
+## Fator de tempo da chocadeira: Choco, se ha no plantel um galo das Ocultas.
+func fator_da_chocadeira() -> float:
+	var fator: float = 1.0
+	for galo: Galo in galos:
+		fator = minf(fator, Familias.fator_chocadeira(galo.familia))
+	return fator
 
 ## Tira da chocadeira o Galo que nasceu e o poe no plantel. Devolve o Galo, ou null se nada esta pronto, se o plantel
 ## esta cheio (o ovo espera: ninguem e descartado) ou se a raca nao existe.
@@ -297,8 +308,44 @@ func plantel_cheio() -> bool:
 func preco_na_banca(preco: float) -> float:
 	return GranjaRegras.preco_com_desconto(preco, granja, EstruturaDef.catalogo())
 
+## Galos com tarefa em andamento num lote de mato.
+func galos_nos_lotes() -> int:
+	var total: int = 0
+	for chave: String in LotesRegras.chaves(galos):
+		if LotesRegras.galo_ocupado(granja["lotes"], chave, agora()):
+			total += 1
+	return total
+
+## Recalcula o que os Dons somam no milharal: quem trabalha sao os galos livres (fora dos lotes) que mais rendem,
+## Colheita (mais milho) e Fôlego (10% mais rapido).
+func _atualiza_bonus_do_milharal() -> void:
+	var ganhos: Array[float] = []
+	var chaves: PackedStringArray = LotesRegras.chaves(galos)
+	for i: int in galos.size():
+		var galo: Galo = galos[i]
+		if not LotesRegras.galo_ocupado(granja["lotes"], chaves[i], agora()):
+			ganhos.append(Familias.fator_colheita(galo.familia) / Familias.fator_trabalho(galo.familia) - 1.0)
+	ganhos.sort()
+	ganhos.reverse()
+	var bonus: float = 0.0
+	for i: int in mini(int(granja["trabalhando"]), ganhos.size()):
+		bonus += ganhos[i]
+	if bonus > 0.0:
+		granja[GranjaRegras.CHAVE_BONUS_MILHO] = bonus
+	else:
+		granja.erase(GranjaRegras.CHAVE_BONUS_MILHO)
+
+## Quem foi para um lote sai do milharal: guarda o milho ja produzido e corta o excedente.
+func _tira_do_milharal_quem_foi_ao_lote() -> void:
+	var catalogo: Array[EstruturaDef] = EstruturaDef.catalogo()
+	var teto: int = GranjaRegras.teto_no_milharal(granja, catalogo, galos.size(), galos_nos_lotes())
+	if int(granja["trabalhando"]) > teto:
+		granja["trabalhando"] = teto
+	_atualiza_bonus_do_milharal()
+
 ## Guarda o milho produzido desde a ultima coleta. Devolve quanto entrou.
 func coleta_milho() -> float:
+	_atualiza_bonus_do_milharal()
 	var pendente: float = GranjaRegras.milho_pendente(granja, EstruturaDef.catalogo(), agora())
 	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
 	salva()
@@ -318,8 +365,149 @@ func melhora_estrutura(def: EstruturaDef) -> String:
 
 ## Poe `quantos` galos para trabalhar no milharal (limitado pelas vagas e pelo plantel).
 func define_trabalhando(quantos: int) -> void:
-	granja = GranjaRegras.definir_trabalhando(granja, EstruturaDef.catalogo(), quantos, galos.size(), agora())
+	_atualiza_bonus_do_milharal()
+	granja = GranjaRegras.definir_trabalhando(
+		granja, EstruturaDef.catalogo(), quantos, galos.size(), agora(), galos_nos_lotes()
+	)
+	_atualiza_bonus_do_milharal()
 	salva()
+
+# --- Lotes de mato, achados e banca (M3) ---
+
+## Estado dos lotes em `agora` (tarefa que terminou ja conta como espera).
+func lotes() -> Dictionary:
+	return LotesRegras.atualizar(granja["lotes"], agora())
+
+## Manda o galo `raca` (chave de `LotesRegras.chaves`) roçar o lote `id`. Devolve o motivo de nao poder; vazio = comecou.
+func roca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
+	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
+	if galo == null:
+		return LotesRegras.MOTIVO_SEM_GALO
+	var resultado: Dictionary = LotesRegras.rocar(
+		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
+	)
+	if str(resultado["motivo"]) != "":
+		return str(resultado["motivo"])
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	granja["lotes"] = resultado["lotes"]
+	_tira_do_milharal_quem_foi_ao_lote()
+	salva()
+	return ""
+
+## Manda o galo `raca` (com Faro) ciscar o lote limpo `id`. Devolve o motivo de nao poder; vazio = comecou.
+func cisca_lote(id: String, raca: String, duracao_fixa: int = 0) -> String:
+	var galo: Galo = LotesRegras.galo_da_chave(galos, raca)
+	if galo == null:
+		return LotesRegras.MOTIVO_SEM_GALO
+	var resultado: Dictionary = LotesRegras.ciscar(
+		granja["lotes"], id, raca, galo.familia, fama, agora(), duracao_fixa
+	)
+	if str(resultado["motivo"]) != "":
+		return str(resultado["motivo"])
+	granja = GranjaRegras.coletar(granja, EstruturaDef.catalogo(), agora())
+	granja["lotes"] = resultado["lotes"]
+	_tira_do_milharal_quem_foi_ao_lote()
+	salva()
+	return ""
+
+## Recolhe o achado pronto do lote `id`, aplica o efeito (dinheiro, milho, ovo, enfeite, reliquia) e grava.
+## Devolve {motivo, achado}; motivo vazio = recolheu e `achado` e o item (ex.: "moedas"). Sem lugar para o achado
+## (paiol sem espaco para o saco inteiro, estoque de ovos cheio) nada e consumido: a lista de achados e fixa.
+func recolhe_achado(id: String) -> Dictionary:
+	var resultado: Dictionary = LotesRegras.recolher(granja["lotes"], id, agora())
+	if str(resultado["motivo"]) != "":
+		return {"motivo": str(resultado["motivo"]), "achado": ""}
+	var item: String = str(resultado["achado"])
+	var sem_lugar: String = _motivo_sem_lugar(item)
+	if sem_lugar != "":
+		return {"motivo": sem_lugar, "achado": ""}
+	granja["lotes"] = resultado["lotes"]
+	_aplica_achado(item)
+	salva()
+	return {"motivo": "", "achado": item}
+
+func _motivo_sem_lugar(item: String) -> String:
+	var efeito: Dictionary = LotesRegras.efeito(item)
+	var milho: float = float(efeito["milho"])
+	var espaco: float = GranjaRegras.capacidade_milho(granja, EstruturaDef.catalogo()) - float(granja["milho"])
+	if milho > 0.0 and milho > espaco:
+		return MOTIVO_PAIOL % ceili(milho - espaco)
+	if str(efeito["ovo"]) != "" and ovos.size() >= Ovos.MAX_GUARDADOS:
+		return MOTIVO_OVOS
+	return ""
+
+func _aplica_achado(item: String) -> void:
+	var efeito: Dictionary = LotesRegras.efeito(item)
+	dinheiro += float(efeito["dinheiro"])
+	var milho: float = float(efeito["milho"])
+	if milho > 0.0:
+		granja["milho"] = minf(float(granja["milho"]) + milho, GranjaRegras.capacidade_milho(granja, EstruturaDef.catalogo()))
+	var ovo: String = str(efeito["ovo"])
+	if ovo != "":
+		ovos.append(ovo)
+	var enfeite: String = str(efeito["enfeite"])
+	if enfeite != "" and not (granja["enfeites"] as Array).has(enfeite):
+		(granja["enfeites"] as Array).append(enfeite)
+	var reliquia: String = str(efeito["reliquia"])
+	if reliquia != "" and not (granja["reliquias"] as Array).has(reliquia):
+		(granja["reliquias"] as Array).append(reliquia)
+
+## Racas ja apresentadas na historia (`BancaRegras.racas_da_historia`): o que a banca pode vender.
+func racas_apresentadas() -> PackedStringArray:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	var feitas: PackedStringArray = lutas_feitas()
+	var fase: int = 0
+	var enfrentadas: PackedStringArray = []
+	for indice: int in campanha.bairros.size():
+		var bairro: BairroDef = campanha.bairros[indice]
+		if Campanha.bairro_concluido(bairro, feitas):
+			fase = maxi(fase, indice)
+		for luta: LutaDef in bairro.lutas:
+			if feitas.has(luta.id):
+				enfrentadas.append(luta.raca)
+	return BancaRegras.racas_da_historia(fase, enfrentadas)
+
+## Plantel mais as racas de ovo de familia ainda por chocar (estoque e chocadeira): a banca nao vende a mesma duas vezes.
+func racas_garantidas() -> PackedStringArray:
+	var racas: PackedStringArray = racas_do_plantel()
+	var pendentes: PackedStringArray = ovos.duplicate()
+	pendentes.append(GranjaRegras.chocando(granja))
+	for id: String in pendentes:
+		if id.begins_with(Ovos.PREFIXO_FAMILIA):
+			racas.append(Ovos.raca_que_nasce(id, racas))
+	return racas
+
+## Vitrine de ovos da banca para o save atual.
+func vitrine_da_banca() -> Array:
+	return BancaRegras.vitrine(racas_garantidas(), racas_apresentadas(), GaloManager.catalogo)
+
+## Compra um ovo da familia na banca: a raca que nasce e a primeira ainda nao possuida e apresentada (`BancaRegras`).
+## Devolve o motivo de nao poder; vazio = comprou e o ovo foi para o estoque.
+func compra_ovo_familia(familia: String) -> String:
+	var possuidas: PackedStringArray = racas_garantidas()
+	var apresentadas: PackedStringArray = racas_apresentadas()
+	var raca: String = BancaRegras.raca_da_familia(familia, possuidas, apresentadas, GaloManager.catalogo)
+	var preco: float = preco_na_banca(BancaRegras.PRECO_OVO_FAMILIA)
+	var situacao: String = BancaRegras.situacao(familia, possuidas, apresentadas, GaloManager.catalogo)
+	var motivo: String = BancaRegras.motivo_compra_ovo(situacao, dinheiro, preco)
+	if motivo != "":
+		return motivo
+	if ovos.size() >= Ovos.MAX_GUARDADOS:
+		return "Não cabe mais ovo guardado."
+	dinheiro -= preco
+	ovos.append(Ovos.de_familia(familia, raca))
+	salva()
+	return ""
+
+## Compra uma racao na banca, com o desconto da granja. Devolve o motivo de nao poder; vazio = comprou.
+func compra_racao() -> String:
+	var preco: float = preco_na_banca(Balanceamento.padrao().preco_racao)
+	var motivo: String = BancaRegras.motivo_compra_racao(dinheiro, preco)
+	if motivo != "":
+		return motivo
+	dinheiro -= preco
+	add_racao()
+	return ""
 
 # --- Conexao (M2) ---
 

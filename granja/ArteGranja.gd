@@ -59,9 +59,10 @@ const CHOCADEIRA_ANCORA: Vector2 = Vector2(25.0, 48.0)
 const CHOCADEIRA_VAZIA: String = "chocadeira_vazia"
 const CHOCADEIRA_CHOCANDO: String = "chocadeira_chocando"
 const CHOCADEIRA_PRONTA: String = "chocadeira_pronta"
-## O caixote do Galo: enfeite fixo, nao faz nada.
+## O caixote do Galo: enfeite fixo; tocar abre o album das reliquias (alvo de dedo em volta do desenho).
 const CAIXOTE_POSICAO: Vector2 = Vector2(204.0, 150.0)
 const CAIXOTE_ANCORA: Vector2 = Vector2(14.0, 19.0)
+const CAIXOTE_ALVO: Rect2 = Rect2(180.0, 124.0, 42.0, 42.0)
 
 
 ## Desenho da chocadeira para o estado da granja.

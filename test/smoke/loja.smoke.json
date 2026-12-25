@@ -12,7 +12,10 @@
     { "wait": 1500 },
     { "expect": { "fase": "loja", "dinheiro": { "eq": 160 } }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "loja-aberta", "moving": false },
-    { "tap": [656, 84] },
+    { "tap": [860, 310] },
+    { "wait": 800 },
+    { "shots": 1, "every": 300, "name": "loja-ficha-racao", "moving": false },
+    { "tap": [644, 358] },
     { "wait": 800 },
     { "expect": { "fase": "loja", "dinheiro": { "eq": 60 } }, "timeout_ms": 3000 },
     { "shots": 1, "every": 300, "name": "loja-apos-compra", "moving": false }

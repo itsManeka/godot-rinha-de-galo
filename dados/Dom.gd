@@ -47,7 +47,7 @@ const TABELA: Dictionary = {
 	},
 	"Canela-Preta": {
 		"nome": "Sol do Sertão", "texto": "Recupera fôlego mais rápido na segunda metade da luta.",
-		"mods": {REGEN_SEGUNDA_METADE: 1.3}, "reforco": {REGEN_SEGUNDA_METADE: 1.5},
+		"mods": {REGEN_SEGUNDA_METADE: 1.3}, "reforco": {REGEN_SEGUNDA_METADE: 1.35},
 	},
 	"Rhode Island Red": {
 		"nome": "Não cansa", "texto": "A bicada custa menos fôlego.",
@@ -55,7 +55,7 @@ const TABELA: Dictionary = {
 	},
 	"Plymouth Rock": {
 		"nome": "Listras", "texto": "O rival vê o aviso do seu golpe mais tarde.",
-		"mods": {AVISO_ATRASADO: 0.06}, "reforco": {AVISO_ATRASADO: 0.22},
+		"mods": {AVISO_ATRASADO: 0.1}, "reforco": {AVISO_ATRASADO: 0.32},
 	},
 	"Leghorn": {
 		"nome": "Linha de produção", "texto": "Bicadas em sequência saem mais rápido.",
@@ -75,7 +75,7 @@ const TABELA: Dictionary = {
 	},
 	"Asil": {
 		"nome": "Canto cortado", "texto": "Acertar o rival que prepara ou carrega um golpe deixa mais tonto.",
-		"mods": {CORTA_A_CARGA: 1.4}, "reforco": {CORTA_A_CARGA: 1.7},
+		"mods": {CORTA_A_CARGA: 1.4}, "reforco": {CORTA_A_CARGA: 1.5},
 	},
 	"American Game": {
 		"nome": "Chão de academia", "texto": "Recupera fôlego mais rápido.",
