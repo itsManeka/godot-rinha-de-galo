@@ -3,7 +3,9 @@ extends RefCounted
 
 # Save do usuario em JSON versionado (f639). Logica pura: o caminho vem por parametro e nunca e res://.
 # Formato: { "versao": int, "dinheiro": float, "racao": int,
-#            "galos": [ { "raca": String, "forca": int, "velocidade_maxima": int, "resistencia": int, "racoes": int } ] }
+#            "galos": [ { "raca": String, "forca": int, "velocidade_maxima": int, "resistencia": int, "racoes": int,
+#                         "conexao": int, "desperto": bool, "dia_da_ultima_luta": int, "dia_do_milho": int } ] }
+# Os campos por galo depois de "racoes" sao opcionais: save antigo carrega com zeros (dias = -1).
 # Guarda so a raca e os atributos mutaveis; sprite, descricao e demais campos vem do catalogo (GaloManager).
 
 const VERSAO: int = 1
@@ -14,6 +16,7 @@ const MAX_ATRIBUTO: int = 1000000000
 const MAX_DINHEIRO: float = 1e12
 const MAX_RACAO: int = 1000000
 const MAX_GALOS: int = 1000
+const MAX_NOME: int = 24
 # Opcoes de toque (f684): campos opcionais do mesmo arquivo, sem subir VERSAO. Ausente ou invalido = padrao do `ControlesToqueConfig`.
 const CHAVE_MODO: String = "modo_stick"
 const CHAVE_CANHOTO: String = "canhoto"
@@ -29,6 +32,11 @@ static func para_dicionario(dinheiro: float, galos: Array, racao: int) -> Dictio
 				"velocidade_maxima": galo.get_velocidade_maxima(),
 				"resistencia": galo.get_resistencia(),
 				"racoes": galo.racoes,
+				"conexao": galo.conexao,
+				"desperto": galo.desperto,
+				"dia_da_ultima_luta": galo.dia_da_ultima_luta,
+				"dia_do_milho": galo.dia_do_milho,
+				"nome": galo.nome,
 			}
 		)
 	return {"versao": VERSAO, "dinheiro": dinheiro, "racao": racao, "galos": lista}
@@ -67,9 +75,19 @@ static func de_dicionario(dados: Variant) -> Variant:
 		galo.forca = mini(galo.forca, MAX_ATRIBUTO)
 		galo.velocidade_maxima = mini(galo.velocidade_maxima, MAX_ATRIBUTO)
 		galo.resistencia = mini(galo.resistencia, MAX_ATRIBUTO)
+		# Campo opcional (save anterior ao nome do galo nao tem): ausente ou invalido = vazio
+		var nome_lido: Variant = e.get("nome")
+		galo.nome = (nome_lido as String).left(MAX_NOME) if typeof(nome_lido) == TYPE_STRING else ""
 		# Campo opcional (save anterior ao teto de racao nao tem): ausente ou invalido = 0
 		var racoes: Variant = _inteiro(e.get("racoes"))
 		galo.racoes = clampi(int(racoes), 0, MAX_RACAO) if racoes != null else 0
+		# Conexao: ausente, invalida ou negativa = 0; acima do teto e cortada (nunca invalida o save)
+		var conexao: Variant = _inteiro(e.get("conexao"))
+		galo.conexao = clampi(int(conexao), 0, MAX_ATRIBUTO) if conexao != null else 0
+		var desperto: Variant = e.get("desperto")
+		galo.desperto = (desperto as bool) if typeof(desperto) == TYPE_BOOL else false
+		galo.dia_da_ultima_luta = _dia(e.get("dia_da_ultima_luta"))
+		galo.dia_do_milho = _dia(e.get("dia_do_milho"))
 		galos.append(galo)
 	if galos.is_empty(): return null
 	var din: float = dinheiro
@@ -175,6 +193,14 @@ static func _le_cru(caminho: String) -> Dictionary:
 	if typeof(json.data) != TYPE_DICTIONARY: return {}
 	var cru: Dictionary = json.data
 	return cru
+
+
+# Dia de luta ou de milho (`Conexao.dia`): inteiro exato; ausente, invalido ou abaixo de -1 = -1 (nunca).
+static func _dia(valor: Variant) -> int:
+	var dia: Variant = _inteiro(valor)
+	if dia == null or dia < -1:
+		return -1
+	return int(dia)
 
 
 # int exato (o JSON devolve todo numero como float): 80.0 vira 80; 80.5, NaN, inf, bool e texto = null.

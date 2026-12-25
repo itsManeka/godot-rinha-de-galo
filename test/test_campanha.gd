@@ -31,7 +31,9 @@ func test_dados_da_campanha_sao_validos() -> void:
 			assert_between(luta.nivel_ia, NivelIA.MINIMO, NivelIA.MAXIMO, "nivel da IA valido: %s" % luta.id)
 			assert_gt(luta.cache, 0.0, "luta paga cache: %s" % luta.id)
 			assert_ne(luta.adversario, "", "luta tem adversario: %s" % luta.id)
-			assert_eq(luta.chefe, i == bairro.lutas.size() - 1, "so a ultima luta e o chefe: %s" % luta.id)
+			# A fase de luta unica (beco, o tutorial) nao tem chefe; nas demais a ultima luta e o chefe.
+			var chefe_esperado: bool = bairro.lutas.size() > 1 and i == bairro.lutas.size() - 1
+			assert_eq(luta.chefe, chefe_esperado, "chefe so na ultima luta de fase com mais de uma luta: %s" % luta.id)
 			if luta.premio_raca != "":
 				assert_not_null(GaloManager.get_galo_por_raca(luta.premio_raca), "premio do catalogo: %s" % luta.id)
 
@@ -39,9 +41,12 @@ func test_dados_da_campanha_sao_validos() -> void:
 func test_falas_cabem_na_caixa() -> void:
 	var todas: PackedStringArray = []
 	todas.append_array(campanha.prologo)
-	todas.append_array(campanha.apos_primeira_vitoria)
 	todas.append_array(campanha.fim_por_enquanto)
 	for bairro: BairroDef in campanha.bairros:
+		todas.append_array(bairro.introducao)
+		todas.append_array(bairro.encerramento_vitoria)
+		todas.append_array(bairro.encerramento_derrota)
+		todas.append_array(bairro.oferta_tigrinho)
 		for luta: LutaDef in bairro.lutas:
 			todas.append_array(luta.falas_antes)
 			todas.append_array(luta.falas_depois)
@@ -52,10 +57,14 @@ func test_falas_cabem_na_caixa() -> void:
 
 
 func test_proxima_luta_segue_a_ordem() -> void:
-	var primeiro: BairroDef = campanha.bairros[0]
-	assert_eq(Campanha.proxima_luta(campanha, PackedStringArray()), primeiro.lutas[0], "sem vitoria: a primeira")
-	var vencidas: PackedStringArray = [primeiro.lutas[0].id]
-	assert_eq(Campanha.proxima_luta(campanha, vencidas), primeiro.lutas[1], "depois da primeira: a segunda")
+	var ordem: PackedStringArray = []
+	for bairro: BairroDef in campanha.bairros:
+		ordem.append_array(_ids(bairro))
+	var vencidas: PackedStringArray = []
+	for i: int in ordem.size():
+		assert_eq(Campanha.proxima_luta(campanha, vencidas).id, ordem[i], "luta %d da ordem e a proxima" % i)
+		vencidas.append(ordem[i])
+	assert_null(Campanha.proxima_luta(campanha, vencidas), "depois da ultima nao ha proxima")
 
 
 func test_campanha_concluida_nao_tem_proxima() -> void:
@@ -75,7 +84,7 @@ func test_progresso_do_bairro() -> void:
 
 
 func test_bairro_da_luta_e_luta_por_id() -> void:
-	var bairro: BairroDef = campanha.bairros[0]
+	var bairro: BairroDef = campanha.bairros[1]
 	var luta: LutaDef = bairro.lutas[1]
 	assert_eq(Campanha.bairro_da_luta(campanha, luta), bairro)
 	assert_null(Campanha.bairro_da_luta(campanha, null))

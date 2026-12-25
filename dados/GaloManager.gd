@@ -1,6 +1,6 @@
 extends Node
 
-# Catalogo de racas: um .tres por raca em dados/galos/ (7 normais, depois 5 especiais). Lista explicita de
+# Catalogo de racas: um .tres por raca em dados/galos/ (as normais, depois as especiais e os adversarios de historia). Lista explicita de
 # preload (o export web lista `.tres.remap`, nao `.tres`). Cada getter devolve uma copia (duplicate) do catalogo.
 var catalogo: Array[Galo] = [
 	preload("res://dados/galos/rhode_island_red.tres"),
@@ -10,11 +10,19 @@ var catalogo: Array[Galo] = [
 	preload("res://dados/galos/asil.tres"),
 	preload("res://dados/galos/plymouth_rock.tres"),
 	preload("res://dados/galos/american_game.tres"),
+	preload("res://dados/galos/indio_combatente.tres"),
+	preload("res://dados/galos/leghorn.tres"),
+	preload("res://dados/galos/polonesa.tres"),
+	preload("res://dados/galos/canela_preta.tres"),
 	preload("res://dados/galos/hell_galo.tres"),
 	preload("res://dados/galos/e_galo.tres"),
 	preload("res://dados/galos/galo_sem_cabeca.tres"),
 	preload("res://dados/galos/galo_16_bits.tres"),
 	preload("res://dados/galos/galo_3d.tres"),
+	preload("res://dados/galos/galo_esquisito.tres"),
+	preload("res://dados/galos/fantasma_prateado.tres"),
+	preload("res://dados/galos/raposa.tres"),
+	preload("res://dados/galos/gamba.tres"),
 ]
 
 
@@ -28,7 +36,7 @@ static func _sortear(lista: Array[Galo]) -> Galo:
 func _filtrar(especial: bool) -> Array[Galo]:
 	var filtrada: Array[Galo] = []
 	for galo: Galo in catalogo:
-		if galo.is_especial() == especial:
+		if galo.is_especial() == especial and not galo.fora_do_plantel:
 			filtrada.append(galo)
 	return filtrada
 
@@ -43,7 +51,11 @@ func sortear_fora_de(especial: bool, racas_fora: PackedStringArray) -> Galo:
 
 
 func get_galo_aleatorio() -> Galo:
-	return _sortear(catalogo)
+	var sorteaveis: Array[Galo] = []
+	for galo: Galo in catalogo:
+		if not galo.fora_do_plantel:
+			sorteaveis.append(galo)
+	return _sortear(sorteaveis)
 
 
 func get_galo_por_raca(raca: String) -> Galo:
@@ -51,6 +63,15 @@ func get_galo_por_raca(raca: String) -> Galo:
 		if galo.get_raca() == raca:
 			return galo.duplicate() as Galo
 	return null
+
+
+## Racas que o jogador pode ter e que nao sao especiais, na ordem do catalogo.
+func racas_comuns() -> PackedStringArray:
+	var racas: PackedStringArray = []
+	for galo: Galo in catalogo:
+		if not galo.especial and not galo.fora_do_plantel:
+			racas.append(galo.get_raca())
+	return racas
 
 
 func get_galo_aleatorio_normal() -> Galo:

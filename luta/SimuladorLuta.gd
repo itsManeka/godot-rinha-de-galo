@@ -15,7 +15,10 @@ const CONTATO: float = 9.0
 enum Fim { A_VENCEU, B_VENCEU, EMPATE }
 
 
-## Resultado de uma luta: {fim, saiu_sozinho, duracao, golpes_a, golpes_b, tontura_a, tontura_b, pesados_a, pesados_b, esquivas_a, esquivas_b}.
+## Opcoes (todas desligadas por padrao, e nesse caso a luta e a mesma de antes): `conexao_a` e `conexao_b` (nivel 1 a 5
+## do vinculo; ausente = sem Conexao), `dom_b` e `canto_b` (o rival so tem o que a luta libera), `trena` e
+## `minuto_final` (regras novas do fim de luta).
+## Resultado de uma luta: {fim, saiu_sozinho, duracao, golpes_a, golpes_b, tontura_a, tontura_b, pesados_a, pesados_b, esquivas_a, esquivas_b, canto_a, canto_b, pela_trena}.
 static func lutar(
 	galo_a: Galo,
 	galo_b: Galo,
@@ -23,7 +26,9 @@ static func lutar(
 	nivel_b: int,
 	semente: int,
 	bal: Balanceamento = null,
-	controlador_a: Controlador = null
+	controlador_a: Controlador = null,
+	truque_b: String = "",
+	opcoes: Dictionary = {}
 ) -> Dictionary:
 	var regras: Balanceamento = bal if bal != null else Balanceamento.padrao()
 	var centro: Vector2 = Vector2.ZERO
@@ -40,6 +45,13 @@ static func lutar(
 		dirige_a = _ia(galo_a, nivel_a, rng_a, centro)
 	a.configurar(galo_a, dirige_a, regras)
 	b.configurar(galo_b, _ia(galo_b, nivel_b, rng_b, centro), regras)
+	b.truque = TruqueChefe.criar(truque_b)
+	if opcoes.has("conexao_a"):
+		a.aplicar_conexao(int(opcoes["conexao_a"]), true, true)
+	if opcoes.has("conexao_b"):
+		b.aplicar_conexao(int(opcoes["conexao_b"]), bool(opcoes.get("dom_b", false)), bool(opcoes.get("canto_b", false)))
+	var com_trena: bool = bool(opcoes.get("trena", false))
+	var com_minuto: bool = bool(opcoes.get("minuto_final", false))
 	a.fisica_manual = true
 	b.fisica_manual = true
 	a.centro_do_ringue = centro
@@ -48,14 +60,21 @@ static func lutar(
 	b.oponente = a
 	a.position = centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
 	b.position = centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0)
-	var limite: float = GeometriaRingue.raio_colisao() + FOLGA_SAIDA
+	var tempo_total: float = float(regras.tempo_rinha)
 	var tempo: float = 0.0
 	var fim: Fim = Fim.EMPATE
-	while tempo < float(regras.tempo_rinha):
+	var pela_trena: bool = false
+	GeometriaRingue.definir_fator_raio(1.0)
+	while tempo < tempo_total:
 		tempo += PASSO
+		if com_minuto:
+			GeometriaRingue.definir_fator_raio(GeometriaRingue.fator_minuto_final(tempo, tempo_total, regras))
+		a.fracao_da_luta = tempo / tempo_total
+		b.fracao_da_luta = tempo / tempo_total
 		a.passo(a.controlador.comando(a, b, PASSO), PASSO)
 		b.passo(b.controlador.comando(b, a, PASSO), PASSO)
 		_afastar(a, b)
+		var limite: float = GeometriaRingue.raio_colisao() + FOLGA_SAIDA
 		var a_fora: bool = a.position.distance_to(centro) > limite
 		var b_fora: bool = b.position.distance_to(centro) > limite
 		if a_fora or b_fora:
@@ -65,9 +84,17 @@ static func lutar(
 			else:
 				fim = Fim.A_VENCEU
 			break
+	if fim == Fim.EMPATE and com_trena:
+		var sentido: int = GeometriaRingue.decide_trena(
+			a.tontura, b.tontura, a.position.distance_to(centro), b.position.distance_to(centro), regras
+		)
+		if sentido != 0:
+			pela_trena = true
+			fim = Fim.A_VENCEU if sentido > 0 else Fim.B_VENCEU
+	GeometriaRingue.definir_fator_raio(1.0)
 	# Saiu sem ter sido empurrado (andando, esquivando ou no proprio golpe): erro de quem dirige, nao merito do outro
 	var perdedor: Lutador = a if fim == Fim.B_VENCEU else b
-	var saiu_sozinho: bool = fim != Fim.EMPATE and perdedor.estado != Lutador.Estado.ATORDOADO
+	var saiu_sozinho: bool = fim != Fim.EMPATE and not pela_trena and perdedor.estado != Lutador.Estado.ATORDOADO
 	var resultado: Dictionary = {
 		"fim": fim,
 		"saiu_sozinho": saiu_sozinho,
@@ -81,6 +108,9 @@ static func lutar(
 		"pesados_b": b.pesados_acertados,
 		"esquivas_a": a.esquivas_boas,
 		"esquivas_b": b.esquivas_boas,
+		"canto_a": a.canto_usado,
+		"canto_b": b.canto_usado,
+		"pela_trena": pela_trena,
 	}
 	a.free()
 	b.free()
@@ -90,7 +120,8 @@ static func lutar(
 
 ## Resumo de `quantas` lutas do mesmo confronto: {lutas, vitorias_a, vitorias_b, empates, saidas_sozinho, duracao_media, duracao_min, duracao_max}.
 static func serie(
-	galo_a: Galo, galo_b: Galo, nivel_a: int, nivel_b: int, quantas: int, semente: int, bal: Balanceamento = null
+	galo_a: Galo, galo_b: Galo, nivel_a: int, nivel_b: int, quantas: int, semente: int, bal: Balanceamento = null,
+	truque_b: String = "", opcoes: Dictionary = {}
 ) -> Dictionary:
 	var resumo: Dictionary = {
 		"lutas": quantas, "vitorias_a": 0, "vitorias_b": 0, "empates": 0, "saidas_sozinho": 0,
@@ -98,7 +129,7 @@ static func serie(
 	}
 	var soma: float = 0.0
 	for i: int in quantas:
-		var r: Dictionary = lutar(galo_a, galo_b, nivel_a, nivel_b, semente + i * 104729, bal)
+		var r: Dictionary = lutar(galo_a, galo_b, nivel_a, nivel_b, semente + i * 104729, bal, null, truque_b, opcoes)
 		match r["fim"] as Fim:
 			Fim.A_VENCEU:
 				resumo["vitorias_a"] = int(resumo["vitorias_a"]) + 1

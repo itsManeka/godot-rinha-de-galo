@@ -31,7 +31,8 @@ func after_each() -> void:
 
 
 func _luta_guiada() -> LutaDef:
-	return (load("res://dados/campanha/bairros/vila_pintinho.tres") as BairroDef).lutas[0]
+	# M1: a luta guiada e a do beco (Tião), a primeira da campanha
+	return (load("res://dados/campanha/bairros/beco.tres") as BairroDef).lutas[0]
 
 
 func _ringue(tipo: Global.tipo_luta, luta: LutaDef) -> Ringue:
@@ -90,7 +91,7 @@ func test_ia_fica_parada_ate_a_esquiva_depois_ataca_devagar_e_volta_ao_normal() 
 
 func test_so_a_luta_marcada_e_nao_vencida_ensina() -> void:
 	var luta: LutaDef = _luta_guiada()
-	assert_eq(luta.id, "vila_seu_ze")
+	assert_eq(luta.id, "beco_tiao")
 	assert_true(luta.tutorial)
 	var nenhuma: PackedStringArray = PackedStringArray()
 	assert_true(TutorialLuta.deve_ensinar(Global.tipo_luta.CAMPANHA, luta, nenhuma))

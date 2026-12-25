@@ -13,6 +13,24 @@ const COR_PERIGO: Color = Color("e5482f")
 const TONTURA_ALERTA: float = 50.0
 ## Tontura que enche a barra inteira (o número segue subindo).
 const TONTURA_BARRA_CHEIA: float = 150.0
+const CAMINHO_GARRA_TRILHO: String = "res://assets/hud_luta/garra_trilho.png"
+const CAMINHO_GARRA_CHEIO: String = "res://assets/hud_luta/garra_cheio.png"
+const CAMINHO_ICONE_CANTO: String = "res://assets/hud_luta/ic_canto_12.png"
+## Logo abaixo da placa do jogador (a placa tem `PlacaLutador.ALTURA`), com um vao de 2 px.
+const GARRA_Y: float = PlacaLutador.ALTURA + 2.0
+## Linha da Garra no mesmo desenho das barras da placa: icone na coluna do icone (x 35), barra na coluna da barra (x 49).
+const ICONE_X: float = 35.0
+const GARRA_X: float = 49.0
+const GARRA_LARGURA: float = 72.0
+const GARRA_ALTURA: float = 6.0
+## Meio ciclo do pulso do icone do Canto (s): sobe e desce em `2 x PULSO_METADE`.
+const PULSO_METADE: float = 0.45
+var _garra_moldura: Control = null
+var _garra_cheio: NinePatchRect = null
+var _garra_largura: float = 0.0
+var _canto_icone: TextureRect = null
+var _fase_canto: float = 0.0
+var _pulso_canto: Tween = null
 
 var jogador: Lutador = null
 var adversario: Lutador = null
@@ -42,7 +60,87 @@ func ligar(galo_jogador: Lutador, galo_adversario: Lutador, nome_adversario: Str
 	placa_rival.apresentar(nome_adversario, adversario.dados_galo)
 	if not jogador.faltou_folego.is_connected(placa_jogador.avisar):
 		jogador.faltou_folego.connect(placa_jogador.avisar)
+	_montar_garra()
 	atualizar()
+
+
+## Barra de Garra sob a placa do jogador: so existe com a Garra liberada (Conexao 3 ou mais). Enche da esquerda
+## para a direita; as pecas sao as da esteira (`assets/hud_luta/garra_*.png`).
+func _montar_garra() -> void:
+	if _garra_moldura != null or not jogador.garra_ativa:
+		return
+	var trilho: Texture2D = load(CAMINHO_GARRA_TRILHO) as Texture2D
+	var cheio: Texture2D = load(CAMINHO_GARRA_CHEIO) as Texture2D
+	if trilho == null or cheio == null:
+		return
+	_garra_largura = GARRA_LARGURA
+	var origem: Vector2 = Vector2(GARRA_X, GARRA_Y + 3.0)
+	var tamanho: Vector2 = Vector2(GARRA_LARGURA, GARRA_ALTURA)
+	var fundo: NinePatchRect = _faixa_de_garra(trilho, tamanho)
+	fundo.position = origem
+	placa_jogador.add_child(fundo)
+	_garra_moldura = Control.new()
+	_garra_moldura.clip_contents = true
+	_garra_moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_garra_moldura.position = origem
+	_garra_moldura.size = tamanho
+	placa_jogador.add_child(_garra_moldura)
+	_garra_cheio = _faixa_de_garra(cheio, tamanho)
+	_garra_moldura.add_child(_garra_cheio)
+	_garra_moldura.visible = false
+	_montar_icone_canto()
+
+
+## Peca de 9 fatias da esteira (margem 2) esticada no tamanho da barra: a mesma das barras de tontura e folego.
+static func _faixa_de_garra(textura: Texture2D, tamanho: Vector2) -> NinePatchRect:
+	var faixa: NinePatchRect = NinePatchRect.new()
+	faixa.texture = textura
+	faixa.patch_margin_left = 2
+	faixa.patch_margin_right = 2
+	faixa.patch_margin_top = 2
+	faixa.patch_margin_bottom = 2
+	faixa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	faixa.size = tamanho
+	return faixa
+
+
+## Icone do Canto ao lado da barra: apagado sem poder cantar, pulsando quando pode (tween em laco).
+func _montar_icone_canto() -> void:
+	if _canto_icone != null:
+		return
+	var icone: Texture2D = load(CAMINHO_ICONE_CANTO) as Texture2D
+	if icone == null:
+		return
+	_canto_icone = TextureRect.new()
+	_canto_icone.texture = icone
+	_canto_icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_canto_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canto_icone.size = icone.get_size()
+	_canto_icone.position = Vector2(ICONE_X, GARRA_Y)
+	placa_jogador.add_child(_canto_icone)
+	_pulso_canto = create_tween().set_loops()
+	_pulso_canto.tween_method(_ao_pulsar_canto, 0.0, 1.0, PULSO_METADE)
+	_pulso_canto.tween_method(_ao_pulsar_canto, 1.0, 0.0, PULSO_METADE)
+
+
+func _ao_pulsar_canto(fase: float) -> void:
+	_fase_canto = fase
+	_mostrar_canto()
+
+
+func _mostrar_canto() -> void:
+	if _canto_icone == null or jogador == null:
+		return
+	_canto_icone.modulate = ApresentacaoCanto.cor_do_canto(jogador.pode_cantar(), _fase_canto)
+
+
+func _mostrar_garra() -> void:
+	if _garra_moldura == null:
+		return
+	var fracao: float = clampf(jogador.garra / Canto.GARRA_MAXIMA, 0.0, 1.0)
+	_garra_moldura.size.x = roundf(_garra_largura * fracao)
+	_garra_moldura.visible = fracao > 0.0
 
 
 ## Posições (no espaço deste nó) das duas placas e do cartão.
@@ -71,6 +169,8 @@ func atualizar() -> void:
 		return
 	_mostrar(placa_jogador, jogador)
 	_mostrar(placa_rival, adversario)
+	_mostrar_garra()
+	_mostrar_canto()
 
 
 ## Texto da tontura: inteiro com `%`.

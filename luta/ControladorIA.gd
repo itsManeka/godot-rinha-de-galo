@@ -17,6 +17,8 @@ const BORDA_ALVO: float = 0.6
 ## Faixa em torno da distancia preferida em que a IA so circula.
 const FAIXA: float = 0.15
 const RECUO_APOS_GOLPE: float = 0.45
+## Finta (Gambá Fingido): o preparo do golpe leve e desfeito este tempo depois de comecar (o preparo leve dura 0,16 s).
+const FINTA_CANCELA_EM: float = 0.08
 
 var temperamento: Temperamento = null
 var nivel: NivelIA = null
@@ -27,6 +29,10 @@ var parada: bool = false
 var fator_intervalo: float = 1.0
 ## Centro e raio do ringue; vazio usa `GeometriaRingue`.
 var centro_do_ringue: Variant = null
+## Finta a cada N s (0 = nenhuma): comeca um golpe leve e o desfaz logo no preparo, para atrair a esquiva do rival.
+var finta_intervalo: float = 0.0
+var _proxima_finta: float = 0.0
+var _finta_em: float = 0.0
 
 var _relogio: float = 0.0
 var _proxima_decisao: float = 0.0
@@ -44,6 +50,13 @@ var _erros_vistos: int = 0
 var _meus_golpes: int = 0
 
 
+## Quanto do reflexo de esquiva vale contra um Canto (o grito avisa: mais facil de ler que um golpe comum).
+const REACAO_AO_CANTO: float = 1.5
+
+var _canto_visto: bool = false
+var _reage_ao_canto: bool = false
+
+
 func _init(
 	temperamento_da_raca: Temperamento = null, nivel_da_luta: NivelIA = null, sorteio: RandomNumberGenerator = null
 ) -> void:
@@ -59,6 +72,9 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	var cmd: Comando = Comando.new()
 	if parada or outro == null:
 		return cmd
+	# Dom Franja: o rival que perdeu a mira nao decide nada por um instante
+	if eu.sem_mira():
+		return cmd
 	_relogio += delta
 	var bal: Balanceamento = eu.bal
 	var ate_outro: Vector2 = outro.global_position - eu.global_position
@@ -69,6 +85,26 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 	var raio: float = GeometriaRingue.raio_colisao()
 	var minha_borda: float = eu.global_position.distance_to(centro) / raio
 	var borda_do_outro: float = outro.global_position.distance_to(centro) / raio
+
+	# (0) Finta: comeca um golpe leve e o desfaz no comeco do preparo (ver `FINTA_CANCELA_EM`)
+	if _finta_em > 0.0:
+		if eu.estado == Lutador.Estado.PREPARANDO:
+			if _relogio >= _finta_em:
+				_finta_em = 0.0
+				eu.cancelar_preparo()
+			return cmd
+		_finta_em = 0.0
+	elif (
+		finta_intervalo > 0.0
+		and _relogio >= _proxima_finta
+		and eu.estado == Lutador.Estado.LIVRE
+		and not _quer_atacar
+		and distancia <= alcance * 0.92
+	):
+		_proxima_finta = _relogio + finta_intervalo
+		_finta_em = _relogio + FINTA_CANCELA_EM
+		cmd.atacar = true
+		return cmd
 
 	# (1) Golpe em curso: segura o botao pelo preparo se quer carregar e solta na hora marcada
 	if eu.estado == Lutador.Estado.PREPARANDO:
@@ -87,18 +123,47 @@ func comando(eu: Lutador, outro: Lutador, delta: float) -> Comando:
 		if rng.randf() < temperamento.recuar_apos_golpe:
 			_recuar_ate = _relogio + RECUO_APOS_GOLPE
 
+	# (1b) Canto: so com a Garra cheia e o rival no alcance do Canto deste temperamento (espelho: so contra golpe)
+	var canto_id: String = eu.canto_do_temperamento()
+	if (
+		eu.pode_cantar()
+		and distancia <= alcance * Canto.alcance_da_ia(canto_id)
+		and (canto_id != Canto.ESPELHO or outro.esta_golpeando())
+	):
+		cmd.canto = true
+		return cmd
+
 	# (2) Reacao ao golpe do adversario: uma decisao de esquiva por golpe visto
 	if outro.esta_golpeando() and distancia <= alcance * 1.4:
 		if _golpe_visto != outro.ataques_iniciados:
 			_golpe_visto = outro.ataques_iniciados
 			_vai_esquivar = rng.randf() < temperamento.chance_esquiva * nivel.mult_esquiva
-			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0)
+			# Dom Plymouth Rock: o golpe do rival aparece mais tarde para a IA (0 sem Dom)
+			_esquivar_em = _relogio + nivel.tempo_reacao * rng.randf_range(0.5, 1.0) + outro.valor_do_dom(Dom.AVISO_ATRASADO)
 		if _vai_esquivar and _relogio >= _esquivar_em and eu.estado == Lutador.Estado.LIVRE:
 			_vai_esquivar = false
 			if eu.pode_pagar(bal.custo_esquiva):
 				cmd.esquivar = true
 				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
 				return cmd
+
+	# (2b) Canto do adversario: o nome gritado avisa. Uma decisao por Canto: sair do caminho (ou, contra o espelho,
+	# segurar o golpe ate a postura acabar).
+	if outro.estado == Lutador.Estado.CANTANDO:
+		if not _canto_visto:
+			_canto_visto = true
+			_reage_ao_canto = rng.randf() < temperamento.chance_esquiva * nivel.mult_esquiva * REACAO_AO_CANTO
+		if _reage_ao_canto:
+			if outro.canto_do_temperamento() == Canto.ESPELHO:
+				cmd.direcao = -frente
+				return cmd
+			if eu.estado == Lutador.Estado.LIVRE and eu.pode_pagar(bal.custo_esquiva):
+				_reage_ao_canto = false
+				cmd.esquivar = true
+				cmd.direcao = _lado_seguro(eu.global_position, frente, centro)
+				return cmd
+	else:
+		_canto_visto = false
 
 	# (3) Punir golpe errado do adversario
 	if outro.golpes_errados != _erros_vistos:

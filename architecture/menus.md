@@ -1,14 +1,15 @@
 # Menus
 
-## Hierarquia do menu inicial
+## Menu inicial
 
-A campanha é o jogo principal (ADR 0013): um único botão grande em destaque leva ao prólogo, à tela da campanha ou à granja,
-se ela já abriu (`destino_da_campanha`). O rótulo segue o mesmo destino (`rotulo_campanha`): `Jogar` antes do prólogo,
-`Minha granja` quando o destino é a granja e `Continuar história` com a granja ainda fechada. Com a granja como destino, a
-linha de descrição do modo diz que a base é de onde sai a próxima luta da história (`texto_campanha`). Os demais locais são
-botões menores com ícone numa fileira centrada: Luta de rua, Rei dos Galos, Aviário e Loja. A Granja só entra na
-fileira depois de aberta. O saldo fica no topo e uma linha embaixo descreve o botão em foco. Com inset inferior, o botão
-principal, a fileira e a descrição sobem juntos.
+A cena de título tem só dois botões: o principal, que leva à campanha, e Configurações. O botão principal diz o que faz
+pelo destino (`destino_da_campanha`): antes do prólogo, "Novo jogo" (leva ao prólogo e à escolha do protagonista); depois,
+"Continuar" (leva à granja se ela já abriu, ou à campanha). O texto da linha de descrição muda com o destino
+(`texto_campanha`): a campanha, ou a granja como base de onde sai a próxima luta.
+
+Os modos antigos (luta de rua, Rei dos Galos, aviário e loja) saíram do menu: a luta de rua, a loja e o fliperama (Rei dos
+Galos) moram na Cidade, no mapa da campanha; o aviário e a banca moram na granja. A fileira de modos continua na cena,
+escondida, e seus métodos seguem válidos.
 
 ## Ficha do galo
 
@@ -16,7 +17,22 @@ principal, a fileira e a descrição sobem juntos.
 aviário a ficha é resumida: jeito de lutar e 2 linhas da descrição, com `mais` para abrir o texto inteiro. O Rei dos
 Galos mostra a descrição completa.
 
+O botão "Vínculo" abre, por cima dos atributos, a caixa da Conexão do Galo:
+
+- Nível atual e os cinco marcos (Estranhos, Parceiros, Sintonia, Um só, Despertar), com a barra até o próximo e o "faltam N".
+- Três cartas: Gosto (o que o temperamento gosta), Dom (da raça) e Canto (do temperamento). Dom e Canto travados aparecem
+  apagados com cadeado e dizem em que nível destravam.
+- No aviário, "Dividir o milho" com o custo em milho; o aviso da caixa diz o motivo de não poder ou o que o Galo comeu.
+
 ## Fim de luta e revanche
+
+O resultado mostra o que a luta rendeu:
+
+- Ovo: se a fase entregou um ovo nesta vitória, uma faixa diz "Ganhou: <nome do ovo>" com o desenho dele.
+- Gosto e Conexão: uma placa à direita com "Ele gostou" (ou "Ele não gostou") e o feito com o "+N" destacado; a barra da
+  Conexão anda de antes para depois, com "Conexão +N" e o nome do nível. Quando sobe de nível, o destaque diz o que foi
+  destravado.
+- Cachê, fama e gorjeta seguem na coluna do pagamento.
 
 `Continuar` segue o destino normal da luta. `Revanche` (`LutaConcluida.info_revanche`):
 
@@ -25,6 +41,9 @@ Galos mostra a descrição completa.
 | Luta de rua | sempre; desligada, com o motivo, se o saldo não paga a entrada | cobra a entrada e volta ao ringue com o mesmo galo; o rival é sorteado de novo |
 | Campanha | derrota ou empate | repete a mesma luta, sem falas e sem entrada |
 | Rei dos Galos | nunca | |
+
+Vitória na campanha que fecha a fase pode levar à oferta do tigrinho (notificação) antes da granja ou da campanha
+([`campanha-e-granja.md`](campanha-e-granja.md)).
 
 ## Tela Opções
 

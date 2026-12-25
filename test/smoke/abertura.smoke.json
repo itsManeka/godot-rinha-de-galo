@@ -1,6 +1,6 @@
 {
   "path": "index.html?seed=42",
-  "notes": "Jogo novo: menu -> Jogar -> escolha do protagonista (Ela) -> introducao inteira, fala a fala -> tela da campanha. Nao luta: nao ha derrota possivel neste roteiro.",
+  "notes": "Jogo novo: menu -> Novo jogo -> escolha do protagonista (Ela) -> introducao inteira (24 falas, fala a fala) -> cartaz da campanha. Nao luta: nao ha derrota possivel neste roteiro.",
   "viewport": [
     960,
     540

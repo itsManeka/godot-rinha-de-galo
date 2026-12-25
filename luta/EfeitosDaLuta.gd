@@ -56,6 +56,9 @@ func ligar(galo_jogador: Lutador, galo_adversario: Lutador) -> void:
 		galo.golpe_acertou.connect(_ao_acertar.bind(galo))
 		galo.esquivou_de_golpe.connect(_poeira.bind(galo))
 		galo.esquiva_iniciada.connect(_poeira.bind(galo))
+		galo.canto_pisou.connect(_canto_pisou.bind(galo))
+		galo.canto_bicou.connect(_canto_bicou.bind(galo))
+		galo.canto_devolveu.connect(_canto_devolveu)
 
 
 func _process(_delta: float) -> void:
@@ -74,6 +77,61 @@ func atualizar() -> void:
 			ALTURA_CABECA,
 			alfa_do_laco(TONTO, atordoado)
 		)
+		_atualizar_canto(galo)
+
+
+## Laços do Canto: o rasante acompanha a investida (atras do galo, girado pela direcao), o espelho dura a postura e o
+## pronto marca o galo enquanto a Garra esta cheia (some ao cantar). Sem `Canto` em execucao, nada e criado.
+func _atualizar_canto(galo: Lutador) -> void:
+	var pe: Vector2 = _pe(galo)
+	var corpo: Vector2 = ApresentacaoCanto.ponto_do_corpo(pe, galo.tamanho).round()
+	var direcao: Vector2 = ApresentacaoCanto.direcao_do_galo(galo.velocidade, galo.rotation)
+	var executando: bool = galo.canto_em_execucao()
+	_manter_em(
+		galo,
+		ApresentacaoCanto.FX_RASANTE,
+		executando and galo.canto_id == Canto.RASANTE,
+		corpo,
+		pe.y - 2.0,
+		ApresentacaoCanto.ALFA_RASANTE,
+		direcao
+	)
+	_manter_em(
+		galo,
+		ApresentacaoCanto.FX_ESPELHO,
+		executando and galo.canto_id == Canto.ESPELHO,
+		corpo,
+		pe.y,
+		ApresentacaoCanto.ALFA_ESPELHO,
+		Vector2.ZERO
+	)
+	_manter_em(galo, ApresentacaoCanto.FX_PRONTO, galo.pode_cantar(), corpo, pe.y, ApresentacaoCanto.ALFA_PRONTO, Vector2.ZERO)
+
+
+## Pisao: uma vez, nos pes do galo, no instante em que o pisao acontece.
+func _canto_pisou(galo: Lutador) -> void:
+	_soltar(ApresentacaoCanto.FX_PISAO, _pe(galo), _pe(galo).y)
+
+
+## Rajada: uma bicada por sinal, a frente do corpo e girada pela direcao do galo.
+func _canto_bicou(_indice: int, galo: Lutador) -> void:
+	var direcao: Vector2 = ApresentacaoCanto.direcao_do_galo(galo.velocidade, galo.rotation)
+	var ponto: Vector2 = ApresentacaoCanto.ponto_do_corpo(_pe(galo), galo.tamanho) + direcao * ApresentacaoCanto.RECUO_RAJADA
+	var efeito: EfeitoLuta = _soltar(ApresentacaoCanto.FX_RAJADA, ponto.round(), _pe(galo).y)
+	_orientar(efeito, direcao)
+
+
+## Espelho devolveu o golpe: uma vez no corpo de quem levou o golpe de volta.
+func _canto_devolveu(alvo: Lutador) -> void:
+	_soltar(ApresentacaoCanto.FX_DEVOLVE, ApresentacaoCanto.ponto_do_corpo(_pe(alvo), alvo.tamanho).round(), _pe(alvo).y)
+
+
+func _orientar(efeito: EfeitoLuta, direcao: Vector2) -> void:
+	if efeito == null:
+		return
+	var giro: Dictionary = ApresentacaoCanto.orientacao(direcao)
+	efeito.rotation = float(giro["rotacao"])
+	efeito.flip_h = bool(giro["espelhado"])
 
 
 ## Poeira grande no lugar em que `galo` caiu.
@@ -126,3 +184,28 @@ func _manter(galo: Lutador, nome: String, quer: bool, altura: float, alfa: float
 		vivo.z_index = roundi(_pe(galo).y) + 1
 	if vivo != null:
 		vivo.modulate = Color(1.0, 1.0, 1.0, alfa)
+
+
+## Laco com ponto e profundidade proprios (o Canto: corpo, pes ou atras do galo). `direcao` zero = sem giro; senao o
+## efeito e girado a cada quadro pela direcao do movimento.
+func _manter_em(
+	galo: Lutador, nome: String, quer: bool, ponto: Vector2, profundidade: float, alfa: float, direcao: Vector2
+) -> void:
+	var chave: String = "%d:%s" % [galo.get_instance_id(), nome]
+	var vivo: EfeitoLuta = lacos.get(chave) as EfeitoLuta
+	if quer and vivo == null:
+		vivo = _soltar(nome, ponto, profundidade)
+		if vivo != null:
+			lacos[chave] = vivo
+	elif not quer and vivo != null:
+		lacos.erase(chave)
+		remove_child(vivo)
+		vivo.queue_free()
+		return
+	if vivo == null:
+		return
+	vivo.position = ponto
+	vivo.z_index = roundi(profundidade) + 1
+	vivo.modulate = Color(1.0, 1.0, 1.0, alfa)
+	if not direcao.is_zero_approx():
+		_orientar(vivo, direcao)

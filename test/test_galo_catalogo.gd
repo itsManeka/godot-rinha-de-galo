@@ -13,32 +13,32 @@ const RACAS: Dictionary = {
 		"descricao": "Embora geralmente dóceis, os galos Rhode Island Red podem ser bastante agressivos ou ariscos. A maioria dos galos também irá atacar estranhos (humanos ou animais) se se sentir ameaçado ou não reconhecer o intruso.",
 	},
 	"Índio Gigante": {
-		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 120, "resistencia": 35,
+		"sprite": "res://assets/galos/galo_indio.png", "tamanho": 1.3, "velocidade": 70, "forca": 142, "resistencia": 35,
 		"especial": false,
 		"descricao": "Galo Índio Gigante, também conhecido como Índio Gigante, é uma raça de galináceos domésticos desenvolvida no Brasil. Dentro do gênero Gallus, este galináceo é o de maior tamanho e está entre os de maior peso que existem no mundo.",
 	},
 	"Shamo": {
-		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 130, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_shamo.png", "tamanho": 1.1, "velocidade": 75, "forca": 70, "resistencia": 25,
 		"especial": false,
 		"descricao": "Shamo ou Ko-Shamo é uma raça de galinha do Japão que se originou na Tailândia. São muito musculosos com plumagem pegajosa e curta, e olhar agressivo e cruel.",
 	},
 	"Brahma": {
-		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 80, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_brahma.png", "tamanho": 0.9, "velocidade": 80, "forca": 95, "resistencia": 44,
 		"especial": false,
 		"descricao": "Brahma é uma raça de galinha asiática[1], que tem origem na região de Bramaputra na Índia. O tamanho e a força do Brahma, sugerem que a raça tem algum parentesco com a ave selvagem 'asiatic elusive'.",
 	},
 	"Asil": {
-		"sprite": "res://assets/galos/galo_asyl.png", "tamanho": 1.0, "velocidade": 80, "forca": 80, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_asyl.png", "tamanho": 1.0, "velocidade": 80, "forca": 94, "resistencia": 25,
 		"especial": false,
 		"descricao": "Asil é uma raça de galinhas originária da Índia, descendente do malaio. É uma das raças capacitadas para formar galos de combate.",
 	},
 	"Plymouth Rock": {
-		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 60, "resistencia": 10,
+		"sprite": "res://assets/galos/galo_plymouth_rock.png", "tamanho": 0.7, "velocidade": 85, "forca": 104, "resistencia": 30,
 		"especial": false,
 		"descricao": "A Plymouth Rock é uma raça de galinha originária dos Estados Unidos. A Plymouth Rock é uma ave de duplo propósito, resistente ao frio, sendo assim ideal para o pequeno proprietário de exploração avícola ou para o criador de quintal.",
 	},
 	"American Game": {
-		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 90, "forca": 100, "resistencia": 25,
+		"sprite": "res://assets/galos/galo_american_game.png", "tamanho": 0.8, "velocidade": 84, "forca": 108, "resistencia": 26,
 		"especial": false,
 		"descricao": "The American Game é uma raça americana de aves de caça, galinhas criadas especificamente para brigas de galos.",
 	},
@@ -67,6 +67,39 @@ const RACAS: Dictionary = {
 		"especial": true,
 		"descricao": "Um galo digno dos grandes modeladores 3D.\nExtremamente forte por ultrapassar as dimensões desse jogo.\nNão se sabe muita informação sobre esse galo.",
 	},
+	# Racas novas do roteiro (M1). Sem "sprite": o galo nao tem sprite 2D legado (`_confere_raca` exige sprite nulo).
+	"Índio Combatente": {
+		"tamanho": 1.0, "velocidade": 82, "forca": 100, "resistencia": 25, "especial": false,
+		"descricao": "O galo índio de terreiro: raça, improviso e uma teimosia que não cabe no ovo. Bica canela de quem gosta.",
+	},
+	"Canela-Preta": {
+		"tamanho": 0.9, "velocidade": 74, "forca": 62, "resistencia": 28, "especial": false,
+		"descricao": "Caipira do Piauí, de canela e dedo pretos. Rústica, ligeira e acostumada com sol de rachar.",
+	},
+	"Leghorn": {
+		"tamanho": 0.8, "velocidade": 95, "forca": 70, "resistencia": 15, "especial": false,
+		"descricao": "Branca, elétrica e de crista caída. Trabalha em linha de produção e luta do mesmo jeito: sem parar.",
+	},
+	"Polonesa": {
+		"tamanho": 0.85, "velocidade": 88, "forca": 76, "resistencia": 18, "especial": false,
+		"descricao": "O topete cobre os olhos. Ela não vê para onde vai, e o rival também não.",
+	},
+	"Galo Esquisito": {
+		"tamanho": 0.7, "velocidade": 90, "forca": 85, "resistencia": 30, "especial": true,
+		"descricao": "Sir Bigodes. Bico de papelão, crista de luva e ficha no Sindicato. Não repare no rabo.",
+	},
+	"Fantasma Prateado": {
+		"tamanho": 1.0, "velocidade": 80, "forca": 120, "resistencia": 35, "especial": true,
+		"descricao": "O Prata. Campeão antes de você nascer e depois de ele morrer. Nunca voltou ao ovo: ficou.",
+	},
+	"Raposa": {
+		"tamanho": 0.9, "velocidade": 92, "forca": 85, "resistencia": 20, "especial": true,
+		"descricao": "Ladra de ovo. Não tem crista, tem orelha em pé. O Fiscal disse que serve.",
+	},
+	"Gambá": {
+		"tamanho": 0.9, "velocidade": 70, "forca": 90, "resistencia": 40, "especial": true,
+		"descricao": "Ladrão de ovo. Aguenta pancada, finge desmaio e deixa o cheiro de lembrança.",
+	},
 }
 
 var _galos_dados: Array[Galo] = []
@@ -94,9 +127,12 @@ func _confere_raca(nome_raca: String) -> void:
 	assert_eq(galo.get_resistencia(), esperado["resistencia"], "%s: resistencia" % nome_raca)
 	assert_eq(galo.is_especial(), esperado["especial"], "%s: especial" % nome_raca)
 	assert_eq(galo.get_descricao(), esperado["descricao"], "%s: descricao" % nome_raca)
-	assert_not_null(galo.get_sprite(), "%s: sprite carregado" % nome_raca)
-	if galo.get_sprite() != null:
-		assert_eq(galo.get_sprite().resource_path, esperado["sprite"], "%s: caminho do sprite" % nome_raca)
+	if esperado.has("sprite"):
+		assert_not_null(galo.get_sprite(), "%s: sprite carregado" % nome_raca)
+		if galo.get_sprite() != null:
+			assert_eq(galo.get_sprite().resource_path, esperado["sprite"], "%s: caminho do sprite" % nome_raca)
+	else:
+		assert_null(galo.get_sprite(), "%s: sem sprite 2D legado (raca nova do M1)" % nome_raca)
 
 
 func _contagem_por_raca(sortear: Callable) -> Dictionary:
@@ -158,14 +194,14 @@ func test_C58_galo_3d() -> void:
 	_confere_raca("Galo 3D")
 
 
-func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_7_normais_e_5_especiais() -> void:
+func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_11_normais_e_9_especiais() -> void:
 	var arquivos: PackedStringArray = DirAccess.get_files_at(PASTA_GALOS)
 	var tres: Array[String] = []
 	for arquivo: String in arquivos:
 		if arquivo.ends_with(".tres"):
 			tres.append(PASTA_GALOS + arquivo)
-	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
-	assert_eq(GaloManager.catalogo.size(), 12, "catalogo tem 12 entradas")
+	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
+	assert_eq(GaloManager.catalogo.size(), 20, "catalogo tem 20 entradas")
 	var no_catalogo: Array[String] = []
 	var normais: int = 0
 	var especiais: int = 0
@@ -177,11 +213,11 @@ func test_C59_contagem_dos_tres_do_disco_igual_ao_catalogo_com_7_normais_e_5_esp
 			normais += 1
 	for caminho: String in tres:
 		assert_true(no_catalogo.has(caminho), "%s esta no array de preload" % caminho)
-	assert_eq(normais, 7, "7 normais")
-	assert_eq(especiais, 5, "5 especiais")
+	assert_eq(normais, 11, "11 normais")
+	assert_eq(especiais, 9, "9 especiais (3 fora do plantel: Raposa, Gambá, Fantasma Prateado)")
 
 
-func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_7_normais() -> void:
+func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_11_normais() -> void:
 	var vistas: Dictionary = _contagem_por_raca(GaloManager.get_galo_aleatorio_normal)
 	assert_false(vistas.has("<null>"), "sorteio normal nunca devolve null")
 	var normais: int = 0
@@ -189,18 +225,19 @@ func test_C60_sorteio_normal_nunca_devolve_especial_e_cobre_as_7_normais() -> vo
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": true})
 		assert_false(esperado["especial"], "sorteio normal nao devolveu especial: %s" % nome_raca)
 		normais += 1
-	assert_eq(normais, 7, "as 7 racas normais aparecem")
+	assert_eq(normais, 11, "as 11 racas normais aparecem")
 
 
-func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_5_especiais() -> void:
+func test_C61_sorteio_especial_nunca_devolve_normal_e_cobre_as_6_sorteaveis() -> void:
 	var vistas: Dictionary = _contagem_por_raca(GaloManager.get_galo_aleatorio_especial)
 	assert_false(vistas.has("<null>"), "sorteio especial nunca devolve null")
 	var especiais: int = 0
 	for nome_raca: String in vistas.keys():
 		var esperado: Dictionary = RACAS.get(nome_raca, {"especial": false})
 		assert_true(esperado["especial"], "sorteio especial nao devolveu normal: %s" % nome_raca)
+		assert_false(nome_raca in ["Raposa", "Gambá", "Fantasma Prateado"], "fora do plantel nunca e sorteada: %s" % nome_raca)
 		especiais += 1
-	assert_eq(especiais, 5, "as 5 racas especiais aparecem")
+	assert_eq(especiais, 6, "as 6 racas especiais sorteaveis aparecem")
 
 
 func test_C62_sortear_lista_vazia_devolve_null_e_um_elemento_devolve_ele() -> void:

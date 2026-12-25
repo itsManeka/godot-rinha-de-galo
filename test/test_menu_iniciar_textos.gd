@@ -52,7 +52,7 @@ func test_C307_descricao_da_selecao_padrao_visivel_ao_abrir() -> void:
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
 	assert_ne(descricao.text, "", "C307: descricao da selecao padrao nao e vazia")
 	assert_true(descricao.is_visible_in_tree(), "C307: descricao visivel ao abrir")
-	assert_eq(descricao.text, "A história: conquiste a cidade bairro por bairro.", "C307: selecao padrao e a campanha")
+	assert_eq(descricao.text, "Um Galo, três moedas e uma cidade inteira para reconquistar.", "C307: selecao padrao e a campanha")
 
 
 func test_C307_foco_em_outro_modo_troca_a_descricao() -> void:

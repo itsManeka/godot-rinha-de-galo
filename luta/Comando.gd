@@ -7,3 +7,5 @@ extends RefCounted
 var direcao: Vector2 = Vector2.ZERO
 var atacar: bool = false
 var esquivar: bool = false
+## Pulso do Canto (so vale com a Garra cheia; `Lutador.pode_cantar`).
+var canto: bool = false

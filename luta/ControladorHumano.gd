@@ -6,6 +6,8 @@ extends Controlador
 
 const ACAO_ATAQUE: StringName = &"ataque"
 const ACAO_ESQUIVA: StringName = &"esquiva"
+## Canto (tecla E, controle): so vale com a Garra cheia (`Lutador.pode_cantar`).
+const ACAO_CANTO: StringName = &"canto"
 
 
 func comando(_eu: Lutador, _outro: Lutador, _delta: float) -> Comando:
@@ -16,4 +18,5 @@ func comando(_eu: Lutador, _outro: Lutador, _delta: float) -> Comando:
 	).normalized()
 	cmd.atacar = Input.is_action_pressed(ACAO_ATAQUE)
 	cmd.esquivar = Input.is_action_just_pressed(ACAO_ESQUIVA)
+	cmd.canto = Input.is_action_just_pressed(ACAO_CANTO)
 	return cmd

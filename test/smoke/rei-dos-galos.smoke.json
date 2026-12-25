@@ -1,13 +1,14 @@
 {
-  "path": "index.html?seed=42",
-  "notes": "So entra na luta do Rei (Wendel) e confere a fase; sem derrota em jogo (o roteiro nao espera o fim da luta).",
+  "path": "index.html?seed=42&tela=campanha_fim",
+  "notes": "So entra na luta do Rei (Wendel) pelo Fliperama da Cidade e confere a fase; sem derrota em jogo (o roteiro nao espera o fim da luta).",
   "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
-    { "wait": 1000 },
-    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "shots": 2, "every": 300, "name": "rei-menu", "moving": false },
-    { "tap": [384, 409] },
+    { "wait": 1500 },
+    { "expect": { "fase": "campanha" }, "timeout_ms": 5000 },
+    { "tap": [100, 94] },
+    { "wait": 800 },
+    { "tap": [148, 298] },
     { "wait": 1500 },
     {
       "expect": {
@@ -29,21 +30,6 @@
       "timeout_ms": 5000
     },
     { "shots": 2, "every": 300, "name": "rei-campeao", "moving": false },
-    { "tap": [120, 484] },
-    { "wait": 1500 },
-    { "expect": { "fase": "menu" }, "timeout_ms": 5000 },
-    { "tap": [384, 409] },
-    { "wait": 1500 },
-    {
-      "expect": { "fase": "selecao", "tipo_luta": "rei", "campeao": { "eq": -1 } },
-      "timeout_ms": 5000
-    },
-    { "tap": [816, 472] },
-    { "wait": 1500 },
-    {
-      "expect": { "fase": "rei", "campeao": { "eq": 0 }, "campeao_nome": "Wendel" },
-      "timeout_ms": 5000
-    },
     { "tap": [816, 484] },
     { "wait": 1500 },
     { "expect": { "fase": "luta", "tipo_luta": "rei" }, "timeout_ms": 5000 },

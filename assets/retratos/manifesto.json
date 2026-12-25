@@ -41,5 +41,60 @@
     "id": "wendel",
     "nome": "WENDEL",
     "quadros": 2
+  },
+  {
+    "id": "tiao_marmita",
+    "nome": "TIÃO MARMITA",
+    "quadros": 2
+  },
+  {
+    "id": "fiscal_galdino",
+    "nome": "FISCAL GALDINO",
+    "quadros": 2
+  },
+  {
+    "id": "estranho",
+    "nome": "ESTRANHO",
+    "quadros": 2
+  },
+  {
+    "id": "rei_dos_mendigos",
+    "nome": "REI DOS MENDIGOS",
+    "quadros": 2
+  },
+  {
+    "id": "dona_lenora",
+    "nome": "DONA LENORA",
+    "quadros": 2
+  },
+  {
+    "id": "ze_latinha",
+    "nome": "ZÉ LATINHA",
+    "quadros": 2
+  },
+  {
+    "id": "professor_jornal",
+    "nome": "PROFESSOR JORNAL",
+    "quadros": 2
+  },
+  {
+    "id": "madame_sombrinha",
+    "nome": "MADAME SOMBRINHA",
+    "quadros": 2
+  },
+  {
+    "id": "flanelinha_supremo",
+    "nome": "FLANELINHA SUPREMO",
+    "quadros": 2
+  },
+  {
+    "id": "estatua_viva",
+    "nome": "ESTÁTUA VIVA",
+    "quadros": 2
+  },
+  {
+    "id": "ruan_bicudo",
+    "nome": "RUAN BICUDO",
+    "quadros": 2
   }
 ]

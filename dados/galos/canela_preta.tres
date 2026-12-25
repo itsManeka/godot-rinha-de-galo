@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/canela_preta/canela_preta.glb"
+tamanho = 0.9
+velocidade_maxima = 74
+forca = 62
+resistencia = 28
+raca = "Canela-Preta"
+temperamento = "veloz"
+descricao = "Caipira do Piauí, de canela e dedo pretos. Rústica, ligeira e acostumada com sol de rachar."

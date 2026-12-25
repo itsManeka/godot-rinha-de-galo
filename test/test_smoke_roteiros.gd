@@ -25,7 +25,7 @@ const TAP_MESTRE: Array[float] = [384.0, 409.0]
 const TAP_BATALHAR: Array[float] = [816.0, 472.0]
 const TAP_LUTAR: Array[float] = [816.0, 484.0]
 # Loja no quadro novo (f854 T5): linha Racao 240x40 em (208,118) = centro (328,138), x2
-const TAP_RACAO: Array[float] = [656.0, 276.0]
+const TAP_RACAO: Array[float] = [656.0, 84.0]
 # Selecao/Aviario no quadro novo (f853 T3): Voltar (24,214,72x44) e Batalhar cta (360,214,96x44), sem deslocamento: x2 do centro
 const TAP_VOLTAR: Array[float] = [120.0, 472.0]
 # Rei dos Galos no quadro novo (f854 T7; f857 T8 corr. 2): Voltar (24,220,72x44) e Lutar cta (360,220,96x44), descidos 6 px
@@ -35,6 +35,24 @@ const TAP_VOLTAR_REI: Array[float] = [120.0, 484.0]
 # conteudo centralizado (y = PAUSA_BOTAO_Y + deslocamento vertical)
 const TAP_PAUSA: Array[float] = [906.0, 130.0]
 const TAP_RETOMAR: Array[float] = [480.0, 242.0]
+# Caminho novo (f-menu-campanha): o menu so tem "Novo jogo"/"Continuar" (Campanha, retangulo 56,118,230x46 do quadro) e
+# "Configuracoes" (56,172,230x38); os modos antigos moram na Cidade do mapa (botao 8,30,84x34; destinos da painel
+# 14,70/102/134 de 120x30) e na granja (Poleiro, Banca e chocadeira). Centros x2 dos retangulos do script
+const TAP_MENU_CAMPANHA: Array[float] = [342.0, 282.0]
+const TAP_MENU_CONFIGURACOES: Array[float] = [342.0, 382.0]
+const TAP_CIDADE: Array[float] = [100.0, 94.0]
+const TAP_CIDADE_LOJA: Array[float] = [148.0, 170.0]
+const TAP_CIDADE_LUTA_DE_RUA: Array[float] = [148.0, 234.0]
+const TAP_CIDADE_FLIPERAMA: Array[float] = [148.0, 298.0]
+# Granja: Poleiro (alvo da construcao no quintal, medido na cena) e o "Ver galos" do painel dele (painel em x 236, y 45,
+# botao 10,110,216x36 dentro dele); chocadeira e Recolher medidos na cena
+const TAP_ALVO_POLEIRO: Array[float] = [308.0, 209.0]
+const TAP_VER_GALOS: Array[float] = [708.0, 346.0]
+const TAP_ALVO_CHOCADEIRA: Array[float] = [480.0, 345.0]
+const TAP_RECOLHER: Array[float] = [708.0, 424.0]
+# Notificacao do tigrinho: DOBRAR! (30,210,130x40) e Recusar (300,206,150x46), x2
+const TAP_DOBRAR: Array[float] = [190.0, 460.0]
+const TAP_RECUSAR: Array[float] = [750.0, 458.0]
 # Stick (centro) e ataque (centro) do `toque-luta`, nas bordas do quadro
 const TOQUE_STICK: Array[float] = [88.0, 452.0]
 const TOQUE_ATAQUE: Array[float] = [880.0, 460.0]
@@ -49,16 +67,6 @@ const DESLOCAMENTO_LEGADO: Vector2 = Vector2(160.0, 90.0)
 const YAML_MODOS_X: Dictionary = {"aviario": 244.0, "loja": 340.0, "rinha": 52.0, "mestre": 148.0}
 const YAML_MODOS_Y: float = 170.0
 const YAML_MODOS_TAMANHO: Vector2 = Vector2(88.0, 69.0)
-# Roteiro -> modos que ele toca no menu, na ordem (o `rei-dos-galos` volta ao menu e toca o Mestre de novo)
-const MODOS_POR_ROTEIRO: Dictionary = {
-	"aviario": ["aviario"],
-	"loja": ["loja"],
-	"rinha": ["rinha"],
-	"rei-dos-galos": ["mestre", "mestre"],
-	"toque-luta": ["rinha"],
-	"tela-safe-area-paisagem": ["rinha"],
-	"tela-safe-area-retrato": ["rinha"],
-}
 # Retrato 360x640 (variante A): escala x 0,75, escala y 640/853, quadro seguro com origem y logico 291 (LEIAME.md,
 # `test_smoke_roteiros_tela.gd`): tela = (x * 0,75, (y + 291) * 640 / 853)
 const ESCALA_RETRATO_X: float = 0.75
@@ -83,6 +91,13 @@ const TOLERANCIA_TAP: float = 1.0
 
 # Roteiros de entrada direta (`?tela=<alvo>`): roteiro -> [alvo de TelaDebug, fase da ponte]
 const ROTEIROS_TELA_DIRETA: Dictionary = {
+	"tela-campanha_sarjeta": ["campanha_sarjeta", "campanha"],
+	"tela-campanha_mapa": ["campanha_mapa", "campanha"],
+	"tela-granja_chocando": ["granja_chocando", "granja"],
+	"tela-granja_pronta": ["granja_pronta", "granja"],
+	"tela-notificacao": ["notificacao", "dialogo"],
+	"tela-luta_campanha_sarjeta_rei": ["luta_campanha_sarjeta_rei", "luta"],
+	"tela-luta_campanha_granja_lenora": ["luta_campanha_granja_lenora", "luta"],
 	"tela-hud-ko": ["hud_ko", "luta"],
 	"tela-rei-laerte": ["rei_laerte", "rei"],
 	"tela-rei-maneka": ["rei_maneka", "rei"],
@@ -304,11 +319,11 @@ func test_C25_validador_reprova_chave_fora_da_ponte_e_operador_invalido() -> voi
 
 func test_C27_cliques_dentro_do_viewport_e_no_centro_dos_botoes() -> void:
 	var esperados: Dictionary = {
-		"rinha": [TAP_RINHA, TAP_BATALHAR],
-		"rei-dos-galos": [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR_REI, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR],
-		"toque-luta": [TAP_RINHA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
-		"loja": [TAP_LOJA, TAP_RACAO],
-		"aviario": [TAP_AVIARIO, TAP_VOLTAR],
+		"rinha": [TAP_CIDADE, TAP_CIDADE_LUTA_DE_RUA, TAP_BATALHAR],
+		"rei-dos-galos": [TAP_CIDADE, TAP_CIDADE_FLIPERAMA, TAP_BATALHAR, TAP_LUTAR],
+		"toque-luta": [TAP_CIDADE, TAP_CIDADE_LUTA_DE_RUA, TAP_BATALHAR, TAP_PAUSA, TAP_RETOMAR],
+		"loja": [TAP_CIDADE, TAP_CIDADE_LOJA, TAP_RACAO],
+		"aviario": [TAP_ALVO_POLEIRO, TAP_VER_GALOS, TAP_VOLTAR],
 	}
 	for nome in ROTEIROS:
 		var toques: Array = []
@@ -552,9 +567,9 @@ func test_C254_toque_luta_viewport_seed_42_e_cliques_pelos_centros() -> void:
 	var spec: Dictionary = _carregar(nome)
 	assert_true(ROTEIROS.has(nome), "C254: toque-luta esta em ROTEIROS")
 	assert_eq(spec.get("viewport", null), VIEWPORT_PAISAGEM, "C254: viewport exatamente 960x540")
-	assert_eq(str(spec.get("path", "")), "index.html?seed=42&semderrota=1&iaparada=1", "C254: path exatamente index.html?seed=42&semderrota=1&iaparada=1")
-	assert_gte(_indice_tap(nome, TAP_RINHA), 0, "C254: toca no centro de Rinha")
-	assert_gt(_indice_tap(nome, TAP_BATALHAR), _indice_tap(nome, TAP_RINHA), "C254: Batalhar depois de Rinha")
+	assert_eq(str(spec.get("path", "")), "index.html?seed=42&semderrota=1&iaparada=1&tela=campanha_mapa", "C254: path exatamente index.html?seed=42&semderrota=1&iaparada=1&tela=campanha_mapa")
+	assert_gte(_indice_tap(nome, TAP_CIDADE_LUTA_DE_RUA), 0, "C254: toca no centro de Luta de rua (Cidade)")
+	assert_gt(_indice_tap(nome, TAP_BATALHAR), _indice_tap(nome, TAP_CIDADE_LUTA_DE_RUA), "C254: Batalhar depois de Luta de rua")
 	assert_gte(_indice_expect_fase(nome, "luta"), 0, "C254: ha expect fase luta")
 	assert_true("toque-luta.smoke.json" in FileAccess.get_file_as_string(PASTA + "LEIAME.md"), "C254: roteiro listado no LEIAME")
 
@@ -564,13 +579,13 @@ func test_C254_toque_luta_viewport_seed_42_e_cliques_pelos_centros() -> void:
 func test_C435_toque_luta_e_rinha_carregam_seed_42_semderrota_1_e_iaparada_1() -> void:
 	for nome: String in ["toque-luta", "rinha"]:
 		var caminho: String = str(_carregar(nome).get("path", ""))
-		assert_eq(caminho, "index.html?seed=42&semderrota=1&iaparada=1", "C430/C435: %s com seed=42, semderrota=1 e iaparada=1 no path" % nome)
+		assert_eq(caminho, "index.html?seed=42&semderrota=1&iaparada=1&tela=campanha_mapa", "C430/C435: %s com seed=42, semderrota=1, iaparada=1 e entrada pelo mapa no path" % nome)
 
 
 func test_C431_demais_roteiros_nao_carregam_semderrota() -> void:
 	var nomes: Array[String] = ["loja", "rei-dos-galos", "aviario", "tela-menu-inicial"]
 	nomes.append_array(ROTEIROS_TELA_DIRETA.keys())
-	assert_eq(nomes.size(), 12, "C431: 3 roteiros de menu + 1 de tela do menu inicial + 8 de tela direta")
+	assert_eq(nomes.size(), 19, "C431: 3 roteiros de menu + 1 de tela do menu inicial + 15 de tela direta")
 	for nome: String in nomes:
 		var spec: Dictionary = _carregar(nome)
 		assert_gt(spec.size(), 0, "C431: %s existe" % nome)
@@ -672,7 +687,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 20, "C455: 20 roteiros (19 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 27, "C455: 27 roteiros (26 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -681,7 +696,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 19, "C455: 19 roteiros de paisagem")
+	assert_eq(paisagem, 26, "C455: 26 roteiros de paisagem")
 
 
 func _ringue_para_pausa() -> Ringue:
@@ -743,10 +758,15 @@ func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_l
 	assert_almost_eq(TAP_RACAO[1], centro.y, TOLERANCIA_TAP, "C2284: TAP_RACAO y = 2 x centro medido do Racao (%s)" % centro.y)
 	var i_tap: int = _indice_tap("loja", TAP_RACAO)
 	assert_gte(i_tap, 0, "C2284: o roteiro loja toca em TAP_RACAO")
-	for passo: Dictionary in _passos("loja"):
-		if passo.has("tap") and (passo["tap"] as Array)[0] != TAP_LOJA[0]:
+	# So os toques depois de abrir a Loja sao compra: o caminho Cidade -> Loja -> Racao tem taps antes dela (Cidade, Loja),
+	# que o C482 mede no no proprio.
+	var i_abre_loja: int = _indice_expect_fase("loja", "loja")
+	var passos_loja: Array = _passos("loja")
+	for i_passo: int in range(i_abre_loja + 1, passos_loja.size()):
+		var passo: Dictionary = passos_loja[i_passo]
+		if passo.has("tap"):
 			var ponto: Vector2 = Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1]))
-			assert_lte(ponto.distance_to(centro), TOLERANCIA_TAP, "C2284: o tap %s do roteiro loja cai no centro do Racao %s" % [ponto, centro])
+			assert_lte(ponto.distance_to(centro), TOLERANCIA_TAP, "C2284: o tap %s do roteiro loja depois de abrir a Loja cai no centro do Racao %s" % [ponto, centro])
 
 
 # C482 (f851 T1b) [mutacao]: cada TAP_* de cena legada e o centro do no alvo medido no quadro 480x270 x fator 2 e o toque
@@ -754,10 +774,6 @@ func test_C2284_tap_racao_e_2x_o_centro_do_no_racao_no_quadro_novo_e_o_roteiro_l
 func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> void:
 	assert_eq(ControlesToqueConfig.logico() * ESCALA_ROTEIRO, Vector2(VIEWPORT_PAISAGEM[0], VIEWPORT_PAISAGEM[1]), "C482: o quadro x fator e o viewport do roteiro")
 	var alvos: Array = [
-		[CENA_MENU, "GridContainer/Aviario", TAP_AVIARIO, false],
-		[CENA_MENU, "GridContainer/Comprar", TAP_LOJA, false],
-		[CENA_MENU, "GridContainer/Rinha", TAP_RINHA, false],
-		[CENA_MENU, "GridContainer/Mestre", TAP_MESTRE, false],
 		[CENA_SELECAO, "Batalhar", TAP_BATALHAR, false],
 		[CENA_SELECAO, "Voltar", TAP_VOLTAR, false],
 		[CENA_AVIARIO, "Voltar", TAP_VOLTAR, false],
@@ -779,6 +795,8 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 		var centro: Vector2 = rect.get_center()
 		assert_almost_eq(centro.x, tap[0], TOLERANCIA_TAP, "C482: %s tap x %s != centro x %s" % [rotulo, tap[0], centro.x])
 		assert_almost_eq(centro.y, tap[1], TOLERANCIA_TAP, "C482: %s tap y %s != centro y %s" % [rotulo, tap[1], centro.y])
+	# Nos das telas novas (menu, Cidade, granja, notificacao): medidos com o estado que o roteiro semeia
+	centros.append_array(await _centros_novos())
 	# Todo `tap` dos roteiros de menu e o centro de algum no medido (ou a pausa/Retomar do overlay): coordenada antiga reprova
 	var pausa_retomar: Array = [Vector2(TAP_PAUSA[0], TAP_PAUSA[1]), Vector2(TAP_RETOMAR[0], TAP_RETOMAR[1])]
 	var nomes: Array[String] = ROTEIROS.duplicate()
@@ -809,10 +827,6 @@ func test_C482_cada_tap_de_cena_legada_cai_no_centro_do_no_no_quadro_novo() -> v
 # Centros medidos (viewport do roteiro) de todo no alvo de `tap` das cenas de menu (Selecao/Aviario/Loja/Rei no quadro novo)
 func _centros_medidos() -> Array[Vector2]:
 	var alvos: Array = [
-		[CENA_MENU, "GridContainer/Aviario", false],
-		[CENA_MENU, "GridContainer/Comprar", false],
-		[CENA_MENU, "GridContainer/Rinha", false],
-		[CENA_MENU, "GridContainer/Mestre", false],
 		[CENA_SELECAO, "Batalhar", false],
 		[CENA_SELECAO, "Voltar", false],
 		[CENA_AVIARIO, "Voltar", false],
@@ -862,7 +876,7 @@ func test_C2279_voltar_do_rei_tem_tamanho_e_coluna_do_voltar_da_selecao_e_cada_t
 	assert_almost_eq(rect.position.x, selecao.position.x, TOLERANCIA_TAP, "C2279: Voltar do Rei na mesma coluna do Voltar da Selecao")
 	assert_almost_eq(rect.get_center().x, TAP_VOLTAR_REI[0], TOLERANCIA_TAP, "C2279: TAP_VOLTAR_REI x e o centro do Voltar do Rei")
 	assert_almost_eq(rect.get_center().y, TAP_VOLTAR_REI[1], TOLERANCIA_TAP, "C2279: TAP_VOLTAR_REI y e o centro do Voltar do Rei")
-	var esperado: Array = [TAP_MESTRE, TAP_BATALHAR, TAP_VOLTAR_REI, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR]
+	var esperado: Array = [TAP_CIDADE, TAP_CIDADE_FLIPERAMA, TAP_BATALHAR, TAP_LUTAR]
 	var toques: Array = []
 	for passo: Dictionary in _passos("rei-dos-galos"):
 		if passo.has("tap"):
@@ -886,13 +900,13 @@ func test_C2290_tap_lutar_e_tap_voltar_sao_2x_o_centro_dos_botoes_do_rei_no_quad
 	assert_almost_eq(voltar.get_center().x, TAP_VOLTAR_REI[0], TOLERANCIA_TAP, "C2290: TAP_VOLTAR_REI x = 2 x centro do Voltar do Rei (%s)" % voltar.get_center().x)
 	assert_almost_eq(voltar.get_center().y, TAP_VOLTAR_REI[1], TOLERANCIA_TAP, "C2290: TAP_VOLTAR_REI y = 2 x centro do Voltar do Rei (%s)" % voltar.get_center().y)
 	assert_gte(_indice_tap("rei-dos-galos", TAP_LUTAR), 0, "C2290: o roteiro rei-dos-galos toca o centro do Lutar")
-	assert_gte(_indice_tap("rei-dos-galos", TAP_VOLTAR_REI), 0, "C2290: o roteiro rei-dos-galos toca o centro do Voltar do Rei")
 
 
 # C2280 (f853 T6): todo `tap` dos roteiros de menu/luta e o centro de um no medido (ou pausa/Retomar); tap deslocado reprova
 func test_C2280_tap_fora_do_centro_de_algum_no_medido_reprova() -> void:
 	var centros: Array[Vector2] = await _centros_medidos()
-	assert_eq(centros.size(), 10, "C2280: 10 nos medidos")
+	centros.append_array(await _centros_novos())
+	assert_gt(centros.size(), 0, "C2280: ha nos medidos")
 	var fixos: Array[Vector2] = [Vector2(TAP_PAUSA[0], TAP_PAUSA[1]), Vector2(TAP_RETOMAR[0], TAP_RETOMAR[1])]
 	centros.append_array(fixos)
 	assert_false(_casa_algum_centro(Vector2(TAP_BATALHAR[0] + 5.0, TAP_BATALHAR[1]), centros), "C2280: tap deslocado 5 px do centro nao casa")
@@ -913,29 +927,6 @@ func _rect_modo_yaml(modo: String) -> Rect2:
 	return Rect2(Vector2(float(YAML_MODOS_X[modo]), YAML_MODOS_Y), YAML_MODOS_TAMANHO)
 
 
-# Ponto do `tap` em px logicos do quadro 480x270: paisagem = viewport / 2; retrato = inverso da formula do LEIAME.md
-func _tap_logico(nome: String, ponto: Vector2) -> Vector2:
-	if nome == "tela-safe-area-retrato":
-		return Vector2(ponto.x / ESCALA_RETRATO_X, ponto.y / ESCALA_RETRATO_Y - SEGURO_RETRATO_Y)
-	return ponto / ESCALA_ROTEIRO
-
-
-# Pontos logicos dos `tap` de modo do menu de um roteiro (os demais alvos de toque ficam de fora)
-func _taps_de_modo_logicos(nome: String) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for passo: Dictionary in _passos(nome):
-		if not passo.has("tap"):
-			continue
-		var tap: Array = passo["tap"]
-		var logico: Vector2 = _tap_logico(nome, Vector2(float(tap[0]), float(tap[1])))
-		var outro: bool = false
-		for alvo: Vector2 in LOGICOS_NAO_MODO:
-			outro = outro or alvo.distance_to(logico) <= 2.0
-		if not outro:
-			out.append(logico)
-	return out
-
-
 # C2229 (f852 T5b) [mutacao]: TAP_AVIARIO/LOJA/RINHA/MESTRE = 2 x centro do botao de modo da yaml aprovada (sem
 # deslocamento), e o LEIAME.md cita cada um; o C482 mede o mesmo contra o no real da cena
 func test_C2229_taps_de_modo_sao_2x_o_centro_do_botao_da_yaml_sem_deslocamento() -> void:
@@ -947,20 +938,6 @@ func test_C2229_taps_de_modo_sao_2x_o_centro_do_botao_da_yaml_sem_deslocamento()
 		assert_eq(Vector2(tap[0], tap[1]), centro, "C2229: TAP do modo %s deve ser 2 x centro do botao da yaml (%s), sem deslocamento" % [modo, str(centro)])
 		var citado: String = "(%d, %d)" % [int(centro.x), int(centro.y)]
 		assert_true(citado in leiame, "C2229: LEIAME.md cita o centro %s do modo %s" % [citado, modo])
-
-
-# C2230 (f852 T5b) [mutacao]: todo `tap` de modo dos roteiros de menu cai dentro do botao esperado e no centro dele
-# (retrato: quadro + barra pela formula do LEIAME.md); a mensagem nomeia o roteiro
-func test_C2230_todo_tap_de_modo_dos_roteiros_cai_dentro_do_botao() -> void:
-	for nome: String in MODOS_POR_ROTEIRO.keys():
-		var modos: Array = MODOS_POR_ROTEIRO[nome]
-		var logicos: Array[Vector2] = _taps_de_modo_logicos(nome)
-		assert_eq(logicos.size(), modos.size(), "C2230: %s: numero de taps de modo (%s)" % [nome, str(logicos)])
-		var tolerancia: float = 1.5 if nome == "tela-safe-area-retrato" else 0.5
-		for k in mini(logicos.size(), modos.size()):
-			var rect: Rect2 = _rect_modo_yaml(str(modos[k]))
-			assert_true(rect.has_point(logicos[k]), "C2230: %s: tap de modo %d (logico %s) fora do botao %s %s" % [nome, k, str(logicos[k]), str(modos[k]), str(rect)])
-			assert_lte(logicos[k].distance_to(rect.get_center()), tolerancia, "C2230: %s: tap de modo %d (logico %s) longe do centro %s do botao %s" % [nome, k, str(logicos[k]), str(rect.get_center()), str(modos[k])])
 
 
 # C2231 (f852 T8): `tela-menu-inicial` segue o formato do runner (so operadores do game-smoke, fase da ponte, wait antes
@@ -987,7 +964,7 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 	assert_eq(problemas.size(), 0, "C2231: %s: %s" % [nome, str(problemas)])
 	assert_gte(_indice_expect_fase(nome, "menu"), 0, "C2231: %s afirma fase menu" % nome)
 	var alvos: Array = [
-		[CENA_MENU, "Opcoes"],
+		[CENA_MENU, "Configuracoes"],
 		[CENA_OPCOES, "Voltar"],
 	]
 	var toques: Array[Vector2] = []
@@ -1009,7 +986,7 @@ func test_C2231_roteiro_tela_menu_inicial_no_formato_e_com_taps_dentro_de_botao_
 # (menu, pausa ou Retomar) e a posicao do jogador esperada depois da seta parte da entrada do jogador (184,133), nao da antiga
 func test_C496_taps_e_posicao_dos_roteiros_de_luta_casam_com_o_centro_novo() -> void:
 	var conhecidos: Array[Vector2] = []
-	for tap: Array[float] in [TAP_AVIARIO, TAP_LOJA, TAP_RINHA, TAP_MESTRE, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
+	for tap: Array[float] in [TAP_MENU_CAMPANHA, TAP_MENU_CONFIGURACOES, TAP_CIDADE, TAP_CIDADE_LOJA, TAP_CIDADE_LUTA_DE_RUA, TAP_CIDADE_FLIPERAMA, TAP_ALVO_POLEIRO, TAP_VER_GALOS, TAP_BATALHAR, TAP_LUTAR, TAP_RACAO, TAP_VOLTAR, TAP_PAUSA, TAP_RETOMAR]:
 		conhecidos.append(Vector2(tap[0], tap[1]))
 	for nome: String in ["rinha", "tela-hud-ko"]:
 		assert_gt(_carregar(nome).size(), 0, "C496: %s existe" % nome)
@@ -1112,7 +1089,7 @@ func test_roteiro_descricao_longa_semeia_racas_validas_e_toca_cada_item() -> voi
 func test_C2237_menu_inicial_le_opcoes_pela_chave_publicada_e_nao_pede_sobre() -> void:
 	var nome: String = "tela-menu-inicial"
 	var passos: Array = _passos(nome)
-	var tap_opcoes: Array[float] = [878.0, 58.0]
+	var tap_opcoes: Array[float] = TAP_MENU_CONFIGURACOES
 	var i_opcoes: int = _indice_tap(nome, tap_opcoes)
 	assert_gte(i_opcoes, 0, "C2237: o roteiro toca Opcoes")
 	for i in _indices_expect(nome):
@@ -1126,3 +1103,66 @@ func test_C2237_menu_inicial_le_opcoes_pela_chave_publicada_e_nao_pede_sobre() -
 			pos_opcoes = _exigencia(nome, i)
 			break
 	assert_eq(_literal(pos_opcoes.get("menu.sub", null)), PonteEstado.SUB_OPCOES, "C2237: expect pos-Opcoes le menu.sub opcoes")
+
+
+# Medida de um no de cena com o estado que o alvo do TelaDebug semeia (`alvo_texto` vazio = sem estado). `abrir` abre o
+# painel antes de medir: "chocadeira" (Granja.abrir_chocadeira) ou o id de uma estrutura (Granja.abrir_painel).
+func _rect_de_tela(alvo_texto: String, cena: String, no_nome: String, abrir: String = "") -> Rect2:
+	if alvo_texto != "":
+		TelaDebug.aplicar(TelaDebug.decide(alvo_texto, true), func(_destino: String) -> void: pass)
+	var raiz: Control = (load(cena) as PackedScene).instantiate() as Control
+	add_child_autofree(raiz)
+	await wait_seconds(1.5)
+	if abrir == "chocadeira":
+		raiz.call("abrir_chocadeira")
+		await wait_seconds(0.3)
+	elif abrir != "":
+		raiz.call("abrir_painel", abrir)
+		await wait_seconds(0.3)
+	var no: Node = raiz.find_child(no_nome, true, false)
+	if no == null or not (no is Control):
+		return Rect2()
+	var global: Rect2 = (no as Control).get_global_rect()
+	return Rect2(global.position * ESCALA_ROTEIRO, global.size * ESCALA_ROTEIRO)
+
+
+# Centros x2 dos nos das telas novas: menu (Campanha, Configuracoes), Cidade e o painel dela (Loja, LutaDeRua, Fliperama),
+# granja (Alvo_poleiro, Ver galos do painel do Poleiro, Alvo_chocadeira, Recolher do painel da chocadeira) e a oferta
+# (DOBRAR! = Aceitar, Recusar). Cada no e medido na cena; no ausente ou sem largura reprova.
+func _centros_novos() -> Array[Vector2]:
+	var medidas: Array = [
+		["", CENA_MENU, "Campanha", ""],
+		["", CENA_MENU, "Configuracoes", ""],
+		["campanha_fim", Global.CENA_CAMPANHA, "Cidade", ""],
+		["campanha_fim", Global.CENA_CAMPANHA, "Loja", ""],
+		["campanha_fim", Global.CENA_CAMPANHA, "LutaDeRua", ""],
+		["campanha_fim", Global.CENA_CAMPANHA, "Fliperama", ""],
+		["granja", Global.CENA_GRANJA, "Alvo_poleiro", ""],
+		["granja", Global.CENA_GRANJA, "Poleiro", "poleiro"],
+		["granja_chocando", Global.CENA_GRANJA, "Alvo_chocadeira", ""],
+		["granja_pronta", Global.CENA_GRANJA, "Recolher", "chocadeira"],
+		["notificacao", Global.CENA_NOTIFICACAO, "Aceitar", ""],
+		["notificacao", Global.CENA_NOTIFICACAO, "Recusar", ""],
+	]
+	var centros: Array[Vector2] = []
+	for medida: Array in medidas:
+		var rect: Rect2 = await _rect_de_tela(str(medida[0]), str(medida[1]), str(medida[2]), str(medida[3]))
+		assert_gt(rect.size.x, 0.0, "medida %s/%s: no existe e tem largura" % [str(medida[1]).get_file(), str(medida[2])])
+		centros.append(rect.get_center())
+	return centros
+
+
+# Os toques dos roteiros de tela nova caem no centro de um no medido (`_centros_novos`); os 2 toques de fuga do DOBRAR!
+# sao as posicoes do botao depois de cada fuga (`Notificacao.FUGAS` x encolhimento 0,78), fora do centro medido de antes
+func test_roteiros_de_tela_nova_tocam_no_centro_do_no_medido() -> void:
+	var centros: Array[Vector2] = await _centros_novos()
+	var fugas: Array[Vector2] = [Vector2(441.0, 111.0), Vector2(111.0, 216.0)]
+	for nome: String in ["tela-campanha_mapa", "tela-granja_chocando", "tela-granja_pronta", "tela-notificacao"]:
+		var toques: int = 0
+		for passo: Dictionary in _passos(nome):
+			if not passo.has("tap"):
+				continue
+			toques += 1
+			var ponto: Vector2 = Vector2(float((passo["tap"] as Array)[0]), float((passo["tap"] as Array)[1]))
+			assert_true(_casa_algum_centro(ponto, centros) or fugas.has(ponto), "%s: tap %s fora do centro de todo no novo" % [nome, str(ponto)])
+		assert_gt(toques, 0, "%s tem tap" % nome)

@@ -31,6 +31,15 @@ static var _padrao: Balanceamento = null
 @export_group("Luta")
 @export var tempo_rinha: int = 60
 @export var tempo_ko: float = 1.5
+## Minuto final: nos ultimos `minuto_final_segundos` o raio do ringue encolhe `minuto_final_encolhe` (fracao) em
+## `minuto_final_duracao` segundos.
+@export var minuto_final_segundos: float = 15.0
+@export var minuto_final_encolhe: float = 0.2
+@export var minuto_final_duracao: float = 3.0
+## Trena do Fiscal: no fim do tempo, com diferenca de tontura menor que `trena_diferenca`, vence quem esta mais perto do
+## centro; empate so se a distancia tambem empatar (diferenca menor que `trena_empate_px`).
+@export var trena_diferenca: float = 5.0
+@export var trena_empate_px: float = 1.0
 
 @export_group("Movimento")
 @export var aceleracao: float = 900.0
@@ -111,6 +120,9 @@ static var _padrao: Balanceamento = null
 @export var gorjeta_vitoria_rapida: float = 0.15
 @export var tempo_vitoria_rapida: float = 20.0
 @export var gorjeta_virada: float = 0.15
+## Vitoria por saida do ringue (nao por tempo): fracao extra da gorjeta, e +fama na primeira vitoria de campanha.
+@export var gorjeta_saida_do_ringue: float = 0.2
+@export var fama_saida_do_ringue: int = 1
 @export var gorjeta_por_pesado: float = 0.03
 @export var gorjeta_pesados_max: int = 5
 @export var gorjeta_por_esquiva: float = 0.02

@@ -204,6 +204,142 @@
       "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/shamo/shamo.png",
       "largura_no_jogo": 43.45,
       "razao": 1.687
+    },
+    "indio_combatente": {
+      "largura": 52.0,
+      "quadros": [
+        51,
+        49,
+        53,
+        53,
+        53,
+        53,
+        51,
+        51
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/indio_combatente/indio_combatente.png",
+      "largura_no_jogo": 52.0,
+      "razao": 2.019
+    },
+    "leghorn": {
+      "largura": 53.0,
+      "quadros": [
+        53,
+        51,
+        59,
+        53,
+        57,
+        54,
+        52,
+        52
+      ],
+      "tamanho": 0.8,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/leghorn/leghorn.png",
+      "largura_no_jogo": 42.4,
+      "razao": 1.647
+    },
+    "polonesa": {
+      "largura": 51.0,
+      "quadros": [
+        50,
+        49,
+        54,
+        53,
+        55,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/polonesa/polonesa.png",
+      "largura_no_jogo": 43.35,
+      "razao": 1.683
+    },
+    "canela_preta": {
+      "largura": 53.5,
+      "quadros": [
+        53,
+        51,
+        55,
+        54,
+        55,
+        54,
+        52,
+        52
+      ],
+      "tamanho": 0.9,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/canela_preta/canela_preta.png",
+      "largura_no_jogo": 48.15,
+      "razao": 1.87
+    },
+    "galo_esquisito": {
+      "largura": 53.0,
+      "quadros": [
+        53,
+        52,
+        53,
+        54,
+        52,
+        54,
+        53,
+        52
+      ],
+      "tamanho": 0.7,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_esquisito/galo_esquisito.png",
+      "largura_no_jogo": 37.1,
+      "razao": 1.441
+    },
+    "fantasma_prateado": {
+      "largura": 56.5,
+      "quadros": [
+        56,
+        54,
+        57,
+        57,
+        57,
+        57,
+        55,
+        56
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/fantasma_prateado/fantasma_prateado.png",
+      "largura_no_jogo": 56.5,
+      "razao": 2.194
+    },
+    "raposa": {
+      "largura": 62.5,
+      "quadros": [
+        62,
+        61,
+        60,
+        62,
+        63,
+        63,
+        63,
+        63
+      ],
+      "tamanho": 0.9,
+      "fonte": "folha fechada da spec (specs/characters/raposa/out) copiada em esteira-sprites/jogos/rinha-de-galo/medida/renders/raposa/raposa.png",
+      "largura_no_jogo": 56.25,
+      "razao": 2.184
+    },
+    "gamba": {
+      "largura": 52.5,
+      "quadros": [
+        52,
+        50,
+        49,
+        51,
+        53,
+        54,
+        55,
+        54
+      ],
+      "tamanho": 0.9,
+      "fonte": "folha fechada da spec (specs/characters/gamba/out) copiada em esteira-sprites/jogos/rinha-de-galo/medida/renders/gamba/gamba.png",
+      "largura_no_jogo": 47.25,
+      "razao": 1.835
     }
   },
   "torcedores": {
@@ -286,7 +422,15 @@
     "indio_gigante": 2.573,
     "plymouth_rock": 1.575,
     "rhode_island_red": 1.85,
-    "shamo": 1.81
+    "shamo": 1.81,
+    "indio_combatente": 2.167,
+    "leghorn": 1.767,
+    "polonesa": 1.806,
+    "canela_preta": 2.006,
+    "galo_esquisito": 1.546,
+    "fantasma_prateado": 2.354,
+    "raposa": 2.344,
+    "gamba": 1.969
   },
   "k_sugerido_com_torcedor_24": 1.356,
   "alguma_passa_de_3_93": false

@@ -22,7 +22,7 @@ static func estado_inicial(catalogo: Array[EstruturaDef], agora: int) -> Diction
 	var niveis: Dictionary = {}
 	for def: EstruturaDef in catalogo:
 		niveis[def.id] = def.nivel_inicial
-	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0}
+	return {"niveis": niveis, "milho": 0.0, "coletado_em": agora, "trabalhando": 0, TutorialGranja.CHAVE_VISTO: false}
 
 
 ## Estado valido a partir do bloco do save. Ausente ou invalido = estado inicial; nivel fora da tabela e ajustado; o
@@ -46,10 +46,54 @@ static func de_dicionario(bruto: Variant, catalogo: Array[EstruturaDef], agora: 
 	var coletado: Variant = d.get("coletado_em")
 	if typeof(coletado) == TYPE_INT or typeof(coletado) == TYPE_FLOAT:
 		estado["coletado_em"] = clampi(int(coletado), 0, agora)
+	# Campo opcional (save antigo nao tem): ausente = tutorial ainda nao visto
+	var visto: Variant = d.get(TutorialGranja.CHAVE_VISTO)
+	if typeof(visto) == TYPE_BOOL:
+		estado[TutorialGranja.CHAVE_VISTO] = visto
 	var trabalhando: Variant = d.get("trabalhando")
 	if typeof(trabalhando) == TYPE_INT or typeof(trabalhando) == TYPE_FLOAT:
 		estado["trabalhando"] = clampi(int(trabalhando), 0, vagas_de_trabalho(estado, catalogo))
+	var chocadeira: Variant = d.get("chocadeira")
+	if typeof(chocadeira) == TYPE_DICTIONARY:
+		var ovo: Variant = (chocadeira as Dictionary).get("ovo")
+		var pronto: Variant = (chocadeira as Dictionary).get("pronto_em")
+		if typeof(ovo) == TYPE_STRING and Ovos.valido(ovo) and (typeof(pronto) == TYPE_INT or typeof(pronto) == TYPE_FLOAT):
+			# Nunca mais longe que o ovo mais demorado: relogio adulterado nao prende o ovo
+			estado["chocadeira"] = {"ovo": ovo, "pronto_em": clampi(int(pronto), 0, agora + Ovos.segundos(ovo))}
 	return estado
+
+
+# --- Chocadeira: um ovo por vez, em tempo real. Estado: `chocadeira` = {ovo: id, pronto_em: unix s}; ausente = vazia.
+
+## Id do ovo na chocadeira ("" = vazia).
+static func chocando(estado: Dictionary) -> String:
+	var chocadeira: Variant = estado.get("chocadeira")
+	if typeof(chocadeira) != TYPE_DICTIONARY:
+		return ""
+	return str((chocadeira as Dictionary).get("ovo", ""))
+
+
+static func por_para_chocar(estado: Dictionary, ovo: String, segundos: int, agora: int) -> Dictionary:
+	var novo: Dictionary = estado.duplicate(true)
+	novo["chocadeira"] = {"ovo": ovo, "pronto_em": agora + maxi(segundos, 0)}
+	return novo
+
+
+## Segundos que faltam para o ovo chocar (0 = pronto ou chocadeira vazia).
+static func segundos_para_chocar(estado: Dictionary, agora: int) -> int:
+	if chocando(estado) == "":
+		return 0
+	return maxi(int((estado["chocadeira"] as Dictionary).get("pronto_em", 0)) - agora, 0)
+
+
+static func ovo_pronto(estado: Dictionary, agora: int) -> bool:
+	return chocando(estado) != "" and segundos_para_chocar(estado, agora) == 0
+
+
+static func esvaziar_chocadeira(estado: Dictionary) -> Dictionary:
+	var novo: Dictionary = estado.duplicate(true)
+	novo.erase("chocadeira")
+	return novo
 
 
 static func nivel(estado: Dictionary, id: String) -> int:
@@ -147,3 +191,13 @@ static func melhorar(estado: Dictionary, def: EstruturaDef, dinheiro: float, fam
 	(novo["niveis"] as Dictionary)[def.id] = nivel(estado, def.id) + 1
 	novo["milho"] = float(estado["milho"]) - float(custo["milho"])
 	return {"estado": novo, "dinheiro": float(custo["dinheiro"])}
+
+
+## Tira `quanto` de milho guardado (ex.: dividir o milho com um Galo). Devolve um estado novo; sem milho bastante, devolve
+## o estado igual. Quem chama confere antes com `MOTIVO_MILHO`.
+static func gasta_milho(estado: Dictionary, quanto: float) -> Dictionary:
+	if float(estado["milho"]) < quanto:
+		return estado
+	var novo: Dictionary = estado.duplicate(true)
+	novo["milho"] = float(estado["milho"]) - quanto
+	return novo

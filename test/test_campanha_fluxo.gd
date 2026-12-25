@@ -45,9 +45,21 @@ func _luta(indice: int) -> LutaDef:
 	return campanha.bairros[0].lutas[indice]
 
 
+## Chefe da Sarjeta (fase de 6 lutas): entrega o ovo dele (`premio_ovo`), nao uma raca.
 func _chefe() -> LutaDef:
-	var lutas: Array[LutaDef] = campanha.bairros[0].lutas
+	var lutas: Array[LutaDef] = campanha.bairros[1].lutas
 	return lutas[lutas.size() - 1]
+
+
+## Luta de teste em memoria: ids e premios controlados, sem depender do dado da campanha.
+func _luta_sintetica(id: String, premio_raca: String) -> LutaDef:
+	var luta: LutaDef = LutaDef.new()
+	luta.id = id
+	luta.adversario = "Teste"
+	luta.raca = Dados.RACA_INICIAL
+	luta.cache = 1.0
+	luta.premio_raca = premio_raca
+	return luta
 
 
 func _anota(destino: String) -> void:
@@ -75,36 +87,39 @@ func test_vitoria_da_fama_uma_vez_so() -> void:
 	assert_eq(Dados.lutas_vencidas, PackedStringArray([_luta(0).id]))
 
 
-func test_chefe_entrega_o_galo_dele_mesmo_com_o_poleiro_cheio() -> void:
+func test_chefe_entrega_o_ovo_dele_mesmo_com_o_poleiro_cheio() -> void:
 	var chefe: LutaDef = _chefe()
-	assert_ne(chefe.premio_raca, "", "o chefe do primeiro bairro tem premio")
+	assert_eq(chefe.premio_ovo, Ovos.de_chefe("Galo Esquisito"), "o chefe da Sarjeta entrega o ovo dele")
 	while not Dados.plantel_cheio():
 		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
-	var antes: int = Dados.galos.size()
+	var galos_antes: int = Dados.galos.size()
 	Dados.registra_vitoria_campanha(chefe)
-	assert_eq(Dados.galos.size(), antes + 1)
-	assert_true(Dados.racas_do_plantel().has(chefe.premio_raca))
+	assert_eq(Dados.ovos, PackedStringArray([chefe.premio_ovo]), "o ovo vai para a guarda, nao para o plantel")
+	assert_eq(Dados.galos.size(), galos_antes, "poleiro cheio nao muda com o ovo")
 
 
-func test_premio_nao_repete_raca_que_o_jogador_ja_tem() -> void:
-	var chefe: LutaDef = _chefe()
-	Dados.galos.append(GaloManager.get_galo_por_raca(chefe.premio_raca))
+func test_premio_de_raca_que_o_jogador_ja_tem_nao_duplica() -> void:
+	var luta: LutaDef = _luta_sintetica("teste_premio_repetido", Dados.RACA_INICIAL)
 	var antes: int = Dados.galos.size()
-	Dados.registra_vitoria_campanha(chefe)
-	assert_eq(Dados.galos.size(), antes)
+	Dados.registra_vitoria_campanha(luta)
+	assert_eq(Dados.galos.size(), antes, "a raca que ja esta no plantel nao entra de novo")
 
 
-func test_base_e_o_menu_ate_a_primeira_vitoria() -> void:
+func test_base_so_abre_com_a_granja_e_nao_com_a_primeira_vitoria() -> void:
 	assert_eq(Global.cena_base(), Global.CENA_MENU)
 	Dados.registra_vitoria_campanha(_luta(0))
-	assert_eq(Global.cena_base(), Global.CENA_GRANJA)
+	assert_eq(Global.cena_base(), Global.CENA_MENU, "a primeira vitoria nao abre a granja")
+	for luta: LutaDef in campanha.bairros[2].lutas:
+		Dados.registra_vitoria_campanha(luta)
+	assert_eq(Global.cena_base(), Global.CENA_GRANJA, "concluir a fase da granja abre a base")
 
 
 func test_progresso_e_granja_sobrevivem_ao_save() -> void:
 	Dados.marca_prologo_visto()
 	Dados.registra_vitoria_campanha(_luta(0))
 	Dados.soma_dinheiro(500.0)
-	assert_eq(Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL)), "")
+	Dados.fama = 10
+	assert_eq(Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL)), "", "o milharal ja nasce no nivel 1: melhora ao 2")
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	var dinheiro: float = Dados.dinheiro
@@ -112,10 +127,10 @@ func test_progresso_e_granja_sobrevivem_ao_save() -> void:
 	assert_eq(Dados.fama, 0, "zerado antes de reler")
 	Dados._ready()
 	assert_eq(Dados.lutas_vencidas, PackedStringArray([_luta(0).id]))
-	assert_eq(Dados.fama, _luta(0).fama)
+	assert_eq(Dados.fama, 10, "a fama gravada e a que o teste fixou (o milharal melhorado a 2 pede 5)")
 	assert_true(Dados.prologo_visto)
 	assert_eq(Dados.dinheiro, dinheiro)
-	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 1)
+	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 2, "a melhoria sobrevive ao save")
 	assert_eq(int(Dados.granja["trabalhando"]), 1)
 
 
@@ -131,7 +146,6 @@ func test_save_antigo_sem_os_blocos_abre_com_campanha_zerada() -> void:
 
 func test_milho_produzido_com_o_jogo_fechado() -> void:
 	Dados.soma_dinheiro(500.0)
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	_agora = AGORA + 2 * 3600
@@ -163,7 +177,7 @@ func _estrutura(id: String) -> EstruturaDef:
 # --- Global ---
 
 func test_prepara_luta_da_campanha() -> void:
-	var luta: LutaDef = _luta(2)
+	var luta: LutaDef = campanha.bairros[1].lutas[2]
 	Global.prepara_luta_campanha(luta)
 	assert_eq(Global.get_tipo_luta_iniciado(), Global.tipo_luta.CAMPANHA)
 	assert_eq(Global.get_galo_inimigo().get_raca(), luta.raca)
@@ -254,11 +268,15 @@ func test_prologo_passa_pelas_ilustracoes_de_abertura_ate_o_titulo() -> void:
 	for fala: Dictionary in falas:
 		if ordem.is_empty() or ordem[ordem.size() - 1] != str(fala["fundo"]):
 			ordem.append(str(fala["fundo"]))
-	# Ilustracoes de tela cheia (`<id>.png`) e lugares (`fundo_<id>.png`) passam pelo mesmo caminho_do_fundo
-	assert_eq(
-		ordem,
-		["tigrinho", "abertura_celular", "rua_noite", "abertura_ovo", "abertura_nascimento", "quintal", "abertura_titulo"] as Array[String]
-	)
+	# Esperado derivado do dado: o fundo inicial e cada diretiva `@fundo:` do prologo, sem repetir o vizinho.
+	var esperado: Array[String] = [campanha.fundo_prologo]
+	for bruta: String in campanha.prologo:
+		if bruta.begins_with(Campanha.DIRETIVA_FUNDO):
+			var id: String = bruta.trim_prefix(Campanha.DIRETIVA_FUNDO)
+			if esperado[esperado.size() - 1] != id:
+				esperado.append(id)
+	assert_eq(ordem, esperado, "a ordem dos fundos do prologo segue as diretivas do dado")
+	assert_eq(ordem.size(), 6, "prologo: celular, beco, ovo, nascimento, treino e o beco de novo")
 	for id: String in ordem + [campanha.fundo_granja, campanha.bairros[0].fundo]:
 		var caminho: String = dialogo.call("caminho_do_fundo", id)
 		assert_true(ResourceLoader.exists(caminho), "fundo %s em %s" % [id, caminho])
@@ -297,38 +315,49 @@ func test_tela_da_campanha_mostra_a_proxima_luta_e_leva_a_selecao() -> void:
 	assert_eq((tela.get("rotulo_etapa") as Label).text, "Luta 1 de %d" % campanha.bairros[0].lutas.size())
 	assert_eq(GameState.fase, PonteEstado.FASE_CAMPANHA)
 	_botao(tela, "Lutar").pressed.emit()
-	assert_eq(destinos, [Global.CENA_SELECAO] as Array[String])
+	# A luta tem falas antes (Tião): o Dialogo vem antes da selecao do galo, que e onde elas acabam
+	assert_eq(destinos, [Global.CENA_DIALOGO] as Array[String])
+	assert_eq(Global.cena_apos_falas, Global.CENA_RINGUE, "a luta da campanha nao passa pela selecao do galo")
 	assert_eq(Global.luta_campanha, _luta(0))
 	assert_eq(Global.get_tipo_luta_iniciado(), Global.tipo_luta.CAMPANHA)
 
 
 func test_tela_da_campanha_marca_o_chefe() -> void:
-	var lutas: Array[LutaDef] = campanha.bairros[0].lutas
+	for luta_do_beco: LutaDef in campanha.bairros[0].lutas:
+		Dados.lutas_vencidas.append(luta_do_beco.id)
+	var lutas: Array[LutaDef] = campanha.bairros[1].lutas
 	for i: int in lutas.size() - 1:
 		Dados.lutas_vencidas.append(lutas[i].id)
 	var tela: Control = _abre(Global.CENA_CAMPANHA)
-	assert_eq((tela.get("rotulo_etapa") as Label).text, "CHEFE DO BAIRRO")
-	assert_eq((tela.get("rotulo_premio") as Label).text, _chefe().premio_raca)
+	assert_eq((tela.get("rotulo_etapa") as Label).text, "CHEFE DA FASE", "a ultima luta da fase e marcada como chefe")
+	assert_eq(tela.get("luta"), _chefe(), "a tela mostra o chefe da Sarjeta")
+
+
+## Vence as fases 0..quantas-1 da campanha (todas as lutas de cada uma). O mapa abre com a granja (a 3a fase).
+func _vence_fases(quantas: int) -> void:
+	for i: int in quantas:
+		for luta: LutaDef in campanha.bairros[i].lutas:
+			Dados.registra_vitoria_campanha(luta)
 
 
 func test_mapa_marca_atual_vencido_e_trancado() -> void:
+	# So com a granja aberta a tela mostra o mapa com marcadores (antes disso e o cartaz)
+	_vence_fases(3)
 	var tela: Control = _abre(Global.CENA_CAMPANHA)
 	var marcadores: Array = tela.get("marcadores")
 	assert_eq(marcadores.size(), campanha.mapa_nomes.size())
 	assert_eq(campanha.mapa_pontos.size(), campanha.mapa_nomes.size())
-	assert_eq(marcadores[0]["estado"], "atual")
-	assert_eq(marcadores[1]["estado"], "trancado")
-	for luta: LutaDef in campanha.bairros[0].lutas:
-		Dados.lutas_vencidas.append(luta.id)
-	tela = _abre(Global.CENA_CAMPANHA)
-	assert_eq((tela.get("marcadores") as Array)[0]["estado"], "vencido")
+	assert_eq(marcadores[0]["estado"], "vencido", "Sarjeta ja vencida")
+	assert_eq(marcadores[1]["estado"], "vencido", "Granja da Lenora ja vencida")
+	assert_eq(marcadores[2]["estado"], "atual", "Vila Pintinho e a proxima fase")
 
 
 func test_mapa_tocar_bairro_trancado_diz_por_que() -> void:
+	_vence_fases(3)
 	var tela: Control = _abre(Global.CENA_CAMPANHA)
 	var info: Label = tela.get("rotulo_info")
 	assert_false(info.visible)
-	_botao(tela, "Bairro1").pressed.emit()
+	_botao(tela, "Bairro3").pressed.emit()
 	assert_true(info.visible)
 	assert_string_contains(info.text, "Centrão")
 	assert_string_contains(info.text, "em breve")
@@ -363,20 +392,21 @@ func _abre_painel(tela: Control, id: String) -> Node:
 	return tela.get("painel")
 
 
-func test_granja_constroi_o_milharal_pelo_painel() -> void:
-	Dados.dinheiro = 100.0
+func test_granja_melhora_o_milharal_pelo_painel() -> void:
+	Dados.dinheiro = 300.0
+	Dados.fama = 10
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var sprite: Sprite2D = tela.get("construcoes")[EstruturaDef.MILHARAL]["sprite"]
-	assert_string_ends_with(sprite.texture.resource_path, "milharal_0.png")
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "o milharal vem no nivel 1")
 	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
 	var botao: Button = _botao(painel, "Melhorar")
-	assert_eq(botao.text, "Construir")
 	assert_false(botao.disabled)
-	assert_false(_botao(painel, "Mais").visible, "sem milharal nao ha vaga para mexer")
+	assert_true(_botao(painel, "Mais").visible, "com o milharal ha vaga para mexer")
 	botao.pressed.emit()
-	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 1)
-	assert_eq(Dados.dinheiro, 20.0)
-	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "a construcao troca de estagio")
+	assert_eq(GranjaRegras.nivel(Dados.granja, EstruturaDef.MILHARAL), 2)
+	assert_eq(Dados.dinheiro, 100.0)
+	# Estagio visual: niveis 1 e 2 usam o mesmo desenho (`ArteGranja.estagio`); o 3 troca
+	assert_string_ends_with(sprite.texture.resource_path, "milharal_1.png", "nivel 2 ainda e o estagio 1")
 	assert_true(_botao(painel, "Mais").visible)
 	assert_true(botao.disabled, "sem dinheiro para o proximo nivel")
 	assert_ne(botao.tooltip_text, "")
@@ -401,7 +431,6 @@ func test_granja_desenha_os_galos_do_plantel_ate_seis() -> void:
 	for i: int in 8:
 		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.define_trabalhando(1)
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var quintal: Quintal = tela.get("quintal")
@@ -426,7 +455,6 @@ func test_arte_da_granja_espelha_o_manifesto() -> void:
 
 func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	var tela: Control = _abre(Global.CENA_GRANJA)
 	var painel: Node = _abre_painel(tela, EstruturaDef.MILHARAL)
 	var mais: Button = _botao(painel, "Mais")
@@ -447,7 +475,6 @@ func test_granja_poe_galo_para_trabalhar_so_se_sobrar_um_para_lutar() -> void:
 
 func test_granja_avisa_do_milho_colhido_ao_abrir() -> void:
 	Dados.dinheiro = 100.0
-	Dados.melhora_estrutura(_estrutura(EstruturaDef.MILHARAL))
 	Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.define_trabalhando(1)
 	_agora = AGORA + 3600
@@ -482,12 +509,12 @@ func test_granja_leva_aos_destinos() -> void:
 		var painel: Node = _abre_painel(tela, str(par[0]))
 		_botao(painel, str(par[1])).pressed.emit()
 		tela.call("fechar_painel")
-	for nome: String in ["Menu", "LutaDeRua"]:
-		_botao(tela, nome).pressed.emit()
+	_botao(tela, "Menu").pressed.emit()
 	assert_eq(destinos, [
-		Global.CENA_CAMPANHA, "res://menus/Aviario.tscn", "res://menus/Loja.tscn", Global.CENA_MENU, Global.CENA_SELECAO,
+		Global.CENA_CAMPANHA, "res://menus/Aviario.tscn", "res://menus/Loja.tscn", Global.CENA_MENU,
 	] as Array[String])
-	assert_eq(Global.get_tipo_luta_iniciado(), Global.tipo_luta.RINHA)
+	# A luta de rua saiu da granja: mora na Cidade, no mapa
+	assert_null(tela.find_child("LutaDeRua", true, false), "a granja nao leva mais a luta de rua")
 
 
 # --- Menu, selecao, resultado e loja ---
@@ -496,7 +523,7 @@ func test_menu_campanha_abre_o_prologo_so_na_primeira_vez() -> void:
 	var menu: Control = (load(Global.CENA_MENU) as PackedScene).instantiate()
 	add_child_autofree(menu)
 	var botao: Button = menu.get("botao_campanha")
-	assert_eq(botao.text, "Jogar")
+	assert_eq(botao.text, "Novo jogo", "sem prologo visto o botao diz Novo jogo")
 	# Sem protagonista escolhido, a escolha vem antes do prologo; as falas ja ficam prontas para depois dela
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_PROTAGONISTA, "sem protagonista: escolha primeiro")
 	assert_false(Dados.prologo_visto, "o clique nao grava o prologo como visto")
@@ -514,6 +541,9 @@ func test_menu_campanha_abre_o_prologo_so_na_primeira_vez() -> void:
 	assert_eq(destinos.back(), Global.CENA_CAMPANHA)
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_CAMPANHA, "prologo ja visto: direto")
 	Dados.registra_vitoria_campanha(_luta(0))
+	assert_eq(menu.call("destino_da_campanha"), Global.CENA_DIALOGO, "a primeira vitoria nao abre a granja: a introducao da Sarjeta vem antes da campanha")
+	for luta: LutaDef in campanha.bairros[2].lutas:
+		Dados.registra_vitoria_campanha(luta)
 	assert_eq(menu.call("destino_da_campanha"), Global.CENA_GRANJA, "granja aberta: a base")
 
 
@@ -566,11 +596,15 @@ func test_vitoria_na_campanha_paga_registra_e_abre_a_granja() -> void:
 	assert_almost_eq(Dados.dinheiro, antes + luta.cache + 100.0 * bal.gorjeta_base, 0.001)
 	assert_eq(Dados.lutas_vencidas, PackedStringArray([luta.id]))
 	assert_string_contains((tela.get("detalhe") as Label).text, "Fama +%d" % luta.fama)
+	# A fase do beco fecha com a primeira vitoria: encerramento + introducao da Sarjeta, e a granja segue fechada
 	assert_eq(tela.get("destino"), Global.CENA_DIALOGO)
-	assert_eq(Global.cena_apos_falas, Global.CENA_GRANJA)
-	var esperadas: PackedStringArray = luta.falas_depois.duplicate()
-	esperadas.append_array(campanha.apos_primeira_vitoria)
-	assert_eq(Global.falas_pendentes, esperadas, "a primeira vitoria apresenta a granja")
+	assert_eq(Global.cena_apos_falas, Global.CENA_CAMPANHA, "granja ainda fechada: volta para a campanha")
+	var roteiro: Dictionary = Campanha.roteiro_apos_luta(
+		campanha, luta, true, true, Dados.lutas_feitas(), Dados.introducoes_vistas, false
+	)
+	assert_eq(Global.falas_pendentes, roteiro["falas"] as PackedStringArray, "falas: adversario, encerramento e introducao")
+	assert_false(Global.falas_pendentes.is_empty())
+	assert_eq(roteiro["intro"], "sarjeta", "a introducao da Sarjeta entra nas falas")
 
 
 func test_detalhe_com_todos_os_feitos_e_fama_nao_passa_do_botao() -> void:
@@ -630,7 +664,11 @@ func test_resultado_da_luta_de_rua_volta_para_a_base() -> void:
 	assert_eq(tela.get("destino"), Global.CENA_MENU)
 	Dados.registra_vitoria_campanha(_luta(0))
 	tela = _resultado(Global.resultado.PERDEU, 0.0, {})
-	assert_eq(tela.get("destino"), Global.CENA_GRANJA)
+	assert_eq(tela.get("destino"), Global.CENA_MENU, "granja ainda fechada: a base e o menu")
+	for luta: LutaDef in campanha.bairros[2].lutas:
+		Dados.registra_vitoria_campanha(luta)
+	tela = _resultado(Global.resultado.PERDEU, 0.0, {})
+	assert_eq(tela.get("destino"), Global.CENA_GRANJA, "com a granja aberta a base e a granja")
 
 
 func test_ringue_da_campanha_manda_o_resultado_com_os_feitos() -> void:
@@ -645,7 +683,8 @@ func test_ringue_da_campanha_manda_o_resultado_com_os_feitos() -> void:
 	assert_eq(ringue.get_script().call("cena_de_saida"), Global.CENA_CAMPANHA)
 
 
-func test_loja_nao_vende_galo_com_o_poleiro_cheio_e_aplica_o_desconto_da_banca() -> void:
+func test_loja_so_vende_racao_com_o_desconto_da_banca_e_poleiro_cheio_nao_muda_nada() -> void:
+	# Decisao 9 do roteiro: a loja nao vende galo pronto (ele choca de ovo); a racao segue com o desconto da banca
 	while not Dados.plantel_cheio():
 		Dados.galos.append(GaloManager.get_galo_por_raca(Dados.RACA_INICIAL))
 	Dados.dinheiro = 99999.0
@@ -654,8 +693,7 @@ func test_loja_nao_vende_galo_com_o_poleiro_cheio_e_aplica_o_desconto_da_banca()
 	add_child_autofree(loja)
 	var bal: Balanceamento = Balanceamento.padrao()
 	assert_eq(loja.get("valor_racao"), Dados.preco_na_banca(bal.preco_racao))
-	assert_lt(float(loja.get("valor_galo_normal")), bal.preco_galo)
 	var antes: int = Dados.galos.size()
-	loja.call("_on_Galo_button_down")
-	assert_eq(Dados.galos.size(), antes, "poleiro cheio nao compra")
+	assert_false(loja.has_method("_on_Galo_button_down"), "sem compra de galo pronto")
+	assert_eq(Dados.galos.size(), antes, "poleiro cheio: nada muda")
 	assert_eq(Dados.dinheiro, 99999.0)

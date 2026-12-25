@@ -184,5 +184,5 @@ func test_menu_depois_de_apagar_mostra_jogar_e_saldo_inicial() -> void:
 	var menu: Control = (load(CENA_MENU) as PackedScene).instantiate() as Control
 	add_child_autofree(menu)
 	await get_tree().process_frame
-	assert_eq((menu.get("botao_campanha") as Button).text, "Jogar", "o menu depois do reset mostra Jogar, nao Continuar")
+	assert_eq((menu.get("botao_campanha") as Button).text, "Novo jogo", "o menu depois do reset mostra Novo jogo, nao Continuar")
 	assert_eq((menu.get_node("Dinheiro") as Label).text, Formato.dinheiro(Balanceamento.padrao().dinheiro_inicial), "saldo inicial no menu")

@@ -88,6 +88,90 @@
         270
       ]
     },
+    "fundo_beco.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_granja_noite.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_celular.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_ovo.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_nascimento.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_treino.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_titulo.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
     "marcador_atual.png": {
       "tamanho": [
         48,
@@ -135,54 +219,6 @@
       "ancora": [
         12,
         27
-      ]
-    },
-    "abertura_celular.png": {
-      "tamanho": [
-        720,
-        270
-      ],
-      "visivel": [
-        120,
-        0,
-        480,
-        270
-      ]
-    },
-    "abertura_ovo.png": {
-      "tamanho": [
-        720,
-        270
-      ],
-      "visivel": [
-        120,
-        0,
-        480,
-        270
-      ]
-    },
-    "abertura_nascimento.png": {
-      "tamanho": [
-        720,
-        270
-      ],
-      "visivel": [
-        120,
-        0,
-        480,
-        270
-      ]
-    },
-    "abertura_titulo.png": {
-      "tamanho": [
-        720,
-        270
-      ],
-      "visivel": [
-        120,
-        0,
-        480,
-        270
       ]
     }
   }

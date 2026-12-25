@@ -1,0 +1,119 @@
+class_name Dom
+extends RefCounted
+
+## Dom de luta da raca (game design, secao 6): uma passiva curta, uma linha de regra. Vale a partir da Conexao 2 e
+## fica mais forte na Conexao 4. E dado: cada Dom e um conjunto de modificadores que o `Lutador` le por chave; raca
+## nova ganha Dom acrescentando uma linha aqui, sem golpe novo. Raca fora da tabela nao tem Dom (os especiais usam
+## o truque do chefe, `TruqueChefe`).
+
+# Chaves dos modificadores (valor neutro: 1.0 nos multiplicadores, 0.0 nos demais)
+## Multiplica o custo de folego da bicada.
+const CUSTO_BICADA: String = "custo_bicada"
+## Multiplica a recuperacao de folego a luta toda.
+const REGEN: String = "regen"
+## Multiplica a recuperacao de folego na segunda metade da luta.
+const REGEN_SEGUNDA_METADE: String = "regen_segunda_metade"
+## Multiplica o empurrao recebido.
+const EMPURRAO_RECEBIDO: String = "empurrao_recebido"
+## Multiplica o porte.
+const PORTE: String = "porte"
+## Multiplica o preparo da bicada dada logo depois de uma bicada que acertou.
+const PREPARO_EM_SEQUENCIA: String = "preparo_em_sequencia"
+## Soma a forca, em fracao, por derrota seguida para o mesmo adversario (ate `DERROTAS_QUE_CONTAM`).
+const FORCA_POR_DERROTA: String = "forca_por_derrota"
+## Parado, o primeiro golpe nao empurra; o valor e o intervalo em segundos para a postura voltar (0 = uma vez).
+const POSTURA: String = "postura"
+## Multiplica a tontura do golpe que acerta um rival preparando ou carregando.
+const CORTA_A_CARGA: String = "corta_a_carga"
+## Segundos a mais que o rival leva para ver o aviso do golpe.
+const AVISO_ATRASADO: String = "aviso_atrasado"
+## Segundos em que o rival perde a mira depois que o Galo esquiva.
+const ESQUIVA_OCULTA: String = "esquiva_oculta"
+
+const NEUTROS: Dictionary = {
+	CUSTO_BICADA: 1.0, REGEN: 1.0, REGEN_SEGUNDA_METADE: 1.0, EMPURRAO_RECEBIDO: 1.0, PORTE: 1.0,
+	PREPARO_EM_SEQUENCIA: 1.0, FORCA_POR_DERROTA: 0.0, POSTURA: -1.0, CORTA_A_CARGA: 1.0, AVISO_ATRASADO: 0.0,
+	ESQUIVA_OCULTA: 0.0,
+}
+const DERROTAS_QUE_CONTAM: int = 3
+## Janela, depois de uma bicada que acertou, em que a proxima conta como "em sequencia".
+const JANELA_DA_SEQUENCIA: float = 0.6
+
+## raca -> {nome, texto, mods (Conexao 2), reforco (Conexao 4)}
+const TABELA: Dictionary = {
+	"Índio Combatente": {
+		"nome": "Teimosia", "texto": "Mais forte a cada derrota.",
+		"mods": {FORCA_POR_DERROTA: 0.04}, "reforco": {FORCA_POR_DERROTA: 0.06},
+	},
+	"Canela-Preta": {
+		"nome": "Sol do Sertão", "texto": "Recupera fôlego mais rápido na segunda metade da luta.",
+		"mods": {REGEN_SEGUNDA_METADE: 1.3}, "reforco": {REGEN_SEGUNDA_METADE: 1.5},
+	},
+	"Rhode Island Red": {
+		"nome": "Não cansa", "texto": "A bicada custa menos fôlego.",
+		"mods": {CUSTO_BICADA: 0.75}, "reforco": {CUSTO_BICADA: 0.6},
+	},
+	"Plymouth Rock": {
+		"nome": "Listras", "texto": "O rival vê o aviso do seu golpe mais tarde.",
+		"mods": {AVISO_ATRASADO: 0.06}, "reforco": {AVISO_ATRASADO: 0.22},
+	},
+	"Leghorn": {
+		"nome": "Linha de produção", "texto": "Bicadas em sequência saem mais rápido.",
+		"mods": {PREPARO_EM_SEQUENCIA: 0.75}, "reforco": {PREPARO_EM_SEQUENCIA: 0.6},
+	},
+	"Brahma": {
+		"nome": "Rei das aves", "texto": "É empurrado menos.",
+		"mods": {EMPURRAO_RECEBIDO: 0.88}, "reforco": {EMPURRAO_RECEBIDO: 0.86},
+	},
+	"Índio Gigante": {
+		"nome": "Vale ouro", "texto": "Corpo maior: ocupa mais ringue e alcança mais longe.",
+		"mods": {PORTE: 1.08}, "reforco": {PORTE: 1.12},
+	},
+	"Shamo": {
+		"nome": "Postura", "texto": "Parado, o primeiro golpe não o empurra.",
+		"mods": {POSTURA: 0.0}, "reforco": {POSTURA: 12.0},
+	},
+	"Asil": {
+		"nome": "Canto cortado", "texto": "Acertar o rival que prepara ou carrega um golpe deixa mais tonto.",
+		"mods": {CORTA_A_CARGA: 1.4}, "reforco": {CORTA_A_CARGA: 1.7},
+	},
+	"American Game": {
+		"nome": "Chão de academia", "texto": "Recupera fôlego mais rápido.",
+		"mods": {REGEN: 1.08}, "reforco": {REGEN: 1.12},
+	},
+	"Polonesa": {
+		"nome": "Franja", "texto": "O rival perde a mira quando ela esquiva.",
+		"mods": {ESQUIVA_OCULTA: 0.25}, "reforco": {ESQUIVA_OCULTA: 0.4},
+	},
+}
+
+
+static func tem(raca: String) -> bool:
+	return TABELA.has(raca)
+
+
+static func nome(raca: String) -> String:
+	return str((TABELA.get(raca, {}) as Dictionary).get("nome", ""))
+
+
+static func texto(raca: String) -> String:
+	return str((TABELA.get(raca, {}) as Dictionary).get("texto", ""))
+
+
+## Modificadores em vigor para a raca: os neutros, mais os do Dom quando `ativo` (Conexao 2), trocados pelos do reforco
+## quando `reforcado` (Conexao 4). Sempre devolve todas as chaves.
+static func modificadores(raca: String, ativo: bool, reforcado: bool = false) -> Dictionary:
+	var mods: Dictionary = NEUTROS.duplicate()
+	if not ativo or not TABELA.has(raca):
+		return mods
+	var linha: Dictionary = TABELA[raca]
+	mods.merge(linha["mods"] as Dictionary, true)
+	if reforcado:
+		mods.merge(linha["reforco"] as Dictionary, true)
+	return mods
+
+
+## Forca com o Dom "Raca": `derrotas` seguidas para o adversario da luta.
+static func forca_com_derrotas(forca: int, mods: Dictionary, derrotas: int) -> int:
+	var ganho: float = float(mods.get(FORCA_POR_DERROTA, 0.0)) * float(clampi(derrotas, 0, DERROTAS_QUE_CONTAM))
+	return roundi(float(forca) * (1.0 + ganho))

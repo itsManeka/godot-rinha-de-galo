@@ -7,17 +7,23 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 
 | Roteiro | Fluxo |
 |---|---|
-| `rinha.smoke.json` | menu -> `Rinha` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
-| `toque-luta.smoke.json` | menu -> `Rinha` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
-| `rei-dos-galos.smoke.json` | menu -> `Mestre` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
-| `loja.smoke.json` | menu -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
-| `campanha.smoke.json` | menu -> `Jogar` -> dialogo (prologo) -> `Pular` -> campanha -> `Lutar` -> selecao (`tipo_luta` campanha, `dinheiro` 160: sem entrada) -> `Batalhar` -> dialogo (falas do adversario) -> `Pular` -> luta (`tipo_luta` campanha; seta a direita segurada + toques no botao de ataque, `?toque=1`) -> resultado (`ganhou`, `dinheiro` > 160) -> `Continuar` -> dialogo -> `Pular` -> granja |
+| `rinha.smoke.json` | entrada `?tela=campanha_mapa` -> `Cidade` -> `Luta de rua` -> selecao (`dinheiro` 160) -> `Batalhar` -> luta (`Space` x6, seta) -> resultado |
+| `toque-luta.smoke.json` | entrada `?tela=campanha_mapa` -> `Cidade` -> `Luta de rua` -> selecao -> `Batalhar` -> luta so com `touches` (stick arrastado a direita + 3 toques no ataque enquanto o stick esta arrastado) -> `jogador.x` > 190 e `jogador.ataques` >= 1 |
+| `rei-dos-galos.smoke.json` | entrada `?tela=campanha_fim` (todas as fases vencidas) -> `Cidade` -> `Fliperama` -> selecao (`campeao` -1) -> `Batalhar` -> rei (`Wendel`) -> `Lutar` -> luta |
+| `loja.smoke.json` | entrada `?tela=campanha_mapa` -> `Cidade` -> `Loja` -> loja (`dinheiro` 160) -> toque na `Ração Especial` (R$ 100; os 3 itens cabem na lista, sem rolar) -> `dinheiro` 60 |
+| `campanha.smoke.json` | menu `Novo jogo` (342, 282) -> dialogo (prologo) -> `Pular` -> cartaz do beco (`Luta 1 de 1`, `dinheiro` 160) -> `Lutar` (direto as falas do Tiao, sem selecao) -> `Pular` -> luta tutorial (`tipo_luta` campanha; seta a direita segurada + toques no botao de ataque, `?toque=1`) -> resultado (`ganhou`, `dinheiro` > 160) -> `Continuar` -> falas -> `Pular` -> cartaz `A Sarjeta` (`fase` campanha) |
 | `tela-granja.smoke.json`, `tela-campanha.smoke.json` | entrada direta `?tela=granja` (granja aberta, R$ 600 e fama 12) e `?tela=campanha` (primeira luta): `fase` granja e campanha |
-| `aviario.smoke.json` | menu -> `Aviário` -> `fase` aviario -> `Voltar` -> menu |
-| `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12`: menu -> `Rinha` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
-| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override: mesmo fluxo, toques = centro logico do botao de modo no quadro 480x270 + barra (y logico + 291; x * 0,75); `tela.escala` 1 |
-| `tela-menu-inicial.smoke.json` | menu inicial (`fase` menu): toca `Opções` e `Voltar` (fase `menu` nas tres telas; `menu.sub` `""`, `opcoes`, `""`; prints `menu-*`) |
+| `aviario.smoke.json` | entrada `?tela=granja` -> toque no `Poleiro` (`Alvo_poleiro`, abre o painel) -> `Ver galos` -> `fase` aviario -> `Voltar` -> granja |
+| `tela-safe-area-paisagem.smoke.json` | 960x540, `?safe=24,0,24,12&tela=campanha_mapa`: `Cidade` -> `Luta de rua` -> selecao -> `Batalhar` -> luta (`tela.escala` 2, `safe.*` = override) |
+| `tela-safe-area-retrato.smoke.json` | 360x640, mesmo override e entrada pelo mapa: toques = centro logico de `Cidade` (50, 47) e `Luta de rua` (74, 117) no quadro 480x270 + barra (y logico + 291; x * 0,75): (38, 254) e (56, 306); `tela.escala` 1 |
+| `tela-menu-inicial.smoke.json` | menu inicial (`fase` menu): toca `Configuracoes` (342, 382) e `Voltar` (fase `menu` nas tres telas; `menu.sub` `""`, `opcoes`, `""`; prints `menu-*`) |
+| `tela-campanha_sarjeta.smoke.json` | entrada direta `?tela=campanha_sarjeta`: cartaz da fase A Sarjeta (fases anteriores vencidas); `fase` campanha |
+| `tela-campanha_mapa.smoke.json` | entrada direta `?tela=campanha_mapa`: mapa recem-aberto (granja concluida); toca `Cidade` (100, 94) e tira o print do painel |
+| `tela-granja_chocando.smoke.json`, `tela-granja_pronta.smoke.json` | entrada direta `?tela=granja_chocando` e `granja_pronta`: toca a chocadeira (`Alvo_chocadeira`); a pronta toca `Recolher` no painel (`fase` granja) |
+| `tela-notificacao.smoke.json` | entrada direta `?tela=notificacao` (oferta do tigrinho, `fase` dialogo): 3 toques em `DOBRAR!` (o botao foge: (190, 460), depois (441, 111) e (111, 216), encolhendo 0,78 a cada fuga) e `Recusar` (750, 458) -> campanha |
+| `tela-luta_campanha_sarjeta_rei.smoke.json`, `tela-luta_campanha_granja_lenora.smoke.json` | entrada direta `?tela=luta_campanha_<luta>`: luta da campanha direto no ringue (`fase` luta, `tipo_luta` campanha; so o print de inicio) |
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
+| alvos do Canto e do fim de luta (sem roteiro proprio; so para olhar) | `?tela=luta_canto_<temperamento>`: luta de rua com o galo do jogador do temperamento (`veloz` leghorn, `pesado` brahma, `agressivo` shamo, `contra_atacador` asil), Conexao 4 e Garra cheia no comeco (o botao do Canto ja pulsa; `Space`/`E` ou toque nele). `?tela=luta_minuto_final`: relogio 5 s antes do minuto final. `?tela=luta_trena`: 3 s do fim, rival parado (`&iaparada=1` vale tambem no `luta_canto_*`), jogador mais perto do centro: a trena decide |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
 | `tela-selecao-galos.smoke.json`, `tela-aviario-galos.smoke.json` | entrada direta `?tela=selecao_3` e `?tela=aviario_3`: lista com 3 galos (`fase` selecao e aviario) |
 | `tela-selecao-descricao-longa.smoke.json` | `?tela=selecao_3&racas=e_galo,hell_galo,galo_sem_cabeca`: semeia as 3 racas de descricao mais longa e toca cada item da lista (centros 2x do quadro: x 104, y 82/218/354), com um print do painel por galo |
@@ -37,7 +43,7 @@ o `expect` de `menu.sub` falha se o toque abrir a subtela errada (a imagem vem d
 Alvo do `tap` = centro do no no quadro 480x270 (fator 2; o menu inicial ocupa o quadro sem deslocamento, os botoes de modo
 88x69 ficam, com a granja fechada, em x 52/148/244/340, y 170; as demais cenas legadas ficam centralizadas, deslocadas de (160, 90)
 no viewport; o GUT `test_smoke_roteiros.gd` mede cada um na cena):
-Aviario (576, 409), Loja (768, 409), Rinha (192, 409), Mestre (384, 409); o botao principal da campanha (312, 282) e o
+modos escondidos no menu novo (so referencia da yaml: nenhum roteiro os toca mais) Aviario (576, 409), Loja (768, 409), Rinha (192, 409), Mestre (384, 409); o botao `Novo jogo`/`Continuar` (342, 282), `Configuracoes` (342, 382), e o
 `Continuar` do resultado sem revanche (480, 468); a Selecao e o Aviario
 ja estao no quadro novo, sem deslocamento: `Batalhar` (816, 472), `Voltar` (120, 472); o Rei dos Galos tambem
 (f854 T7), com `Voltar` (120, 484) e `Lutar` (816, 484); a Loja ja esta no quadro novo, sem deslocamento: `Ração Especial` (656, 276; a lista rola, mas a Ração fica inteira à vista sem rolar). Stick, ataque e pausa ficam nas bordas do quadro,
@@ -101,6 +107,7 @@ nao pelo `same`; `same == true` so vale contra uma ref posterior a f770.
 - `resultado-rinha`
 - `luta-rei-inicio`
 - `luta-hud-ko` (roteiro `tela-hud-ko`)
+- `luta-campanha-sarjeta-rei-inicio` (roteiro `tela-luta_campanha_sarjeta_rei`) e `luta-campanha-granja-lenora-inicio` (roteiro `tela-luta_campanha_granja_lenora`)
 - `luta-toque-inicio`, `luta-toque-arraste`, `luta-toque-pausa-aberta` e `luta-toque-pausa-retomada` (roteiro `toque-luta`)
 - `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e
   `test/test_smoke_roteiros_tela.gd`, que aceita viewport proprio)

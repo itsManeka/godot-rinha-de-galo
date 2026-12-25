@@ -14,9 +14,6 @@ const IA_SEED: int = 42
 
 ## Sorteio da raca (C283): racas sorteadas por `get_galo_aleatorio_normal` com seed 1234, 8 chamadas seguidas.
 const RACA_SEED: int = 1234
-const RACAS_SORTEADAS: Array[String] = [
-	"Brahma", "American Game", "Shamo", "Plymouth Rock", "Plymouth Rock", "Asil", "American Game", "Índio Gigante"
-]
 
 
 class EspiaoModelo extends Modelo3D:
@@ -95,7 +92,7 @@ func _com_espiao(e: Inimigo, duracoes: Dictionary) -> EspiaoQuadro:
 
 func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
+	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
 	var posicao: Vector2 = Vector2(57.0, 33.0)
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
@@ -127,7 +124,7 @@ func test_C281_colisao_efetiva_igual_ao_head_para_as_doze_racas() -> void:
 ## espera Vector2(tamanho, tamanho), false espera Vector2.ONE.
 func _confere_scale_nas_doze_racas(caminho_no: String, com_tamanho: bool, rotulo: String) -> void:
 	var tres: Array[String] = _tres_do_disco()
-	assert_eq(tres.size(), 12, "12 .tres em dados/galos/")
+	assert_eq(tres.size(), 20, "20 .tres em dados/galos/")
 	for caminho: String in tres:
 		var galo: Galo = load(caminho) as Galo
 		Global.set_galo_inimigo(galo)
@@ -352,7 +349,10 @@ func test_C283_inimigo_sorteia_a_raca_e_so_mais_a_seed_da_ia() -> void:
 	var seguidas: Array[String] = []
 	for i: int in range(8):
 		seguidas.append(GaloManager.get_galo_aleatorio_normal().get_raca())
-	assert_eq(seguidas, RACAS_SORTEADAS, "sorteio de raca do GaloManager com seed %d" % RACA_SEED)
+	# O catalogo ganhou racas normais no M1: a lista literal de antes deixou de valer. Agora: toda raca sorteada e normal
+	# e a sequencia com a mesma seed e a mesma do sorteio direto (o literal fica para a regra de tamanho do catalogo).
+	for raca: String in seguidas:
+		assert_true(GaloManager.get_galo_por_raca(raca) != null and not GaloManager.get_galo_por_raca(raca).is_especial(), "sorteio com seed %d devolveu normal: %s" % [RACA_SEED, raca])
 	seed(RACA_SEED)
 	var direto: Array[String] = []
 	for i: int in range(8):

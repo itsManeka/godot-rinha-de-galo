@@ -4,82 +4,146 @@
 
 A campanha é o modo principal e a granja é a base do jogador
 ([ADR 0013](../docs/adr/0013-campanha-como-espinha-e-granja-como-base.md)). As duas são dados mais regras puras:
-bairro, luta, fala, estrutura, nível e custo moram em `.tres`; o código não conhece nenhum bairro nem estrutura pelo
-nome, salvo os quatro ids de estrutura que têm efeito no jogo. Enredo e tom:
-[`docs/design/campanha/enredo.md`](../docs/design/campanha/enredo.md). Desenho da granja:
+fase, luta, fala, estrutura, nível e custo moram em `.tres`; o código só conhece os ids de estrutura que têm efeito no
+jogo e a luta que abre o fliperama. O conteúdo (falas, fases, chefes, ovos) vem do roteiro em
+`docs/design/roteiro/`, a fonte da história; o enredo antigo, em
+[`docs/design/campanha/enredo.md`](../docs/design/campanha/enredo.md), ficou superado. Desenho da granja:
 [`docs/design/granja/design.md`](../docs/design/granja/design.md).
 
 ## Regras
 
-### Campanha
+### Fases e lutas
 
-- Dados: `dados/campanha/campanha.tres` (`CampanhaDef`: falas do prólogo, falas de abertura da granja, falas de fim de
-  conteúdo e a lista de bairros) e um `BairroDef` por arquivo em `dados/campanha/bairros/`, com as `LutaDef` dentro.
-- Ordem linear: a próxima luta é a primeira ainda não vencida (`Campanha.proxima_luta`). Um bairro abre quando todas
-  as lutas dos anteriores foram vencidas. A última luta do bairro é o chefe.
-- A `LutaDef` define adversário, raça, nível da IA, cachê, fama, prêmio (raça entregue na primeira vitória), dica e as
-  falas de antes e de depois. O `id` da luta vai para o save: nunca renomear depois de publicado.
+- Dados: `dados/campanha/campanha.tres` (`CampanhaDef`: prólogo, falas de fim de conteúdo, pontos do mapa e a lista de
+  fases em ordem) e um `BairroDef` por arquivo em `dados/campanha/bairros/`, com as `LutaDef` dentro. Fase nova é um
+  `.tres` acrescentado à lista; só regra de ringue ou truque novos pedem código.
+- Ordem linear: a próxima luta é a primeira ainda não feita (`Campanha.proxima_luta`). Uma luta está feita quando foi
+  vencida ou quando passou por uma derrota que segue na história (abaixo). Uma fase abre quando todas as lutas das
+  anteriores estão feitas. A última luta da fase é o chefe.
+- Fases atuais, na ordem: `beco` (uma luta, o Tião Marmita, com tutorial), `sarjeta` (seis lutas, chefe Rei dos
+  Mendigos), `granja_lenora` (seis lutas: cinco criaturas da noite e a Dona Lenora como chefe) e `vila_pintinho` (quatro
+  lutas, chefe Wendel).
+- A `LutaDef` define adversário, raça, nível da IA, cachê, fama, dica, falas de antes e de depois e, quando couber,
+  `chefe`, `tutorial`, `criatura`, `segue_na_derrota`, `truque`, `premio_ovo` e `premio_raca`. O `id` vai para o save:
+  nunca renomear depois de publicado.
 - Fala no formato `QUEM: texto` (nome em maiúsculas, até 24 caracteres); sem nome é narração. Até 80 caracteres. A
-  linha `@fundo:<id>` não é fala: troca o lugar atrás do diálogo (`assets/campanha/fundo_<id>.png`).
-- Fundos: `CampanhaDef.fundo_prologo` (início do prólogo), `BairroDef.fundo` (falas antes das lutas do bairro) e
-  `CampanhaDef.fundo_granja` (falas depois da vitória).
-- Mapa: `CampanhaDef.mapa_nomes` e `mapa_pontos`, na ordem dos bairros; ponto sem `BairroDef` aparece trancado, "em
-  breve". Tocar num bairro diz o estado dele.
-- Vitória paga o cachê da luta mais a gorjeta da torcida. Fama e prêmio só na primeira vitória. Derrota e empate não
-  pagam e não custam: a luta continua esperando.
-- A luta da campanha não cobra entrada.
+  linha `@fundo:<id>` não é fala: troca o lugar atrás do diálogo (`assets/campanha/fundo_<id>.png`, ou a ilustração
+  `<id>.png` de tela cheia).
+- Fundos: `CampanhaDef.fundo_prologo` (início do prólogo), `BairroDef.fundo` (falas antes das lutas e cartaz da fase),
+  `BairroDef.fundo_encerramento` (encerramento, se for outro) e `CampanhaDef.fundo_granja` (quando a fase não tem o seu).
+- Vitória paga o cachê mais a gorjeta da torcida. Fama e prêmio (raça e ovo) só na primeira vitória; vitória por saída
+  do ringue soma `Balanceamento.fama_saida_do_ringue` de fama nessa primeira vitória. Derrota e empate não pagam e não
+  custam. A luta da campanha não cobra entrada.
+- Derrotas seguidas na mesma luta: a partir de três (`Campanha.DERROTAS_PARA_AJUDA`), o adversário fica um nível de IA
+  mais fácil e o cartão mostra uma dica de ajuda. Vitória zera a contagem.
 
-### Introdução e protagonista
+### Luta que segue na derrota
+
+- `LutaDef.segue_na_derrota` (hoje só o chefe da Dona Lenora): perder ou empatar não trava a história. A luta vai para as
+  passadas, a fase toca o encerramento de derrota e a história anda; a luta continua aberta para a revanche. Vencê-la
+  depois tira o id das passadas e paga os prêmios da primeira vitória.
+- Nas demais lutas, derrota e empate repetem a mesma luta (o cartão e o resultado oferecem a revanche).
+
+### Introdução, falas e encerramentos
 
 - `Global.cena_da_abertura(destino, marcar)` prepara o prólogo. Sem protagonista escolhido (`Dados.protagonista == ""`),
   passa antes por `campanha/EscolhaProtagonista` ("Quem é você?"). A escolha (`"m"`/`"f"`) vai para o bloco `campanha` do
   save e decide o retrato de "VOCÊ" (`Retratos.arquivo`). As falas e ilustrações nunca mostram o rosto nem usam gênero.
 - `prologo_visto` só é gravado quando o prólogo termina ou é pulado (`Global.marcar_prologo_ao_concluir`, lido em
   `Dialogo.concluir`). "Rever introdução" nas opções chama a mesma função com `marcar = false`.
-- No diálogo, a linha `@fundo:<id>` aceita lugar (`fundo_<id>.png`) ou ilustração de tela cheia (`<id>.png`, como
-  `abertura_ovo`). Fala sem nome é narração: legenda clara numa faixa escura, sem a placa. O fundo passeia devagar.
+- Introdução da fase (`BairroDef.introducao`): mostrada uma vez, antes da primeira luta dela, e marcada em
+  `introducoes_vistas`. Quando a fase anterior fecha com o jogador sem granja, a introdução da seguinte entra nas falas
+  da vitória; com granja, fica para quando ele for até a fase.
+- Encerramento de vitória (`encerramento_vitoria`), depois do chefe; encerramento de derrota (`encerramento_derrota`), só
+  quando o chefe é `segue_na_derrota`. Com todas as lutas feitas, `CampanhaDef.fim_por_enquanto` fecha o conteúdo.
+- Falas da luta: `falas_antes` antes do ringue; `falas_depois` só depois de vencer.
+- Oferta do tigrinho (`BairroDef.oferta_tigrinho`: texto da oferta e reação do Galo): depois do encerramento de vitória
+  da fase, em vez da granja ou da campanha, abre a notificação (ver abaixo). Hoje só a Vila Pintinho tem oferta.
+- Fala sem nome é narração: legenda clara numa faixa escura, sem a placa. O diálogo mostra o texto letra a letra; o
+  primeiro toque completa, o segundo avança. O retrato vem do nome de quem fala (`campanha/Retratos`); quem não tem
+  retrato usa a caixa centrada.
 
-### Navegação de volta
+### Ringue e truque da fase
 
-- `Global.sair_de(cena)` marca de onde o jogador saiu (menu ou granja); `Global.cena_de_volta()` é o destino do "Voltar"
-  da loja, do aviário e da seleção, do fim de luta avulsa e da saída pela pausa. Sem origem marcada, vale `cena_base()`.
-- A luta de rua sorteia o rival em `Global.prepara_luta_de_rua()`; a revanche não prepara de novo, então repete o galo.
+- `BairroDef.ringue`: arte do chão e do círculo (`ArteRingue`). Hoje `giz` (beco e sarjeta), `terreiro` (granja) e vazio
+  (padrão, na vila).
+- `BairroDef.regra_ringue`: regra do ringue da fase (`RegraRingue`). Hoje `mato` na granja. Detalhes em
+  [`luta.md`](luta.md).
+- `LutaDef.truque`: truque do chefe (`TruqueChefe`). Hoje `fantasia` no Rei dos Mendigos e `fantasma` na Dona Lenora.
+
+### Prêmio em ovo e notificação
+
+- `LutaDef.premio_ovo` (`Ovos`): ovo entregue na primeira vitória e guardado em `Dados.ovos`, até 99. Hoje o Rei dos
+  Mendigos entrega `chefe:Galo Esquisito`, a Dona Lenora entrega `misterioso` e o Wendel entrega `chefe:Galo 16 Bits`.
+  `premio_raca` continua no dado, mas nenhuma fase atual o usa.
+- Notificação (`campanha/Notificacao`): mostra a oferta e só um botão funciona, "Recusar". "DOBRAR!" foge do dedo e
+  encolhe duas vezes; na terceira tentativa o Galo bica o botão e ele some. Não existe caminho de código que aceite a
+  oferta. Recusar leva ao destino guardado (`Global.cena_apos_oferta`).
+
+### Mapa, cartaz e Cidade
+
+- Mapa (`CampanhaDef.mapa_nomes`, `mapa_pontos`, `mapa_ids`): sete pontos, na ordem de `mapa_nomes`. Ponto sem fase
+  cadastrada aparece como "em breve". Cada ponto é trancado, atual ou vencido, conforme as fases anteriores.
+- Antes de o mapa abrir, a tela da campanha é o cartaz da fase em curso: o lugar ao fundo, escurecido, e uma marca por
+  luta (vencida, atual ou trancada); o chefe leva a marca "chefe". O mapa abre quando a Granja da Dona Lenora é concluída.
+- Com o mapa aberto, tocar num ponto diz o estado dele e, se a fase estiver aberta, troca o cartão para a luta dela. O
+  cartão mostra etapa, adversário, galo, cachê, fama, prêmio e dica; "Lutar" leva à seleção de galo ou direto às falas,
+  "Voltar" leva à base.
+- Cidade (botão no mapa): Loja e Luta de rua. O Fliperama (Rei dos Galos) entra depois de vencer o Wendel.
 
 ### Granja
 
 - Dados: um `EstruturaDef` por arquivo em `dados/granja/`, com vetores por nível (custo em dinheiro, custo em milho,
   fama mínima, valor do efeito, vagas de trabalho). Nível 0 = não construída.
-- Estruturas com efeito hoje: poleiro (galos que cabem no plantel), milharal (milho por hora por galo trabalhando),
-  paiol (milho que cabe guardado), banca (% de desconto na loja).
-- Estado (`GranjaRegras`): níveis, milho, instante da última coleta e quantos galos trabalham no milharal.
+- Estruturas com efeito: poleiro (galos que cabem no plantel), milharal (milho por hora por galo trabalhando), paiol
+  (milho que cabe guardado) e banca (% de desconto na loja).
+- Estado (`GranjaRegras`): níveis, milho, instante da última coleta, quantos galos trabalham no milharal e a chocadeira.
 - Produção em tempo real, inclusive com o jogo fechado: `produção por hora × tempo desde a última coleta`, com o tempo
   limitado a 8 horas e o resultado limitado ao espaço do paiol. Relógio que anda para trás conta zero.
 - Um galo sempre fica livre para lutar: no máximo `plantel − 1` trabalham, e nunca mais que as vagas do nível.
 - Subir de nível exige fama mínima (nunca é gasta), dinheiro e milho. A mensagem diz o que falta.
 - A loja não vende galo com o poleiro cheio. Prêmio de chefe entra mesmo com o poleiro cheio.
+- Abertura: a granja, a chocadeira, o caixote e o mapa se abrem com a Granja da Dona Lenora (`BairroDef.abre`). Antes, a
+  base do jogador é o menu. O caixote é enfeite, sem efeito.
 
-### Fluxo de telas
+### Chocadeira e ovos
 
-```
-Menu ──Campanha──> (prólogo, 1ª vez) ──> Campanha ──Lutar──> Seleção ──> (falas) ──> Luta ──> Resultado
-                                             ▲                                                   │
-                                             └── derrota/empate ─────────────────────────────────┤
-Granja <── (falas de depois) <── vitória ────────────────────────────────────────────────────────┘
-Granja ──> Campanha | Luta de rua (Seleção) | Poleiro (Aviário) | Banca (Loja) | Menu
-```
+- A chocadeira guarda um ovo por vez, em tempo real (`granja.chocadeira`: id do ovo e instante em que racha). O ovo
+  misterioso leva 1 h e o de chefe, 2 h. Os ovos esperando ficam em `Dados.ovos`.
+- O ovo misterioso nasce a primeira raça de `Ovos.RACAS_DO_MISTERIOSO` (só as que têm galo no catálogo) que o plantel
+  não tem; esgotadas, uma raça comum que falte. O ovo de chefe nasce a raça do chefe.
+- Quando o ovo racha, "Recolher" põe o Galo no plantel. Com o plantel cheio, o ovo espera: nada é descartado.
+- Galo não se compra na granja; sai de ovo.
 
-- Base do jogador (`Global.cena_base`): o menu até a primeira vitória da campanha; a granja depois. "Voltar" do
-  aviário, da loja e da seleção, a saída pela pausa e o fim de luta levam à base.
-- O menu inicial continua sendo a cena de abertura, com os quatro modos antigos e o botão da campanha.
+### Conexão fora da luta
+
+- Ganho por luta (uma vez por luta terminada, vitória, derrota ou empate, na campanha, na rua e no Rei dos Galos): 4 por
+  lutar, mais 4 por vencer, mais 2 por feito do gosto do Galo (até três), mais 5 na primeira luta do dia do Galo
+  (`Dados.registra_conexao_da_luta`; o dia segue o fuso do aparelho).
+- Dividir o milho: no Vínculo do Galo, no Poleiro (aviário). Uma vez por dia por Galo, custa 10 de milho da granja e dá
+  +3 de Conexão. Sem milho, a caixa diz o motivo.
+- Níveis (`Conexao`): a Conexão nunca desce.
+
+| Nível | Nome | Pontos | Destrava |
+|---|---|---|---|
+| 1 | Estranhos | 0 | nada |
+| 2 | Parceiros | 30 | Dom de luta da raça |
+| 3 | Sintonia | 100 | Garra e Canto |
+| 4 | Um só | 220 | Dom reforçado e Canto mais forte |
+| 5 | Despertar | só pela história (`desperto`) | forma desperta |
+
+- Ao subir de nível, o resultado da luta mostra o destaque "Subiu!" com o que foi destravado.
 
 ## Integração
 
-- `Dados` (autoload) guarda `fama`, `lutas_vencidas`, `prologo_visto` e `granja` e expõe as operações
-  (`registra_vitoria_campanha`, `coleta_milho`, `melhora_estrutura`, `define_trabalhando`, `capacidade_plantel`,
-  `preco_na_banca`). O relógio é injetável (`Dados.relogio`).
+- `Dados` (autoload) guarda `fama`, `lutas_vencidas`, `lutas_passadas`, `introducoes_vistas`, `ovos`,
+  `derrotas_seguidas`, `prologo_visto`, `protagonista` e `granja`, e expõe as operações (`registra_vitoria_campanha`,
+  `registra_derrota_campanha`, `poe_para_chocar`, `recolhe_da_chocadeira`, `coleta_milho`, `melhora_estrutura`,
+  `define_trabalhando`, `capacidade_plantel`, `preco_na_banca`, `registra_conexao_da_luta`, `divide_o_milho`). O relógio é
+  injetável (`Dados.relogio`).
 - Save: blocos opcionais `campanha` e `granja` do mesmo arquivo ([`docs/save-usuario.md`](../docs/save-usuario.md)).
 - `Global` leva o estado entre cenas: `prepara_luta_campanha`, `prepara_luta_de_rua`, `cena_com_falas`,
-  `luta_campanha`, `nivel_ia`.
+  `luta_campanha`, `nivel_ia`, `cena_base`, `cena_de_volta`, `cena_apos_oferta`.
 - Ponte de estado: fases `granja`, `campanha` e `dialogo`.
 - Entrada direta de debug: `tela=granja`, `tela=campanha`, `tela=dialogo`, `tela=luta_campanha`.
 - `campanha/Dialogo`, `campanha/CampanhaTela` e `granja/Granja` montam por código a arte de `assets/granja`,
@@ -88,17 +152,30 @@ Granja ──> Campanha | Luta de rua (Seleção) | Poleiro (Aviário) | Banca (
   tela fica no retângulo seguro e o fundo cobre a janela inteira; no diálogo, o toque vale nela toda.
 - Granja: cada estrutura é uma construção no estágio do nível (1–2, 3–4, 5; o milharal tem o "não construído"), tocável
   e focável; o toque abre o `PainelEstrutura` (nível, efeito, custo, construir ou melhorar, galos no milharal, "Ver
-  galos" no poleiro, "Abrir loja" na banca). `Quintal` passeia até 6 galos do plantel, só de enfeite.
-- Diálogo: o texto aparece letra a letra; o primeiro toque completa, o segundo avança. O retrato vem do nome de quem
-  fala (`campanha/Retratos`); quem não tem retrato usa a caixa centrada.
+  galos" no poleiro, "Abrir loja" na banca). A chocadeira abre o `PainelChocadeira` (ovo, tempo, lista de ovos,
+  "Recolher"). `Quintal` passeia até 6 galos do plantel, só de enfeite.
+- Fluxo de telas:
+
+```
+Menu ──Novo jogo──> (prólogo, 1ª vez; escolha de protagonista) ──> Campanha ──Lutar──> Seleção ──> (falas) ──> Luta
+Menu ──Continuar──> Granja (se aberta) ou Campanha
+Luta ──> Resultado ──> vitória: falas, encerramento e oferta ──> Granja (se aberta) ou Campanha
+                  └─ derrota/empate: revanche da mesma luta (ou, na luta que segue, a história anda)
+Granja ──> Campanha | Luta de rua (Seleção) | Poleiro (Aviário) | Banca (Loja) | Menu
+```
+
+- Base do jogador (`Global.cena_base`): o menu até a granja abrir; a granja depois. "Voltar" da loja, do aviário, da
+  seleção, a saída pela pausa e o fim de luta levam à base (ou à tela de onde o jogador saiu, em luta avulsa).
+- O menu inicial mostra o botão principal da campanha e Configurações; ver [`menus.md`](menus.md).
 
 ## Gotchas
 
 - Bairro novo: criar o `.tres`, acrescentar em `campanha.tres` e conferir que as raças citadas existem no catálogo.
-  Nenhum código muda.
+  Nenhum código muda. Regra de ringue ou truque novos pedem código (`RegraRingue`, `TruqueChefe`).
 - Estrutura nova com efeito novo precisa de código (`GranjaRegras`); estrutura só com níveis e custo, não. Sem arte em
   `granja/ArteGranja`, ela aparece só com a etiqueta.
 - Posições e âncoras da granja e nomes dos retratos espelham os `manifesto.json` da arte (teste confere).
 - Galo da granja parado não avança o clipe: cada quadro novo custa um render do modelo.
 - `Dados.granja` é um dicionário cru: toda mudança passa por `GranjaRegras`, que devolve um estado novo.
-- O save antigo (sem os blocos) abre com campanha zerada e granja inicial; nada é perdido.
+- O save antigo (sem os blocos) abre com campanha zerada e granja inicial; nada é perdido. Bloco `campanha` sem
+  `versao` (anterior às fases novas) recebe as fases de `campanha.fases_novas_v2` como feitas, sem voltar ao começo.

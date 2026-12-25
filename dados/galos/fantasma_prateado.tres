@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/fantasma_prateado/fantasma_prateado.glb"
+tamanho = 1.0
+velocidade_maxima = 80
+forca = 104
+resistencia = 27
+raca = "Fantasma Prateado"
+temperamento = "contra_atacador"
+descricao = "O Prata. Campeão antes de você nascer e depois de ele morrer. Nunca voltou ao ovo: ficou."
+especial = true
+fora_do_plantel = true

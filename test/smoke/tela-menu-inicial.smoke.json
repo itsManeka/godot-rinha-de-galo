@@ -1,13 +1,13 @@
 {
   "path": "index.html?seed=42",
-  "notes": "Menu inicial no quadro 480x270: abre a tela Opcoes e volta; nao luta: nao ha derrota possivel neste roteiro. Opcoes publica a fase menu, e a subtela vem em menu.sub: '' no menu, 'opcoes' na cena Opcoes; o toque que abrisse a subtela errada reprova.",
+  "notes": "Menu inicial no quadro 480x270 (Novo jogo/Continuar e Configuracoes): abre Configuracoes e volta; nao luta: nao ha derrota possivel neste roteiro. Opcoes publica a fase menu, e a subtela vem em menu.sub: '' no menu, 'opcoes' na cena Opcoes; o toque que abrisse a subtela errada reprova.",
   "viewport": [960, 540],
   "boot_ms": 8000,
   "steps": [
     { "wait": 1000 },
     { "expect": { "fase": "menu", "menu.sub": "" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "menu-inicial", "moving": false },
-    { "tap": [878, 58] },
+    { "tap": [342, 382] },
     { "wait": 1500 },
     { "expect": { "fase": "menu", "menu.sub": "opcoes" }, "timeout_ms": 5000 },
     { "shots": 2, "every": 300, "name": "menu-opcoes", "moving": false },

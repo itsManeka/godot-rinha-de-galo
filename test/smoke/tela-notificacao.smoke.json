@@ -1,0 +1,22 @@
+{
+  "path": "index.html?seed=42&tela=notificacao",
+  "notes": "Entrada direta na oferta do tigrinho: 3 toques em DOBRAR! (o botao foge e encolhe; na 3a o Galo bica) e Recusar; nao luta: nao ha derrota possivel neste roteiro.",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1500 },
+    { "expect": { "fase": "dialogo" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "oferta-aberta", "moving": false },
+    { "tap": [190, 460] },
+    { "wait": 400 },
+    { "tap": [441, 111] },
+    { "wait": 400 },
+    { "tap": [111, 216] },
+    { "wait": 800 },
+    { "shots": 1, "every": 300, "name": "oferta-apos-dobrar", "moving": false },
+    { "tap": [750, 458] },
+    { "wait": 1500 },
+    { "expect": { "fase": "campanha" }, "timeout_ms": 5000 },
+    { "shots": 1, "every": 300, "name": "oferta-recusada", "moving": false }
+  ]
+}

@@ -1,7 +1,9 @@
 extends Control
 
-## Tela de titulo (ADR 0013): a campanha e o botao grande de destaque; os outros modos sao botoes menores com icone numa
-## fileira, com uma linha curta de descricao do modo em foco. O saldo fica no topo, ao lado da engrenagem de Opcoes.
+## Tela de titulo: so dois botoes, "Novo jogo" (ou "Continuar") e "Configurações". Os modos antigos da fileira foram
+## para dentro do jogo: luta de rua, loja e fliperama (Rei dos Galos) ficam na Cidade, no mapa; o aviario e o poleiro da
+## granja. A fileira continua na cena, escondida, e os metodos dela seguem validos (a Cidade e a granja usam os mesmos
+## destinos).
 
 const DESTINO_AVIARIO: String = "res://menus/Aviario.tscn"
 const DESTINO_LOJA: String = "res://menus/Loja.tscn"
@@ -21,17 +23,20 @@ const FILEIRA_TOPO: float = 170.0
 ## 230 de largura: o minimo do botao com o icone e o rotulo "Continuar história" no titulo (20); menor que isso ele cresce
 const CAMPANHA_RETANGULO: Rect2 = Rect2(56.0, 118.0, 230.0, 46.0)
 ## Rotulo do botao principal, pelo destino de `destino_da_campanha`: jogo novo, base (granja) ou so a campanha.
-const CAMPANHA_ROTULO_NOVA: String = "Jogar"
-const CAMPANHA_ROTULO_GRANJA: String = "Minha granja"
-const CAMPANHA_ROTULO_CONTINUAR: String = "Continuar história"
-const TEXTO_CAMPANHA: String = "A história: conquiste a cidade bairro por bairro."
-const TEXTO_CAMPANHA_NA_BASE: String = "Sua base: daqui você parte para a próxima luta da história."
+const CAMPANHA_ROTULO_NOVA: String = "Novo jogo"
+const CAMPANHA_ROTULO_GRANJA: String = "Continuar"
+const CAMPANHA_ROTULO_CONTINUAR: String = "Continuar"
+const ROTULO_CONFIGURACOES: String = "Configurações"
+const CONFIGURACOES_RETANGULO: Rect2 = Rect2(56.0, 172.0, 230.0, 38.0)
+const TEXTO_CAMPANHA: String = "Um Galo, três moedas e uma cidade inteira para reconquistar."
+const TEXTO_CAMPANHA_NA_BASE: String = "De volta à sua granja: daqui você parte para a próxima luta."
 
 ## Fundo do bloco de baixo com insets 0 (base da linha de descricao); o bloco sobe quando `safe.base` passa disso.
 const BLOCO_BASE_PADRAO: float = 264.0
 ## Faixa vertical (topo, base) com insets 0 dos controles que sobem com o inset inferior.
 const BLOCO_DE_BAIXO: Dictionary = {
 	"Campanha": Vector2(118.0, 164.0),
+	"Configuracoes": Vector2(172.0, 210.0),
 	"GridContainer": Vector2(FILEIRA_TOPO, FILEIRA_TOPO + MODO_ALTURA),
 	"PlacaDescricao": Vector2(242.0, BLOCO_BASE_PADRAO),
 	"RolagemDescricao": Vector2(242.0, BLOCO_BASE_PADRAO),
@@ -43,6 +48,7 @@ var trocar_cena: Callable = Callable()
 # Modo cuja descricao esta na linha de baixo
 var modo_selecionado: String = ""
 var botao_campanha: Button = null
+var botao_configuracoes: Button = null
 
 @onready var dinheiro: Label = $Dinheiro
 @onready var rolagem_descricao: ScrollContainer = $RolagemDescricao
@@ -55,6 +61,7 @@ func _ready() -> void:
 	_monta_saldo()
 	_monta_botao_campanha()
 	_monta_fileira()
+	_monta_configuracoes()
 	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
 	_ajusta_bloco_de_baixo(GameState.safe_insets)
 	dinheiro.text = Formato.dinheiro(Dados.get_dinheiro())
@@ -92,8 +99,19 @@ func _monta_botao_campanha() -> void:
 	move_child(botao_campanha, fileira.get_index())
 
 
-# A granja so entra na fileira depois de aberta; a fileira fica centrada com os botoes que sobraram
+# "Configurações" por extenso, embaixo do botao principal; a engrenagem do topo sai (seria o mesmo destino duas vezes)
+func _monta_configuracoes() -> void:
+	botao_configuracoes = PecasUI.botao(self, ROTULO_CONFIGURACOES, CONFIGURACOES_RETANGULO)
+	botao_configuracoes.name = "Configuracoes"
+	botao_configuracoes.pressed.connect(_on_Opcoes_button_down)
+	($Opcoes as Button).visible = false
+	botao_campanha.focus_neighbor_bottom = botao_campanha.get_path_to(botao_configuracoes)
+	botao_configuracoes.focus_neighbor_top = botao_configuracoes.get_path_to(botao_campanha)
+
+
+# A fileira dos modos antigos fica escondida (os modos moram na Cidade e na granja); os nos seguem na cena
 func _monta_fileira() -> void:
+	fileira.visible = false
 	var granja: Button = fileira.get_node("Granja") as Button
 	granja.visible = Global.cena_base() == Global.CENA_GRANJA
 	var total: int = 0
@@ -118,7 +136,7 @@ func destino_da_campanha() -> String:
 		return Global.cena_da_abertura(Global.CENA_CAMPANHA)
 	if Global.cena_base() == Global.CENA_GRANJA:
 		return Global.CENA_GRANJA
-	return Global.CENA_CAMPANHA
+	return Global.cena_da_campanha()
 
 
 ## Rotulo do botao principal: "Jogar" antes do prologo; "Minha granja" quando o destino e a base; "Continuar história" so a campanha.

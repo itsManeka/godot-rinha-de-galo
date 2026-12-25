@@ -4,8 +4,8 @@
 
 A luta é um sumô visto de cima: quem sai do ringue perde. Jogador e adversário são o mesmo `Lutador` (`luta/Lutador.gd`),
 dirigido por um `Controlador` (`luta/Controlador.gd`): `ControladorHumano` (teclado, controle, toque) ou `ControladorIA`.
-`jogador/Jogador.gd` e `inimigo/Inimigo.gd` só dizem de onde vem o galo e quem dirige. Todo número mora em
-`dados/balanceamento.tres`; todo cálculo, em `luta/RegrasLuta.gd` (funções puras).
+`jogador/Jogador.gd` e `inimigo/Inimigo.gd` só dizem de onde vem o galo e quem dirige, e ligam a Conexão de cada lado.
+Todo número mora em `dados/balanceamento.tres`; todo cálculo, em `luta/RegrasLuta.gd` (funções puras).
 
 ## Regras
 
@@ -37,21 +37,122 @@ dirigido por um `Controlador` (`luta/Controlador.gd`): `ControladorHumano` (tecl
 - Papel dos atributos: força = empurrão; resistência = absorve empurrão e segura a tontura; velocidade = movimento e
   recuperação de fôlego; tamanho = alcance e alvo.
 
+### Gosto por temperamento
+
+Cada temperamento gosta de um jeito de lutar (`luta/Gosto.gd`). Fazer o que o Galo gosta conta feitos: sobem a Conexão
+([`campanha-e-granja.md`](campanha-e-granja.md)) e a Garra.
+
+| Temperamento | Feito do gosto |
+|---|---|
+| `veloz` | esquiva limpa: o golpe do rival passa no vazio |
+| `pesado` | golpe carregado que acerta |
+| `agressivo` | três bicadas seguidas sem apanhar |
+| `contra_atacador` (padrão, também quando vazio) | revide: acertar até 1 s depois de uma esquiva boa |
+
+- O `Lutador` conta os feitos do gosto do Galo (`feitos_do_gosto`); o resultado leva a contagem para a tela de luta
+  concluída ("Ele gostou: 3 esquivas limpas (+6)").
+
+### Garra e os quatro Cantos
+
+- Garra: barra de 0 a 100 (`Canto.GARRA_MAXIMA`). Só existe com Conexão 3 ou mais (`garra_ativa`); o rival só a tem se a
+  `LutaDef` liga `rival_com_canto`. Sem ela, fica em 0.
+- Ganha 25 por feito do gosto, 5 por acerto e 8 por apanhar (quem perde chega ao Canto antes). A Garra não é gravada: zera
+  a cada luta.
+- Canto (`Canto.do_temperamento`): um por temperamento. Estado `CANTANDO`. Custo: a Garra inteira; uma vez por luta
+  (`canto_usado`). Só dá para cantar parado e livre, com a Garra cheia.
+
+| Temperamento | Canto | Efeito |
+|---|---|---|
+| `veloz` | Rasante | cruza o ringue em linha reta; quem está no caminho é empurrado; intocável durante |
+| `pesado` | Pisão | onda em volta do Galo, empurra quem está perto, depois de um preparo curto |
+| `agressivo` | Rajada | cinco bicadas em sequência que somam tontura; a última empurra |
+| `contra_atacador` | Espelho | postura de 1,5 s; se for atingido, devolve o golpe com mais empurrão |
+
+- Congelamento: ao começar, a luta para por `Canto.CONGELA` (0,5 s) enquanto o cartão do grito aparece. O grito vem de uma
+  lista por Canto (`Canto.grito`): com o Tião Marmita no canto do ringue, uma fala de comida ("RASANTE DO PASTEL DE VENTO!");
+  sem ele, a Dona Lenora grita um remédio caseiro.
+- Risco: se o Canto não acerta ninguém (ou o espelho não é atingido), o Galo fica exposto por `Canto.EXPOSTO` (1 s) sem
+  poder agir. Levar golpe no meio do Canto o cancela e deixa o Galo atordoado.
+- Conexão 4 (`Canto.REFORCO`): o Canto bate 15% mais forte em empurrão e tontura.
+- A IA rival reage ao Canto (`ControladorIA`, `REACAO_AO_CANTO`): uma decisão por Canto, com o reflexo de esquiva do
+  temperamento e do nível; contra o espelho, ela se afasta em vez de bater.
+- Calibragem (dezembro de 2026): o Canto vira a luta, não a encerra. Empurrões: rasante 1,2, pisão 1,5, rajada 1,2 na
+  última bicada, espelho 1,6. Medição em `test/ferramentas/mede_campanha.gd` (Conexão 1/3/4 em cada luta da campanha) e
+  `mede_racas.gd` (raça contra raça): lutas comuns entre 58% e 77% na Conexão 1 e até cerca de 90% na 4; chefes na
+  Conexão 4 em 73% (Sarjeta), 40% (Lenora) e 68% (Wendel).
+- A IA usa o Canto quando tem a Garra cheia e o rival está no alcance do Canto do temperamento
+  (`Canto.alcance_da_ia`); o espelho só vale contra golpe.
+- Efeitos visuais (`EfeitosDaLuta`) usam `fx_canto_<id>` quando o arquivo existe; sem arquivo, não quebra.
+
+### Dom por raça
+
+Vale a partir da Conexão 2 para o Galo do jogador; o rival só tem Dom se a `LutaDef` liga `rival_com_dom`. Reforçado
+(Conexão 4) troca os números. A fonte é `dados/Dom.gd` (`TABELA`); a tabela abaixo é o resumo, e raça fora dela não tem Dom.
+
+| Raça | Dom | Efeito (Conexão 2) |
+|---|---|---|
+| Índio Combatente | Raça | cada derrota seguida para o mesmo adversário dá mais força na revanche (até três) |
+| Canela-Preta | Sol do Sertão | recupera fôlego mais rápido na segunda metade da luta |
+| Rhode Island Red | Não cansa | a bicada custa menos fôlego |
+| Plymouth Rock | Listras | o rival vê o aviso do seu golpe mais tarde |
+| Leghorn | Linha de produção | bicadas em sequência saem mais rápido |
+| Brahma | Rei das aves | é empurrado menos |
+| Índio Gigante | Vale ouro | corpo maior: ocupa mais ringue e alcança mais longe |
+| Shamo | Postura | parado, o primeiro golpe não o empurra |
+| Asil | Canto cortado | acertar o rival que prepara ou carrega deixa mais tonto |
+| American Game | Chão de academia | recupera fôlego mais rápido |
+| Polonesa | Franja | o rival perde a mira quando ela esquiva |
+
+### Truques de chefe
+
+`LutaDef.truque` liga uma regra só do galo do chefe (`luta/TruqueChefe.gd`), com aviso na tela.
+
+- `fantasia` (Rei dos Mendigos): a carga do jogador passando de 75% avisa "A FANTASIA BALANÇA!" (com tremor do sprite
+  do chefe) antes do golpe carregado que acerta e arranca a fantasia (aviso "A FANTASIA CAIU!"). Sem ela, o
+  Galo fica mais rápido e perde resistência, então voa mais longe com o mesmo golpe. O modelo troca para a versão sem
+  fantasia (pasta com o sufixo `_sem`).
+- `fantasma` (Dona Lenora): o Galo é sólido só do preparo até a recuperação do golpe, enquanto carrega, e por 0,9 s
+  depois de cada golpe (o cansaço). Fora disso o golpe atravessa e o Galo aparece transparente (opacidade 0,4).
+  Atordoado segue sólido até parar, para o empurrão de um acerto ainda levar à saída.
+
+### Regras de ringue
+
+`BairroDef.regra_ringue` muda o problema da luta e vale para os dois lados (`luta/RegraRingue.gd`).
+
+- `mato` (Granja da Dona Lenora): a faixa de 16 px da borda é mato alto. Quem entra nela some: a opacidade cai até
+  0,18 nos últimos 8 px. A regra é sempre visível no chão.
+- Outras regras entram como novo id em `RegraRingue`; a fase só escolhe pelo nome.
+
 ### IA
 
 - `Temperamento` (`dados/temperamentos/*.tres`, ligado à raça por `Galo.temperamento`): agressivo, contra-atacador,
   veloz, pesado. Só preferências (distância, agressividade, carregado, esquiva, punição, centro).
 - `NivelIA` (`dados/ia/nivel_1..5.tres`, escolhido pela luta em `Global.nivel_ia`): tempo de reação, esquiva, intervalo
-  entre golpes, hesitação. O nível não muda atributo de galo.
+  entre golpes, hesitação. O nível não muda atributo de galo. Derrotas seguidas podem baixar um nível
+  ([`campanha-e-granja.md`](campanha-e-granja.md)).
 - Sorteios só nas decisões (a cada `tempo_reacao`), nunca por frame. O `rng` é injetável.
 - Flag de debug `iaparada`: a IA não inicia nada.
+
+### Fim da luta
+
+- Minuto final: nos últimos 15 s (`minuto_final_segundos`), o raio do ringue encolhe 20% (`minuto_final_encolhe`) em
+  3 s, com o aviso "MINUTO FINAL!". A borda desenhada e a saída acompanham o encolhimento. O Rei dos Galos não tem
+  relógio nem fim por tempo, então não encolhe (regra única: o minuto final só existe nas lutas com relógio).
+- Finta (`LutaDef.finta_a_cada`, Gambá Fingido): a cada N s o `ControladorIA` começa um golpe leve e o desfaz logo no
+  preparo (`Lutador.cancelar_preparo`), para atrair a esquiva.
+- Tempo: quando o relógio acaba, a trena do Fiscal Galdino decide se a diferença de tontura é menor que 5
+  (`trena_diferenca`): vence quem está mais perto do centro. Empate só se a distância também empatar (diferença menor que
+  1 px). A decisão sai num cartão com o retrato do Fiscal ("O FISCAL MEDIU: ...") e vale como vitória ou derrota, com
+  `pela_trena` no resultado.
+- Fim por saída do ringue: vence o outro, sem trena.
 
 ### Sensação e pagamento
 
 - No acerto, os galos param por `hitstop_*` (o `Lutador` consulta `Ringue.em_pausa_de_impacto`) e a câmera treme
   (`tremida_*`).
 - O jogador nunca aposta (ADR 0013). Vitória na luta de rua paga `cache_vitoria` mais a gorjeta: fração do pote da
-  plateia por feito de estilo (`RegrasLuta.fracao_gorjeta`: vitória rápida, virada, golpes carregados, esquivas).
+  plateia por feito de estilo (`RegrasLuta.fracao_gorjeta`: vitória rápida, virada, saída do ringue, golpes carregados,
+  esquivas).
 
 ## HUD, efeitos e tutorial
 
@@ -63,13 +164,15 @@ laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetid
   daí em diante; a barra enche em 150 (o número segue subindo). Tentar agir sem fôlego faz a barra piscar e tremer
   (`Lutador.faltou_folego`). O nome do rival é o do dono do galo na campanha, o do campeão no Rei dos Galos e a raça na
   rua.
+- Com a Garra ativa, uma barra de Garra fica sob a placa do Galo. Com ela cheia, o botão do Canto aparece acima do
+  ataque (toque, pulsando) e a tecla `E` (ou a ação `canto`, no teclado e no controle) dispara.
 - O relógio fica no centro do topo e a pausa abaixo da placa do rival (`Ringue.layout_hud`, sobre a área visível somada
   aos insets). O pote da torcida (`PoteTorcida`) não aparece na luta: só entra no pagamento.
 - A marca "VOCÊ" (`MarcaJogador`) fica sobre o galo do jogador no começo, some depois de alguns segundos e volta quando
   ele se recupera de um golpe ou sai do ringue.
 - `EfeitosDaLuta` cria os efeitos (`EfeitoLuta`) a partir do que acontece com os galos: impacto no acerto (forte e com
-  penas no carregado), poeira na esquiva e na saída, carga enquanto segura o golpe e estrelas no atordoado ou acima da
-  tontura de perigo. Com `Lutador.sem_visual` nada é criado.
+  penas no carregado), poeira na esquiva e na saída, carga enquanto segura o golpe, estrelas no atordoado ou acima da
+  tontura de perigo, e os efeitos dos Cantos. Com `Lutador.sem_visual` nada é criado.
 - Fim por saída do ringue: faixa de K.O. no lugar da HUD. A tela de resultado usa as faixas de vitória e derrota.
 - Tutorial: só a luta com `tutorial` na `LutaDef` e ainda não vencida. `TutorialLuta` (lógica pura) avança um cartão
   por vez (golpe, golpe carregado, esquiva; tontura e fôlego saem sozinhos) e `CartaoTutorial` desenha. A IA fica parada
@@ -103,14 +206,32 @@ laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetid
   quando o galo dele acerta e vaia quando apanha.
 - Com `Lutador.sem_visual` a figura não anima (sem custo nos testes).
 
+## Medição e ferramentas
+
+- `luta/SimuladorLuta.gd` roda a luta sem cena. `lutar` aceita um Dictionary de opções, todas desligadas por padrão:
+  `conexao_a` e `conexao_b` (nível 1 a 5; ausente = sem Conexão), `dom_b` e `canto_b` (o rival só tem o que a luta libera),
+  `trena` e `minuto_final`. O resultado traz `canto_a`, `canto_b` e `pela_trena`, além de duração, golpes, tontura e
+  esquivas. `serie` roda N lutas do mesmo par com a mesma regra.
+- `test/simulacao/simular_lutas.gd` mede todas as raças contra todas ([`test/simulacao/LEIAME.md`](../test/simulacao/LEIAME.md)).
+- `test/ferramentas/mede_racas.gd` mede o equilíbrio do Dom: cada raça com Dom contra as outras dez, IA nível 3, sem
+  janela. Imprime uma linha por raça com a taxa de vitória. Roda pelo Godot:
+
+  ```
+  <godot> --headless --fixed-fps 600 --path . -s test/ferramentas/mede_racas.gd -- --lutas=60 --conexao=4 --nivel=3 --seed=1000
+  ```
+
+  `--conexao=4` é o padrão (os dois lados com Conexão 4, Dom e Canto); `--conexao=0` mede sem Conexão. As metas de
+  equilíbrio são 40% a 60% com Conexão 4 e 30% a 70% sem Conexão.
+
 ## Integração
 
-- `Ringue` liga os dois lutadores à HUD, aos efeitos, à marca e ao tutorial, e publica `feitos()` em
-  `Global.feitos_luta` para a tela de resultado.
+- `Ringue` liga os dois lutadores à HUD, aos efeitos, à marca, ao tutorial e ao truque do chefe, e publica `feitos()` em
+  `Global.feitos_luta` para a tela de resultado (gosto, feitos do gosto, Canto usado, saída do ringue, trena).
 - Clipes do modelo: `attack`, `charge`, `heavy`, `dodge`, `hurt`, `dizzy` (parado com tontura acima de
-  `tontura_perigo`), `idle`, `walk`. Os de um tiro só são encaixados na janela do estado (`Lutador.janela_do_clipe`).
-- Medição: `luta/SimuladorLuta.gd` roda a luta sem cena; `test/simulacao/simular_lutas.gd` mede todas as raças contra
-  todas (`test/simulacao/LEIAME.md`).
+  `tontura_perigo`), `idle`, `walk`, e os dos Cantos (`powerup`, `heavy`, `attack`, `dodge` reaproveitados). Os de um tiro
+  só são encaixados na janela do estado (`Lutador.janela_do_clipe`).
+- `Dados` e a `LutaDef` alimentam a Conexão e o Dom: `Jogador` liga o nível de Conexão do Galo do jogador e `Inimigo`
+  liga só o que `rival_com_dom` e `rival_com_canto` liberam. Hoje nenhuma luta da campanha liga essas flags.
 
 ## Gotchas
 

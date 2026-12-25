@@ -17,6 +17,17 @@ const POR_NOME: Dictionary = {
 	"KELLY": "kelly",
 	"TIGRINHO": "tigrinho",
 	"WENDEL": "wendel",
+	"TIÃO MARMITA": "tiao_marmita",
+	"FISCAL GALDINO": "fiscal_galdino",
+	"ESTRANHO": "estranho",
+	"REI DOS MENDIGOS": "rei_dos_mendigos",
+	"DONA LENORA": "dona_lenora",
+	"ZÉ LATINHA": "ze_latinha",
+	"PROFESSOR JORNAL": "professor_jornal",
+	"MADAME SOMBRINHA": "madame_sombrinha",
+	"FLANELINHA SUPREMO": "flanelinha_supremo",
+	"ESTÁTUA VIVA": "estatua_viva",
+	"RUAN BICUDO": "ruan_bicudo",
 }
 
 
