@@ -22,6 +22,7 @@ GaloManager="*res://dados/GaloManager.gd"
 Dados="*res://Dados.gd"
 Global="*res://Global.gd"
 GameState="*res://GameState.gd"
+Avaliacao="*res://avaliacao/Avaliacao.gd"
 
 [debug]
 

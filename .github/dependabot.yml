@@ -1,0 +1,11 @@
+# Mantem as actions do CI em dia (o repo nao tem outro gerenciador de pacotes).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup-godot
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore

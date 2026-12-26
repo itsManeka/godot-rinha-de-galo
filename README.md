@@ -36,6 +36,28 @@ aparece em derrota ou empate).
 - **Aviário:** veja e gerencie os seus galos. Use ração especial para fortalecer um galo (até 5 por galo).
 - **Loja:** compre galos que você ainda não tem e ração com o dinheiro que ganhou nas lutas.
 
+## Avaliar jogando
+
+Em qualquer momento (menu, mapa, granja ou luta), aperte **F8** ou **F9** (no editor do Godot, use F9: lá o F8 encerra
+o jogo). Na tela de toque, use o botão com o lápis na borda esquerda. O jogo tira um print, pausa e abre a janela
+**Avaliação**: escreva o que achou, marque os assuntos, toque na imagem para apontar um lugar e salve. `Esc` cancela e
+`Ctrl+Enter` salva.
+
+A ferramenta fica ligada na versão de depuração. Na versão de release ela só existe com o parâmetro `avaliar`
+(`?avaliar` no endereço da web, `-- --avaliar` no nativo); `avaliar=0` desliga em qualquer versão.
+
+No jogo nativo, cada avaliação vira uma imagem e um arquivo de texto na pasta `avaliacoes` dos dados do usuário do
+jogo (o caminho completo aparece na janela). Na web, o jogo envia a avaliação para o servidor local. Exporte a versão
+web e suba o servidor:
+
+```
+node scripts/servidor-avaliacao.mjs --dir=<pasta do export>
+```
+
+Ele imprime o endereço pronto para abrir e grava o que chegar na pasta `avaliacoes/`. Opções: `--porta=8765`,
+`--saida=<pasta>` e `--rede`, que libera o acesso a outros aparelhos da rede local. Sem servidor, o navegador baixa a
+avaliação como arquivo.
+
 ## Como rodar
 
 Requisito: [Godot 4.7.2](https://godotengine.org/).
