@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/cochin/cochin.glb"
+tamanho = 1.1
+velocidade_maxima = 70
+forca = 112
+resistencia = 31
+raca = "Cochin"
+familia = "pesos_pesados"
+temperamento = "contra_atacador"
+descricao = "Uma bola de pena do tamanho de um pufe. Por dentro, quase só vento e muita pontaria."

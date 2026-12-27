@@ -13,6 +13,7 @@ const CENAS: Array[String] = [
 	"res://menus/LutaConcluida.tscn",
 	"res://menus/Opcoes.tscn",
 	"res://menus/PainelGalo.tscn",
+	"res://menus/Ninhal.tscn",
 ]
 
 # Area segura da UI (ADR 0006 d6): x 24-296, y 0-168.
@@ -32,6 +33,8 @@ const OPCOES_NOVA: String = "res://menus/Opcoes.tscn"
 const CENAS_F853: Array[String] = ["res://menus/SelecionarGalo.tscn", "res://menus/Aviario.tscn"]
 # f854 T5/T6/T7: a Loja (linhas 240x40, Voltar 72x44, campo e Ok 38 de altura), a LutaConcluida (Inicio 144x48) e o ReiDosGalos (Voltar 72x44, Lutar 96x44) tambem no quadro novo.
 const CENAS_F854: Array[String] = ["res://menus/Loja.tscn", "res://menus/LutaConcluida.tscn", "res://menus/ReiDosGalos.tscn"]
+# M4: o Ninhal nasceu no quadro novo.
+const CENAS_M4: Array[String] = ["res://menus/Ninhal.tscn"]
 const ALVO_TELA_FIXA: float = 34.0
 const SEPARACAO_TELA_FIXA: float = 8.0
 const QUADRO_X_MAX: float = 480.0
@@ -114,7 +117,7 @@ func _rect_na_cena(no: Control, raiz: Control) -> Rect2:
 
 ## Regra do quadro novo (alvo 34 / separacao 8): MenuIniciar, Opcoes, Selecao, Aviario, Loja, ReiDosGalos e LutaConcluida. Unica fonte para alvo e separacao.
 func _quadro_novo(caminho: String) -> bool:
-	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho) or CENAS_F854.has(caminho)
+	return caminho == MENU_NOVO or caminho == OPCOES_NOVA or CENAS_F853.has(caminho) or CENAS_F854.has(caminho) or CENAS_M4.has(caminho)
 
 
 func _alvo_minimo(caminho: String) -> float:

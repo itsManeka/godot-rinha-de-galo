@@ -106,7 +106,8 @@ func _confere_estado_inicial(contexto: String) -> void:
 	assert_eq(Dados.qtd_racao_especial, 0, "%s: racao 0" % contexto)
 	assert_eq(Dados.galos.size(), 1, "%s: 1 galo" % contexto)
 	if Dados.galos.size() == 1:
-		assert_eq(Dados.galos[0].get_raca(), RACA, "%s: galo inicial" % contexto)
+		# Estado inicial de Dados: o Galo do protagonista (Dados.RACA_INICIAL, M1), nao a RACA deste arquivo de teste
+		assert_eq(Dados.galos[0].get_raca(), Dados.RACA_INICIAL, "%s: galo inicial" % contexto)
 
 
 func test_adiciona_galo_grava_o_galo_novo_no_arquivo() -> void:
@@ -282,7 +283,7 @@ func test_arquivo_salvo_tem_so_as_chaves_do_usuario_mesmo_com_global_preenchido(
 	Dados.soma_dinheiro(1.0)
 	var chaves: Array = _arquivo().keys()
 	chaves.sort()
-	assert_eq(chaves, ["campanha", "dinheiro", "galos", "granja", "racao", "versao"], "so as chaves do save do usuario")
+	assert_eq(chaves, ["campanha", "dinheiro", "galos", "granja", "posjogo", "racao", "torneio", "versao"], "so as chaves do save do usuario")
 
 
 func test_falha_de_escrita_mantem_o_valor_em_memoria_sem_crash() -> void:

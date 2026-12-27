@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/marans/marans.glb"
+tamanho = 1.15
+velocidade_maxima = 86
+forca = 110
+resistencia = 40
+raca = "Marans"
+familia = "da_granja"
+temperamento = "pesado"
+descricao = "Escuro salpicado, calmo e pesado. O ovo sai cor de chocolate e o humor, de quem acabou de comer um."

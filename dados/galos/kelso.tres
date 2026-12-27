@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/kelso/kelso.glb"
+tamanho = 0.9
+velocidade_maxima = 88
+forca = 96
+resistencia = 25
+raca = "Kelso"
+familia = "turma_do_esporte"
+temperamento = "contra_atacador"
+descricao = "Dourado de faixa na cabeça. Lê o jogo inteiro antes de decidir, e decide rápido."

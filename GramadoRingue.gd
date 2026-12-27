@@ -14,6 +14,8 @@ const PASSO_Y: float = 73.0
 ## Lado do PNG: o ladrilho desenha de `centro - LADO / 2` ate `centro + LADO / 2`.
 const LADO: float = 112.0
 
+## Ladrilho desenhado; o `Ringue` troca pelo da fase (`ArteRingue`).
+var textura: Texture2D = TEXTURA
 var area: Rect2 = Rect2()
 
 
@@ -49,4 +51,12 @@ func definir_area(nova: Rect2) -> void:
 
 func _draw() -> void:
 	for centro: Vector2 in ladrilhos():
-		draw_texture(TEXTURA, centro - Vector2(LADO, LADO) / 2.0)
+		draw_texture(textura, centro - Vector2(LADO, LADO) / 2.0)
+
+
+## Troca o ladrilho e refaz o desenho.
+func definir_textura(nova: Texture2D) -> void:
+	if nova == null or nova == textura:
+		return
+	textura = nova
+	queue_redraw()

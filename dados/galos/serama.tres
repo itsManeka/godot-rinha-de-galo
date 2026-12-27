@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/serama/serama.glb"
+tamanho = 0.65
+velocidade_maxima = 86
+forca = 90
+resistencia = 22
+raca = "Serama"
+familia = "corte_dos_penachos"
+temperamento = "agressivo"
+descricao = "Cabe numa mão e se acha do tamanho de um boi. Peito estufado desde o ovo."

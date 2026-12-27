@@ -223,7 +223,7 @@ func test_C19_galo_e_a_raca_do_galo_selecionado_na_selecao() -> void:
 	var esperado: String = Dados.get_galos()[0].get_raca()
 	assert_ne(esperado, "", "C19: o galo inicial tem raca")
 	assert_eq(_estado()["galo"], esperado, "C19: galo publicado e a raca do galo pre-selecionado")
-	assert_eq(_estado()["galo"], RACA_JOGADOR, "C19: o 1o galo e o Rhode Island Red")
+	assert_eq(_estado()["galo"], Dados.RACA_INICIAL, "C19: o 1o galo e o da raca inicial")
 
 
 func test_C20_ataques_so_incrementa_quando_ataque_dispara() -> void:

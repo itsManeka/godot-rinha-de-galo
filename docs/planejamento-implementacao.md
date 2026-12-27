@@ -151,6 +151,22 @@ a sensacao da luta nova no celular (so o dono joga) e o FPS com os efeitos de im
 **Pos-lancamento: cadencia de eventos.** Cada evento novo e uma rodada de arte na esteira mais uma `/feature` so de
 dados, no formato do E5. Evento que pede codigo novo vira issue do sistema de eventos.
 
+## Conteudo da campanha (roteiro)
+
+A historia e o conteudo da campanha (fases, falas, chefes, raças, ovos) vem do roteiro em `docs/design/roteiro/`
+(indice em `00-LEIAME.md`, game design em `02-game-design.md`, historia em `03-roteiro.md`, producao em `05-producao.md`).
+Ele substitui [`design/campanha/enredo.md`](design/campanha/enredo.md) como fonte do enredo. O roteiro vai por marcos,
+cada um jogavel e publicavel; o epic E7 (bairros 2 a 5) passa a ser entregue pelos marcos M1, M4 e M5.
+
+| Marco | Entrega | Estado |
+|---|---|---|
+| M1 — Do Zero | Prologo novo, tutorial, fases 1 e 2, granja entregue pela Dona Lenora, mapa com Cidade e granja, menu de dois botoes, chocadeira e ovo, notificacao que se recusa, truque dos dois primeiros chefes | implementado nesta branch (PR #58) |
+| M2 — Conexao | Conexao 1 a 5, gosto por temperamento, Garra, os quatro Cantos, Dom de luta, minuto final e trena do Fiscal, simulador com Dom e Canto | implementado nesta branch (PR #58) |
+| M3 — A granja viva | Mato alto, ciscar, tesouros, ovos na banca | jogavel: familias e Dons, lotes, achados, banca, reliquias, telas e tutorial dos lotes |
+| M4 — A Liga | Fases 3, 4 e 5; regras de ringue (torcida, escuro); Conexao rachada; terreiro e treino; Classes | completo: fases 3, 4 e 5 jogaveis, racas novas, truques continue, lag e sem cabeca, regras torcida e escuro, Conexao rachada e reparada, terreiro, Classes e ninhal; bustos do elenco entregues |
+| M5 — A Casa Cai | Fases 6, 7 e 8, epilogo e creditos; torneio com cansaco; melhor de tres; Despertar | fases 6, 7 e 8 jogaveis, com Despertar, epilogo, creditos e marcos do pos-jogo; falta a arquibancada |
+| M6 — Pos-jogo | Defesa do cinturao, ninhal, luta secreta, primeiro evento do Circuito Galactico | Defesa, coroas, ninhal completo (com as sete racas exclusivas), album de racas, luta secreta e evento "Etapa Zero" jogaveis; dificuldade medida so em simulacao |
+
 ## Ciclos de retencao (alvo)
 
 | Escala | O que acontece |

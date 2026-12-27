@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/new_hampshire/new_hampshire.glb"
+tamanho = 0.9
+velocidade_maxima = 90
+forca = 80
+resistencia = 20
+raca = "New Hampshire"
+familia = "da_granja"
+temperamento = "veloz"
+descricao = "Laranja-dourado com cara de filhote. Cresce depressa e faz a plateia assinar qualquer coisa por ele."

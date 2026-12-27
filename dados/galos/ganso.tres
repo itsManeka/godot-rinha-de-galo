@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/ganso/ganso.glb"
+tamanho = 1.2
+velocidade_maxima = 76
+forca = 118
+resistencia = 42
+raca = "O Ganso"
+familia = ""
+temperamento = "pesado"
+descricao = "Sebastopol de cachos brancos e crista de papelão. Jura que é Galo, e ninguém teve coragem de contar."
+especial = true
+fora_do_plantel = true

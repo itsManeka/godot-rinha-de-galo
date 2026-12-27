@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "granja_catinga"
+adversario = "Gambá Catinga"
+raca = "Gambá"
+nivel_ia = 2
+cache = 12.0
+fama = 2
+chefe = false
+premio_raca = ""
+dica = "Ele aguenta muito. Não gaste o fôlego: bata, respire e use o mato da borda."
+criatura = true
+falas_antes = PackedStringArray("FISCAL GALDINO: Tem bico? Tem focinho. Anoto 'bico comprido'.")
+falas_depois = PackedStringArray("Ele vai embora. O cheiro fica.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "granja_ligeira"
+adversario = "Raposa Ligeira"
+raca = "Raposa"
+nivel_ia = 2
+cache = 14.0
+fama = 2
+chefe = false
+premio_raca = ""
+dica = "Ela foge. Não corra atrás: feche o caminho e empurre para o mato."
+criatura = true
+falas_antes = PackedStringArray("FISCAL GALDINO: Crista não tem. Tem orelha em pé. Serve.")
+falas_depois = PackedStringArray("Ela larga o ovo. Leva um pé de milho por despeito.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "granja_fingido"
+adversario = "Gambá Fingido"
+raca = "Gambá"
+nivel_ia = 3
+cache = 16.0
+fama = 2
+chefe = false
+premio_raca = ""
+dica = "Ele finge que está tonto. Olhe a porcentagem, não a cara dele."
+criatura = true
+finta_a_cada = 4.0
+falas_antes = PackedStringArray("FISCAL GALDINO: Morreu? Fingiu. Anoto 'ator'.")
+falas_depois = PackedStringArray("Ele levanta, agradece a plateia e sai.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "granja_matreira"
+adversario = "Raposa Matreira"
+raca = "Raposa"
+nivel_ia = 2
+cache = 18.0
+fama = 3
+chefe = false
+premio_raca = ""
+dica = "Ela arma o golpe forte e espera. Esquive só quando ela soltar."
+criatura = true
+falas_antes = PackedStringArray("FISCAL GALDINO: Esta assinou a ficha. Com a pata. Letra bonita.")
+falas_depois = PackedStringArray("Ela devolve a caneta do Fiscal. Estava com ela.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "granja_raposao"
+adversario = "Raposão"
+raca = "Raposa"
+nivel_ia = 2
+cache = 20.0
+fama = 3
+chefe = false
+premio_raca = ""
+dica = "O chefe do bando. Tudo junto: esquive, puna e termine no golpe carregado."
+criatura = true
+falas_antes = PackedStringArray("FISCAL GALDINO: Este veio com advogado. É outro gambá.")
+falas_depois = PackedStringArray("O bando recua. Por hoje.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "granja_lenora"
+adversario = "Dona Lenora"
+raca = "Fantasma Prateado"
+nivel_ia = 3
+cache = 50.0
+fama = 6
+chefe = true
+premio_raca = ""
+dica = "Chefe. O Prata só é sólido quando brilha para atacar. Esquive e bata nessa hora."
+segue_na_derrota = true
+truque = "fantasma"
+premio_ovo = "misterioso"
+falas_antes = PackedStringArray("DONA LENORA: Bicho ladrão você espanta. Quero ver espantar o que não se espanta.", "DONA LENORA: Este é o Prata. Foi campeão antes de você nascer. E depois de ele morrer.", "FISCAL GALDINO: Tem bico? Minha mão atravessou. Tem ficha? De 1974. É Galo.", "DONA LENORA: Eu fui a primeira Rainha dos Galos. Ele nunca voltou ao ovo. Ficou.", "DONA LENORA: O seu aprende rápido demais para um Galo de primeira viagem.", "DONA LENORA: É isso que eu quero ver se você tem. Vem.")
+falas_depois = PackedStringArray()
+
+[resource]
+script = ExtResource("1_bairro")
+id = "granja_lenora"
+nome = "A Granja da Dona Lenora"
+descricao = "A Noite dos Ladrões: cinco bichos do mato, uma surpresa, e a granja de prêmio."
+fundo = "granja_noite"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("Você chega numa granja vazia. O mato está mais alto que o Galo.", "DONA LENORA: Já foi a melhor granja de Canto Alto. Hoje é a mais assaltada.", "DONA LENORA: Aguenta a noite. São cinco ladrões e uma surpresa.", "DONA LENORA: Quem aguentar fica com a granja. Eu já não tenho joelho para isso.", "A moita se abre. Sai um homem de prancheta.", "FISCAL GALDINO: Luta é luta. Vou precisar registrar os ladrões.")
+encerramento_vitoria = PackedStringArray("DONA LENORA: Você é um grande lutador. Não vou repetir.", "DONA LENORA: Todo mundo merece uma segunda chance. A granja velha é sua, para recomeçar.", "DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.", "DONA LENORA: E leve este ovo. Não sei o que tem dentro. Ele também não.", "O Galo põe o caixote no meio do terreiro. Sobe. Canta.", "Pela primeira vez em muito tempo, você tem endereço.")
+encerramento_derrota = PackedStringArray("DONA LENORA: Você ainda precisa treinar muito.", "DONA LENORA: Mas olhou o Galo antes de olhar o placar. Isso não se ensina.", "DONA LENORA: Todo mundo merece uma segunda chance. A granja velha é sua, para recomeçar.", "DONA LENORA: Tem tesouro enterrado nesse mato. Galo de faro bom acha.", "DONA LENORA: O ovo misterioso fica comigo. Venha buscar quando ganhar do Prata.", "O Galo põe o caixote no meio do terreiro. Sobe. Canta.", "Pela primeira vez em muito tempo, você tem endereço.")
+em_sequencia = true
+ringue = "terreiro"
+regra_ringue = "mato"
+abre = PackedStringArray("granja", "mapa", "chocadeira")

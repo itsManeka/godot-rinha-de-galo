@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/sebright/sebright.glb"
+tamanho = 0.65
+velocidade_maxima = 88
+forca = 84
+resistencia = 22
+raca = "Sebright"
+familia = "corte_dos_penachos"
+temperamento = "veloz"
+so_no_ninhal = true
+descricao = "Miniatura de pena rendada. Foi citado por Darwin e não fala de outra coisa."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/malaio/malaio.glb"
+tamanho = 1.2
+velocidade_maxima = 75
+forca = 88
+resistencia = 26
+raca = "Malaio"
+familia = "mestres_do_oriente"
+temperamento = "agressivo"
+descricao = "Altíssimo, de pescoço comprido. Come na mesa sem precisar de cadeira."

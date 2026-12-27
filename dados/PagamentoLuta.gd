@@ -30,6 +30,10 @@ static func feitos_em_texto(feitos: Dictionary, balanceamento: Balanceamento) ->
 		lista.append("vitória relâmpago")
 	if bool(feitos.get("virada", false)):
 		lista.append("virada")
+	if bool(feitos.get("saiu_do_ringue", false)):
+		lista.append("saída do ringue")
+	if bool(feitos.get("pela_trena", false)):
+		lista.append("pela trena")
 	if int(feitos.get("pesados", 0)) > 0:
 		lista.append("%d golpe(s) carregado(s)" % int(feitos.get("pesados", 0)))
 	if int(feitos.get("esquivas", 0)) > 0:

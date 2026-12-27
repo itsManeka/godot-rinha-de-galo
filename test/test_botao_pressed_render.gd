@@ -9,9 +9,7 @@ extends GutTest
 const CENA_LOJA: String = "res://menus/Loja.tscn"
 const BOTOES_LOJA: Array[String] = ["Cheat", "Voltar"]
 const LINHAS_LOJA: Array[String] = [
-	"ItemList/Rolagem/VBoxContainer/HBoxContainer/Galo",
-	"ItemList/Rolagem/VBoxContainer/HBoxContainer2/GaloEsp",
-	"ItemList/Rolagem/VBoxContainer/HBoxContainer3/Racao",
+	"ItemList/Racao",
 ]
 const UI_JSON: String = "res://assets/ui/ui.json"
 const TEMA: String = "res://tema.tres"

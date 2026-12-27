@@ -3,6 +3,26 @@
   "uso": "ancora = pixel do PNG (centro da base) que vai na posicao_480x270; canto = posicao - ancora. O terreno tem 720x270: o quadro 480x270 comeca em x 120 (desenhar em x -120).",
   "desenho": "terreno primeiro; construcoes e galos ordenados pelo y da base",
   "arquivos": {
+    "terreiro_vazio.png": {
+      "tamanho": [
+        96,
+        90
+      ],
+      "ancora": [
+        48,
+        52
+      ]
+    },
+    "terreiro_treinando.png": {
+      "tamanho": [
+        96,
+        90
+      ],
+      "ancora": [
+        48,
+        52
+      ]
+    },
     "granja_terreno.png": {
       "tamanho": [
         720,
@@ -240,6 +260,282 @@
         24,
         33
       ]
+    },
+    "chocadeira_vazia.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "chocadeira_chocando.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "chocadeira_pronta.png": {
+      "tamanho": [
+        50,
+        61
+      ],
+      "ancora": [
+        25,
+        48
+      ],
+      "posicao_480x270": [
+        240,
+        190
+      ]
+    },
+    "caixote.png": {
+      "tamanho": [
+        28,
+        27
+      ],
+      "ancora": [
+        14,
+        19
+      ],
+      "posicao_480x270": [
+        204,
+        150
+      ]
+    },
+    "ovo_comum.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
+    },
+    "ovo_misterioso.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
+    },
+    "ovo_chefe.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da chocadeira)"
+    },
+    "lote_mato.png": {
+      "tamanho": [
+        102,
+        71
+      ],
+      "ancora": [
+        51,
+        42
+      ],
+      "uso": "lote no chao (ancora = centro do lote); capim em pe: desenhar acima do terreno e antes de galos que passem na frente"
+    },
+    "lote_rocando.png": {
+      "tamanho": [
+        96,
+        69
+      ],
+      "ancora": [
+        46,
+        41
+      ],
+      "uso": "lote no chao (ancora = centro do lote); capim em pe: desenhar acima do terreno e antes de galos que passem na frente"
+    },
+    "lote_limpo.png": {
+      "tamanho": [
+        91,
+        57
+      ],
+      "ancora": [
+        46,
+        29
+      ],
+      "uso": "lote no chao (ancora = centro do lote); desenhar logo acima do terreno, abaixo de galos e construcoes"
+    },
+    "lote_ciscando.png": {
+      "tamanho": [
+        91,
+        57
+      ],
+      "ancora": [
+        46,
+        29
+      ],
+      "uso": "lote no chao (ancora = centro do lote); desenhar logo acima do terreno, abaixo de galos e construcoes"
+    },
+    "lote_achado.png": {
+      "tamanho": [
+        91,
+        57
+      ],
+      "ancora": [
+        46,
+        29
+      ],
+      "uso": "lote no chao (ancora = centro do lote); desenhar logo acima do terreno, abaixo de galos e construcoes"
+    },
+    "ovo_prata_da_casa.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_da_granja.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_pesos_pesados.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_mestres_do_oriente.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_turma_do_esporte.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_corte_dos_penachos.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "ovo_ocultas.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (ficha do ovo na banca e painel da chocadeira)"
+    },
+    "tesouro_moedas.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da granja: tesouro recolhido)"
+    },
+    "tesouro_saco_milho.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da granja: tesouro recolhido)"
+    },
+    "tesouro_bugiganga.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da granja: tesouro recolhido)"
+    },
+    "tesouro_ovo_enterrado.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da granja: tesouro recolhido)"
+    },
+    "tesouro_reliquia.png": {
+      "tamanho": [
+        32,
+        32
+      ],
+      "ancora": [
+        16,
+        16
+      ],
+      "uso": "icone de interface (painel da granja: tesouro recolhido)"
     }
   }
 }

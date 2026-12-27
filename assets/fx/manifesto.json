@@ -104,6 +104,96 @@
     44
    ],
    "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_rasante.png",
+   "tamanho": [
+    104,
+    36
+   ],
+   "quadros": 4,
+   "fps": 20,
+   "laco": true,
+   "ancora": [
+    52,
+    18
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_pisao.png",
+   "tamanho": [
+    92,
+    72
+   ],
+   "quadros": 8,
+   "fps": 17,
+   "laco": false,
+   "ancora": [
+    46,
+    36
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_rajada.png",
+   "tamanho": [
+    100,
+    28
+   ],
+   "quadros": 4,
+   "fps": 29,
+   "laco": false,
+   "ancora": [
+    50,
+    14
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_espelho.png",
+   "tamanho": [
+    60,
+    64
+   ],
+   "quadros": 6,
+   "fps": 11,
+   "laco": true,
+   "ancora": [
+    30,
+    32
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_devolve.png",
+   "tamanho": [
+    100,
+    94
+   ],
+   "quadros": 6,
+   "fps": 18,
+   "laco": false,
+   "ancora": [
+    50,
+    47
+   ],
+   "margens_9slice": null
+  },
+  {
+   "arquivo": "fx_canto_pronto.png",
+   "tamanho": [
+    60,
+    60
+   ],
+   "quadros": 8,
+   "fps": 10,
+   "laco": true,
+   "ancora": [
+    30,
+    30
+   ],
+   "margens_9slice": null
   }
  ]
 }

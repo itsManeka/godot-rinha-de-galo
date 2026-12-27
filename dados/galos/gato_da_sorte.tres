@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/tigrinho_sorte/tigrinho_sorte.glb"
+tamanho = 1.4
+velocidade_maxima = 70
+forca = 96
+resistencia = 36
+raca = "Gato da Sorte"
+familia = ""
+temperamento = "agressivo"
+descricao = "Gato da sorte dourado, de listras pintadas. A ficha número 22 diz que é Galo."
+especial = true
+fora_do_plantel = true

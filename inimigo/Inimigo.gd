@@ -17,6 +17,20 @@ func _galo_da_luta() -> Galo:
 	return GaloManager.get_galo_aleatorio_normal()
 
 
+## Vinculo do rival: so o que a `LutaDef` libera (`rival_com_dom`, `rival_com_canto`). Sem a flag, o rival segue neutro.
+## Com Canto, o rival fica no reforco (Conexao 4); so com Dom, na Conexao 2.
+func _aplicar_vinculo() -> void:
+	var luta: LutaDef = Global.luta_campanha if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA else null
+	var dom_liberado: bool = Lutador.flag_do_recurso(luta, "rival_com_dom")
+	var canto_liberado: bool = Lutador.flag_do_recurso(luta, "rival_com_canto")
+	var nivel: int = Conexao.NIVEL_MINIMO
+	if canto_liberado:
+		nivel = Conexao.NIVEL_REFORCO
+	elif dom_liberado:
+		nivel = Conexao.NIVEL_DOM
+	aplicar_conexao(nivel, dom_liberado, canto_liberado, _derrotas_da_luta())
+
+
 func _controlador_padrao() -> Controlador:
 	var ia: ControladorIA = ControladorIA.new(
 		Temperamento.por_id(dados_galo.temperamento), NivelIA.por_numero(Global.nivel_ia)

@@ -1,0 +1,11 @@
+{
+  "path": "index.html?seed=42&tela=campanha_sarjeta",
+  "notes": "Entrada direta no cartaz da fase A Sarjeta (fases anteriores vencidas); nao luta: nao ha derrota possivel neste roteiro.",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1500 },
+    { "expect": { "fase": "campanha" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "cartaz-sarjeta", "moving": false }
+  ]
+}

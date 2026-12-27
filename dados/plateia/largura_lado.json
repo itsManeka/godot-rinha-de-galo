@@ -1,6 +1,19 @@
 {
   "convencao": "quadros idle_e_0..7, bbox de alfa > 0, largura em px em porte 1,0 (quadro 96, 20 px/unidade), mediana dos 8 quadros",
   "racas": {
+    "new_hampshire": {"largura": 48.0, "quadros": [47, 46, 50, 49, 50, 49, 47, 46], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/new_hampshire/new_hampshire.png", "largura_no_jogo": 43.2, "razao": 1.678},
+    "australorp": {"largura": 50.5, "quadros": [50, 48, 52, 51, 52, 51, 50, 50], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/australorp/australorp.png", "largura_no_jogo": 58.07, "razao": 2.255},
+    "wyandotte": {"largura": 45.5, "quadros": [45, 44, 47, 47, 47, 46, 45, 45], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/wyandotte/wyandotte.png", "largura_no_jogo": 45.5, "razao": 1.767},
+    "marans": {"largura": 53.5, "quadros": [53, 51, 56, 55, 56, 54, 52, 52], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/marans/marans.png", "largura_no_jogo": 61.52, "razao": 2.389},
+    "caneludo_catole": {"largura": 53.5, "quadros": [53, 50, 55, 54, 55, 54, 53, 52], "tamanho": 1.1, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/caneludo_catole/caneludo_catole.png", "largura_no_jogo": 58.85, "razao": 2.285},
+    "cornish": {"largura": 46.5, "quadros": [45, 44, 49, 48, 49, 48, 45, 45], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/cornish/cornish.png", "largura_no_jogo": 53.47, "razao": 2.076},
+    "bankiva": {"largura": 60.5, "quadros": [58, 58, 62, 62, 64, 62, 59, 58], "tamanho": 0.75, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/bankiva/bankiva.png", "largura_no_jogo": 45.38, "razao": 1.762},
+    "phoenix": {"largura": 63.5, "quadros": [62, 61, 64, 64, 64, 64, 62, 63], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/phoenix/phoenix.png", "largura_no_jogo": 53.98, "razao": 2.096},
+    "sebright": {"largura": 47.5, "quadros": [48, 45, 49, 47, 48, 48, 47, 47], "tamanho": 0.65, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sebright/sebright.png", "largura_no_jogo": 30.88, "razao": 1.199},
+    "araucana": {"largura": 39.0, "quadros": [38, 37, 41, 41, 41, 40, 38, 38], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/araucana/araucana.png", "largura_no_jogo": 35.1, "razao": 1.363},
+    "ameraucana": {"largura": 52.0, "quadros": [52, 49, 53, 52, 53, 53, 50, 51], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ameraucana/ameraucana.png", "largura_no_jogo": 52.0, "razao": 2.019},
+    "ganso": {"largura": 50.0, "quadros": [49, 48, 51, 51, 52, 51, 49, 49], "tamanho": 1.2, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ganso/ganso.png", "largura_no_jogo": 60.0, "razao": 2.33},
+    "gato_da_sorte": {"largura": 35.0, "quadros": [35, 35, 35, 35, 35, 35, 35, 35], "tamanho": 1.4, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/tigrinho_sorte/tigrinho_sorte.png", "largura_no_jogo": 49.0, "razao": 1.903},
     "american_game": {
       "largura": 61.0,
       "quadros": [
@@ -35,6 +48,47 @@
       "largura_no_jogo": 41.0,
       "razao": 1.592
     },
+    "sweater": {"largura": 56.5, "quadros": [56, 53, 58, 57, 59, 57, 56, 55], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sweater/sweater.png", "largura_no_jogo": 48.02, "razao": 1.865},
+    "hatch": {"largura": 52.0, "quadros": [51, 50, 53, 53, 53, 53, 51, 51], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/hatch/hatch.png", "largura_no_jogo": 52.0, "razao": 2.019},
+    "kelso": {"largura": 57.0, "quadros": [56, 55, 59, 58, 60, 59, 56, 56], "tamanho": 0.9, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/kelso/kelso.png", "largura_no_jogo": 51.3, "razao": 1.992},
+    "albany": {"largura": 54.0, "quadros": [53, 52, 56, 55, 56, 55, 53, 53], "tamanho": 0.85, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/albany/albany.png", "largura_no_jogo": 45.9, "razao": 1.783},
+    "roundhead": {"largura": 51.5, "quadros": [51, 49, 54, 52, 53, 53, 50, 50], "tamanho": 1.0, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/roundhead/roundhead.png", "largura_no_jogo": 51.5, "razao": 2.0},
+    "malaio": {"largura": 49.5, "quadros": [48, 47, 52, 52, 53, 51, 48, 48], "tamanho": 1.2, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/malaio/malaio.png", "largura_no_jogo": 59.4, "razao": 2.307},
+    "orpington": {"largura": 45.0, "quadros": [44, 43, 50, 46, 50, 46, 43, 43], "tamanho": 1.15, "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/orpington/orpington.png", "largura_no_jogo": 51.75, "razao": 2.01},
+    "ayam_cemani": {
+      "largura": 53.5,
+      "quadros": [
+        54,
+        51,
+        56,
+        53,
+        55,
+        54,
+        53,
+        53
+      ],
+      "tamanho": 0.9,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/ayam_cemani/ayam_cemani.png",
+      "largura_no_jogo": 48.15,
+      "razao": 1.87
+    },
+    "barbuda": {
+      "largura": 54.5,
+      "quadros": [
+        54,
+        52,
+        56,
+        56,
+        56,
+        55,
+        54,
+        54
+      ],
+      "tamanho": 0.95,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/barbuda/barbuda.png",
+      "largura_no_jogo": 51.77,
+      "razao": 2.011
+    },
     "brahma": {
       "largura": 50.0,
       "quadros": [
@@ -52,6 +106,40 @@
       "largura_no_jogo": 45.0,
       "razao": 1.748
     },
+    "canela_preta": {
+      "largura": 53.5,
+      "quadros": [
+        53,
+        51,
+        55,
+        54,
+        55,
+        54,
+        52,
+        52
+      ],
+      "tamanho": 0.9,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/canela_preta/canela_preta.png",
+      "largura_no_jogo": 48.15,
+      "razao": 1.87
+    },
+    "cochin": {
+      "largura": 43.5,
+      "quadros": [
+        43,
+        42,
+        45,
+        44,
+        45,
+        45,
+        43,
+        42
+      ],
+      "tamanho": 1.1,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/cochin/cochin.png",
+      "largura_no_jogo": 47.85,
+      "razao": 1.858
+    },
     "e_galo": {
       "largura": 55.5,
       "quadros": [
@@ -68,6 +156,40 @@
       "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/e_galo/e_galo.png",
       "largura_no_jogo": 44.4,
       "razao": 1.724
+    },
+    "fantasma_prateado": {
+      "largura": 56.5,
+      "quadros": [
+        56,
+        54,
+        57,
+        57,
+        57,
+        57,
+        55,
+        56
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/fantasma_prateado/fantasma_prateado.png",
+      "largura_no_jogo": 56.5,
+      "razao": 2.194
+    },
+    "frizzle": {
+      "largura": 51.0,
+      "quadros": [
+        50,
+        49,
+        52,
+        52,
+        52,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/frizzle/frizzle.png",
+      "largura_no_jogo": 43.35,
+      "razao": 1.683
     },
     "galo_16_bits": {
       "largura": 52.5,
@@ -103,6 +225,23 @@
       "largura_no_jogo": 48.5,
       "razao": 1.883
     },
+    "galo_esquisito": {
+      "largura": 53.0,
+      "quadros": [
+        53,
+        52,
+        53,
+        54,
+        52,
+        54,
+        53,
+        52
+      ],
+      "tamanho": 0.7,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_esquisito/galo_esquisito.png",
+      "largura_no_jogo": 37.1,
+      "razao": 1.441
+    },
     "galo_sem_cabeca": {
       "largura": 61.0,
       "quadros": [
@@ -119,6 +258,40 @@
       "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/galo_sem_cabeca/galo_sem_cabeca.png",
       "largura_no_jogo": 79.3,
       "razao": 3.08
+    },
+    "gamba": {
+      "largura": 52.5,
+      "quadros": [
+        52,
+        50,
+        49,
+        51,
+        53,
+        54,
+        55,
+        54
+      ],
+      "tamanho": 0.9,
+      "fonte": "folha fechada da spec (specs/characters/gamba/out) copiada em esteira-sprites/jogos/rinha-de-galo/medida/renders/gamba/gamba.png",
+      "largura_no_jogo": 47.25,
+      "razao": 1.835
+    },
+    "gigante_negro": {
+      "largura": 52.5,
+      "quadros": [
+        52,
+        50,
+        54,
+        54,
+        55,
+        53,
+        51,
+        51
+      ],
+      "tamanho": 1.25,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/gigante_negro/gigante_negro.png",
+      "largura_no_jogo": 65.62,
+      "razao": 2.549
     },
     "hell_galo": {
       "largura": 59.0,
@@ -137,6 +310,23 @@
       "largura_no_jogo": 94.4,
       "razao": 3.666
     },
+    "indio_combatente": {
+      "largura": 52.0,
+      "quadros": [
+        51,
+        49,
+        53,
+        53,
+        53,
+        53,
+        51,
+        51
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/indio_combatente/indio_combatente.png",
+      "largura_no_jogo": 52.0,
+      "razao": 2.019
+    },
     "indio_gigante": {
       "largura": 47.5,
       "quadros": [
@@ -153,6 +343,91 @@
       "fonte": "render novo (spritekiln render --anims idle --dirs e da spec atual): esteira-sprites/jogos/rinha-de-galo/medida/renders/indio_gigante/indio_gigante.png",
       "largura_no_jogo": 61.75,
       "razao": 2.398
+    },
+    "leghorn": {
+      "largura": 53.0,
+      "quadros": [
+        53,
+        51,
+        59,
+        53,
+        57,
+        54,
+        52,
+        52
+      ],
+      "tamanho": 0.8,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/leghorn/leghorn.png",
+      "largura_no_jogo": 42.4,
+      "razao": 1.647
+    },
+    "modern_game": {
+      "largura": 41.0,
+      "quadros": [
+        41,
+        39,
+        43,
+        41,
+        42,
+        42,
+        41,
+        41
+      ],
+      "tamanho": 1.0,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/modern_game/modern_game.png",
+      "largura_no_jogo": 41.0,
+      "razao": 1.592
+    },
+    "old_english_game": {
+      "largura": 46.5,
+      "quadros": [
+        46,
+        45,
+        49,
+        48,
+        49,
+        47,
+        46,
+        46
+      ],
+      "tamanho": 0.8,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/old_english_game/old_english_game.png",
+      "largura_no_jogo": 37.2,
+      "razao": 1.445
+    },
+    "onagadori": {
+      "largura": 67.0,
+      "quadros": [
+        62,
+        63,
+        69,
+        70,
+        71,
+        69,
+        65,
+        63
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/onagadori/onagadori.png",
+      "largura_no_jogo": 56.95,
+      "razao": 2.212
+    },
+    "peloco": {
+      "largura": 50.5,
+      "quadros": [
+        50,
+        49,
+        53,
+        51,
+        52,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.95,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/peloco/peloco.png",
+      "largura_no_jogo": 47.97,
+      "razao": 1.863
     },
     "plymouth_rock": {
       "largura": 54.0,
@@ -171,6 +446,40 @@
       "largura_no_jogo": 37.8,
       "razao": 1.468
     },
+    "polonesa": {
+      "largura": 51.0,
+      "quadros": [
+        50,
+        49,
+        54,
+        53,
+        55,
+        52,
+        50,
+        50
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/polonesa/polonesa.png",
+      "largura_no_jogo": 43.35,
+      "razao": 1.683
+    },
+    "raposa": {
+      "largura": 62.5,
+      "quadros": [
+        62,
+        61,
+        60,
+        62,
+        63,
+        63,
+        63,
+        63
+      ],
+      "tamanho": 0.9,
+      "fonte": "folha fechada da spec (specs/characters/raposa/out) copiada em esteira-sprites/jogos/rinha-de-galo/medida/renders/raposa/raposa.png",
+      "largura_no_jogo": 56.25,
+      "razao": 2.184
+    },
     "rhode_island_red": {
       "largura": 55.5,
       "quadros": [
@@ -188,6 +497,23 @@
       "largura_no_jogo": 44.4,
       "razao": 1.724
     },
+    "serama": {
+      "largura": 42.0,
+      "quadros": [
+        44,
+        42,
+        42,
+        41,
+        41,
+        41,
+        42,
+        44
+      ],
+      "tamanho": 0.65,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/serama/serama.png",
+      "largura_no_jogo": 27.3,
+      "razao": 1.06
+    },
     "shamo": {
       "largura": 39.5,
       "quadros": [
@@ -204,6 +530,74 @@
       "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/shamo/shamo.png",
       "largura_no_jogo": 43.45,
       "razao": 1.687
+    },
+    "silkie": {
+      "largura": 42.5,
+      "quadros": [
+        42,
+        40,
+        50,
+        44,
+        51,
+        43,
+        41,
+        42
+      ],
+      "tamanho": 0.75,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/silkie/silkie.png",
+      "largura_no_jogo": 31.88,
+      "razao": 1.238
+    },
+    "sultan": {
+      "largura": 56.0,
+      "quadros": [
+        56,
+        56,
+        62,
+        57,
+        62,
+        56,
+        56,
+        56
+      ],
+      "tamanho": 0.85,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sultan/sultan.png",
+      "largura_no_jogo": 47.6,
+      "razao": 1.849
+    },
+    "sumatra": {
+      "largura": 68.5,
+      "quadros": [
+        65,
+        65,
+        71,
+        72,
+        73,
+        70,
+        67,
+        65
+      ],
+      "tamanho": 0.9,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sumatra/sumatra.png",
+      "largura_no_jogo": 61.65,
+      "razao": 2.395
+    },
+    "sussex": {
+      "largura": 52.5,
+      "quadros": [
+        52,
+        50,
+        54,
+        54,
+        54,
+        53,
+        51,
+        51
+      ],
+      "tamanho": 1.05,
+      "fonte": "export existente: esteira-sprites/jogos/rinha-de-galo/export/sussex/sussex.png",
+      "largura_no_jogo": 55.12,
+      "razao": 2.141
     }
   },
   "torcedores": {
@@ -275,6 +669,13 @@
     "obs": "o 02-porte media o torcedor nos 11 recortes de Ringue.tscn (24 px); aqui a mediana e dos quadros idle_e_* dos 4 torcedores"
   },
   "razao_com_torcedor_24": {
+    "sweater": 2.001,
+    "hatch": 2.167,
+    "kelso": 2.137,
+    "albany": 1.912,
+    "roundhead": 2.146,
+    "malaio": 2.475,
+    "orpington": 2.156,
     "american_game": 2.033,
     "asil": 1.708,
     "brahma": 1.875,
@@ -286,7 +687,24 @@
     "indio_gigante": 2.573,
     "plymouth_rock": 1.575,
     "rhode_island_red": 1.85,
-    "shamo": 1.81
+    "shamo": 1.81,
+    "indio_combatente": 2.167,
+    "leghorn": 1.767,
+    "polonesa": 1.806,
+    "canela_preta": 2.006,
+    "galo_esquisito": 1.546,
+    "fantasma_prateado": 2.354,
+    "raposa": 2.344,
+    "gamba": 1.969,
+    "silkie": 1.328,
+    "frizzle": 1.806,
+    "peloco": 1.999,
+    "modern_game": 1.708,
+    "serama": 1.137,
+    "cochin": 1.994,
+    "sultan": 1.983,
+    "sussex": 2.297,
+    "old_english_game": 1.55
   },
   "k_sugerido_com_torcedor_24": 1.356,
   "alguma_passa_de_3_93": false

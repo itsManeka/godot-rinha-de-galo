@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/old_english_game/old_english_game.glb"
+tamanho = 0.8
+velocidade_maxima = 88
+forca = 79
+resistencia = 20
+raca = "Old English Game"
+familia = "turma_do_esporte"
+temperamento = "agressivo"
+descricao = "Fidalgo de pavio curto e cauda larga. Cumprimenta com a bicada."

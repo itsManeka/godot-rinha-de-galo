@@ -9,6 +9,9 @@ const DURACAO: float = 4.0
 ## Px na tela do pé à ponta da seta, para um galo de porte 1.
 const ALTURA: float = 34.0
 const PROFUNDIDADE: int = 999
+## Placa escura atras da palavra: o cenario do ringue (o carrinho de pipoca da praca) a engolia. A folha tem 30x24
+## com a ancora na ponta da seta; a palavra ocupa as linhas de cima.
+const AREA_DA_PLACA: Rect2 = Rect2(-16.0, -24.0, 32.0, 11.0)
 
 var galo: Lutador = null
 var resta: float = DURACAO
@@ -18,6 +21,7 @@ var _atordoado_antes: bool = false
 func ligar(galo_jogador: Lutador) -> void:
 	galo = galo_jogador
 	z_index = PROFUNDIDADE
+	PecasUI.faixa(self, AREA_DA_PLACA)
 	var seta: EfeitoLuta = EfeitoLuta.criar(NOME, ManifestoArte.HUD)
 	if seta != null:
 		add_child(seta)

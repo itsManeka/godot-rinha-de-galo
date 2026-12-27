@@ -12,6 +12,7 @@ velocidade_maxima = 64
 forca = 96
 resistencia = 32
 raca = "Galo 16 Bits"
+familia = ""
 temperamento = "veloz"
 descricao = "Um bug em uma ROM do NES transportou esse galo de maneira improvável para esse jogo. Não se sabe muito sobre ele."
 especial = true

@@ -88,6 +88,114 @@
         270
       ]
     },
+    "fundo_vila.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_centrao.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_beco.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "fundo_granja_noite.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_celular.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_ovo.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_nascimento.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_treino.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
+    "abertura_titulo.png": {
+      "tamanho": [
+        720,
+        270
+      ],
+      "visivel": [
+        120,
+        0,
+        480,
+        270
+      ]
+    },
     "marcador_atual.png": {
       "tamanho": [
         48,
@@ -137,7 +245,7 @@
         27
       ]
     },
-    "abertura_celular.png": {
+    "fundo_estrada.png": {
       "tamanho": [
         720,
         270
@@ -149,7 +257,7 @@
         270
       ]
     },
-    "abertura_ovo.png": {
+    "fundo_cemiterio.png": {
       "tamanho": [
         720,
         270
@@ -161,7 +269,7 @@
         270
       ]
     },
-    "abertura_nascimento.png": {
+    "fundo_baixada.png": {
       "tamanho": [
         720,
         270
@@ -173,7 +281,7 @@
         270
       ]
     },
-    "abertura_titulo.png": {
+    "fundo_estudio.png": {
       "tamanho": [
         720,
         270

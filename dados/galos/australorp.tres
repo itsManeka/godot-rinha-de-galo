@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/australorp/australorp.glb"
+tamanho = 1.15
+velocidade_maxima = 84
+forca = 108
+resistencia = 38
+raca = "Australorp"
+familia = "da_granja"
+temperamento = "pesado"
+descricao = "Preto de brilho verde e fôlego de sobra. Botou 364 ovos em 365 dias e pede o dia que faltou."

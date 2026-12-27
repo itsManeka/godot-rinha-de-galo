@@ -1,0 +1,11 @@
+{
+  "path": "index.html?seed=42&tela=luta_campanha_sarjeta_rei",
+  "notes": "Entrada direta na luta do chefe da Sarjeta (Rei) no ringue, com controles de toque; so confere a fase e o print de inicio; sem derrota em jogo (o roteiro nao espera o fim da luta).",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1500 },
+    { "expect": { "fase": "luta", "tipo_luta": "campanha" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "luta-campanha-sarjeta-rei-inicio", "moving": false }
+  ]
+}

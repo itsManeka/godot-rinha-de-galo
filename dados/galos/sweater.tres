@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/sweater/sweater.glb"
+tamanho = 0.85
+velocidade_maxima = 86
+forca = 80
+resistencia = 22
+raca = "Sweater"
+familia = "turma_do_esporte"
+temperamento = "veloz"
+descricao = "Uniforme de suéter vermelho do American Game. Pressiona sem parar e jura que é a camisa que dá sorte."

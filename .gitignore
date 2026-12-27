@@ -5,3 +5,5 @@
 # Saida de build (so o .gdignore e versionado, para o Godot nao importar o build)
 export/*
 !export/.gdignore
+# Avaliacoes recebidas pelo servidor local de playtest
+avaliacoes/

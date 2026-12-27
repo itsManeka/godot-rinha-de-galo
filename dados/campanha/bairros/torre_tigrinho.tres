@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "torre_suporte"
+adversario = "Suporte Nível 1"
+raca = "Leghorn"
+nivel_ia = 5
+cache = 360.0
+fama = 12
+chefe = false
+premio_raca = ""
+dica = "O relógio começa em 45: pressione cedo. O círculo encolhe: fique no meio."
+truque = "relogio"
+falas_antes = PackedStringArray("TIÃO MARMITA: Deixa esse comigo! Vai na frente!", "Um segundo depois.", "TIÃO MARMITA: Perdi! Vai você mesmo!", "SUPORTE NÍVEL 1: Seu protocolo é 000000000013. Aguarde na linha.")
+falas_depois = PackedStringArray("SUPORTE NÍVEL 1: Transferindo para o setor responsável. Tum-tum.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "torre_afiliado"
+adversario = "Afiliado Top"
+raca = "New Hampshire"
+nivel_ia = 5
+cache = 370.0
+fama = 12
+chefe = false
+premio_raca = ""
+dica = "Ele recupera fôlego em dobro: não espere ele cansar, empurre quando estiver tonto."
+truque = "cupom"
+falas_antes = PackedStringArray("REI DOS MENDIGOS: Deixa esse comigo! Vai na frente!", "Um segundo depois.", "REI DOS MENDIGOS: Perdi! Vai você mesmo!", "AFILIADO TOP: Usa o meu cupom! Eu ganho quando você perde.")
+falas_depois = PackedStringArray("AFILIADO TOP: Eu ganho quando você perde. E quando eu perco?")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "torre_gerente"
+adversario = "Gerente de Bônus"
+raca = "Australorp"
+nivel_ia = 5
+cache = 380.0
+fama = 13
+chefe = false
+premio_raca = ""
+dica = "Você começa 30% tonto: segure o centro e só ataque depois de recuperar."
+truque = "bonus"
+falas_antes = PackedStringArray("WENDEL: Deixa esse comigo! Vai na frente!", "Um segundo depois.", "VINIBOY: Perdi! Vai você mesmo!", "GERENTE DE BÔNUS: Ganhe 30% de bônus! Liberado após oitenta lutas.")
+falas_depois = PackedStringArray("GERENTE DE BÔNUS: O bônus era meu. Sempre foi meu.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "torre_clausula"
+adversario = "Doutor Cláusula"
+raca = "Wyandotte"
+nivel_ia = 5
+cache = 390.0
+fama = 13
+chefe = false
+nome_curto = "Dr. Cláusula"
+premio_raca = ""
+dica = "O círculo encolhe em dobro. A Wyandotte dele para na borda uma vez: empurre duas."
+truque = "clausula"
+falas_antes = PackedStringArray("WILK: Deixa esse comigo! Vai na frente!", "Um segundo depois.", "LAERTE: Perdi! Vai você mesmo!", "DOUTOR CLÁUSULA: Conforme o item 22.4, o senhor já perdeu.")
+falas_depois = PackedStringArray("DOUTOR CLÁUSULA: Vou recorrer. Para quem, eu não sei.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "torre_algoritmo"
+adversario = "O Algoritmo"
+raca = "Marans"
+nivel_ia = 4
+cache = 400.0
+fama = 14
+chefe = false
+premio_raca = ""
+dica = "Ele prevê o golpe que você mais usa e sai da frente. Alterne bicada e carregado."
+truque = "previsao"
+falas_antes = PackedStringArray("MANEKA: Deixa esse comigo! Vai na frente!", "Um segundo depois.", "MANEKA: Perdi! Vai você mesmo!", "O ALGORITMO: PREVISÃO: SUA DERROTA. CONFIANÇA: 97%.")
+falas_depois = PackedStringArray("O ALGORITMO: RECALCULANDO. RECALCULANDO. RECAL")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "torre_tigrinho_chefe"
+adversario = "O Tigrinho"
+raca = "Gato da Sorte"
+nivel_ia = 4
+cache = 500.0
+fama = 30
+chefe = true
+premio_raca = ""
+dica = "Ele usa as cinco trapaças, uma por vez. Aguente o minuto: a casa vai prorrogar."
+criatura = true
+rival_com_canto = true
+truque = "tigrinho"
+galo_obrigatorio = "Índio Combatente"
+falas_antes = PackedStringArray("@fundo:cofre", "O Cofre dos Ovos. Prateleiras até onde a vista alcança. Milhares. Todos mornos.", "No meio, num pedestal, um gato da sorte dourado. A patinha sobe e desce.", "Tem listras pintadas. A tinta está descascando.", "TIGRINHO: BEM-VINDO DE VOLTA, CAMPEÃO! SENTIU SAUDADE?", "O chão se abre. Sai um homem de prancheta. Ele também não esperava estar ali.", "FISCAL GALDINO: Tem bico? Tem um adesivo. Tem crista? Pintada. Tem ficha? Tem. Número 22.", "FISCAL GALDINO: É Galo. Que vergonha. Um minuto, ou até sair do risco.", "TIGRINHO: A CASA SEMPRE GANHA.")
+falas_depois = PackedStringArray("TIGRINHO: ERRO. ERRO. A CASA SEMPRE... A CASA...", "TIÃO MARMITA: AGORA!", "@fundo:chafariz", "O gato da sorte sai do risco. Sai da sala. Sai pela janela.", "Cai no chafariz da praça. A patinha ainda balança. Para.", "FISCAL GALDINO: Saiu do risco. Perdeu.", "FISCAL GALDINO: Ficha 22: cancelada. Motivo: nunca foi Galo. Eu devia ter olhado melhor.")
+falas_prorrogacao = PackedStringArray("@fundo:cofre", "TIGRINHO: PRORROGAÇÃO! A CASA DECIDE QUANDO ACABA!", "FISCAL GALDINO: Isso não está no regulamento! Eu vou... eu vou anotar!", "O ringue encolhe. O caixote, no canto, fica para fora. O Galo vê.", "O Galo para. Olha uma prateleira. Número 13. Vazia.", "Ele olha a prateleira. Olha você.", "Ele lembra.", "Do saldo zero. Do caminhão. De você não ter ido atrás.", "O Galo vem andando até você. Devagar.", "Dá uma bicada na sua canela. Com toda a força. Você mereceu.", "E depois fica do seu lado.", "DONA LENORA: É isso. Era isso que eu queria ver.", "A Conexão chega ao 5. O Galo brilha.", "Os ovos brilham junto: a sorte muda de lado.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "torre_tigrinho"
+nome = "A Torre da Fortuna"
+descricao = "A casa mexe: o círculo encolhe e cada andar trapaceia. No alto, o Cofre dos Ovos."
+fundo = "torre"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("@fundo:torre", "Na porta da Torre: a Lenora, a Neide, o Tião, o Rei, os Reis e o Ruan.", "DONA LENORA: A gente segura os andares. Você sobe.", "MANEKA: Eu abro as portas. A senha é \"senha\". Eu avisei que era freela.", "RUAN BICUDO: Zero. Quer dizer, Alpha. Traz o Xogum de volta. Por favor.")
+encerramento_vitoria = PackedStringArray("@fundo:cofre", "As prateleiras se abrem. Milhares de ovos racham ao mesmo tempo.", "@fundo:amanhecer", "Amanhece em Canto Alto. A cidade inteira acorda com o mesmo barulho.", "O Ruan está sentado no caixote, com um ovo no colo. O ovo racha.", "RUAN BICUDO: Oi. Eu sou o Ruan. Você não lembra de mim. Eu vou merecer.", "O Laerte tira o adesivo do tigrinho da jaqueta. Fica a marca.", "O Rei dos Mendigos é nomeado Fiscal Honorário. Recusa. Rei não é funcionário.", "A Dona Lenora volta para a granja. O Prata segue assombrando o milharal. Gosta.", "O Maneka corrige a falha 13. Depois desfaz. \"Vai que precisa.\"", "A Dona Neide espalha a história inteira antes do almoço. Aumenta um pouco.")
+encerramento_derrota = PackedStringArray()
+fundo_encerramento = "cofre"
+ringue = "torre"
+regra_ringue = "torre"
+oferta_tigrinho = PackedStringArray("A tela do celular. O ícone do tigrinho.")
+falas_apos_oferta = PackedStringArray("@fundo:amanhecer", "Aplicativo removido.", "O Galo sobe no caixote, no meio da granja. Canta.", "@fundo:beco", "Tempos depois. Beco do Papelão. Alguém dorme num papelão bom.", "Você para na frente. Tira um ovo do bolso do casaco.", "Você não fala. Nunca falou. Só entrega.", "GALO: CÓ.", "@fundo:abertura_titulo", "SUPER GALO FIGHTER ALPHA ZERO")
+unico_botao = "Desinstalar"
+creditos = true
+falas_apos_creditos = PackedStringArray("@fundo:granja_noite", "FISCAL GALDINO: Alpha Zero. Agora que você é Classe Alpha, eu posso explicar o \"Galáctico\".", "Uma luz desce do céu em cima do ringue da granja.", "FISCAL GALDINO: Tem bico? Tem três. Tem ficha? Em outro idioma. É Galo.", "CONTINUA.")

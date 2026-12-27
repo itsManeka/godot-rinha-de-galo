@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/caneludo_catole/caneludo_catole.glb"
+tamanho = 1.1
+velocidade_maxima = 78
+forca = 100
+resistencia = 30
+raca = "Caneludo do Catolé"
+familia = "prata_da_casa"
+temperamento = "pesado"
+so_no_ninhal = true
+descricao = "Pernas de pau, vermelho e preto, vindo do Catolé. Atravessa o ringue em três passadas e ainda reclama da distância."

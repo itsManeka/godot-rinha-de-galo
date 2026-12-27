@@ -38,7 +38,7 @@ func test_sortear_fora_de_nao_repete_e_acaba_em_null() -> void:
 	for especial: bool in [false, true]:
 		var fora: PackedStringArray = []
 		var galo: Galo = GaloManager.sortear_fora_de(especial, fora)
-		while galo != null and fora.size() < 20:
+		while galo != null and fora.size() < 40:
 			assert_false(fora.has(galo.get_raca()), "%s nao repete" % galo.get_raca())
 			assert_eq(galo.is_especial(), especial, "%s: do tipo pedido" % galo.get_raca())
 			fora.append(galo.get_raca())

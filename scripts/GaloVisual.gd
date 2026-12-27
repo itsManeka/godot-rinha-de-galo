@@ -25,6 +25,8 @@ const GIRO_VITORIA: Array[float] = [43.0, 57.3, 63.0, 65.9, 65.9, 57.3, 45.8, 0.
 @export var modelo: String = ""
 ## Porte da raca (Galo.tamanho): muda a resolucao do quadro, nao a escala.
 @export var tamanho: float = 1.0
+## `Galo.deslocamento_sprite`: px (porte 1) que o desenho recua na direcao em que o galo olha.
+var deslocamento: float = 0.0
 
 var quadro: QuadroLinhas = null
 var sprite: Sprite2D = null
@@ -39,6 +41,9 @@ var _frame_ms: Array = []
 var _yaw: float = YAW_INICIAL_GRAUS
 var _viewports: Array[SubViewport] = []
 var _ultimo_render: Dictionary = {}
+var _tremor_px: float = 0.0
+var _tremor_total: float = 0.001
+var _tremor_resto: float = 0.0
 
 
 static func lado_do_quadro(porte: float) -> int:
@@ -66,12 +71,30 @@ static func escala_tempo_ataque(duracao_clipe: float, janela: float) -> float:
 func configurar(galo: Galo) -> void:
 	modelo = galo.modelo
 	tamanho = galo.tamanho
+	deslocamento = galo.deslocamento_sprite
 	if is_node_ready():
 		_montar()
 
 
 func _ready() -> void:
 	_montar()
+
+
+## Troca o modelo no meio da luta (truque do chefe), mantendo clipe, tempo e giro.
+func trocar_modelo(caminho: String) -> void:
+	if caminho == modelo:
+		return
+	var clipe: String = clipe_atual
+	var tempo: float = tempo_clipe
+	var yaw: float = _yaw
+	var posicao: Vector2 = position
+	modelo = caminho
+	_montar()
+	position = posicao
+	if quadro != null:
+		tocar(clipe if clipe != "" else "idle")
+		avancar(tempo)
+		girar(yaw)
 
 
 func _montar() -> void:
@@ -148,6 +171,8 @@ func tocar(clipe: String) -> void:
 
 ## Avanca o clipe `dt` s: idle/walk repetem; os demais ficam no ultimo quadro. Pousa a pose no quadro.
 func avancar(dt: float) -> void:
+	if _tremor_resto > 0.0:
+		_tremor_resto = maxf(_tremor_resto - dt, 0.0)
 	if quadro == null or clipe_atual == "":
 		return
 	tempo_clipe += dt
@@ -223,6 +248,12 @@ func _sincronizar_quadro() -> void:
 		v.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## Pede o quadro atual outra vez: o primeiro render de um modelo recem-montado pode sair incompleto.
+func renderizar_de_novo() -> void:
+	_ultimo_render = {}
+	avancar(0.0)
+
+
 ## `frame_ms` do `clipe` no sidecar do modelo; vazio sem quadro, sem modelo ou sem a lista.
 func _ler_frame_ms(clipe: String) -> Array:
 	if quadro == null or quadro.cor == null:
@@ -257,5 +288,28 @@ func posicionar(ponto_plano: Vector2) -> void:
 	if sprite == null:
 		return
 	var ponto: Vector2 = GeometriaRingue.plano_para_tela(ponto_plano)
-	sprite.position = (ponto - apoio()).round()
+	sprite.position = (ponto - apoio() - recuo()).round() + _deslocamento_do_tremor()
 	z_index = roundi(ponto.y)
+
+
+## Quanto o desenho recua (px na tela) para o corpo de cauda longa ficar sobre o pe: na direcao em que o galo olha,
+## achatada no eixo da profundidade como o chao.
+func recuo() -> Vector2:
+	if deslocamento == 0.0:
+		return Vector2.ZERO
+	var frente: Vector2 = Vector2.from_angle(deg_to_rad(YAW_INICIAL_GRAUS - _yaw))
+	return Vector2(frente.x, frente.y * ProjecaoChao.fator_vertical()) * deslocamento * tamanho
+
+
+## Tremor curto do sprite (so visual, aviso do truque): sacode em x com amplitude que cai ate zero em `segundos`.
+func tremer(px: float, segundos: float) -> void:
+	_tremor_px = px
+	_tremor_total = maxf(segundos, 0.001)
+	_tremor_resto = segundos
+
+
+func _deslocamento_do_tremor() -> Vector2:
+	if _tremor_resto <= 0.0:
+		return Vector2.ZERO
+	var lado: float = 1.0 if int(_tremor_resto * 60.0) % 2 == 0 else -1.0
+	return Vector2(lado * _tremor_px * _tremor_resto / _tremor_total, 0.0).round()

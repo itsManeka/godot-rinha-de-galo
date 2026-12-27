@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="BairroDef" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://dados/campanha/BairroDef.gd" id="1_bairro"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "arena_tiao"
+adversario = "Tião Marmita"
+raca = "Rhode Island Red"
+nivel_ia = 3
+cache = 210.0
+fama = 9
+chefe = false
+premio_raca = ""
+dica = "Ele manja o golpe que você mais usa: alterne bicada e golpe carregado."
+rival_com_dom = true
+rival_com_canto = true
+truque = "manjado"
+falas_antes = PackedStringArray("TIÃO MARMITA: Eu sei tudo o que você faz. Eu segurava a marmita.")
+falas_depois = PackedStringArray("TIÃO MARMITA: Perdi alimentado e orgulhoso. Vai lá, campeão.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "arena_rei"
+adversario = "Rei dos Mendigos"
+raca = "Galo Esquisito"
+nivel_ia = 3
+cache = 225.0
+fama = 9
+chefe = false
+premio_raca = ""
+dica = "Fantasia tripla, mesmo truque: o golpe carregado arranca. Depois ele fica rápido e leve."
+rival_com_dom = true
+rival_com_canto = true
+truque = "fantasia"
+falas_antes = PackedStringArray("REI DOS MENDIGOS: Voltei com patrocínio. Papelão ondulado. Triplo.")
+falas_depois = PackedStringArray("REI DOS MENDIGOS: A coroa continua sendo minha. O resto é seu.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "arena_neide"
+adversario = "Dona Neide"
+raca = "Orpington"
+nivel_ia = 3
+cache = 240.0
+fama = 10
+chefe = false
+premio_raca = ""
+dica = "Galo de feira: paciente e difícil de entontecer no começo. Guarde fôlego para o fim."
+rival_com_dom = true
+rival_com_canto = true
+falas_antes = PackedStringArray("DONA NEIDE: Eu sei de tudo nesta cidade. Inclusive de você.")
+falas_depois = PackedStringArray("DONA NEIDE: Agora vou espalhar que perdi para o campeão.")
+
+[sub_resource type="Resource" id="luta_3"]
+script = ExtResource("2_luta")
+id = "arena_mascarado"
+adversario = "Mascarado Prateado"
+raca = "Fantasma Prateado"
+nivel_ia = 2
+cache = 260.0
+fama = 10
+chefe = false
+nome_curto = "Mascarado"
+premio_raca = ""
+dica = "Só é sólido quando brilha para atacar, e por menos tempo que o Prata. Bata logo."
+rival_com_dom = true
+rival_com_canto = true
+truque = "mascarado"
+falas_antes = PackedStringArray("MASCARADO PRATEADO: Eu não sou a Dona Lenora. Sou um mascarado. De prata.")
+falas_depois = PackedStringArray("MASCARADO PRATEADO: Não vou repetir o elogio. Você sabe qual é.")
+
+[sub_resource type="Resource" id="luta_4"]
+script = ExtResource("2_luta")
+id = "arena_ruan"
+adversario = "Ruan Bicudo"
+raca = "Shamo"
+nivel_ia = 4
+cache = 280.0
+fama = 11
+chefe = false
+premio_raca = ""
+dica = "Turbo: nada empurra o Xogum. Não bata: esquive e fique longe da borda até ele estourar."
+rival_com_dom = true
+rival_com_canto = true
+truque = "turbo"
+falas_antes = PackedStringArray("RUAN BICUDO: Eu preciso ganhar. Você só quer. É diferente.", "O tigrinho deu um brinde. Ruan aperta o botão escrito TURBO.", "O Xogum incha até tapar o telão. Ele não escuta mais ninguém.")
+falas_depois = PackedStringArray("O Xogum sai do risco sozinho. Não olha para o Ruan.", "FISCAL GALDINO: Saiu do risco. Perdeu. Eu... sinto muito, rapaz.", "TIGRINHO: RUAN BICUDO! PARCELAS VENCIDAS. CLÁUSULA 22 ATIVADA. OBRIGADO POR JOGAR!", "O Xogum encolhe. Brilha. Onde havia um Galo, há um ovo.", "Um funcionário de colete põe o ovo numa caixa. Tem um caminhão na porta.", "A arena inteira fica quieta. Ninguém faz piada.", "RUAN BICUDO: Eu ia pagar. Eu só precisava ganhar mais uma.", "O seu Galo empurra o caixote com o bico até o Ruan. Para ele sentar.")
+
+[sub_resource type="Resource" id="luta_5"]
+script = ExtResource("2_luta")
+id = "arena_laerte"
+adversario = "Laerte"
+raca = "Galo 3D"
+nivel_ia = 3
+cache = 350.0
+fama = 20
+chefe = true
+premio_raca = ""
+dica = "Final em melhor de três. A cada round ele vira a quina: veloz, pesado, contra-atacador."
+rival_com_dom = true
+rival_com_canto = true
+truque = "quina"
+premio_ovo = "chefe:Galo 3D"
+falas_antes = PackedStringArray("@fundo:camarote", "LAERTE: Um Zero na final. Eu torci por você. Daqui de cima, mas torci.", "LAERTE: Este é o Galo 3D. Voltou de onde nada volta. Voltou com quinas.", "LAERTE: Eu já estive aí embaixo. A diferença é que eu aceitei a proposta deles.", "FISCAL GALDINO: Tem bico? Triangular. Tem crista? Em baixa resolução. Tem ficha? Tem. É Galo.")
+falas_depois = PackedStringArray("@fundo:camarote", "LAERTE: O cinturão é seu. Alpha Zero. O primeiro.", "LAERTE: O meu Galo saiu do Cofre dos Ovos. Todos os Reis têm um que voltou errado.", "LAERTE: Eles devolvem. Em troca, a gente sorri na propaganda e não pergunta do resto.", "LAERTE: Tem uma prateleira lá com o seu número. Vazia. Achei que você devia saber.")
+
+[resource]
+script = ExtResource("1_bairro")
+id = "arena_alpha_zero"
+nome = "Arena Alpha Zero"
+descricao = "O Desafio Alpha Zero: cinco lutas e a final. O cansaço passa de uma luta para a outra."
+fundo = "arena"
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2"), SubResource("luta_3"), SubResource("luta_4"), SubResource("luta_5")])
+introducao = PackedStringArray("@fundo:arena", "FISCAL GALDINO: Desafio Alpha Zero! Em cinquenta anos, nenhum Zero chegou ao fim!", "FISCAL GALDINO: Estatística, não desânimo.", "TIÃO MARMITA: Eu me inscrevi. A Quentinha insistiu. A gente se vê na primeira luta.", "TIÃO MARMITA: Pega leve? Não. Pega pesado. Eu quero perder para o campeão.", "O Galo põe o caixote no canto do ringue. Agora é o banquinho oficial.")
+encerramento_vitoria = PackedStringArray("FISCAL GALDINO: Pela primeira vez na história: ALPHA ZERO!", "FISCAL GALDINO: Classe Alpha. Na granja as estruturas agora vão até o nível 5.", "O telão acende sozinho.")
+encerramento_derrota = PackedStringArray()
+fundo_encerramento = "arena"
+ringue = "arena"
+regra_ringue = "torneio"
+oferta_tigrinho = PackedStringArray("PARABÉNS, ALPHA ZERO! OFERTA EXCLUSIVA: DOBRE O SEU CINTURÃO!", "O Galo vira as costas para a tela.")
+falas_apos_oferta = PackedStringArray("TIGRINHO: RECUSA REGISTRADA. QUE PENA.", "TIGRINHO: CONSTA UMA DÍVIDA ANTIGA NO SEU CADASTRO. CLÁUSULA 22. O GALO É NOSSO.", "O caminhão encosta na porta da arena.", "O placar se abre. Sai um homem de prancheta.", "FISCAL GALDINO: Parágrafo único: Galo sob desafio formal não pode ser penhorado.", "FISCAL GALDINO: Alpha Zero. Você tem um desafio a registrar?", "FISCAL GALDINO: Contra quem? Leia o número da ficha. Bem alto.", "Ficha 22.", "FISCAL GALDINO: Desafio do Alpha Zero contra a Ficha 22: protocolado.")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/bankiva/bankiva.glb"
+tamanho = 0.75
+velocidade_maxima = 92
+forca = 76
+resistencia = 18
+raca = "Bankiva"
+familia = "mestres_do_oriente"
+temperamento = "veloz"
+so_no_ninhal = true
+descricao = "Vermelho-dourado, de cauda verde. O avô selvagem de todas as galinhas, e não deixa ninguém esquecer."

@@ -15,6 +15,7 @@ const TAMANHO_FONTE: int = 10
 const AVISO_DURACAO: float = 0.45
 const AVISO_TREMIDA: float = 1.0
 const AVISO_RITMO: float = 20.0
+const TEXTO_OCULTA: String = "??"
 
 var espelhada: bool = false
 var layout: Dictionary = {}
@@ -86,6 +87,13 @@ func mostrar_tontura(tontura: float, fracao: float, cor: Color) -> void:
 	numero.add_theme_color_override("font_color", cor)
 	barra_tontura.self_modulate = cor
 	_encher(barra_tontura, "tontura", fracao)
+
+
+## Ninguem le esta tontura (escuro ou truque do chefe): "??" e a barra vazia.
+func mostrar_tontura_oculta() -> void:
+	numero.text = TEXTO_OCULTA
+	numero.add_theme_color_override("font_color", COR_NOME)
+	barra_tontura.visible = false
 
 
 func mostrar_folego(fracao: float, sem_folego: bool) -> void:

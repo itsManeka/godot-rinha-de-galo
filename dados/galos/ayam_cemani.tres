@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/ayam_cemani/ayam_cemani.glb"
+tamanho = 0.9
+velocidade_maxima = 81
+forca = 72
+resistencia = 20
+raca = "Ayam Cemani"
+familia = "ocultas"
+temperamento = "veloz"
+descricao = "Pena, crista, bico e perna: tudo preto. De noite, só se vê o que ele deixa."

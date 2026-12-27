@@ -37,6 +37,7 @@ const MODOS: Dictionary = {
 const MODO_TAMANHO: Vector2 = Vector2(88, 69)
 const ROTULOS: Dictionary = {"Rinha": "Luta de rua", "Mestre": "Rei dos Galos", "Aviario": "Aviário", "Comprar": "Loja"}
 const CAMPANHA_RECT: Rect2 = Rect2(56, 118, 230, 46)
+const CONFIGURACOES_RECT: Rect2 = Rect2(56, 172, 230, 38)
 const PLACA_RECT: Rect2 = Rect2(24, 242, 432, 22)
 const GRADE_TOPO: float = 170.0
 
@@ -117,48 +118,55 @@ func test_C347_botao_da_campanha_nasce_em_foco_como_destaque_e_os_modos_sao_boto
 	assert_true(campanha.has_focus(), "C347: a campanha nasce com o foco")
 	assert_eq(menu.get("modo_selecionado"), "Campanha", "C347: o modo selecionado inicial e a campanha")
 	assert_eq(campanha.theme_type_variation, &"Cta", "C347: botao principal em destaque")
-	assert_eq(campanha.text, "Continuar história", "C347: prologo visto e granja fechada: so a campanha")
+	assert_eq(campanha.text, "Continuar", "C347: prologo visto e granja fechada: Continuar (so a campanha)")
+	# M1: a fileira de modos fica escondida; os botoes dela seguem no no com o rotulo e o icone de antes
 	for nome_modo: String in MODOS:
 		assert_ne(_modo(menu, nome_modo).theme_type_variation, &"Cta", "C347: %s e botao comum" % nome_modo)
 		assert_eq(_modo(menu, nome_modo).text, ROTULOS[nome_modo], "C347: rotulo de %s" % nome_modo)
 		assert_not_null(_modo(menu, nome_modo).icon, "C347: %s com icone" % nome_modo)
+		assert_false(_modo(menu, nome_modo).is_visible_in_tree(), "C347: %s escondido (fileira fora do M1)" % nome_modo)
 	assert_false(_modo(menu, "Granja").visible, "C347: a granja fechada nao aparece")
 
 
-func test_C347_primeira_vez_diz_jogar_e_o_foco_usa_o_estilo_do_destaque() -> void:
+func test_C347_primeira_vez_diz_novo_jogo_e_o_foco_usa_o_estilo_do_destaque() -> void:
 	Dados.prologo_visto = false
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var campanha: Button = menu.get_node("Campanha") as Button
-	assert_eq(campanha.text, "Jogar", "C347: antes do prologo")
+	assert_eq(campanha.text, "Novo jogo", "C347: antes do prologo")
 	var tema_cta: StyleBox = ThemeDB.get_project_theme().get_stylebox("focus", "Cta")
 	assert_not_null(tema_cta, "C347: o tema tem o estilo focus da peca Cta")
 	assert_eq(campanha.get_theme_stylebox("focus"), tema_cta, "C347: o foco do principal e o do Cta")
 	assert_ne(_modo(menu, "Comprar").get_theme_stylebox("focus"), tema_cta, "C347: os modos usam o foco comum")
 
 
-func test_C347_granja_aberta_entra_na_fileira_centrada() -> void:
-	Dados.lutas_vencidas = PackedStringArray([CampanhaDef.padrao().bairros[0].lutas[0].id])
+## Fase da granja concluida (as 3 primeiras fases vencidas): a granja abre e o botao principal leva a base.
+func _granja_aberta() -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	for i: int in 3:
+		for luta: LutaDef in campanha.bairros[i].lutas:
+			Dados.lutas_vencidas.append(luta.id)
+
+
+func test_C347_granja_aberta_o_botao_principal_leva_a_base() -> void:
+	_granja_aberta()
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
-	var granja: Button = _modo(menu, "Granja")
-	assert_true(granja.visible, "a granja aberta aparece")
-	assert_eq((menu.get_node("GridContainer") as Control).get_global_rect().position - _origem(), Vector2(4, GRADE_TOPO), "5 botoes centrados")
-	assert_eq(granja.get_global_rect().size, MODO_TAMANHO)
+	var campanha: Control = menu.get_node("Campanha") as Control
 	_destinos.clear()
-	await _toca(cena["vp"] as SubViewport, granja.get_global_rect().get_center())
-	assert_eq(_destinos.pop_front(), Global.CENA_GRANJA, "tocar Granja leva a granja")
+	await _toca(cena["vp"] as SubViewport, campanha.get_global_rect().get_center())
+	assert_eq(_destinos.pop_front(), Global.CENA_GRANJA, "com a granja aberta, o botao principal leva a granja")
 
 
 ## Rotulo e linha de descricao do botao principal conforme o destino (ADR 0013): com a granja aberta o botao e a base.
-func test_C347_granja_aberta_rotulo_minha_granja_e_descricao_de_base() -> void:
-	Dados.lutas_vencidas = PackedStringArray([CampanhaDef.padrao().bairros[0].lutas[0].id])
+func test_C347_granja_aberta_rotulo_continuar_e_descricao_de_base() -> void:
+	_granja_aberta()
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var campanha: Button = menu.get_node("Campanha") as Button
-	assert_eq(campanha.text, "Minha granja", "C347: com a granja aberta o botao principal diz Minha granja")
+	assert_eq(campanha.text, "Continuar", "C347: com a granja aberta o rotulo segue Continuar")
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
-	assert_eq(descricao.text, "Sua base: daqui você parte para a próxima luta da história.", "C347: a descricao da campanha diz que a base e o ponto de partida")
+	assert_eq(descricao.text, "De volta à sua granja: daqui você parte para a próxima luta.", "C347: a descricao diz que a base e o ponto de partida")
 
 
 ## Sem a granja aberta o botao principal segue para a campanha e a descricao e a da historia.
@@ -166,8 +174,8 @@ func test_C347_sem_granja_a_descricao_da_campanha_e_a_historia() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var descricao: Label = menu.get_node("RolagemDescricao/Descricao") as Label
-	assert_eq(descricao.text, "A história: conquiste a cidade bairro por bairro.", "C347: sem granja a descricao e a da historia")
-	assert_eq((menu.get("botao_campanha") as Button).text, "Continuar história", "C347: sem granja o rotulo e Continuar história")
+	assert_eq(descricao.text, "Um Galo, três moedas e uma cidade inteira para reconquistar.", "C347: sem granja a descricao e a da campanha")
+	assert_eq((menu.get("botao_campanha") as Button).text, "Continuar", "C347: sem granja o rotulo e Continuar")
 
 
 func test_C350_a_descricao_acompanha_o_foco_em_cada_botao() -> void:
@@ -216,25 +224,14 @@ func test_C349_modos_nas_posicoes_do_layout_e_cada_toque_leva_a_fase_esperada() 
 	var cena: Dictionary = await _menu_em_viewport()
 	var vp: SubViewport = cena["vp"] as SubViewport
 	var menu: Control = cena["menu"] as Control
-	var destinos: Dictionary = {
-		"Aviario": DESTINO_AVIARIO,
-		"Comprar": DESTINO_LOJA,
-		"Rinha": DESTINO_SELECAO,
-		"Mestre": DESTINO_SELECAO,
-	}
+	# M1: os modos ficam escondidos (nao sao alvo de toque); o toque util e o principal e Configuracoes
+	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
+		assert_false(_modo(menu, nome_modo).is_visible_in_tree(), "C349: %s escondido" % nome_modo)
 	await _toca(vp, (menu.get_node("Campanha") as Control).get_global_rect().get_center())
 	assert_eq(_destinos.pop_front(), Global.CENA_CAMPANHA, "C349: tocar o botao principal leva a campanha")
-	for nome_modo: String in ["Aviario", "Comprar", "Rinha", "Mestre"]:
-		var rect: Rect2 = _modo(menu, nome_modo).get_global_rect()
-		assert_eq(rect.position, MODOS[nome_modo] + _origem(), "C349: %s na posicao do layout" % nome_modo)
-		assert_eq(rect.size, MODO_TAMANHO, "C349: %s 88x69" % nome_modo)
-		_destinos.clear()
-		await _toca(vp, rect.get_center())
-		assert_eq(_destinos.pop_front(), destinos[nome_modo], "C349: tocar %s leva a %s" % [nome_modo, destinos[nome_modo]])
-	assert_eq(Global.tipo_luta_iniciado, Global.tipo_luta.REI_DOS_GALOS, "C349: o ultimo toque (Rei) deixa o tipo de luta REI")
 	_destinos.clear()
-	await _toca(vp, (menu.get_node("Opcoes") as Control).get_global_rect().get_center())
-	assert_eq(_destinos.pop_front(), DESTINO_OPCOES, "C349: tocar a engrenagem abre Opcoes")
+	await _toca(vp, (menu.get_node("Configuracoes") as Control).get_global_rect().get_center())
+	assert_eq(_destinos.pop_front(), DESTINO_OPCOES, "C349: tocar Configuracoes abre Opcoes")
 
 
 func test_C350_placa_e_saldo_com_virgula_e_o_texto_da_rinha_cabe_na_placa() -> void:
@@ -311,9 +308,10 @@ func test_C2219_botoes_placa_e_dinheiro_nas_posicoes_literais_do_layout() -> voi
 	var menu: Control = cena["menu"] as Control
 	var origem: Vector2 = _origem()
 	assert_eq(_rect_no_quadro(menu, "Campanha"), CAMPANHA_RECT, "C2219: botao principal")
+	# M1: os modos estao escondidos; Configuracoes entra logo abaixo do principal
 	for nome_modo: String in MODOS:
-		var modo: Rect2 = _modo(menu, nome_modo).get_global_rect()
-		assert_eq(modo, Rect2(MODOS[nome_modo] + origem, MODO_TAMANHO), "C2219: %s em x/y e 88x69" % nome_modo)
+		assert_false(_modo(menu, nome_modo).is_visible_in_tree(), "C2219: %s escondido (fileira fora do M1)" % nome_modo)
+	assert_eq(_rect_no_quadro(menu, "Configuracoes"), CONFIGURACOES_RECT, "C2219: Configuracoes 230x38 abaixo do principal")
 	assert_eq(_rect_no_quadro(menu, "PlacaDescricao"), PLACA_RECT, "C2219: placa da descricao com largura inteira 432")
 	assert_eq(_rect_no_quadro(menu, "RolagemDescricao"), Rect2(32, 242, 416, 22), "C2219: area do texto da descricao")
 	assert_eq(_rect_no_quadro(menu, "Dinheiro").position, Vector2(308, 20), "C2219: valor do dinheiro no topo, na ficha")
@@ -322,22 +320,14 @@ func test_C2219_botoes_placa_e_dinheiro_nas_posicoes_literais_do_layout() -> voi
 	assert_eq((menu.get_node("Opcoes") as Control).size, Vector2(34, 34), "C2219: Opcoes 34x34")
 
 
-func test_C2220_separacao_do_grid_e_distancia_real_entre_modos_vizinhos_ao_menos_8() -> void:
+func test_C2220_fileira_escondida_e_folga_entre_principal_e_configuracoes_ao_menos_6() -> void:
 	var cena: Dictionary = await _menu_em_viewport()
 	var menu: Control = cena["menu"] as Control
 	var grade: GridContainer = menu.get_node("GridContainer") as GridContainer
-	assert_gte(grade.get_theme_constant("h_separation"), int(SEPARACAO_TELA_FIXA), "C2220: h_separation >= 8 (ADR 0011 item 8)")
-	var anterior: Rect2 = Rect2()
-	var primeiro: bool = true
-	for nome_modo: String in MODOS:
-		var modo: Rect2 = _modo(menu, nome_modo).get_global_rect()
-		if not primeiro:
-			assert_gte(modo.position.x - anterior.end.x, SEPARACAO_TELA_FIXA, "C2220: distancia real entre %s e o modo vizinho >= 8 (ADR 0011 item 8)" % nome_modo)
-			assert_eq(modo.position.y, anterior.position.y, "C2220: uma fileira so")
-		anterior = modo
-		primeiro = false
+	assert_false(grade.visible, "C2220: a fileira de modos fica escondida no M1")
 	var campanha: Rect2 = (menu.get_node("Campanha") as Control).get_global_rect()
-	assert_gte(grade.get_global_rect().position.y - campanha.end.y, 6.0, "C2220: folga entre o principal e a fileira")
+	var config: Rect2 = (menu.get_node("Configuracoes") as Control).get_global_rect()
+	assert_gte(config.position.y - campanha.end.y, 6.0, "C2220: folga entre o principal e Configuracoes")
 
 
 func test_C2222_cena_sem_logo_compacto_com_quadro_novo_ligado_e_caminhos_de_no_preservados() -> void:

@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EventoDef" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://dados/eventos/EventoDef.gd" id="1_evento"]
+[ext_resource type="Script" path="res://dados/campanha/LutaDef.gd" id="2_luta"]
+
+[sub_resource type="Resource" id="luta_0"]
+script = ExtResource("2_luta")
+id = "evento_zero_cometa"
+adversario = "Zé Cometa"
+raca = "Malaio"
+nivel_ia = 3
+cache = 220.0
+rival_com_dom = true
+rival_com_canto = true
+dica = "Ele alcança longe. Entre pelo lado quando o palco parar de tremer."
+falas_antes = PackedStringArray("FISCAL GALDINO: Este veio de Marte. O de Minas, não o outro.")
+falas_depois = PackedStringArray("FISCAL GALDINO: Marte aceitou o resultado. Sob protesto.")
+
+[sub_resource type="Resource" id="luta_1"]
+script = ExtResource("2_luta")
+id = "evento_zero_sindica"
+adversario = "Síndica de Órbita"
+nome_curto = "Síndica"
+raca = "Silkie"
+nivel_ia = 3
+cache = 250.0
+rival_com_dom = true
+rival_com_canto = true
+dica = "Macia e teimosa. Guarde o golpe carregado para a beira."
+falas_antes = PackedStringArray("FISCAL GALDINO: Ela cobra condomínio do anel de Saturno.")
+falas_depois = PackedStringArray("FISCAL GALDINO: Multa paga. A órbita é sua por um dia.")
+
+[sub_resource type="Resource" id="luta_2"]
+script = ExtResource("2_luta")
+id = "evento_zero_nebulosa"
+adversario = "Capitã Nebulosa"
+nome_curto = "Nebulosa"
+raca = "Ayam Cemani"
+nivel_ia = 4
+cache = 300.0
+chefe = true
+rival_com_dom = true
+rival_com_canto = true
+dica = "Toda preta, some depois de esquivar. Olhe o chão, não a pena."
+falas_antes = PackedStringArray("FISCAL GALDINO: Final da Etapa Zero. O universo inteiro viu. Três pessoas.")
+falas_depois = PackedStringArray("FISCAL GALDINO: Campeão galáctico. Da Etapa Zero. Volte na Um.")
+
+[resource]
+script = ExtResource("1_evento")
+id = "circuito_etapa_zero"
+titulo = "Circuito Galáctico"
+subtitulo = "Etapa Zero"
+descricao = "Três galos de fora do planeta, num palco que dá trancos."
+lutas = Array[ExtResource("2_luta")]([SubResource("luta_0"), SubResource("luta_1"), SubResource("luta_2")])
+ringue = "palco"
+regra_ringue = "amplificadores"
+regra_texto = "Regra: o palco dá trancos e empurra os dois."
+fundo = "galactico"
+premio_dinheiro = 1500.0

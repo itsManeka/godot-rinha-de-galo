@@ -1,0 +1,14 @@
+{
+  "path": "index.html?seed=42&tela=granja_chocando",
+  "notes": "Entrada direta na granja com um ovo na chocadeira a meio caminho: abre a chocadeira e tira o print do painel; nao luta: nao ha derrota possivel neste roteiro.",
+  "viewport": [960, 540],
+  "boot_ms": 8000,
+  "steps": [
+    { "wait": 1500 },
+    { "expect": { "fase": "granja" }, "timeout_ms": 5000 },
+    { "shots": 2, "every": 300, "name": "chocando-terreno", "moving": false },
+    { "tap": [480, 345] },
+    { "wait": 1200 },
+    { "shots": 2, "every": 300, "name": "chocando-painel", "moving": false }
+  ]
+}

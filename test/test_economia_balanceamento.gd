@@ -81,18 +81,11 @@ func test_C86_apostas_inicia_com_pote_20_mais_20() -> void:
 	assert_eq(pote.get_total_aposta(), 40.0, "C86: total inicial do pote 40")
 
 
-func test_C87_loja_compra_galo_por_200() -> void:
-	Dados.dinheiro = 1000.0
+func test_C87_loja_nao_tem_compra_de_galo_pronto() -> void:
+	# Decisao 9 do roteiro: galo nao se compra pronto; vem de ovo. A loja so vende racao.
 	var loja: Control = _cena(CENA_LOJA) as Control
-	loja.call("_on_Galo_button_down")
-	assert_eq(Dados.get_dinheiro(), 800.0, "C87: galo normal custa 200")
-
-
-func test_C87_loja_compra_galo_especial_por_500() -> void:
-	Dados.dinheiro = 1000.0
-	var loja: Control = _cena(CENA_LOJA) as Control
-	loja.call("_on_GaloEsp_button_down")
-	assert_eq(Dados.get_dinheiro(), 500.0, "C87: galo especial custa 500")
+	assert_false(loja.has_method("_on_Galo_button_down"), "C87: sem compra de galo normal")
+	assert_false(loja.has_method("_on_GaloEsp_button_down"), "C87: sem compra de galo especial")
 
 
 func test_C87_loja_compra_racao_por_100() -> void:

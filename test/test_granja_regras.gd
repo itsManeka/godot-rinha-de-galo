@@ -44,11 +44,11 @@ func test_catalogo_tem_as_quatro_estruturas_com_tabelas_coerentes() -> void:
 
 func test_estado_inicial() -> void:
 	assert_eq(GranjaRegras.nivel(estado, EstruturaDef.POLEIRO), 1)
-	assert_eq(GranjaRegras.nivel(estado, EstruturaDef.MILHARAL), 0, "milharal comeca por construir")
+	assert_eq(GranjaRegras.nivel(estado, EstruturaDef.MILHARAL), 1, "milharal vem no nivel 1 com a granja (de graca)")
 	assert_eq(GranjaRegras.capacidade_plantel(estado, catalogo), 3)
 	assert_eq(GranjaRegras.capacidade_milho(estado, catalogo), 40.0)
 	assert_eq(GranjaRegras.desconto_banca(estado, catalogo), 0.0)
-	assert_eq(GranjaRegras.vagas_de_trabalho(estado, catalogo), 0)
+	assert_eq(GranjaRegras.vagas_de_trabalho(estado, catalogo), 1, "milharal no nivel 1 = 1 vaga")
 	assert_eq(estado["coletado_em"], AGORA)
 
 
@@ -61,7 +61,10 @@ func test_valor_e_custo_fora_da_tabela() -> void:
 
 
 func test_sem_milharal_nao_produz() -> void:
-	assert_eq(GranjaRegras.milho_pendente(estado, catalogo, AGORA + 3600), 0.0)
+	# O milharal vem no nivel 1 com a granja: "sem milharal" agora e o nivel 0 (save com a granja ainda nao montada)
+	var sem: Dictionary = estado.duplicate(true)
+	(sem["niveis"] as Dictionary)[EstruturaDef.MILHARAL] = 0
+	assert_eq(GranjaRegras.milho_pendente(sem, catalogo, AGORA + 3600), 0.0)
 
 
 func test_producao_por_tempo() -> void:
@@ -105,7 +108,9 @@ func test_trabalhando_respeita_vagas_e_deixa_um_galo_para_lutar() -> void:
 	assert_eq(GranjaRegras.definir_trabalhando(e, catalogo, 5, 4, AGORA)["trabalhando"], 1, "vagas do nivel 1")
 	assert_eq(GranjaRegras.definir_trabalhando(e, catalogo, 1, 1, AGORA)["trabalhando"], 0, "galo unico nao trabalha")
 	assert_eq(GranjaRegras.definir_trabalhando(e, catalogo, -2, 4, AGORA)["trabalhando"], 0)
-	assert_eq(GranjaRegras.definir_trabalhando(estado, catalogo, 1, 4, AGORA)["trabalhando"], 0, "sem milharal")
+	var sem: Dictionary = estado.duplicate(true)
+	(sem["niveis"] as Dictionary)[EstruturaDef.MILHARAL] = 0
+	assert_eq(GranjaRegras.definir_trabalhando(sem, catalogo, 1, 4, AGORA)["trabalhando"], 0, "sem milharal")
 
 
 func test_mudar_trabalhando_coleta_antes_pela_taxa_antiga() -> void:
@@ -117,8 +122,8 @@ func test_mudar_trabalhando_coleta_antes_pela_taxa_antiga() -> void:
 
 func test_motivos_para_nao_melhorar() -> void:
 	var milharal: EstruturaDef = _def(EstruturaDef.MILHARAL)
-	assert_eq(GranjaRegras.motivo_para_nao_melhorar(estado, milharal, 80.0, 0), "", "construir: so dinheiro")
-	assert_eq(GranjaRegras.motivo_para_nao_melhorar(estado, milharal, 79.0, 0), GranjaRegras.MOTIVO_DINHEIRO)
+	assert_eq(GranjaRegras.motivo_para_nao_melhorar(estado, milharal, 200.0, 5), "", "nivel 2: so dinheiro (fama 5)")
+	assert_eq(GranjaRegras.motivo_para_nao_melhorar(estado, milharal, 199.0, 5), GranjaRegras.MOTIVO_DINHEIRO)
 	var e: Dictionary = _com_milharal(0)
 	assert_eq(GranjaRegras.motivo_para_nao_melhorar(e, milharal, 9999.0, 4), GranjaRegras.MOTIVO_FAMA % 5)
 	(e["niveis"] as Dictionary)[EstruturaDef.MILHARAL] = 2
@@ -129,10 +134,10 @@ func test_motivos_para_nao_melhorar() -> void:
 
 func test_melhorar_sobe_o_nivel_e_cobra() -> void:
 	var milharal: EstruturaDef = _def(EstruturaDef.MILHARAL)
-	var feito: Dictionary = GranjaRegras.melhorar(estado, milharal, 100.0, 0)
-	assert_eq(feito["dinheiro"], 80.0)
-	assert_eq(GranjaRegras.nivel(feito["estado"], EstruturaDef.MILHARAL), 1)
-	assert_eq(GranjaRegras.nivel(estado, EstruturaDef.MILHARAL), 0, "o estado de entrada nao muda")
+	var feito: Dictionary = GranjaRegras.melhorar(estado, milharal, 300.0, 5)
+	assert_eq(feito["dinheiro"], 200.0, "o custo do nivel 2 (o dinheiro devolvido e o custo cobrado)")
+	assert_eq(GranjaRegras.nivel(feito["estado"], EstruturaDef.MILHARAL), 2)
+	assert_eq(GranjaRegras.nivel(estado, EstruturaDef.MILHARAL), 1, "o estado de entrada nao muda")
 
 
 func test_melhorar_desconta_o_milho() -> void:

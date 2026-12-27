@@ -2,6 +2,14 @@ extends Node2D
 
 class_name Ringue
 
+# Regra do gosto da Conexao (`gosto_da_luta`) mora na tela de fim de luta; o Rei a usa sem abrir a tela.
+const LUTA_CONCLUIDA: GDScript = preload("res://menus/LutaConcluida.gd")
+## Tremor curto do sprite do chefe no aviso do truque (px de amplitude e segundos).
+const TREMOR_AVISO_PX: float = 2.0
+const TREMOR_AVISO_SEGUNDOS: float = 0.3
+
+## Camada dos botoes de toque: o Ringue a move para o pai da montagem, entao a referencia e guardada ja no `_ready`.
+@onready var camada_toque: CanvasLayer = $CamadaToque
 @onready var jogador: Jogador = $Jogador
 @onready var inimigo: Inimigo = $Inimigo
 @onready var label_tempo: Label = $Tempo
@@ -38,8 +46,25 @@ var pote: PoteTorcida = PoteTorcida.new()
 var duracao_luta: float = 0.0
 ## O jogador chegou a ficar bem mais tonto que o adversario (vencer assim e virada).
 var jogador_esteve_atras: bool = false
+## Fim por saida do ringue (e nao por tempo), e a decisao veio da trena do Fiscal: feitos de resultado.
+var _fim_por_saida: bool = false
+var pela_trena: bool = false
+var _minuto_anunciado: bool = false
+## Cartao de corte do grito do Canto e da decisao da trena (so visual); o nome do rival escolhe o retrato dele.
+var cartao: CartaoDeCena = null
+## Ajuste de debug que esta luta recebeu no `_ready` (vazio = luta normal)
+var ajuste_debug: Dictionary = {}
+var nome_adversario: String = ""
+## Arte da arena (`RingueSprite`) fica 1 px abaixo do centro fisico (`AreaRingue`), como authorado: o encolhimento mantem
+## essa diferenca na mesma proporcao, para os dois encolherem a partir do mesmo centro.
+const DESLOCAMENTO_DA_ARTE: Vector2 = Vector2(0.0, 1.0)
+const TEXTO_MINUTO_FINAL: String = "MINUTO FINAL!"
+## Congelamento da faixa "CONTINUE?" (contagem 3, 2, 1).
+const DURACAO_DO_CONTINUE: float = 2.1
+const TEXTO_FISCAL: String = "O FISCAL MEDIU: %s"
 const VIRADA_DIFERENCA: float = 30.0
 var _pausa_impacto: float = 0.0
+var _continue_resto: float = 0.0
 var _tremida_resto: float = 0.0
 var _tremida_forca: float = 0.0
 var _rng_tremida: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -207,6 +232,53 @@ var _reparentando: bool = false
 # Galos e campanha, com folha em assets/composicao/) nasce no _ready, fora de Pessoas (a contagem dos torcedores nao muda).
 var figuras_torcida: Array[FiguraTorcida] = []
 var mestre: FiguraTorcida = null
+## Regra do ringue da fase (`RegraRingue`); "" = nenhuma.
+var regra_ringue: String = ""
+## Apoio da plateia (regra `torcida`); null fora dela.
+var apoio: ApoioDaTorcida = null
+## Altura da faixa de aviso quando o medidor da torcida ocupa o alto.
+const FAIXA_Y_COM_TORCIDA: float = 56.0
+const TEXTO_ATRAVESSOU: String = "ATRAVESSOU!"
+const TEXTO_ESCURO: String = "ESCURO! TONTURA SÓ NA LUZ"
+var _avisou_o_escuro: bool = false
+const AVISO_DO_POS_JOGO_EM: float = 4.4
+const DURACAO_DO_AVISO_NOVO: float = 2.2
+var _anunciou_truque_novo: bool = false
+## Segundos no relogio quando a luta comeca (uma trapaca pode encurtar).
+var tempo_total: int = 0
+## Trapacas da Torre: o selo debaixo do relogio (null sem truque que o use).
+var selo_da_trapaca: Label = null
+var _placa_do_selo: CanvasItem = null
+## Regra `torre`: fracao atual do raio.
+var _fator_da_torre: float = 1.0
+## Cena da PRORROGACAO no ar (a luta fica pausada) e a aura de quem despertou.
+var cena_da_prorrogacao: Control = null
+var aura: AuraDespertar = null
+const TEXTO_DESPERTAR: String = "DESPERTAR! CONEXÃO 5"
+const TEXTO_PREVIU: String = "PREVI!"
+const TEXTO_NA_BORDA: String = "AINDA NÃO!"
+const TEXTO_FENIX: String = "FÊNIX!"
+const COR_DESPERTO: Color = Color(1.2, 1.08, 0.7)
+const DURACAO_DO_CLARAO: float = 0.7
+const TREMIDA_DO_DESPERTAR: float = 2.5
+const SELO_AREA: Rect2 = Rect2(184.0, 25.0, 112.0, 14.0)
+## Regra `amplificadores`: o ritmo do tranco e o desenho dele (null fora dela); a faixa "TRANCO!" sai so no primeiro
+## aviso.
+var amplificadores: Amplificadores = null
+var palco: PalcoRingue = null
+const TEXTO_TRANCO: String = "TRANCO!"
+const TREMIDA_DO_TRANCO: float = 0.8
+## Melhor de tres (truque `quina`): o placar dos rounds; null na luta de um round so.
+var rounds: MelhorDeTres = null
+var placar_dos_rounds: Label = null
+const DURACAO_ENTRE_ROUNDS: float = 1.4
+const PLACAR_AREA: Rect2 = Rect2(184.0, 25.0, 112.0, 14.0)
+## Regra `torneio`: as lampadas da plataforma; null fora dela.
+var lampadas: LampadasDoTorneio = null
+## Torcedores da frente que tapariam as lampadas da arena.
+const TORCEDORES_NA_FRENTE_DAS_LAMPADAS: Array[String] = ["Torcedor5", "Torcedor6"]
+## Faixa das notas de atualizacao (truque `notas`); null ate a primeira.
+var nota_de_versao: NotaDeVersao = null
 var contador_golpes: int = 0
 const CENTRO_X_TORCIDA: float = 240.0
 const MESTRE_POSICAO: Vector2 = Vector2(388.0, 152.0)
@@ -248,6 +320,11 @@ func _ready() -> void:
 	# Acima do Tempo (z 1000): z igual deixaria a ordem entre os dois depender do y-sort da raiz
 	hud_luta.z_index = 1001
 	add_child(hud_luta)
+	# Cartao de corte (grito do Canto e trena): filho do HUD, recortado ao quadro logico
+	cartao = CartaoDeCena.new()
+	cartao.name = "CartaoDeCena"
+	hud_luta.add_child(cartao)
+	cartao.visibility_changed.connect(_ao_mudar_cartao)
 	# `_montar_pausa` rodou antes da leitura da metrica: o overlay refaz o layout com a metrica lida
 	_layout_pausa()
 	GameState.safe_area_mudou.connect(_ao_mudar_safe_area)
@@ -276,15 +353,22 @@ func _ready() -> void:
 	label_tempo.text = ("%02d" % tempo)
 	jogador.inicia(self)
 	inimigo.inicia(self)
+	_aplicar_fase()
+	tempo_total = balanceamento.tempo_rinha
+	if inimigo.truque != null:
+		tempo_total = inimigo.truque.tempo_da_luta(tempo_total)
+	tempo = tempo_total
+	label_tempo.text = ("%02d" % tempo)
+	ajuste_debug = TelaDebug.consome_ajuste_luta()
+	_aplicar_ajuste_debug(ajuste_debug)
 	jogador.golpe_acertou.connect(_ao_acertar_golpe)
 	inimigo.golpe_acertou.connect(_ao_acertar_golpe)
-	hud_luta.ligar(
-		jogador,
-		inimigo,
-		HudLuta.nome_do_adversario(
-			Global.get_tipo_luta_iniciado(), Global.luta_campanha, Global.get_nome_campeao(), inimigo.dados_galo
-		)
+	jogador.cantou.connect(_ao_cantar.bind(jogador))
+	inimigo.cantou.connect(_ao_cantar.bind(inimigo))
+	nome_adversario = HudLuta.nome_do_adversario(
+		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Global.get_nome_campeao(), inimigo.dados_galo
 	)
+	hud_luta.ligar(jogador, inimigo, nome_adversario)
 	efeitos = EfeitosDaLuta.new()
 	efeitos.name = "Efeitos"
 	add_child(efeitos)
@@ -294,18 +378,34 @@ func _ready() -> void:
 	leitura.name = "Leitura"
 	add_child(leitura)
 	leitura.ligar(jogador, inimigo)
+	_ligar_torcida()
+	if apoio != null:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+	if rounds != null:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+		_montar_placar_dos_rounds()
+	if regra_ringue == RegraRingue.TORRE:
+		leitura.faixa_y = FAIXA_Y_COM_TORCIDA
+		_montar_selo()
+	inimigo.previu_o_golpe.connect(_ao_prever)
+	jogador.parou_na_borda.connect(_ao_parar_na_borda.bind(jogador))
+	inimigo.parou_na_borda.connect(_ao_parar_na_borda.bind(inimigo))
 	controles.acompanhar(jogador)
+	_mostrar_surpresa()
 	# Quem joga no teclado nao tem os botoes na tela para lembrar os comandos (e o tutorial ja ensina na 1a luta)
 	if not controles.visible and not TutorialLuta.deve_ensinar(
 		Global.get_tipo_luta_iniciado(), Global.luta_campanha, Dados.lutas_vencidas
 	):
-		leitura.mostrar_dica()
+		leitura.mostrar_dica(LeituraLuta.texto_da_dica(jogador.garra_ativa))
 	if not Lutador.sem_visual:
 		marca = MarcaJogador.new()
 		marca.name = "Marca"
 		add_child(marca)
 		marca.ligar(jogador)
 	_iniciar_tutorial()
+	# Ajuste visual de debug (cartao, Canto parado, luta congelada): so depois que efeitos e cartao existem
+	if not ajuste_debug.is_empty():
+		_aplicar_visual_debug.call_deferred(ajuste_debug)
 
 	GameState.iniciar_luta(self)
 	# Overlay de FPS so em build debug com a flag `fps` (`-- --fps` nativo, `?fps` web); release nao instancia nada
@@ -377,7 +477,8 @@ func aplicar_safe_area(insets: Dictionary) -> void:
 		hud_luta.posicionar(
 			(hud["placa_jogador"] as Vector2) - origem_do_mundo,
 			(hud["placa_rival"] as Vector2) - origem_do_mundo,
-			(hud["cartao"] as Rect2).position - origem_do_mundo
+			(hud["cartao"] as Rect2).position - origem_do_mundo,
+			Rect2((hud["tempo"] as Rect2).position - origem_do_mundo, (hud["tempo"] as Rect2).size)
 		)
 	# Controles de toque: o layout sai sempre dos insets (calculo sobre a base, idempotente), nunca da posicao anterior. Os mesmos
 	# insets do HUD (medidos da borda da janela): `area_segura_em` ja desconta a folga entre a area visivel e o retangulo seguro,
@@ -570,6 +671,7 @@ func _exit_tree() -> void:
 		# Mudanca de pai para o SubViewport do mundo: a luta segue (inclusive pausada), nada a devolver
 		return
 	FundoWeb.aplicar(false)
+	GeometriaRingue.definir_fator_raio(1.0)
 	if get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 	_devolver_raiz()
@@ -586,7 +688,8 @@ static func insets_do_hud(insets: Dictionary) -> Dictionary:
 	var hud: Variant = insets.get("hud", null)
 	return hud as Dictionary if hud is Dictionary else insets
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_passo_do_palco(delta)
 	GameState.atualizar_posicoes()
 
 # Relogio da luta, pausa de impacto e tremida. Roda em tempo real (o hitstop para os galos, nao o relogio).
@@ -594,7 +697,20 @@ func _process(delta: float) -> void:
 	if not terminou:
 		if tutorial != null:
 			tutorial.passar(delta)
-		duracao_luta += delta
+		# A faixa do continue nao gasta o tempo da luta
+		if _continue_resto > 0.0:
+			_continue_resto -= delta
+		else:
+			duracao_luta += delta
+		_aplicar_regra()
+		if regra_ringue == RegraRingue.TORRE:
+			_aplicar_torre(delta if _continue_resto <= 0.0 else 0.0)
+		else:
+			_aplicar_minuto_final()
+		_atualizar_selo()
+		_avisa_truque_da_carga()
+		if duracao_luta >= AVISO_DO_POS_JOGO_EM:
+			_anunciar_truque_novo()
 		if jogador.tontura - inimigo.tontura >= VIRADA_DIFERENCA:
 			jogador_esteve_atras = true
 	if _pausa_impacto > 0.0:
@@ -608,6 +724,16 @@ func _process(delta: float) -> void:
 		)
 	elif camera_legado.offset != Vector2.ZERO:
 		camera_legado.offset = Vector2.ZERO
+
+## A faixa do truque novo (pos-jogo), uma vez por luta, depois das faixas de abertura do truque original.
+func _anunciar_truque_novo() -> void:
+	var pos: LutaPosJogo = Global.luta_campanha as LutaPosJogo
+	if _anunciou_truque_novo or pos == null or pos.aviso == "" or leitura == null:
+		return
+	if Global.get_tipo_luta_iniciado() != Global.tipo_luta.CAMPANHA:
+		return
+	_anunciou_truque_novo = leitura.faixa(pos.aviso, LeituraLuta.COR_CARGA, DURACAO_DO_AVISO_NOVO) != null
+
 
 ## Os galos param por um instante no acerto (hitstop): o `Lutador` consulta antes de cada tick.
 func em_pausa_de_impacto() -> bool:
@@ -633,6 +759,216 @@ func _preparar_torcida() -> void:
 		figuras_torcida.append(figura)
 		indice += 1
 
+# Fase da luta da campanha: a arte do ringue, a regra dele e o truque do chefe. Fora da campanha, tudo no padrao.
+func _aplicar_fase() -> void:
+	var luta: LutaDef = Global.luta_campanha if Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA else null
+	var bairro: BairroDef = Campanha.bairro_da_luta(CampanhaDef.padrao(), luta)
+	# Pos-jogo: nao ha fase, a propria luta diz o ringue e a regra
+	var pos: LutaPosJogo = luta as LutaPosJogo
+	if bairro != null or pos != null:
+		regra_ringue = pos.regra_ringue if pos != null else bairro.regra_ringue
+		_vestir_ringue(pos.ringue if pos != null else bairro.ringue)
+		if RegraRingue.fracao_da_luz(regra_ringue) > 0.0:
+			add_child(EscuridaoRingue.new(RegraRingue.fracao_da_luz(regra_ringue)))
+		if regra_ringue == RegraRingue.AMPLIFICADORES:
+			amplificadores = Amplificadores.new()
+			palco = PalcoRingue.new()
+			palco.name = "Palco"
+			add_child(palco)
+			palco.montar_caixas(get_node("Ringue/RingueSprite") as Sprite2D)
+		if regra_ringue == RegraRingue.TORNEIO and bairro != null:
+			_montar_torneio(bairro)
+	if pos != null:
+		inimigo.turbinar(pos.fator_velocidade, pos.fator_forca)
+		inimigo.resistencia = roundi(float(inimigo.resistencia) * pos.fator_resistencia)
+	if luta != null and luta.finta_a_cada > 0.0 and inimigo.controlador is ControladorIA:
+		(inimigo.controlador as ControladorIA).finta_intervalo = luta.finta_a_cada
+	if luta != null and luta.truque != "":
+		inimigo.truque = TruqueChefe.criar(luta.truque)
+		if inimigo.truque != null:
+			inimigo.truque.avisou.connect(_ao_avisar_truque)
+			inimigo.truque.continuou.connect(_ao_continuar)
+			inimigo.truque.anunciou.connect(_ao_anunciar_nota)
+			inimigo.truque.cortou_o_relogio.connect(_ao_cortar_o_relogio)
+			inimigo.truque.prorrogou.connect(_ao_prorrogar, CONNECT_DEFERRED)
+			inimigo.golpe_atravessou.connect(_ao_atravessar)
+			inimigo.truque.preparar(inimigo)
+			inimigo.truque.semear(Global.rng_plateia.randi())
+			_vestir_controlador_do_chefe()
+			if inimigo.truque.em_rounds():
+				rounds = MelhorDeTres.new()
+				inimigo.truque.comecar_round(inimigo, 0)
+
+
+## Regra `torneio`: o cansaco do Galo pesa no folego e a plataforma acende uma lampada por luta ja vencida.
+func _montar_torneio(bairro: BairroDef) -> void:
+	jogador.cansar(jogador.dados_galo.cansaco)
+	lampadas = LampadasDoTorneio.new()
+	lampadas.name = "Lampadas"
+	lampadas.acesas = Campanha.progresso_do_bairro(bairro, Dados.lutas_vencidas).x
+	get_node("Ringue/RingueSprite").add_child(lampadas)
+	for nome: String in TORCEDORES_NA_FRENTE_DAS_LAMPADAS:
+		var torcedor: Node2D = pessoas.get_node_or_null(nome) as Node2D
+		if torcedor != null:
+			torcedor.visible = false
+
+
+func _montar_placar_dos_rounds() -> void:
+	PecasUI.faixa(hud_luta, PLACAR_AREA)
+	placar_dos_rounds = PecasUI.rotulo(hud_luta, "", PLACAR_AREA, HORIZONTAL_ALIGNMENT_CENTER)
+	placar_dos_rounds.name = "PlacarDosRounds"
+	_atualizar_placar()
+
+
+func _atualizar_placar() -> void:
+	if placar_dos_rounds != null:
+		placar_dos_rounds.text = "VOCÊ %d x %d LAERTE" % [rounds.jogador, rounds.rival]
+
+
+## Fecha o round (`vencedor`: 1 jogador, -1 rival, 0 ninguem). Devolve true quando a luta inteira acabou; senao arma o
+## proximo round: os dois voltam inteiros, o relogio recomeca e o Galo do chefe troca de jeito.
+func _fechar_round(vencedor_do_round: int) -> bool:
+	var acabou: bool = rounds.registrar(vencedor_do_round)
+	_atualizar_placar()
+	if acabou:
+		return true
+	var centro: Vector2 = GeometriaRingue.centro()
+	jogador.novo_round(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	inimigo.novo_round(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	jogador.rotation = 0.0
+	inimigo.rotation = PI
+	inimigo.set_dentro_area_controle(true)
+	inimigo.truque.comecar_round(inimigo, rounds.jogados)
+	duracao_luta = 0.0
+	_minuto_anunciado = false
+	tempo = tempo_total
+	label_tempo.text = ("%02d" % tempo)
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_ENTRE_ROUNDS)
+	_continue_resto = DURACAO_ENTRE_ROUNDS
+	timer_empate.paused = true
+	get_tree().create_timer(DURACAO_ENTRE_ROUNDS).timeout.connect(func() -> void: timer_empate.paused = false)
+	if leitura != null:
+		leitura.faixa("ROUND %d" % rounds.round_atual())
+	return false
+
+
+## Regra `torcida`: o medidor comeca onde o truque do chefe mandar e muda com golpe forte e esquiva limpa.
+func _ligar_torcida() -> void:
+	if regra_ringue != RegraRingue.TORCIDA:
+		return
+	apoio = ApoioDaTorcida.new(inimigo.truque.torcida_inicial() if inimigo.truque != null else 0)
+	apoio.ligar(jogador, inimigo)
+	apoio.virou.connect(_ao_virar_torcida)
+	hud_luta.mostrar_torcida(apoio)
+
+
+## A plateia do lado que passou a ter o apoio comemora.
+func _ao_virar_torcida(lado: int) -> void:
+	if leitura != null:
+		leitura.esconder_faixa()
+	var lado_na_tela: int = Torcida.Lado.JOGADOR if lado == ApoioDaTorcida.JOGADOR else Torcida.Lado.RIVAL
+	for figura: FiguraTorcida in figuras_torcida:
+		if Torcida.lado_do_torcedor(figura.position.x, CENTRO_X_TORCIDA) == lado_na_tela:
+			figura.reagir_golpe(true)
+
+
+# Chefe de padrao fixo (continue): troca a IA, mantendo a flag de debug `iaparada`
+func _vestir_controlador_do_chefe() -> void:
+	var padrao: ControladorIA = inimigo.truque.criar_controlador(
+		Temperamento.por_id(inimigo.dados_galo.temperamento), NivelIA.por_numero(Global.nivel_ia)
+	)
+	if padrao != null:
+		padrao.parada = inimigo.ia_parada()
+		inimigo.controlador = padrao
+
+
+## O Wendel pos a ficha: a luta e o relogio congelam enquanto a faixa conta.
+func _ao_continuar() -> void:
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_DO_CONTINUE)
+	_continue_resto = DURACAO_DO_CONTINUE
+	timer_empate.paused = true
+	if leitura != null:
+		leitura.faixa_de_continue(DURACAO_DO_CONTINUE)
+	get_tree().create_timer(DURACAO_DO_CONTINUE).timeout.connect(func() -> void: timer_empate.paused = false)
+
+
+func _vestir_ringue(id: String) -> void:
+	if ArteRingue.e_padrao(id):
+		return
+	var ladrilho: Texture2D = ArteRingue.chao(id)
+	for no: Node in get_node("Chao").get_children():
+		if no is Sprite2D:
+			(no as Sprite2D).texture = ladrilho
+	gramado.definir_textura(ladrilho)
+	(get_node("Ringue/RingueSprite") as Sprite2D).texture = ArteRingue.circulo(id)
+	# A faixa extra e um recorte do chao padrao: com outro chao, o gramado cobre a area inteira
+	faixa_extra.visible = false
+
+
+## Aviso do truque do chefe: a faixa de sempre e um tremor curto no sprite do chefe (o dono do truque).
+func _ao_avisar_truque(texto: String) -> void:
+	# Um aviso por vez debaixo do medidor da torcida: o ultimo ganha
+	if hud_luta != null and hud_luta.torcida != null:
+		hud_luta.torcida.aviso.hide()
+	if leitura != null:
+		leitura.faixa(texto)
+	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
+
+## Nota de atualizacao do chefe: a faixa de changelog, criada na primeira.
+func _ao_anunciar_nota(texto: String, antes: float, duracao: float) -> void:
+	if hud_luta == null:
+		return
+	if nota_de_versao == null:
+		nota_de_versao = NotaDeVersao.new()
+		hud_luta.add_child(nota_de_versao)
+		nota_de_versao.position = Vector2(roundf((PecasUI.QUADRO.x - NotaDeVersao.TAMANHO.x) / 2.0), NotaDeVersao.TOPO)
+	if leitura != null:
+		leitura.esconder_faixa()
+	nota_de_versao.anunciar(texto, antes, duracao)
+	inimigo.tremer_visual(TREMOR_AVISO_PX, TREMOR_AVISO_SEGUNDOS)
+
+
+## Regra `amplificadores`: avanca o ritmo junto com os galos (o hitstop para os dois).
+func _passo_do_palco(delta: float) -> void:
+	if amplificadores == null or terminou or em_pausa_de_impacto() or _continue_resto > 0.0:
+		return
+	var evento: Amplificadores.Evento = amplificadores.passo(delta, [jogador, inimigo], GeometriaRingue.centro())
+	if evento == Amplificadores.Evento.TRANCO:
+		palco.trancar()
+		_tremida_forca = balanceamento.tremida_pesado * TREMIDA_DO_TRANCO
+		_tremida_resto = balanceamento.tremida_duracao
+		return
+	palco.mostrar_aviso(amplificadores.avisando, amplificadores.fracao_do_aviso())
+	if evento == Amplificadores.Evento.AVISO and amplificadores.trancos == 0 and leitura != null:
+		leitura.faixa(TEXTO_TRANCO)
+
+
+## Carga do jogador a cada tick: o truque do chefe pode avisar antes do golpe que o afeta.
+func _avisa_truque_da_carga() -> void:
+	if inimigo.truque != null:
+		inimigo.truque.ao_carga_do_rival(jogador.fracao_carga())
+
+
+func _ao_atravessar(_de: Lutador) -> void:
+	if leitura != null:
+		var texto: String = inimigo.truque.texto_do_atravessar() if inimigo.truque != null else TEXTO_ATRAVESSOU
+		leitura.soltar_texto(texto, inimigo, LeituraLuta.COR_ESQUIVA)
+
+
+# Regra do ringue da fase aplicada aos dois galos (a borda de mato esconde quem entra nela).
+func _aplicar_regra() -> void:
+	if regra_ringue == "":
+		return
+	var centro: Vector2 = GeometriaRingue.centro()
+	var raio: float = GeometriaRingue.raio_colisao()
+	for galo: Lutador in [jogador, inimigo]:
+		var distancia: float = galo.global_position.distance_to(centro)
+		galo.opacidade_regra = RegraRingue.opacidade(regra_ringue, distancia, raio)
+		galo.na_sombra = RegraRingue.na_sombra(regra_ringue, distancia, raio)
+	if RegraRingue.fracao_da_luz(regra_ringue) > 0.0 and not _avisou_o_escuro and leitura != null:
+		_avisou_o_escuro = leitura.faixa(TEXTO_ESCURO) != null
+
+
 # Mestre do galo rival, em pe na beira do ringue (lado direito, acima dos controles): so com folha do campeao ou do
 # adversario da campanha; sem ela nao ha mestre.
 func _montar_mestre() -> void:
@@ -640,6 +976,9 @@ func _montar_mestre() -> void:
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.REI_DOS_GALOS:
 		caminho = Torcida.caminho_retrato(str(Global.get_nome_campeao()))
 	elif Global.get_tipo_luta_iniciado() == Global.tipo_luta.CAMPANHA and Global.luta_campanha != null:
+		# Criatura (raposa, gamba) nao tem mestre: quem fala na beira do ringue e o Fiscal
+		if Global.luta_campanha.criatura:
+			return
 		caminho = Torcida.caminho_retrato(Global.luta_campanha.adversario)
 	if caminho == "":
 		return
@@ -680,7 +1019,7 @@ func _reagir_ao_fim() -> void:
 	if mestre != null:
 		mestre.reagir_fim(Torcida.clipe_do_mestre_no_fim(vencedor))
 
-## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`).
+## Feitos de estilo da luta, para a gorjeta da torcida (`RegrasLuta.fracao_gorjeta`) e o resultado da Conexao.
 func feitos() -> Dictionary:
 	return {
 		"vitoria": resultado_luta == Global.resultado.GANHOU,
@@ -688,7 +1027,403 @@ func feitos() -> Dictionary:
 		"virada": jogador_esteve_atras,
 		"pesados": jogador.pesados_acertados,
 		"esquivas": jogador.esquivas_boas,
+		"gosto": jogador.gosto,
+		"feitos_do_gosto": jogador.feitos_do_gosto(),
+		"saiu_do_ringue": _fim_por_saida and resultado_luta == Global.resultado.GANHOU,
+		"canto": jogador.canto_usado,
+		"pela_trena": pela_trena,
 	}
+
+
+## Trena do Fiscal no fim do tempo: 1 se o jogador leva, -1 se o rival, 0 sem decisao (empate).
+func _sentido_da_trena() -> int:
+	var centro: Vector2 = GeometriaRingue.centro()
+	return GeometriaRingue.decide_trena(
+		jogador.tontura,
+		inimigo.tontura,
+		jogador.global_position.distance_to(centro),
+		inimigo.global_position.distance_to(centro),
+		balanceamento
+	)
+
+
+## Minuto final: o raio encolhe no fim da luta (`GeometriaRingue.fator_minuto_final`); o aviso sai uma vez. A borda
+## desenhada e o shape de saida acompanham o mesmo fator.
+func _aplicar_minuto_final() -> void:
+	# Rei dos Galos nao tem relogio nem fim por tempo (`_on_TimerAposta_timeout`): sem minuto final, o ringue fica inteiro
+	if is_rei_dos_galos:
+		return
+	var total: float = float(balanceamento.tempo_rinha)
+	var fator: float = GeometriaRingue.fator_minuto_final(duracao_luta, total, balanceamento)
+	if not _minuto_anunciado and duracao_luta >= total - balanceamento.minuto_final_segundos:
+		_minuto_anunciado = true
+		if leitura != null:
+			leitura.faixa(TEXTO_MINUTO_FINAL)
+	_encolher_ringue(fator)
+
+
+## Regra `torre`: o circulo encolhe aos poucos, no ritmo da trapaca; depois do Despertar a casa para de mexer.
+func _aplicar_torre(delta: float) -> void:
+	if not jogador.despertou:
+		var ritmo: float = inimigo.truque.ritmo_do_encolhimento() if inimigo.truque != null else 1.0
+		_fator_da_torre = RegraRingue.encolher(_fator_da_torre, delta, ritmo)
+	_encolher_ringue(_fator_da_torre)
+
+
+func _encolher_ringue(fator: float) -> void:
+	if is_equal_approx(fator, GeometriaRingue.fator_raio()):
+		return
+	GeometriaRingue.definir_fator_raio(fator)
+	var arena: Node2D = get_node("Ringue/AreaRingue") as Node2D
+	var arte: Node2D = get_node("Ringue/RingueSprite") as Node2D
+	arena.scale = Vector2.ONE * fator
+	arte.scale = Vector2.ONE * fator
+	# A arte encolhe a partir do centro do limite fisico (o mesmo do `AreaRingue`), nao do proprio ponto de apoio
+	arte.position = arena.position + DESLOCAMENTO_DA_ARTE * fator
+
+
+func _montar_selo() -> void:
+	_placa_do_selo = PecasUI.faixa(hud_luta, SELO_AREA)
+	selo_da_trapaca = PecasUI.rotulo(hud_luta, "", SELO_AREA, HORIZONTAL_ALIGNMENT_CENTER)
+	selo_da_trapaca.name = "SeloDaTrapaca"
+	_atualizar_selo()
+
+
+func _atualizar_selo() -> void:
+	if selo_da_trapaca == null:
+		return
+	var texto: String = inimigo.truque.selo() if inimigo.truque != null else ""
+	selo_da_trapaca.text = texto
+	selo_da_trapaca.visible = texto != ""
+	_placa_do_selo.visible = texto != ""
+
+
+func _ao_cortar_o_relogio(segundos: int) -> void:
+	tempo = maxi(tempo - segundos, 1)
+	label_tempo.text = ("%02d" % tempo)
+
+
+func _ao_prever(_de: Lutador) -> void:
+	if leitura != null:
+		leitura.soltar_texto(TEXTO_PREVIU, inimigo, LeituraLuta.COR_ESQUIVA)
+
+
+func _ao_parar_na_borda(galo: Lutador) -> void:
+	if leitura != null:
+		var fenix: bool = galo.valor_do_dom(Dom.TONTURA_NA_BORDA) < 1.0
+		leitura.soltar_texto(TEXTO_FENIX if fenix else TEXTO_NA_BORDA, galo, LeituraLuta.COR_CARGA)
+
+
+## Dom Ovo azul: a surpresa sorteada aparece na faixa antes de a luta andar (a do jogador tem a vez).
+func _mostrar_surpresa() -> void:
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.valor_do_dom(Dom.OVO_AZUL) > 0.0:
+			var surpresa: String = Dom.texto_da_surpresa(galo.atributo_sorteado)
+			var dom: String = Dom.nome(galo.dados_galo.raca)
+			leitura.faixa("%s: %s!" % [dom, surpresa], LeituraLuta.COR_ESQUIVA, DURACAO_DO_AVISO_NOVO)
+			return
+
+
+## PRORROGACAO: a luta para, a cena da prateleira 13 toca por cima e o Despertar vem quando ela acaba. Sem falas
+## (luta fora da campanha, teste) o Despertar vem na hora.
+func _ao_prorrogar() -> void:
+	if terminou or cena_da_prorrogacao != null or jogador.despertou:
+		return
+	var luta: LutaDef = Global.luta_campanha
+	if luta == null or luta.falas_prorrogacao.is_empty():
+		despertar()
+		return
+	_pausa_impacto = 0.0
+	Global.falas_pendentes = luta.falas_prorrogacao
+	Global.fundo_falas = "cofre"
+	Global.cena_apos_falas = ""
+	var cena: Control = (load(Global.CENA_DIALOGO) as PackedScene).instantiate() as Control
+	cena.set("trocar_cena", _fechar_prorrogacao)
+	cena.position = Quadro.retangulo_seguro().position
+	cena_da_prorrogacao = cena
+	get_tree().paused = true
+	camada_toque.visible = false
+	botao_pausa.visible = false
+	camada_pausa.add_child(cena)
+
+
+func _fechar_prorrogacao(_destino: String) -> void:
+	if cena_da_prorrogacao != null:
+		cena_da_prorrogacao.queue_free()
+		cena_da_prorrogacao = null
+	get_tree().paused = false
+	camada_toque.visible = true
+	_sincronizar_botao_pausa()
+	GameState.iniciar_luta(self)
+	despertar()
+
+
+## O segundo tempo do chefe final: os dois voltam as posicoes, o relogio recomeca e o Galo do jogador desperta.
+func despertar() -> void:
+	if terminou or inimigo.truque == null or jogador.despertou:
+		return
+	var centro: Vector2 = GeometriaRingue.centro()
+	inimigo.truque.despertar(inimigo)
+	jogador.reposicionar(centro - Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	inimigo.reposicionar(centro + Vector2(GeometriaRingue.DISTANCIA_ENTRADA, 0.0))
+	jogador.rotation = 0.0
+	inimigo.rotation = PI
+	inimigo.set_dentro_area_controle(true)
+	tempo = balanceamento.tempo_rinha
+	label_tempo.text = ("%02d" % tempo)
+	_tremida_forca = balanceamento.tremida_pesado * TREMIDA_DO_DESPERTAR
+	_tremida_resto = balanceamento.tremida_duracao * TREMIDA_DO_DESPERTAR
+	_pausa_impacto = maxf(_pausa_impacto, DURACAO_DO_CLARAO)
+	if jogador.visual != null:
+		jogador.visual.modulate = Color(COR_DESPERTO, jogador.visual.modulate.a)
+		jogador.sincronizar_visual()
+		inimigo.sincronizar_visual()
+	aura = AuraDespertar.new()
+	aura.name = "Aura"
+	aura.galo = jogador
+	aura.z_index = 1
+	add_child(aura)
+	_clarao()
+	if leitura != null:
+		leitura.faixa(TEXTO_DESPERTAR, LeituraLuta.COR_CARGA, 2.0)
+	for figura: FiguraTorcida in figuras_torcida:
+		figura.reagir_golpe(true)
+
+
+func _clarao() -> void:
+	if Lutador.sem_visual:
+		return
+	var clarao: ColorRect = ColorRect.new()
+	clarao.name = "Clarao"
+	clarao.color = Color(1.0, 0.97, 0.8, 0.9)
+	clarao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var visivel: Rect2 = Quadro.area_visivel()
+	clarao.position = visivel.position
+	clarao.size = visivel.size
+	camada_pausa.add_child(clarao)
+	var apaga: Tween = clarao.create_tween()
+	apaga.tween_property(clarao, "color:a", 0.0, DURACAO_DO_CLARAO)
+	apaga.tween_callback(clarao.queue_free)
+
+
+## Feitos do Canto: o grito (`Canto.grito`) sai em letra grande num cartao de corte com o retrato de quem grita; a luta
+## congela enquanto ele aparece (`Canto.CONGELA`, o mesmo tempo do cartao).
+func _ao_cantar(id: String, quem: Lutador) -> void:
+	_pausa_impacto = maxf(_pausa_impacto, Canto.CONGELA)
+	if cartao != null:
+		cartao.mostrar(
+			_retrato_de_quem_canta(quem), _grito_de_quem_canta(id, quem), ApresentacaoCanto.DURACAO_CARTAO_GRITO, quem == jogador
+		)
+
+
+## Grito do cartao: o Tiao berra pelo Galo do jogador (as comidas sao dele); o rival grita so o nome do Canto.
+func _grito_de_quem_canta(id: String, quem: Lutador) -> String:
+	if quem == jogador:
+		var grito: String = Canto.grito(id, rng.randi(), true)
+		# Desperto, quem grita e a cidade inteira
+		return "TODOS: " + grito if jogador.despertou else grito
+	return Canto.nome(id).to_upper() + "!"
+
+
+## Retrato (quadro falando) de quem canta: o Tiao no canto do jogador; o adversario da luta, ou o retrato do galo quando
+## ele nao tem folha. Null quando nao ha arte (o cartao segue sem retrato).
+func _retrato_de_quem_canta(quem: Lutador) -> Texture2D:
+	if quem == jogador:
+		var folha_tiao: Texture2D = load(ApresentacaoCanto.CAMINHO_RETRATO_JOGADOR) as Texture2D
+		return Retratos.quadro(folha_tiao, ApresentacaoCanto.QUADRO_FALANDO) if folha_tiao != null else null
+	var folha_rival: Texture2D = Retratos.folha_do_adversario(nome_adversario)
+	if folha_rival != null:
+		return Retratos.quadro(folha_rival, ApresentacaoCanto.QUADRO_FALANDO)
+	return PlacaLutador.retrato_de(inimigo.dados_galo)
+
+
+## Debug (`TelaDebug.ajuste_luta`, so build debug): o relogio comeca `decorrido` s adiante, a Garra do jogador comeca
+## cheia, o rival fica parado e o jogador pode ser posto no centro (trena decidida pela distancia). Vazio nao faz nada.
+func _aplicar_ajuste_debug(ajuste: Dictionary) -> void:
+	if ajuste.is_empty():
+		return
+	if ajuste.has("decorrido"):
+		var decorrido: float = float(ajuste["decorrido"])
+		duracao_luta = decorrido
+		tempo = tempo_total - int(decorrido)
+		label_tempo.text = ("%02d" % tempo)
+	if bool(ajuste.get("garra_cheia", false)) and jogador.garra_ativa:
+		jogador.garra = Canto.GARRA_MAXIMA
+	if bool(ajuste.get("ia_parada", false)) and inimigo.controlador is ControladorIA:
+		(inimigo.controlador as ControladorIA).parada = true
+	if ajuste.has("jogador_no_centro"):
+		jogador.position = GeometriaRingue.centro() - Vector2(float(ajuste["jogador_no_centro"]), 0.0)
+
+## Com o cartao do grito ou da trena na tela a luta esta congelada: os botoes de toque nao servem e cobririam a frase
+## (a camada de toque e desenhada por cima do HUD). Somem enquanto o cartao estiver visivel.
+func _ao_mudar_cartao() -> void:
+	if cartao != null:
+		camada_toque.visible = not cartao.visible
+
+
+## Ajuste visual de debug (`TelaDebug`, so build debug): o cartao do grito ou da trena fica seguro na posicao final, o
+## efeito do Canto para parado no meio, e por fim a luta congela (nada mais anda nem sai de cena) para o print.
+func _aplicar_visual_debug(ajuste: Dictionary) -> void:
+	if ajuste.has("grito") and cartao != null:
+		var quem: Lutador = jogador if str(ajuste["grito"]) == "jogador" else inimigo
+		_ao_cantar(str(ajuste["canto_id"]), quem)
+		cartao.segurar()
+	if bool(ajuste.get("mostra_trena", false)) and cartao != null:
+		_mostrar_decisao_da_trena(1)
+		cartao.segurar()
+	if bool(ajuste.get("segura_canto", false)):
+		_segura_canto()
+	if apoio != null and ajuste.has("torcida"):
+		apoio.valor = int(ajuste["torcida"])
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.atualizar()
+	if apoio != null and bool(ajuste.get("torcida_virou", false)):
+		# Do rival para o jogador, com o aviso parado na tela
+		apoio.valor = 0
+		apoio._ultimo_lado = ApoioDaTorcida.RIVAL
+		apoio.feito(ApoioDaTorcida.JOGADOR)
+		apoio.aplicar(jogador, inimigo)
+		hud_luta.torcida.segurar_aviso()
+	if bool(ajuste.get("lag", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.Lag.TEXTO)
+		_segura_faixa()
+	if bool(ajuste.get("fantasia_balanca", false)) and inimigo.truque != null:
+		inimigo.truque.ao_carga_do_rival(1.0)
+		_segura_faixa()
+	if bool(ajuste.get("rival_no_centro", false)):
+		var do_rival: float = float(ajuste.get("rival_x", ajuste.get("jogador_no_centro", 0.0)))
+		inimigo.position = GeometriaRingue.centro() + Vector2(do_rival, 0.0)
+		jogador.rotation = 0.0
+		inimigo.rotation = PI
+		# A regra do ringue vale para a posicao nova mesmo com a luta congelada
+		_aplicar_regra()
+		jogador.sincronizar_visual()
+		inimigo.sincronizar_visual()
+	if bool(ajuste.get("sem_cabeca", false)) and inimigo.truque != null:
+		inimigo.truque.avisou.emit(TruqueChefe.SemCabeca.TEXTO)
+		_segura_faixa()
+	if bool(ajuste.get("quina", false)) and rounds != null:
+		inimigo.truque.avisou.emit((inimigo.truque as TruqueChefe.Quina).texto_do_round(0))
+		_segura_faixa()
+	if bool(ajuste.get("continue", false)) and inimigo.truque != null:
+		inimigo.position = GeometriaRingue.centro() + Vector2(GeometriaRingue.raio_colisao() + 8.0, 0.0)
+		inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro())
+		_segura_continue()
+	if ajuste.has("tranco") and amplificadores != null:
+		_segura_tranco(bool(ajuste["tranco"]))
+	if bool(ajuste.get("nota_de_versao", false)) and inimigo.truque != null:
+		inimigo.truque.anunciou.emit(str(TruqueChefe.Notas.FIXAS[0]["texto"]), 0.0, TruqueChefe.Notas.DURACAO)
+		nota_de_versao.set_process(false)
+	if bool(ajuste.get("trapaca", false)) and inimigo.truque != null:
+		# O primeiro passo liga a trapaca e a anuncia (a luta congelada nao anda sozinha)
+		inimigo.truque.ao_passo(inimigo, TruqueChefe.Trapaca.AVISA_EM + 0.1)
+		_atualizar_selo()
+		_segura_faixa()
+	if bool(ajuste.get("prorrogacao", false)) and inimigo.truque != null:
+		inimigo.truque.acabou_o_tempo(inimigo)
+	if ajuste.has("despertar"):
+		_segura_despertar(str(ajuste["despertar"]) == "instante")
+	if bool(ajuste.get("faixa_pos", false)):
+		_anunciar_truque_novo()
+		_segura_faixa()
+	if bool(ajuste.get("congela", false)):
+		_congela_luta()
+
+
+## Debug: o Despertar. No instante, o clarao e a faixa param no meio; depois dele, so a faixa (com o modelo de erro).
+func _segura_despertar(no_instante: bool) -> void:
+	despertar()
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.visual != null:
+			galo._aplicar_truque_no_visual()
+			galo.visual.girar(GaloVisual.yaw_do_angulo(galo.global_rotation))
+			galo.visual.avancar(0.0)
+	_atualizar_selo()
+	# O modelo do chefe acabou de ser trocado e o ringue esta parado: pede o quadro dele outra vez
+	for _quadro: int in 2:
+		await get_tree().process_frame
+	for galo: Lutador in [jogador, inimigo]:
+		if galo.visual != null:
+			galo.visual.renderizar_de_novo()
+	if not no_instante:
+		_segura_faixa()
+		return
+	await get_tree().create_timer(0.5).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
+	var clarao: Node = camada_pausa.get_node_or_null("Clarao")
+	if clarao != null:
+		clarao.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Debug: o palco parado no meio do aviso (com a faixa "TRANCO!") ou logo depois do tranco.
+func _segura_tranco(no_tranco: bool) -> void:
+	amplificadores.relogio = amplificadores.proximo - (0.0 if no_tranco else Amplificadores.AVISO * 0.45)
+	_passo_do_palco(0.0)
+	if no_tranco:
+		palco.onda = PalcoRingue.DURACAO_DA_ONDA * 0.6
+	else:
+		_segura_faixa()
+	palco.set_process(false)
+	palco.tremer()
+	palco.queue_redraw()
+
+
+## Debug: a faixa do continue assenta e para no meio da contagem.
+func _segura_continue() -> void:
+	await get_tree().create_timer(0.9).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Debug: espera a faixa de aviso assentar no tamanho normal e a para ali (o tween dela e do proprio rotulo).
+func _segura_faixa() -> void:
+	await get_tree().create_timer(0.4).timeout
+	if leitura != null:
+		leitura.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Canto do jogador parado no meio da execucao (o temperamento do alvo escolhe o Canto): entra na execucao sem andar, o
+## cartao do grito sai, e o laco (rasante atras, espelho na postura) ou o pisao/rajada ficam no quadro em que pararam.
+func _segura_canto() -> void:
+	jogador._iniciar_canto()
+	if cartao != null:
+		cartao.avancar(ApresentacaoCanto.DURACAO_CARTAO_GRITO)
+	jogador.velocidade = Vector2.from_angle(jogador.rotation) * Canto.RASANTE_VELOCIDADE
+	jogador._passo_canto(0.0)
+	if efeitos == null:
+		return
+	efeitos.atualizar()
+	if jogador.canto_id == Canto.PISAO:
+		efeitos._canto_pisou(jogador)
+	elif jogador.canto_id == Canto.RAJADA:
+		efeitos._canto_bicou(1, jogador)
+
+
+## Para a luta por inteiro (Ringue, galos e efeitos), inclusive os efeitos ja criados: o quadro fica como esta.
+func _congela_luta() -> void:
+	# O visual dos galos so acompanha o corpo no fisico: antes de congelar, o desenho vai para onde o corpo esta
+	jogador.sincronizar_visual()
+	inimigo.sincronizar_visual()
+	set_process(false)
+	set_physics_process(false)
+	jogador.set_physics_process(false)
+	inimigo.set_physics_process(false)
+	if efeitos != null:
+		efeitos.set_process(false)
+		for filho: Node in efeitos.get_children():
+			filho.set_process(false)
+
+
+## Cartao da trena: o Fiscal Galdino (quadro falando) e o texto da decisao, antes do clipe de vitoria ou derrota.
+func _mostrar_decisao_da_trena(sentido: int) -> void:
+	if cartao == null:
+		return
+	var folha_fiscal: Texture2D = Retratos.folha(ApresentacaoCanto.NOME_FISCAL)
+	var retrato: Texture2D = Retratos.quadro(folha_fiscal, ApresentacaoCanto.QUADRO_FALANDO) if folha_fiscal != null else null
+	var quem: String = "VOCÊ, MAIS PERTO DO CENTRO" if sentido > 0 else "RIVAL, MAIS PERTO DO CENTRO"
+	cartao.mostrar(retrato, TEXTO_FISCAL % quem, ApresentacaoCanto.DURACAO_CARTAO_TRENA, sentido > 0)
+
 
 ## Primeira luta guiada: liga os cartoes, o que o jogador faz e o ritmo da IA.
 func _iniciar_tutorial() -> void:
@@ -733,12 +1468,21 @@ func _on_saiu_do_ringue(area: Area2D) -> void:
 		marca.mostrar()
 	if sem_derrota and galo == jogador:
 		return
+	# Truque do chefe: o continue segura a primeira saida
+	if galo == inimigo and inimigo.truque != null and not terminou:
+		if inimigo.truque.segura_saida(inimigo, GeometriaRingue.centro()):
+			return
 	if galo in [jogador, inimigo]:
+		if rounds != null and not terminou:
+			# No intervalo ninguem perde outro round
+			if _continue_resto > 0.0 or not _fechar_round(1 if galo == inimigo else -1):
+				return
 		_terminar_por_saida(galo)
 
 # Fim por K.O.: quem saiu do ringue perde, o outro comemora
 func _terminar_por_saida(quem_saiu: Node) -> void:
 	terminou = true
+	_fim_por_saida = true
 
 	para_timers()
 
@@ -790,6 +1534,14 @@ func _on_timeout() -> void:
 	label_tempo.text = ("%02d" % tempo)
 
 	if tempo <= 0:
+		# PRORROGACAO: a casa nao deixa o tempo acabar
+		if inimigo.truque != null and inimigo.truque.acabou_o_tempo(inimigo):
+			tempo = 0
+			label_tempo.text = ("%02d" % tempo)
+			return
+		# Melhor de tres: o tempo fecha o round (a trena decide) e a luta so acaba com o placar
+		if rounds != null and not _fechar_round(_sentido_da_trena()):
+			return
 		terminou = true
 
 		para_timers()
@@ -798,8 +1550,20 @@ func _on_timeout() -> void:
 		jogador.set_terminou(terminou)
 		controles.set_terminou(terminou)
 		resultado_luta = Global.resultado.EMPATE
-		jogador.fim_de_luta(CLIPE_EMPATE)
-		inimigo.fim_de_luta(CLIPE_EMPATE)
+		pela_trena = false
+		var sentido: int = rounds.vencedor() if rounds != null else _sentido_da_trena()
+		if sentido != 0:
+			# A trena do Fiscal decide a luta que deu empate na tontura: vence quem esta mais perto do centro
+			pela_trena = true
+			resultado_luta = Global.resultado.GANHOU if sentido > 0 else Global.resultado.PERDEU
+			_mostrar_decisao_da_trena(sentido)
+		var clipe_do_jogador: String = CLIPE_EMPATE
+		var clipe_do_rival: String = CLIPE_EMPATE
+		if pela_trena:
+			clipe_do_jogador = CLIPE_VITORIA if resultado_luta == Global.resultado.GANHOU else CLIPE_DERROTA
+			clipe_do_rival = CLIPE_DERROTA if resultado_luta == Global.resultado.GANHOU else CLIPE_VITORIA
+		jogador.fim_de_luta(clipe_do_jogador)
+		inimigo.fim_de_luta(clipe_do_rival)
 		_reagir_ao_fim()
 		# "K.O!" so no fim por K.O. (hud_ko, f770): empate por tempo nao mostra o letreiro
 		timer_terminou.start(balanceamento.tempo_ko)
@@ -831,6 +1595,8 @@ func _on_TimerTerminou_timeout() -> void:
 # Rei dos Galos: vencer o campeao != 4 avanca o campeao aqui, antes de abrir ReiDosGalos.
 func prepara_destino() -> String:
 	const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
+	# Toda luta termina sem registro guardado: o da anterior nao pode impedir o desta (derrota no Rei)
+	Global.conexao_da_luta = {}
 	if Global.get_tipo_luta_iniciado() == Global.tipo_luta.RINHA:
 		Global.set_dados_luta(resultado_luta, pote.get_total_aposta())
 		Global.feitos_luta = feitos()
@@ -845,5 +1611,15 @@ func prepara_destino() -> String:
 	if Global.get_campeao() == 4:
 		Global.set_dados_luta(Global.resultado.REI_DOS_GALOS, 0)
 		return CENA_RESULTADO
+	_registra_conexao_intermediaria()
 	Global.proximo_campeao()
 	return "res://menus/ReiDosGalos.tscn"
+
+## Luta intermediaria do Rei dos Galos que segue (vitoria ou empate) vai direto a proxima (sem `LutaConcluida`): a
+## Conexao soma aqui, uma vez, como luta normal. `Global.conexao_da_luta` fica zerado para a ultima registrar a sua.
+func _registra_conexao_intermediaria() -> void:
+	var galo: Galo = Global.get_galo_selecionado()
+	if galo == null:
+		return
+	var gosto: Dictionary = LUTA_CONCLUIDA.gosto_da_luta(galo, feitos())
+	Dados.registra_conexao_da_luta(galo, resultado_luta == Global.resultado.GANHOU, int(gosto["feitos"]))

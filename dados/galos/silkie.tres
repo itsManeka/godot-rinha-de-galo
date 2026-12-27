@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/silkie/silkie.glb"
+tamanho = 0.75
+velocidade_maxima = 83
+forca = 108
+resistencia = 36
+raca = "Silkie"
+familia = "corte_dos_penachos"
+temperamento = "contra_atacador"
+descricao = "Pelúcia por fora, pele preta por baixo. Apanha como quem recebe cafuné."

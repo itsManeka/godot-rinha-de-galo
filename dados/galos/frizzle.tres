@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Galo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://dados/Galo.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+modelo = "res://assets/modelos/frizzle/frizzle.glb"
+tamanho = 0.85
+velocidade_maxima = 78
+forca = 79
+resistencia = 22
+raca = "Frizzle"
+familia = "corte_dos_penachos"
+temperamento = "agressivo"
+descricao = "Pena enrolada para fora. Ninguém sabe para que lado ele vai, nem ele."
