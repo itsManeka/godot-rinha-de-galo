@@ -126,5 +126,6 @@ Depois da ancora, os textos de algumas telas foram corrigidos; contra `--ref=475
 - LutaConcluida: botao "Início" (era "Inicio").
 - Menu: descricao do Aviario "Visualize e gerencie seus galos." (era "gerêncie").
 
-Cheat codes da Loja (campo `CheatCodes` e botao `Cheat`) so existem em build debug: o `game-bot` nativo e o export de
-debug do `game-smoke` os mostram; num export de release (`--export-release "Web"`) a Loja abre sem os dois nos.
+Cheat codes da Loja (campo `CheatCodes` e botao `Cheat`) so existem em build debug **e quando pedidos**: `?cheats=1` no
+export de debug web ou `-- --cheats=1` no nativo. Sem o parametro, e sempre num export de release
+(`--export-release "Web"`), a Loja abre sem os dois nos.

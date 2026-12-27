@@ -21,7 +21,7 @@ online assincrono.
   de debug.
 - **Rei dos Galos:** 5 campeoes em sequencia (Wendel, Viniboy, Wilk, Maneka, Laerte) com os galos especiais; R$ 5000.
 - **Aviario e Loja:** racao (+10% composto em tudo, sem teto); galo normal R$ 200, especial R$ 500; cheat codes so em build debug
-  (em release o campo e o botao de cheat nem aparecem).
+  e com `?cheats=1` (web) ou `-- --cheats=1` (nativo); sem isso, e sempre em release, o campo e o botao de cheat nem aparecem.
 - **Conteudo:** 12 racas (7 normais, 5 especiais) como `.tres` em `dados/galos/`, carregados pelo autoload `GaloManager`.
 - **Lacunas:** sem audio; toque so na luta, menus ainda sem toque. Viewport 480x270 paisagem (quadro da UI; mundo em `SubViewport`, ADR 0011).
 

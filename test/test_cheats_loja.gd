@@ -26,6 +26,7 @@ func after_each() -> void:
 func _loja() -> Control:
 	var cena: PackedScene = load(CENA_LOJA) as PackedScene
 	var no: Control = cena.instantiate() as Control
+	no.set("parametro_cheats", "1")
 	add_child_autofree(no)
 	return no
 

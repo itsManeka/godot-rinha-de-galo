@@ -11,6 +11,11 @@ static func habilitado(is_debug: bool) -> bool:
 	return is_debug
 
 
+## Os campos de cheat so aparecem se pedidos: `?cheats=1` (web) ou `-- --cheats=1` (nativo).
+static func pedido(raw: Variant) -> bool:
+	return raw is String and raw == "1"
+
+
 static func aplica(codigo: String, is_debug: bool) -> String:
 	if not habilitado(is_debug):
 		return MSG_INVALIDO

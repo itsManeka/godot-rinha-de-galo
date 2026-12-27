@@ -98,6 +98,7 @@ func test_C2240_botoes_de_menu_e_opcoes_tem_delta_efetivo_3_e_botao_sem_override
 
 func test_C2407_loja_ok_e_voltar_descem_3_px_e_linhas_de_compra_nao_descem() -> void:
 	var raiz: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
+	raiz.set("parametro_cheats", "1")
 	add_child_autofree(raiz)
 	await get_tree().process_frame
 	for caminho: String in BOTOES_LOJA:

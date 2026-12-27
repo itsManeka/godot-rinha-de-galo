@@ -42,6 +42,7 @@ func _loja_em_viewport() -> Dictionary:
 	vp.size = Vector2i(QUADRO)
 	add_child_autofree(vp)
 	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
+	loja.set("parametro_cheats", "1")
 	vp.add_child(loja)
 	await wait_seconds(0.3)
 	return {"vp": vp, "loja": loja}
@@ -245,6 +246,7 @@ func test_f770_preco_de_cada_item_cabe_na_etiqueta() -> void:
 
 func test_C364_campo_cheat_mais_ok_aplica_o_cheat_com_saldo_em_virgula() -> void:
 	var loja: Control = (load(CENA_LOJA) as PackedScene).instantiate() as Control
+	loja.set("parametro_cheats", "1")
 	add_child_autofree(loja)
 	await get_tree().process_frame
 	loja.call("aplica_visibilidade_cheats", true)

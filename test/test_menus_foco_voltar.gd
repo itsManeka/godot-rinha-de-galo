@@ -48,10 +48,12 @@ func after_each() -> void:
 	Dados.dinheiro = _dinheiro
 
 
-func _cena(caminho: String) -> Control:
+func _cena(caminho: String, parametro_cheats: Variant = null) -> Control:
 	var cena: PackedScene = load(caminho) as PackedScene
 	assert_not_null(cena, "%s carrega" % caminho)
 	var no: Control = cena.instantiate() as Control
+	if parametro_cheats != null:
+		no.set("parametro_cheats", parametro_cheats)
 	add_child_autofree(no)
 	await get_tree().process_frame
 	return no
@@ -158,7 +160,7 @@ func test_C302_botoes_de_modo_do_menu_tem_icone_e_foco_e_pressionado_desenhados(
 
 
 func test_C303_cheats_da_loja_tem_alvo_minimo() -> void:
-	var loja: Control = await _cena(CENA_LOJA)
+	var loja: Control = await _cena(CENA_LOJA, "1")
 	for nome_no: String in ["CheatCodes", "Cheat"]:
 		var no: Control = loja.get_node_or_null(nome_no) as Control
 		assert_not_null(no, "C303: %s existe em build debug" % nome_no)

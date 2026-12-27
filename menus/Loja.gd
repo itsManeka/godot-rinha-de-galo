@@ -13,7 +13,6 @@ const FALA_EM_BREVE: String = "Esse ainda não chegou. Em breve."
 const FALA_OVO: String = "Leva com carinho pra chocadeira!"
 const FALA_RACAO: String = "Comprou ração especial."
 const FALA_SEM_DINHEIRO: String = "Dinheiro insuficiente."
-const ROTULO_EM_BREVE: String = "em breve"
 const ROTULO_TEM_TODAS: String = "já tem todas"
 
 ## Prateleira: quatro colunas e duas fileiras; cada item e um alvo de 64x88 com o ovo em 2x e a etiqueta embaixo.
@@ -28,7 +27,6 @@ const COR_ESTANTE: Color = Color(0.27, 0.15, 0.09)
 const COR_TABUA: Color = Color(0.62, 0.4, 0.2)
 const COR_TABUA_LUZ: Color = Color(0.8, 0.57, 0.31)
 const COR_ETIQUETA: Color = Color(0.96, 0.89, 0.72)
-const APAGADO: Color = Color(0.45, 0.4, 0.4, 0.55)
 const VISTO: Color = Color(0.75, 0.72, 0.68)
 ## Retrato da Dona Neide: quanto dura cada quadro (0 parado, 1 falando).
 const QUADROS_FALA: Array[int] = [0, 1, 0, 1]
@@ -36,6 +34,8 @@ const SEGUNDOS_FALA: Array[float] = [1.6, 0.16, 0.18, 0.16]
 const VOO_SEGUNDOS: float = 0.55
 const VOO_ALTURA: float = 46.0
 
+## Valor do parametro `cheats`; injetavel antes de entrar na arvore. `null` le o ambiente (`DebugArgs`).
+var parametro_cheats: Variant = null
 var _cheats_habilitados: bool = false
 var _passo_fala: int = 0
 var _resta_fala: float = SEGUNDOS_FALA[0]
@@ -74,6 +74,9 @@ func _ready() -> void:
 	atualiza_seu_dinheiro()
 	atualiza_mensagem(SAUDACAO)
 	aplica_visibilidade_cheats(OS.is_debug_build())
+	var cheats: Variant = parametro_cheats if parametro_cheats != null else DebugArgs.param("cheats")
+	if not CheatsLoja.pedido(cheats):
+		aplica_visibilidade_cheats(false)
 	_aplicar_ajuste_de_debug(TelaDebug.consome_ajuste_loja())
 	move_child($Voltar, -1)
 	_foca_principal.call_deferred()
@@ -168,21 +171,19 @@ func _monta_estoque() -> void:
 	rotulo_racoes.name = "QuantasRacoes"
 
 
-## Redesenha as etiquetas e o estoque a partir de `Dados`.
+## Redesenha as etiquetas e o estoque a partir de `Dados`. A familia sem raca apresentada some da estante; os itens tem
+## posicao fixa, entao os outros nao se mexem.
 func atualiza_vitrine() -> void:
 	for linha: Dictionary in vitrine():
 		var situacao: String = str(linha["situacao"])
 		var botao: Button = itens[str(linha["familia"])]
+		botao.visible = situacao != BancaRegras.SITUACAO_EM_BREVE
+		if not botao.visible:
+			continue
 		var a_venda: bool = situacao == BancaRegras.SITUACAO_A_VENDA
 		var arte: TextureRect = botao.get_node("Arte") as TextureRect
-		arte.modulate = Color.WHITE
-		if situacao == BancaRegras.SITUACAO_EM_BREVE:
-			arte.modulate = APAGADO
-		elif situacao == BancaRegras.SITUACAO_TEM_TODAS:
-			arte.modulate = VISTO
-		var texto: String = str(roundi(preco_do_ovo()))
-		if not a_venda:
-			texto = ROTULO_EM_BREVE if situacao == BancaRegras.SITUACAO_EM_BREVE else ROTULO_TEM_TODAS
+		arte.modulate = VISTO if situacao == BancaRegras.SITUACAO_TEM_TODAS else Color.WHITE
+		var texto: String = str(roundi(preco_do_ovo())) if a_venda else ROTULO_TEM_TODAS
 		_escreve_etiqueta(botao, texto, a_venda)
 	_escreve_etiqueta(itens[FichaBanca.ITEM_RACAO] as Button, str(roundi(preco_da_racao())), true)
 	rotulo_ovos.text = "x%d" % Dados.ovos.size()

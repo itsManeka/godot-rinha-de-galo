@@ -79,9 +79,12 @@ func test_prateleira_desenha_os_sete_ovos_no_estado_certo() -> void:
 		assert_eq(arte.size, arte.texture.get_size() * 2.0, "%s em escala inteira 2x" % familia)
 		var preco: Label = item.get_node("Etiqueta/Preco") as Label
 		var a_venda: bool = situacoes[familia] == BancaRegras.SITUACAO_A_VENDA
-		assert_eq((item.get_node("Etiqueta/Moeda") as Control).visible, a_venda, "%s: moeda so no que se vende" % familia)
+		var na_estante: bool = situacoes[familia] != BancaRegras.SITUACAO_EM_BREVE
+		assert_eq(item.visible, na_estante, "%s: so o que ja chegou fica na estante" % familia)
+		if na_estante:
+			assert_eq((item.get_node("Etiqueta/Moeda") as Control).visible, a_venda, "%s: moeda so no que se vende" % familia)
 		assert_eq(preco.text.is_valid_int(), a_venda, "%s: etiqueta '%s'" % [familia, preco.text])
-	assert_eq((loja.itens[Familias.OCULTAS].get_node("Etiqueta/Preco") as Label).text, "em breve")
+	assert_false((loja.itens[Familias.OCULTAS] as Button).visible, "a familia que nao chegou nao aparece")
 	assert_eq((loja.itens[Familias.CORTE_DOS_PENACHOS].get_node("Etiqueta/Preco") as Label).text, "já tem todas")
 
 

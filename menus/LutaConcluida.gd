@@ -26,9 +26,10 @@ const GUARDA_MS: int = 600
 @onready var detalhe: Label = $Detalhe
 @onready var botao_voltar: Button = $VoltarMenu
 
-## Faixa do ovo ganho (entre o titulo e a placa) e onde o desenho dele fica em relacao a ela.
-const AREA_OVO: Rect2 = Rect2(150.0, 78.0, 212.0, 26.0)
-const DESVIO_ICONE_OVO: Vector2 = Vector2(-34.0, -3.0)
+## Ovo ganho na coluna livre da esquerda (x 8..104, abaixo da faixa de vitoria e ao lado da placa central, que comeca em
+## x 112). O desenho fica centrado em cima do rotulo; o rotulo quebra em ate 2 linhas dentro da area.
+const AREA_OVO: Rect2 = Rect2(8.0, 108.0, 96.0, 32.0)
+const DESVIO_ICONE_OVO: Vector2 = Vector2(32.0, -36.0)
 ## Conexao (M2): uma placa so na coluna livre da direita (fora da placa central 112..368, do ovo e dos botoes). De cima
 ## para baixo: icone e "Ele gostou", o feito e o "+N" destacado, a barra da Conexao (anima de antes para depois), "+N"
 ## com o nome do nivel e, na subida de nivel, o destaque dourado com o que destravou.
@@ -525,6 +526,12 @@ static func _arte_do_gosto(gosto: String) -> Texture2D:
 func mostrar_ovo(id: String) -> void:
 	var rotulo: Label = PecasUI.rotulo(self, "Ganhou: %s" % Ovos.nome(id), AREA_OVO, HORIZONTAL_ALIGNMENT_CENTER)
 	rotulo.name = "Ovo"
+	# Sem autowrap na entrada na arvore, a minima e o texto inteiro e o Control amplia o tamanho; ligada a quebra, o
+	# tamanho volta a area (o `Detalhe` faz igual). clip_text segura o texto na area.
+	rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rotulo.clip_text = true
+	rotulo.size = AREA_OVO.size
+	rotulo.add_theme_constant_override("line_spacing", -1)
 	rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rotulo.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)
 	rotulo.add_theme_stylebox_override("normal", PecasUI.caixa_escura())
