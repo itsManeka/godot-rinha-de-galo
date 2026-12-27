@@ -27,6 +27,9 @@ const GIRO_VITORIA: Array[float] = [43.0, 57.3, 63.0, 65.9, 65.9, 57.3, 45.8, 0.
 @export var tamanho: float = 1.0
 ## `Galo.deslocamento_sprite`: px (porte 1) que o desenho recua na direcao em que o galo olha.
 var deslocamento: float = 0.0
+## Remontagem (truque do chefe): o quadro antigo so e liberado depois do desenho. Liberado no quadro em que nasceu, o
+## renderer acusa `Parameter "material" is null`. Headless nao emite `frame_post_draw`: libera na troca.
+var adiar_descarte: bool = DisplayServer.get_name() != "headless"
 
 var quadro: QuadroLinhas = null
 var sprite: Sprite2D = null
@@ -102,7 +105,7 @@ func _montar() -> void:
 		sprite.queue_free()
 		sprite = null
 	if quadro != null:
-		quadro.queue_free()
+		_descartar_quadro(quadro)
 		quadro = null
 	clipe_atual = ""
 	tempo_clipe = 0.0
@@ -132,6 +135,14 @@ func _montar() -> void:
 	_coletar_viewports()
 	tocar("idle")
 	avancar(0.0)
+
+
+## A conexao e por objeto (duas trocas no mesmo quadro nao colidem) e some sozinha se o no for liberado junto com o pai.
+func _descartar_quadro(velho: QuadroLinhas) -> void:
+	if adiar_descarte:
+		RenderingServer.frame_post_draw.connect(velho.queue_free, CONNECT_ONE_SHOT)
+	else:
+		velho.queue_free()
 
 
 ## Troca o quadro (teste com espiao). Libera o anterior; o novo entra como filho se ainda nao tiver pai.

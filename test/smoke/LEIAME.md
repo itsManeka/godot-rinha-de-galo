@@ -22,6 +22,7 @@ O formato dos roteiros e conferido pelo GUT `test/test_smoke_roteiros.gd`.
 | `tela-granja_chocando.smoke.json`, `tela-granja_pronta.smoke.json` | entrada direta `?tela=granja_chocando` e `granja_pronta`: toca a chocadeira (`Alvo_chocadeira`); a pronta toca `Recolher` no painel (`fase` granja) |
 | `tela-notificacao.smoke.json` | entrada direta `?tela=notificacao` (oferta do tigrinho, `fase` dialogo): 3 toques em `DOBRAR!` (o botao foge: (190, 460), depois (829, 143) e (111, 272), encolhendo 0,78 a cada fuga) e `Recusar` (750, 458) -> campanha |
 | `tela-luta_campanha_sarjeta_rei.smoke.json`, `tela-luta_campanha_granja_lenora.smoke.json` | entrada direta `?tela=luta_campanha_<luta>`: luta da campanha direto no ringue (`fase` luta, `tipo_luta` campanha; so o print de inicio) |
+| `tela-luta_campanha_arena_ruan.smoke.json` | `?seed=42&semderrota=1&iaparada=1&tela=luta_campanha_arena_ruan` (o truque `turbo` remonta o galo): luta ate o empate -> resultado -> `Revanche` (328, 464) -> empate -> `Continuar` (632, 464). O `game-smoke` nao reprova linha `ERROR:`: conferir `Parameter "material" is null` no `console.log` |
 | `tela-hud-ko.smoke.json` | entrada direta `?tela=hud_ko`: luta ja terminada por K.O. (`fase` luta, `tipo_luta` rinha) |
 | alvos do Canto e do fim de luta (sem roteiro proprio; so para olhar) | `?tela=luta_canto_<temperamento>`: luta de rua com o galo do jogador do temperamento (`veloz` leghorn, `pesado` brahma, `agressivo` shamo, `contra_atacador` asil), Conexao 4 e Garra cheia no comeco (o botao do Canto ja pulsa; `Space`/`E` ou toque nele). `?tela=luta_minuto_final`: relogio 5 s antes do minuto final. `?tela=luta_trena`: 3 s do fim, rival parado (`&iaparada=1` vale tambem no `luta_canto_*`), jogador mais perto do centro: a trena decide |
 | `tela-rei-laerte.smoke.json`, `tela-rei-maneka.smoke.json`, `tela-rei-viniboy.smoke.json`, `tela-rei-wilk.smoke.json` | entrada direta `?tela=rei_<nome>`: `fase` rei com `campeao` 4, 3, 1 e 2 |
@@ -107,6 +108,8 @@ nao pelo `same`; `same == true` so vale contra uma ref posterior a f770.
 - `resultado-rinha`
 - `luta-rei-inicio`
 - `luta-hud-ko` (roteiro `tela-hud-ko`)
+- `luta-campanha-arena-ruan-inicio`, `luta-campanha-arena-ruan-revanche`, `resultado-arena-ruan` e
+  `resultado-arena-ruan-revanche` (roteiro `tela-luta_campanha_arena_ruan`)
 - `luta-campanha-sarjeta-rei-inicio` (roteiro `tela-luta_campanha_sarjeta_rei`) e `luta-campanha-granja-lenora-inicio` (roteiro `tela-luta_campanha_granja_lenora`)
 - `luta-toque-inicio`, `luta-toque-arraste`, `luta-toque-pausa-aberta` e `luta-toque-pausa-retomada` (roteiro `toque-luta`)
 - `luta-paisagem-inicio` e `luta-retrato-inicio` (roteiros `tela-safe-area-*`; a validacao estatica deles e

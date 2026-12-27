@@ -696,7 +696,7 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 	for arquivo: String in dir.get_files():
 		if arquivo.ends_with(".smoke.json"):
 			nomes.append(arquivo.trim_suffix(".smoke.json"))
-	assert_eq(nomes.size(), 27, "C455: 27 roteiros (26 de paisagem + 1 de retrato): %s" % str(nomes))
+	assert_eq(nomes.size(), 28, "C455: 28 roteiros (27 de paisagem + 1 de retrato): %s" % str(nomes))
 	var paisagem: int = 0
 	for nome: String in nomes:
 		var viewport: Variant = _carregar(nome).get("viewport", null)
@@ -705,7 +705,31 @@ func test_C455_roteiros_de_paisagem_960x540_e_o_de_retrato_360x640() -> void:
 		else:
 			paisagem += 1
 			assert_eq(viewport, VIEWPORT_PAISAGEM, "C455: %s viewport 960x540 (quadro 480x270 x fator 2)" % nome)
-	assert_eq(paisagem, 26, "C455: 26 roteiros de paisagem")
+	assert_eq(paisagem, 27, "C455: 27 roteiros de paisagem")
+
+
+# C2447 (f975 T6) [mutacao]: o roteiro do Ruan percorre carga, revanche e saida da luta; usa os flags de luta longa e por
+# isso fica fora de ROTEIROS_TELA_DIRETA (o C431 os proibe la)
+func test_C2447_roteiro_da_arena_do_ruan_faz_revanche_antes_de_continuar() -> void:
+	var nome: String = "tela-luta_campanha_arena_ruan"
+	var spec: Dictionary = _carregar(nome)
+	assert_gt(spec.size(), 0, "C2447: o roteiro existe e parseia")
+	var caminho: String = str(spec.get("path", ""))
+	assert_true("tela=luta_campanha_arena_ruan" in caminho, "C2447: entrada direta na arena do Ruan: %s" % caminho)
+	assert_true("semderrota=1" in caminho, "C2447: path com semderrota=1: %s" % caminho)
+	assert_true("iaparada=1" in caminho, "C2447: path com iaparada=1: %s" % caminho)
+	assert_eq(spec.get("viewport", null), VIEWPORT_PAISAGEM, "C2447: viewport 960x540")
+	assert_true("derrota" in str(spec.get("notes", "")), "C2447: notes cita derrota")
+	var i_revanche: int = _indice_tap(nome, [328.0, 464.0] as Array[float])
+	var i_continuar: int = _indice_tap(nome, [632.0, 464.0] as Array[float])
+	assert_gte(i_revanche, 0, "C2447: toca na Revanche")
+	assert_gt(i_continuar, i_revanche, "C2447: Continuar depois da Revanche")
+	assert_false(ROTEIROS_TELA_DIRETA.has(nome), "C2447: fora de ROTEIROS_TELA_DIRETA")
+	var problemas: Array[String] = _problemas_passos(_passos(nome))
+	for i in _indices_expect(nome):
+		problemas.append_array(_problemas_expect(_exigencia(nome, i)))
+		problemas.append_array(_problemas_fase(_exigencia(nome, i)))
+	assert_eq(problemas.size(), 0, "C2447: %s" % str(problemas))
 
 
 func _ringue_para_pausa() -> Ringue:
