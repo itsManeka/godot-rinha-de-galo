@@ -71,7 +71,7 @@ func _ready() -> void:
 	GameState.publicar(PonteEstado.FASE_MENU)
 
 
-# Ficha escura com a moeda atras do valor
+# Ficha escura com a moeda atras do valor. Antes do prologo (jogo novo) o saldo ainda nao existe para o jogador: ficha, moeda e valor ficam escondidos
 func _monta_saldo() -> void:
 	var ficha: Panel = PecasUI.faixa(self, Rect2(290.0, 19.0, 86.0, 22.0))
 	ficha.name = "FichaSaldo"
@@ -79,6 +79,9 @@ func _monta_saldo() -> void:
 	moeda.name = "Moeda"
 	move_child(ficha, dinheiro.get_index())
 	move_child(moeda, dinheiro.get_index())
+	ficha.visible = Dados.prologo_visto
+	moeda.visible = Dados.prologo_visto
+	dinheiro.visible = Dados.prologo_visto
 
 
 # Entrada da campanha: montada por codigo, com o mapa como icone

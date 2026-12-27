@@ -226,4 +226,4 @@ func test_C2286_inicio_com_34_de_lado_raiz_menuiniciar_sinal_ligado_e_ganhos_pre
 	var inicio: Button = cena.get_node("VoltarMenu") as Button
 	assert_gte(inicio.size.x, ALVO_TELA_FIXA, "C2286: Inicio largura >= 34 (%s)" % inicio.size.x)
 	assert_gte(inicio.size.y, ALVO_TELA_FIXA, "C2286: Inicio altura >= 34 (%s)" % inicio.size.y)
-	assert_true(inicio.button_down.is_connected(Callable(cena, "_on_VoltarMenu_button_down")), "C2286: button_down do Inicio segue conectado")
+	assert_true(inicio.pressed.is_connected(Callable(cena, "_on_VoltarMenu_pressed")), "C2286: o Inicio age ao soltar (pressed)")

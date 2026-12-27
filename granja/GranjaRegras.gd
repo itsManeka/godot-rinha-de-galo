@@ -98,6 +98,15 @@ static func ovo_pronto(estado: Dictionary, agora: int) -> bool:
 	return chocando(estado) != "" and segundos_para_chocar(estado, agora) == 0
 
 
+## Faz o ovo que ainda demora mais que `segundos` ficar pronto daqui a `segundos`; o resto fica como esta.
+static func encurtar_chocadeira(estado: Dictionary, segundos: int, agora: int) -> Dictionary:
+	if segundos_para_chocar(estado, agora) <= segundos:
+		return estado
+	var novo: Dictionary = estado.duplicate(true)
+	(novo["chocadeira"] as Dictionary)["pronto_em"] = agora + segundos
+	return novo
+
+
 static func esvaziar_chocadeira(estado: Dictionary) -> Dictionary:
 	var novo: Dictionary = estado.duplicate(true)
 	novo.erase("chocadeira")

@@ -349,6 +349,15 @@ func poe_para_chocar(indice: int, duracao_fixa: int = 0) -> String:
 	salva()
 	return ""
 
+## Deixa o ovo que ja esta chocando a no maximo `segundos` de nascer (so o tutorial). Devolve true se o tempo mudou.
+func encurta_chocadeira(segundos: int) -> bool:
+	var antes: int = GranjaRegras.segundos_para_chocar(granja, agora())
+	granja = GranjaRegras.encurtar_chocadeira(granja, segundos, agora())
+	if GranjaRegras.segundos_para_chocar(granja, agora()) == antes:
+		return false
+	salva()
+	return true
+
 ## Fator de tempo da chocadeira: Choco, se ha no plantel um galo das Ocultas.
 func fator_da_chocadeira() -> float:
 	var fator: float = 1.0

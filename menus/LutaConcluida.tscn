@@ -71,4 +71,4 @@ offset_right = 312.0
 offset_bottom = 258.0
 theme_type_variation = &"Cta"
 theme_override_fonts/font = ExtResource( "fonte_rotulo" )
-text = "Continuar"[connection signal="button_down" from="VoltarMenu" to="." method="_on_VoltarMenu_button_down"]
+text = "Continuar"[connection signal="pressed" from="VoltarMenu" to="." method="_on_VoltarMenu_pressed"]

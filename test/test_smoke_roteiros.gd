@@ -1169,7 +1169,7 @@ func _centros_novos() -> Array[Vector2]:
 # sao as posicoes do botao depois de cada fuga (`Notificacao.FUGAS` x encolhimento 0,78), fora do centro medido de antes
 func test_roteiros_de_tela_nova_tocam_no_centro_do_no_medido() -> void:
 	var centros: Array[Vector2] = await _centros_novos()
-	var fugas: Array[Vector2] = [Vector2(441.0, 111.0), Vector2(111.0, 216.0)]
+	var fugas: Array[Vector2] = [Vector2(829.0, 143.0), Vector2(111.0, 272.0)]
 	for nome: String in ["tela-campanha_mapa", "tela-granja_chocando", "tela-granja_pronta", "tela-notificacao"]:
 		var toques: int = 0
 		for passo: Dictionary in _passos(nome):

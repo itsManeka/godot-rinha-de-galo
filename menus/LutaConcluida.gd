@@ -16,6 +16,8 @@ const RESUMO_PASSO: float = 22.0
 ## x das duas colunas da grade do resumo.
 const RESUMO_COLUNAS: Array[float] = [122.0, 246.0]
 const CENTRO_DA_FAIXA: Vector2 = Vector2(240.0, 36.0)
+## Janela depois de a tela abrir em que o `ui_accept` apertado nao conta (o jogador ainda esta batendo no Espaco).
+const GUARDA_MS: int = 600
 
 @onready var titulo: Label = $Titulo
 @onready var valor: Label = $GanhosValor
@@ -45,11 +47,15 @@ var destino: String = Global.CENA_MENU
 var trocar_cena: Callable = Callable()
 ## Botao da revanche; null quando a luta nao admite.
 var botao_revanche: Button = null
+## Relogio em ms, injetavel (teste)
+var relogio_ms: Callable = Time.get_ticks_msec
 
 var _revanche_pedida: bool = false
+var _aberta_ms: int = 0
 
 
 func _ready() -> void:
+	_aberta_ms = int(relogio_ms.call())
 	destino = Global.cena_de_volta()
 	botao_voltar.text = ROTULO_CONTINUAR
 	MovimentoUI.entra_tela(titulo)
@@ -109,6 +115,15 @@ func _ready() -> void:
 	# Depois do ganho somado em `Dados`: o dinheiro publicado e o saldo final
 	GameState.publicar(PonteEstado.FASE_RESULTADO)
 	_foca_principal.call_deferred()
+
+
+# Roda antes da GUI: o aperto consumido aqui nao chega ao botao focado, e a soltura sozinha nao o aciona. O eco da tecla
+# segurada nunca conta. Mouse e toque nao passam pela guarda.
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_accept", true):
+		return
+	if event.is_echo() or int(relogio_ms.call()) - _aberta_ms < GUARDA_MS:
+		get_viewport().set_input_as_handled()
 
 
 # Vitória e derrota das lutas pagas usam a faixa da esteira no lugar do título (o texto segue no nó, escondido).
@@ -523,5 +538,5 @@ func _foca_principal() -> void:
 		botao_voltar.grab_focus()
 
 
-func _on_VoltarMenu_button_down() -> void:
+func _on_VoltarMenu_pressed() -> void:
 	_vai_para(destino)

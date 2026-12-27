@@ -6,16 +6,20 @@ extends Control
 ## oferta, reacao do Galo]) e segue para `Global.cena_apos_oferta`.
 
 const FUNDO: String = "res://assets/campanha/abertura_celular.png"
-const AREA_OFERTA: Rect2 = Rect2(8.0, 150.0, 464.0, 44.0)
+## Abaixo do valor do saldo da arte (termina em y 169); o fundo opaco esconde o "APOSTAR" inteiro.
+const AREA_OFERTA: Rect2 = Rect2(8.0, 173.0, 464.0, 28.0)
+## A tela de botao unico (fim da historia) mantem a oferta mais alta e translucida.
+const AREA_OFERTA_UNICA: Rect2 = Rect2(8.0, 150.0, 464.0, 44.0)
 const AREA_RECUSAR: Rect2 = Rect2(300.0, 206.0, 150.0, 46.0)
 const AREA_ACEITAR: Rect2 = Rect2(30.0, 210.0, 130.0, 40.0)
-const AREA_REACAO: Rect2 = Rect2(8.0, 120.0, 464.0, 16.0)
+## No topo, acima do titulo da arte.
+const AREA_REACAO: Rect2 = Rect2(8.0, 4.0, 464.0, 16.0)
 const ROTULO_RECUSAR: String = "Recusar"
 const ROTULO_ACEITAR: String = "DOBRAR!"
 ## Tentativas de aceitar ate o Galo bicar o botao.
 const TENTATIVAS: int = 3
 ## Para onde o botao foge, em ordem, e quanto encolhe a cada fuga.
-const FUGAS: Array[Vector2] = [Vector2(170.0, 40.0), Vector2(16.0, 96.0)]
+const FUGAS: Array[Vector2] = [Vector2(364.0, 56.0), Vector2(16.0, 124.0)]
 const ENCOLHE: float = 0.78
 const REACAO_PADRAO: String = "O Galo bicou o botão. A oferta sumiu."
 const REACOES_DE_FUGA: PackedStringArray = ["O botão escorregou.", "O botão fugiu de novo. O Galo está olhando."]
@@ -33,8 +37,10 @@ func _ready() -> void:
 	PecasUI.fundo(self, Color("17090a"))
 	PecasUI.imagem(self, load(FUNDO) as Texture2D, Vector2(-PecasUI.SOBRA_DO_CENARIO, 0.0))
 	var oferta: PackedStringArray = Global.oferta_pendente
-	PecasUI.faixa(self, AREA_OFERTA.grow(2.0), Color(0.06, 0.02, 0.03, 0.88))
-	rotulo_oferta = PecasUI.rotulo(self, oferta[0] if oferta.size() > 0 else "", AREA_OFERTA, HORIZONTAL_ALIGNMENT_CENTER)
+	var unico: bool = Global.oferta_unico_botao != ""
+	var area_oferta: Rect2 = AREA_OFERTA_UNICA if unico else AREA_OFERTA
+	PecasUI.faixa(self, area_oferta.grow(2.0), Color(0.06, 0.02, 0.03, 0.88 if unico else 1.0))
+	rotulo_oferta = PecasUI.rotulo(self, oferta[0] if oferta.size() > 0 else "", area_oferta, HORIZONTAL_ALIGNMENT_CENTER)
 	rotulo_oferta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rotulo_oferta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rotulo_oferta.add_theme_color_override("font_color", PecasUI.COR_DESTAQUE)

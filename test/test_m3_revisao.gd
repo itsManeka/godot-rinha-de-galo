@@ -295,6 +295,8 @@ func test_pular_com_a_ficha_aberta_volta_ao_tempo_da_tabela() -> void:
 # --- 5. A guia nao cobre o alvo nem fica atras dos botoes ---
 
 func test_guia_nao_cobre_o_alvo_nem_fica_sob_os_botoes_em_nenhum_passo() -> void:
+	# Sem ovo o passo de chocar e saltado
+	Dados.ovos.append(Ovos.MISTERIOSO)
 	var tela: Control = await _granja_com_tutorial()
 	var guia: GuiaGranja = tela.get("guia")
 	var tutorial: TutorialGranja = tela.get("tutorial")

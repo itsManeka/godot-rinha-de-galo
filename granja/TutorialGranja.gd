@@ -4,10 +4,11 @@ extends RefCounted
 ## Tutorial curto da granja, na primeira visita depois de ganha-la. Logica pura: a tela (`GuiaGranja`) mostra o passo.
 ## Sem caixa com OK: o alvo pulsa, o Tiao fala e cada passo sai quando o jogador faz a acao. Pode pular. O save guarda
 ## `tutorial_visto` no bloco da granja. Colher nao e um gesto da granja (o milho cai sozinho): o passo e mandar um galo ciscar.
-## Depois do ovo vem o mato: roçar o primeiro lote, pôr o Treze para ciscar e recolher o primeiro tesouro. So no
-## tutorial o ovo, a roçada e a ciscada levam poucos segundos.
+## O ovo vem antes do milharal (com um galo so, quem nasce e que libera o segundo), e depois o mato: roçar o primeiro
+## lote, pôr o Treze para ciscar e recolher o primeiro tesouro. So no tutorial o ovo, a roçada e a ciscada levam poucos
+## segundos. Passo ja cumprido ou impossivel no save e saltado (`ja_cumprido`).
 
-enum Passo { MILHARAL, MAIS, CHOCAR, RECOLHER, ROCAR, CISCAR, TESOURO, FIM }
+enum Passo { MILHARAL, CHOCAR, RECOLHER, MAIS, ROCAR, CISCAR, TESOURO, FIM }
 
 const CHAVE_VISTO: String = "tutorial_visto"
 ## Quanto duram, no tutorial, o ovo na chocadeira e cada tarefa no lote.
@@ -23,6 +24,9 @@ const TEXTOS: Dictionary = {
 	Passo.CISCAR: "Sem mato, dá para procurar. Ponha o Treze para ciscar.",
 	Passo.TESOURO: "Quando aparecer o brilho, recolha o tesouro!",
 }
+## Falas que trocam a do passo quando a tela precisa de outro toque antes.
+const TEXTO_ABRIR_MILHARAL: String = "Abra o milharal para mandar um galo ciscar."
+const TEXTO_FECHAR: String = "Feche este painel para continuar."
 ## Alvo de cada passo: id da estrutura (`EstruturaDef`) ou o nome do botao que a tela procura ("Mais", "chocadeira",
 ## "lote").
 const ALVOS: Dictionary = {
@@ -56,11 +60,19 @@ func no_lote() -> bool:
 	return alvo() == ALVO_LOTE
 
 
-## Passo do mato que o save ja cumpriu (lote roçado antes, tesouro ja recolhido): a tela o salta.
-func ja_cumprido(entrada: Dictionary) -> bool:
+## Passo que o save ja cumpriu ou nao deixa cumprir: a tela o salta. `entrada` e o primeiro lote; `base` e o resto da
+## granja ({ovos, chocando, chocadeira_aberta, plantel_cheio, trabalhando, teto}), e vazio nao salta os passos dela.
+func ja_cumprido(entrada: Dictionary, base: Dictionary = {}) -> bool:
 	var estado: String = str(entrada.get("estado", LotesRegras.ESTADO_MATO))
 	var achou: bool = int(entrada.get("achados", 0)) > 0
+	var chocando: bool = bool(base.get("chocando", false))
 	match passo:
+		Passo.CHOCAR:
+			return not base.is_empty() and (chocando or not bool(base["chocadeira_aberta"]) or int(base["ovos"]) <= 0)
+		Passo.RECOLHER:
+			return not base.is_empty() and (not chocando or bool(base["plantel_cheio"]))
+		Passo.MAIS:
+			return not base.is_empty() and (int(base["trabalhando"]) > 0 or int(base["teto"]) <= 0)
 		Passo.ROCAR:
 			return estado != LotesRegras.ESTADO_MATO
 		Passo.CISCAR:

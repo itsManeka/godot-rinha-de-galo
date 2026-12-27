@@ -569,13 +569,15 @@ func _atualizar_chocadeira() -> void:
 	).round()
 	if painel_chocadeira != null:
 		painel_chocadeira.atualizar(Dados.granja, Dados.ovos, agora, Dados.plantel_cheio())
+		# O alvo do passo muda com o painel (ovo, relogio, Recolher)
+		_mostra_passo_do_tutorial()
 
 
 # O relogio da chocadeira anda com a tela aberta: a etiqueta e o painel se reescrevem a cada segundo.
 func _process(delta: float) -> void:
 	# A camera pode estar andando: o anel do tutorial acompanha o alvo
 	if tutorial != null and tutorial.no_lote():
-		guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()), _area_do_painel())
+		_desenha_guia()
 	_relogio_lotes += delta
 	if _relogio_lotes >= 1.0:
 		_relogio_lotes = 0.0
@@ -669,12 +671,59 @@ func _mostra_passo_do_tutorial() -> void:
 	if tutorial == null:
 		return
 	var entrada: Dictionary = Dados.lotes()[TutorialGranja.LOTE]
-	while tutorial.ja_cumprido(entrada):
+	var base: Dictionary = _base_do_tutorial()
+	var estava_no_lote: bool = tutorial.no_lote()
+	while tutorial.ja_cumprido(entrada, base):
 		tutorial.avanca(tutorial.passo)
 	if tutorial.concluido():
 		_encerra_tutorial(false)
 		return
-	guia.mostra(tutorial.texto(), _area_do_alvo(tutorial.alvo()), _area_do_painel())
+	if tutorial.no_lote() and not estava_no_lote:
+		_ir_ao_primeiro_lote()
+	# Ovo posto antes do tutorial chegar aqui: ninguem espera horas para aprender a recolher
+	var no_recolher: bool = tutorial.passo == TutorialGranja.Passo.RECOLHER
+	if no_recolher and Dados.encurta_chocadeira(TutorialGranja.SEGUNDOS_DE_TUTORIAL):
+		_atualizar_chocadeira()
+	_desenha_guia()
+
+
+## O que o save ja tem, para o tutorial saltar o que nao ha como fazer.
+func _base_do_tutorial() -> Dictionary:
+	return {
+		"ovos": Dados.ovos.size(),
+		"chocando": GranjaRegras.chocando(Dados.granja) != "",
+		"chocadeira_aberta": Dados.chocadeira_aberta(),
+		"plantel_cheio": Dados.plantel_cheio(),
+		"trabalhando": int(Dados.granja["trabalhando"]),
+		"teto": GranjaRegras.teto_no_milharal(
+			Dados.granja, EstruturaDef.catalogo(), Dados.get_galos().size(), Dados.galos_nos_lotes()
+		),
+	}
+
+
+func _desenha_guia() -> void:
+	var fala: String = tutorial.texto()
+	if _botao_de_fechar_no_caminho() != null:
+		fala = TutorialGranja.TEXTO_FECHAR
+	elif tutorial.alvo() == "Mais" and painel == null:
+		fala = TutorialGranja.TEXTO_ABRIR_MILHARAL
+	guia.mostra(fala, _area_do_alvo(tutorial.alvo()), _area_do_painel())
+
+
+# O `Fechar` do painel aberto quando ele nao e o do passo (ou nao tem o que tocar); null se nada atrapalha.
+func _botao_de_fechar_no_caminho() -> Button:
+	var aberto: Panel = _painel_na_tela()
+	if aberto == null:
+		return null
+	var serve: bool = false
+	match tutorial.alvo():
+		"Mais":
+			serve = painel != null and painel.def.id == EstruturaDef.MILHARAL
+		"chocadeira":
+			serve = painel_chocadeira != null
+		TutorialGranja.ALVO_LOTE:
+			serve = painel_lote != null and painel_lote.botao_acao.visible
+	return null if serve else aberto.get("botao_fechar") as Button
 
 
 # O tutorial e o aviso ficam por cima do painel que acabou de abrir.
@@ -715,17 +764,30 @@ func _encerra_tutorial(pulado: bool) -> void:
 	guia = null
 
 
-## Area do alvo do passo, no espaco da granja. Vazia quando o alvo nao esta na tela (ex.: Mais com o painel fechado).
+## Area do que tocar agora para o passo, no espaco da granja: o alvo dele, o botao dentro do painel dele, ou o `Fechar`
+## do painel que esta no caminho.
 func _area_do_alvo(alvo: String) -> Rect2:
-	var no: Control = null
-	if alvo == "Mais":
-		no = painel.find_child("Mais", true, false) as Control if painel != null else null
+	var no: Control = _botao_de_fechar_no_caminho() if tutorial != null else null
+	if no != null:
+		pass
+	elif alvo == "Mais":
+		if painel != null:
+			no = painel.find_child("Mais", true, false) as Control
+		else:
+			no = construcoes[EstruturaDef.MILHARAL]["alvo"] as Control
 	elif alvo == "chocadeira":
-		no = alvo_chocadeira if painel_chocadeira == null else null
+		if painel_chocadeira == null:
+			no = alvo_chocadeira
+		elif painel_chocadeira.botao_recolher.visible:
+			no = painel_chocadeira.botao_recolher
+		elif not painel_chocadeira.botoes_de_ovo.is_empty():
+			no = painel_chocadeira.botoes_de_ovo[0]
+		else:
+			no = painel_chocadeira.rotulo_tempo
 	elif alvo == TutorialGranja.ALVO_LOTE:
 		if painel_lote == null:
 			no = lotes.vistas[TutorialGranja.LOTE]["alvo"] as Control
-		elif painel_lote.botao_acao.visible:
+		else:
 			no = painel_lote.botao_acao
 	elif construcoes.has(alvo):
 		no = construcoes[alvo]["alvo"] as Control

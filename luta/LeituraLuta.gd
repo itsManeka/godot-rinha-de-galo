@@ -21,8 +21,11 @@ const ALTURA_BARBA: float = 46.0
 ## Px na tela, do pé à barra de carga e ao texto, para um galo de porte 1.
 ## Negativo = abaixo do pé: em cima do galo ficam a marca "VOCÊ" e as estrelas.
 const ALTURA_CARGA: float = -8.0
-## Acima da marca "VOCÊ" (34 px + o rótulo), para os dois não se cobrirem com os galos colados.
+## Perto do galo que apanhou. Não garante distância da marca "VOCÊ": com os galos colados os dois ainda se cruzam, e
+## é a marca que cede a vez (`MarcaJogador`).
 const ALTURA_TEXTO: float = 50.0
+## Grupo dos textos curtos de `soltar_texto`, que a marca consulta.
+const GRUPO_TEXTO: StringName = &"texto_de_golpe"
 const BARRA: Vector2 = Vector2(24.0, 4.0)
 const TEXTO_SUBIDA: float = 16.0
 const TEXTO_DURACAO: float = 1.1
@@ -146,6 +149,7 @@ func soltar_texto(texto: String, galo: Lutador, cor: Color) -> Label:
 	rotulo.add_theme_color_override("font_color", cor)
 	rotulo.add_theme_color_override("font_outline_color", COR_CONTORNO)
 	rotulo.add_theme_constant_override("outline_size", 3)
+	rotulo.add_to_group(GRUPO_TEXTO)
 	add_child(rotulo)
 	var tamanho: Vector2 = rotulo.get_combined_minimum_size()
 	rotulo.size = tamanho
