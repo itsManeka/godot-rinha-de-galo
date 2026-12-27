@@ -22,9 +22,11 @@ var _resultado_luta: Variant = null
 var _valor_aposta: float = 0.0
 var _campeao: int = -1
 var _racao: int = 0
+var _galos: Array[Galo] = []
 
 
 func before_each() -> void:
+	_galos = Dados.galos.duplicate()
 	_dinheiro = Dados.dinheiro
 	_galo_selecionado = Global.galo_selecionado
 	_galo_inimigo = Global.galo_inimigo
@@ -53,6 +55,7 @@ func after_each() -> void:
 	Global.valor_aposta = _valor_aposta
 	Global.campeao = _campeao
 	Dados.qtd_racao_especial = _racao
+	Dados.galos = _galos
 
 
 func _cena(caminho: String) -> Node:
@@ -218,6 +221,8 @@ func test_C18_tipo_luta_reflete_o_global_na_selecao_e_na_luta() -> void:
 
 
 func test_C19_galo_e_a_raca_do_galo_selecionado_na_selecao() -> void:
+	# O pre-run monta o plantel com outra raca: sem isto o teste so passava depois de um que apagasse o progresso
+	Dados.galos = [_galo(Dados.RACA_INICIAL)] as Array[Galo]
 	Global.set_tipo_luta_iniciado(Global.tipo_luta.RINHA)
 	_cena(CENA_SELECAO)
 	var esperado: String = Dados.get_galos()[0].get_raca()
