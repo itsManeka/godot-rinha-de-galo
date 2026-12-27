@@ -63,6 +63,9 @@ const TEXTO_MINUTO_FINAL: String = "MINUTO FINAL!"
 const DURACAO_DO_CONTINUE: float = 2.1
 const TEXTO_FISCAL: String = "O FISCAL MEDIU: %s"
 const VIRADA_DIFERENCA: float = 30.0
+## Alvo de debug `luta_marca_texto`: maior que a vida do texto (1,1 s), para sobrar um intervalo sem ele.
+const CICLO_DA_PROVA_DE_TEXTO: float = 3.0
+const TEXTO_DA_PROVA: String = "+12%"
 var _pausa_impacto: float = 0.0
 var _continue_resto: float = 0.0
 var _tremida_resto: float = 0.0
@@ -1326,8 +1329,50 @@ func _aplicar_visual_debug(ajuste: Dictionary) -> void:
 	if bool(ajuste.get("faixa_pos", false)):
 		_anunciar_truque_novo()
 		_segura_faixa()
+	if bool(ajuste.get("encostar", false)):
+		_encostar_galos()
+	if bool(ajuste.get("marca_texto", false)):
+		_ciclar_marca_e_texto()
 	if bool(ajuste.get("congela", false)):
 		_congela_luta()
+
+
+## Debug: o jogador avanca ate a fisica acusar o rival, e a dupla volta a ficar centrada no ringue.
+func _encostar_galos() -> void:
+	# Parados: o contato empurra um galo para longe do outro, e o print quer os dois colados
+	for galo: Lutador in [jogador, inimigo]:
+		galo.set_physics_process(false)
+	# O servidor de fisica so ve a posicao nova do rival no passo seguinte
+	await get_tree().physics_frame
+	jogador.move_and_collide(inimigo.global_position - jogador.global_position)
+	var desvio: Vector2 = GeometriaRingue.centro() - (jogador.position + inimigo.position) * 0.5
+	for galo: Lutador in [jogador, inimigo]:
+		galo.position += desvio
+		galo.sincronizar_visual()
+		# Sem o passo de fisica, o desenho nao acompanha sozinho a direcao do corpo
+		if galo.visual != null:
+			galo.visual.girar(GaloVisual.yaw_do_angulo(galo.global_rotation))
+			galo.visual.avancar(0.0)
+			galo.visual.renderizar_de_novo()
+
+
+## Debug: o texto de golpe dura 1,1 s e a marca 4 s; reemitidos neste ciclo, sobra um intervalo so com a marca.
+func _ciclar_marca_e_texto() -> void:
+	var ciclo: Timer = Timer.new()
+	ciclo.name = "CicloMarcaTexto"
+	ciclo.wait_time = CICLO_DA_PROVA_DE_TEXTO
+	ciclo.autostart = true
+	ciclo.timeout.connect(_emitir_marca_e_texto)
+	add_child(ciclo)
+	_emitir_marca_e_texto()
+
+
+func _emitir_marca_e_texto() -> void:
+	if terminou or leitura == null:
+		return
+	leitura.soltar_texto(TEXTO_DA_PROVA, inimigo, LeituraLuta.COR_ACERTO)
+	if marca != null:
+		marca.mostrar()
 
 
 ## Debug: o Despertar. No instante, o clarao e a faixa param no meio; depois dele, so a faixa (com o modelo de erro).

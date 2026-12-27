@@ -1187,9 +1187,11 @@ func _aplicar_ajuste_de_debug(ajuste: Dictionary) -> void:
 	if ajuste.has("tutorial"):
 		if tutorial == null:
 			_inicia_tutorial()
-		while tutorial.passo != TutorialGranja.Passo.ROCAR:
+		var passo: int = int(ajuste.get("passo", TutorialGranja.Passo.ROCAR))
+		while tutorial.passo != passo:
 			tutorial.avanca(tutorial.passo)
-		_ir_ao_primeiro_lote()
+		if tutorial.no_lote():
+			_ir_ao_primeiro_lote()
 		_mostra_passo_do_tutorial()
 		return
 	if ajuste.has("terreiro"):

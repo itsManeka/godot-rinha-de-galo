@@ -167,6 +167,108 @@ func test_resultado_vitoria_derrota_e_empate_abrem_a_tela_de_resultado_com_o_des
 	Global.feitos_luta = feitos_antes
 
 
+func _texto_do_save_real() -> String:
+	return FileAccess.get_file_as_string("user://save.json") if FileAccess.file_exists("user://save.json") else ""
+
+
+func test_C2459_resultado_ovo_mostra_o_ovo_de_nome_mais_longo_sem_escrever_o_save_real() -> void:
+	var luta_antes: LutaDef = Global.luta_campanha
+	var feitos_antes: Dictionary = Global.feitos_luta
+	var real_antes: String = _texto_do_save_real()
+	assert_true(TelaDebug.decide("resultado_ovo", false).is_empty(), "release ignora")
+	_abre("resultado_ovo")
+	assert_eq(_destino, "res://menus/LutaConcluida.tscn", "abre o resultado")
+	var tela: Control = add_child_autofree(load(_destino).instantiate()) as Control
+	await wait_process_frames(3)
+	var rotulo: Label = tela.find_child("Ovo", true, false) as Label
+	assert_not_null(rotulo, "no Ovo")
+	assert_not_null(tela.find_child("OvoIcone", true, false), "no OvoIcone")
+	var mais_longo: String = ""
+	for bairro: BairroDef in CampanhaDef.padrao().bairros:
+		for luta: LutaDef in bairro.lutas:
+			if luta.premio_ovo != "" and Ovos.nome(luta.premio_ovo).length() > mais_longo.length():
+				mais_longo = Ovos.nome(luta.premio_ovo)
+	var mostrado: String = rotulo.text.trim_prefix("Ganhou: ")
+	assert_ne(mais_longo, "", "a campanha premia ovos")
+	assert_eq(mostrado.length(), mais_longo.length(), "%s tem o tamanho do maior nome (%s)" % [mostrado, mais_longo])
+	assert_eq(Dados.caminho_save, TelaDebug.CAMINHO_SAVE_TEMPORARIO, "save temporario")
+	assert_eq(_texto_do_save_real(), real_antes, "o save real nao muda")
+	Global.luta_campanha = luta_antes
+	Global.feitos_luta = feitos_antes
+	Global.conexao_da_luta = {}
+	Dados._estado_inicial()
+
+
+func test_C2460_granja_tutorial_mais_fica_no_passo_do_mais_com_o_painel_fechado_e_aberto() -> void:
+	_abre("granja_tutorial_mais")
+	assert_eq(_destino, Global.CENA_GRANJA, "abre a granja")
+	assert_eq(Dados.get_galos().size(), 3, "3 galos")
+	var tela: Control = add_child_autofree(load(_destino).instantiate()) as Control
+	await wait_process_frames(30)
+	var tutorial: TutorialGranja = tela.get("tutorial")
+	assert_not_null(tutorial, "tutorial ligado")
+	assert_eq(tutorial.passo, TutorialGranja.Passo.MAIS, "passo MAIS depois de 30 quadros")
+	assert_null(tela.get("painel"), "painel fechado")
+	(tela.get("construcoes")[EstruturaDef.MILHARAL]["alvo"] as Button).pressed.emit()
+	await wait_process_frames(3)
+	var painel: PainelEstrutura = tela.get("painel")
+	assert_not_null(painel, "o milharal abriu")
+	assert_eq(tutorial.passo, TutorialGranja.Passo.MAIS, "abrir o milharal mantem o passo")
+	var mais: Button = painel.find_child("Mais", true, false) as Button
+	assert_false(mais.disabled, "da para mandar um galo ciscar")
+	var alvo: Rect2 = tela.call("_area_do_alvo", tutorial.alvo())
+	assert_true(alvo.intersects(mais.get_global_rect()), "o guia aponta o + (%s x %s)" % [alvo, mais.get_global_rect()])
+	var falas: Array[String] = []
+	for no: Node in (tela.get("guia") as Node).find_children("*", "Label", true, false):
+		falas.append((no as Label).text)
+	assert_has(falas, TutorialGranja.TEXTOS[TutorialGranja.Passo.MAIS], "a fala e a do passo do +")
+	Dados._estado_inicial()
+
+
+# Contato pela fisica: 2 px na direcao do rival ja batem nele
+func _encostados(ringue: Ringue) -> bool:
+	var para_o_rival: Vector2 = (ringue.inimigo.global_position - ringue.jogador.global_position).normalized()
+	return ringue.jogador.test_move(ringue.jogador.global_transform, para_o_rival * 2.0)
+
+
+func test_C2461_luta_marca_texto_cola_os_galos_no_porte_maximo_e_alterna_texto_e_marca() -> void:
+	var sem_visual: bool = Lutador.sem_visual
+	Lutador.sem_visual = false
+	_abre("luta_marca_texto")
+	assert_eq(_destino, "res://Ringue.tscn", "abre o ringue")
+	var ringue: Ringue = add_child_autofree(load(_destino).instantiate()) as Ringue
+	await wait_physics_frames(3)
+	assert_eq(ringue.jogador.tamanho, TelaDebug.PORTE_MAXIMO, "porte maximo do jogador")
+	assert_eq(ringue.inimigo.tamanho, TelaDebug.PORTE_MAXIMO, "porte maximo do rival")
+	assert_eq(ringue.jogador.visual.tamanho, TelaDebug.PORTE_MAXIMO, "o desenho do jogador no porte maximo")
+	assert_eq(ringue.inimigo.visual.tamanho, TelaDebug.PORTE_MAXIMO, "o desenho do rival no porte maximo")
+	assert_true(_encostados(ringue), "distancia de contato")
+	var com_texto: int = 0
+	var so_marca: int = 0
+	var textos_vistos: int = 0
+	var tinha_texto: bool = false
+	# Dois ciclos de 3 s, amostrados a cada 10 quadros de 1/600 s
+	for _amostra: int in 420:
+		await wait_process_frames(10)
+		var tem_texto: bool = false
+		for no: Node in ringue.leitura.get_children():
+			if no is Label and (no as Label).text == Ringue.TEXTO_DA_PROVA and (no as Label).visible:
+				tem_texto = true
+		if tem_texto:
+			com_texto += 1
+			if not tinha_texto:
+				textos_vistos += 1
+		elif ringue.marca.visible:
+			so_marca += 1
+		tinha_texto = tem_texto
+	assert_gt(com_texto, 0, "ha instante com o texto na tela")
+	assert_gt(so_marca, 0, "ha instante sem texto com a marca visivel")
+	assert_gt(textos_vistos, 1, "o texto e reemitido")
+	assert_true(_encostados(ringue), "seguem colados")
+	Lutador.sem_visual = sem_visual
+	Dados._estado_inicial()
+
+
 func test_selecao_n_e_aviario_n_com_5_semeiam_5_galos_e_abrem_a_cena_certa() -> void:
 	_abre("selecao_5")
 	assert_eq(_destino, "res://menus/SelecionarGalo.tscn", "selecao_5 abre SelecionarGalo")

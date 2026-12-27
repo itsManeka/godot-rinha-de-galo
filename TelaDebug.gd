@@ -19,6 +19,9 @@ extends RefCounted
 ## `granja_reliquias` (album com 3 achadas), `granja_tutorial_lote` (passo de roçar do tutorial) e
 ## `luta_fantasia_balanca` (chefe da Sarjeta, congelado no aviso da fantasia).
 ## `resultado_vitoria|derrota|empate` (tela de resultado de uma luta de rua, com feitos semeados).
+## `resultado_ovo` (vitoria de campanha no chefe da Estrada Velha com o ovo de nome mais longo), `granja_tutorial_mais`
+## (3 galos, tutorial no passo do "+", painel fechado) e `luta_marca_texto` (galos colados no porte maximo, IA parada,
+## texto de golpe e marca "VOCE" reemitidos em ciclo).
 ## Parametro extra `racas=<arquivo>,<arquivo>` (ver `racas_de`): semeia essas racas na selecao/aviario/granja.
 ## Alvo = `{"tipo": String, "campeao": int, "galos": int}` (campeao -1 e galos 0 quando nao se aplicam).
 
@@ -252,6 +255,15 @@ const TIPO_RESULTADO_CONEXAO_SUBIU: String = "resultado_conexao_subiu"
 const CONEXAO_ANTES_DA_SUBIDA: int = 20
 const TIPOS_DE_RESULTADO: Array[String] = [TIPO_RESULTADO_VITORIA, TIPO_RESULTADO_DERROTA, TIPO_RESULTADO_EMPATE]
 const CENA_RESULTADO: String = "res://menus/LutaConcluida.tscn"
+## Vitoria contra o chefe da Estrada Velha com o ovo de nome mais longo entre os que a campanha premia.
+const TIPO_RESULTADO_OVO: String = "resultado_ovo"
+## Tutorial da granja parado no passo do "+", com o painel fechado.
+const TIPO_GRANJA_TUTORIAL_MAIS: String = "granja_tutorial_mais"
+## Os dois galos colados no porte maximo, com o texto de golpe e a marca "VOCE" em ciclo (`Ringue`).
+const TIPO_LUTA_MARCA_TEXTO: String = "luta_marca_texto"
+const PORTE_MAXIMO: float = 1.6
+## Distancia de cada galo ao centro antes de encostarem: longe o bastante para os corpos nao nascerem sobrepostos.
+const DISTANCIA_ANTES_DE_ENCOSTAR: float = 40.0
 ## Feitos e pote semeados pelas telas de resultado.
 const RESULTADO_FEITOS: Dictionary = {"duracao": 17.0, "virada": true, "pesados": 3, "esquivas": 2}
 const RESULTADO_POTE: float = 80.0
@@ -263,6 +275,7 @@ const TIPOS_SIMPLES: Array[String] = [
 	TIPO_LUTA_MINUTO_FINAL, TIPO_LUTA_TRENA, TIPO_GRANJA_LOTES, TIPO_GRANJA_LOTE_FICHA, TIPO_GRANJA_ACHADO,
 	TIPO_BANCA, TIPO_BANCA_OVO_FICHA, TIPO_GALO_FICHA_FAMILIA, TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE,
 	TIPO_LUTA_FANTASIA, TIPO_BANCA_CENTRAO,
+	TIPO_RESULTADO_OVO, TIPO_GRANJA_TUTORIAL_MAIS, TIPO_LUTA_MARCA_TEXTO,
 ]
 ## Ajuste de estado da luta que o `Ringue` le no `_ready` (e zera): relogio, Garra, IA parada, posicao do jogador.
 ## Vazio = luta normal. Quem monta o alvo preenche; `aplicar` zera antes de cada alvo.
@@ -466,8 +479,12 @@ static func cena_do_alvo(alvo: Dictionary) -> String:
 			return CENA_AVIARIO
 		TIPO_GRANJA, TIPO_GRANJA_CHOCANDO, TIPO_GRANJA_PRONTA, TIPO_GRANJA_LOTES, TIPO_GRANJA_LOTE_FICHA, TIPO_GRANJA_ACHADO:
 			return Global.CENA_GRANJA
-		TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE:
+		TIPO_GRANJA_RELIQUIAS, TIPO_GRANJA_TUTORIAL_LOTE, TIPO_GRANJA_TUTORIAL_MAIS:
 			return Global.CENA_GRANJA
+		TIPO_LUTA_MARCA_TEXTO:
+			return CENA_RINGUE
+		TIPO_RESULTADO_OVO:
+			return CENA_RESULTADO
 		TIPO_BANCA, TIPO_BANCA_OVO_FICHA, TIPO_BANCA_CENTRAO:
 			return CENA_LOJA
 		TIPO_GALO_FICHA_FAMILIA:
@@ -653,6 +670,21 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		Dados.fama = LOTES_FAMA
 		Dados.dinheiro = GRANJA_DINHEIRO
 		ajuste_granja = {"tutorial": true}
+	elif tipo == TIPO_GRANJA_TUTORIAL_MAIS:
+		_semear_campanha(FASE_DA_GRANJA, true)
+		_por_galos(FAMILIA_GALOS)
+		ajuste_granja = {"tutorial": true, "passo": TutorialGranja.Passo.MAIS}
+	elif tipo == TIPO_LUTA_MARCA_TEXTO:
+		_prepara_luta(Global.tipo_luta.RINHA)
+		# O porte vem do recurso, lido quando o lutador entra: e o que escala o corpo e o desenho
+		Global.set_galo_selecionado(_no_porte_maximo(Global.galo_selecionado))
+		Global.set_galo_inimigo(_no_porte_maximo(Global.galo_inimigo))
+		ajuste_luta = {
+			"ia_parada": true, "marca_texto": true, "rival_no_centro": true,
+			"jogador_no_centro": DISTANCIA_ANTES_DE_ENCOSTAR, "encostar": true,
+		}
+	elif tipo == TIPO_RESULTADO_OVO:
+		_prepara_resultado_com_ovo()
 	elif tipo == TIPO_LUTA_FANTASIA:
 		var chefe: LutaDef = _luta_por_id(CampanhaDef.padrao(), LUTA_DA_FANTASIA)
 		_semear_campanha(Campanha.bairro_da_luta(CampanhaDef.padrao(), chefe).id, false)
@@ -753,6 +785,41 @@ static func aplicar(alvo: Dictionary, trocar: Callable, racas: Variant = null) -
 		Global.feitos_luta = RESULTADO_FEITOS.duplicate()
 		Global.conexao_da_luta = {}
 	trocar.call(cena)
+
+
+# Vitoria de campanha no chefe da Estrada Velha (as lutas anteriores vencidas, a dele nao). O premio e trocado numa
+# copia da luta: a campanha padrao nao muda.
+static func _prepara_resultado_com_ovo() -> void:
+	var campanha: CampanhaDef = CampanhaDef.padrao()
+	_semear_campanha(FASE_DA_ESTRADA, false)
+	for da_vez: LutaDef in Campanha.bairro_por_id(campanha, FASE_DA_ESTRADA).lutas:
+		if da_vez.id == LUTA_DO_WILK:
+			break
+		Dados.lutas_vencidas.append(da_vez.id)
+	_por_galos(GALOS_DO_CENTRAO)
+	var chefe: LutaDef = _luta_por_id(campanha, LUTA_DO_WILK).duplicate() as LutaDef
+	chefe.premio_ovo = _ovo_de_nome_mais_longo(campanha)
+	Global.prepara_luta_campanha(chefe)
+	Global.set_galo_selecionado(Dados.galos[0])
+	Global.set_dados_luta(Global.resultado.GANHOU, RESULTADO_POTE)
+	Global.feitos_luta = RESULTADO_FEITOS.duplicate()
+	Global.conexao_da_luta = {}
+
+
+static func _no_porte_maximo(galo: Galo) -> Galo:
+	var copia: Galo = galo.duplicate() as Galo
+	copia.tamanho = PORTE_MAXIMO
+	return copia
+
+
+static func _ovo_de_nome_mais_longo(campanha: CampanhaDef) -> String:
+	var escolhido: String = ""
+	for bairro: BairroDef in campanha.bairros:
+		for luta: LutaDef in bairro.lutas:
+			var ovo: String = luta.premio_ovo
+			if ovo != "" and (escolhido == "" or Ovos.nome(ovo).length() > Ovos.nome(escolhido).length()):
+				escolhido = ovo
+	return escolhido
 
 
 # Estados dos alvos do M4.
