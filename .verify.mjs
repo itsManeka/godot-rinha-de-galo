@@ -19,7 +19,8 @@ function workspaceTools() {
 
 // Teto de cada passo = base x fator (workspace passa 1; em par, 2). Invalido, vazio ou <= 0 cai em 1.
 const TETO_RUN_MS = 120_000;
-const TETO_GUT_MS = 600_000;
+// A suite (1771 testes) leva ~8 min com a maquina calma e passa de 10 min com outra rodada no ar.
+const TETO_GUT_MS = 1_200_000;
 const fatorLido = Number(process.env.CLAUDE_VERIFY_STEP_TIMEOUT_FACTOR);
 const FATOR = Number.isFinite(fatorLido) && fatorLido > 0 ? fatorLido : 1;
 if (FATOR !== 1) {
