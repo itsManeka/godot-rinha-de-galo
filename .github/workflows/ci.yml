@@ -2,7 +2,6 @@ name: CI
 
 # paths-ignore: PR so de docs/markdown nao roda o CI. Se um dia o main exigir o check `CI` num ruleset,
 # um PR so de docs ficaria pendente para sempre (o check nunca e reportado); nesse caso remova o paths-ignore.
-# push em `epic/**`: o epic tem 1 PR so, no fim; sem isso o CI nao roda no branch do epic antes do PR.
 # workflow_dispatch: rodada manual (nao aceita paths-ignore).
 # scripts/guarda-release.mjs varre este arquivo inteiro, comentarios inclusive: nenhuma linha (nem comentario) pode
 # citar as flags de export de depuracao do Godot, senao o job export-web reprova.
@@ -12,7 +11,7 @@ on:
       - '**.md'
       - 'docs/**'
   push:
-    branches: [main, 'epic/**']
+    branches: [main]
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -22,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -38,7 +37,7 @@ jobs:
       # Sem npm ci/cache npm: o repo nao tem package.json e o .verify.mjs nao tem dependencias.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: '.nvmrc'
 
       - uses: ./.github/actions/setup-godot
 
@@ -100,7 +99,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: '.nvmrc'
 
       # Zip do itch (sem butler na CI): valida a pasta e o zip, e a guarda confere workflow, preset e conteudo do zip.
       - name: Zip do itch e guarda de release

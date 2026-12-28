@@ -1,6 +1,9 @@
 // Servidor local da avaliacao de playtest: serve o export web e grava o que o jogo envia (PNG + JSON).
-// Uso: node scripts/servidor-avaliacao.mjs [--dir=export/web] [--porta=8765] [--saida=avaliacoes] [--rede]
-// Escuta so em 127.0.0.1; `--rede` abre para a rede local. O envio exige o token impresso na URL.
+// Uso: node scripts/servidor-avaliacao.mjs [--dir=export/web] [--porta=8765] [--saida=avaliacoes] [--threads] [--rede]
+// Escuta so em 127.0.0.1; `--rede` abre para a rede local. `--threads` manda COOP/COEP.
+// O envio exige `?avaliar=<token>`. Sem PLAYTEST_TOKEN, o token e gerado e impresso na URL; com ela (12 ou mais de
+// A-Z a-z 0-9 _ -), e usada e nao impressa; definida e invalida, sai com 1 sem escutar.
+// Teto por execucao: MAX_ENVIOS avaliacoes e MAX_BYTES de corpo somados; acima disso, 429.
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -11,6 +14,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RAIZ_DO_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const LIMITE_CORPO = 16 * 1024 * 1024;
+export const MAX_ENVIOS = 100;
+export const MAX_BYTES = 256 * 1024 * 1024;
+const TOKEN_DO_AMBIENTE = /^[A-Za-z0-9_-]{12,}$/;
 const MIMES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -30,6 +36,7 @@ export function lerOpcoes(args) {
     porta: Number(valor('porta', '8765')),
     saida: path.resolve(valor('saida', 'avaliacoes')),
     rede: args.includes('--rede'),
+    threads: args.includes('--threads'),
   };
 }
 
@@ -39,6 +46,7 @@ export function commitDoRepo() {
 }
 
 function tokenConfere(recebido, esperado) {
+  if (!esperado) return false;
   const a = Buffer.from(recebido ?? '');
   const b = Buffer.from(esperado);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -103,6 +111,10 @@ function receber(req, res, opcoes) {
   const partes = [];
   let total = 0;
   let estourou = false;
+  const { contador } = opcoes;
+  // Conferidas no fim do corpo, no mesmo trecho sincrono da gravacao: envios simultaneos nao passam do teto.
+  const semVaga = () => contador.envios >= opcoes.maxEnvios;
+  const semEspaco = () => contador.bytes + total > opcoes.maxBytes;
   req.on('data', (parte) => {
     if (estourou) return;
     total += parte.length;
@@ -127,8 +139,14 @@ function receber(req, res, opcoes) {
       responder(res, 400, { ok: false, erro: 'corpo invalido' });
       return;
     }
+    if (semVaga() || semEspaco()) {
+      responder(res, 429, { ok: false, erro: 'limite de envios atingido' });
+      return;
+    }
     try {
       const nome = gravar(opcoes.saida, registro, png, { commit: opcoes.commit() });
+      contador.envios += 1;
+      contador.bytes += total;
       responder(res, 200, { ok: true, arquivo: nome });
     } catch (erro) {
       console.error(`servidor-avaliacao: falha ao gravar: ${erro.message}`);
@@ -137,9 +155,23 @@ function receber(req, res, opcoes) {
   });
 }
 
-export function criarServidor({ dir, saida, token, limite = LIMITE_CORPO, commit = commitDoRepo }) {
-  const opcoes = { dir: path.resolve(dir), saida: path.resolve(saida), limite, commit };
+export function criarServidor({
+  dir,
+  saida,
+  token,
+  limite = LIMITE_CORPO,
+  commit = commitDoRepo,
+  threads = false,
+  maxEnvios = MAX_ENVIOS,
+  maxBytes = MAX_BYTES,
+}) {
+  const contador = { envios: 0, bytes: 0 };
+  const opcoes = { dir: path.resolve(dir), saida: path.resolve(saida), limite, commit, maxEnvios, maxBytes, contador };
   return http.createServer((req, res) => {
+    if (threads) {
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+      res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    }
     const [caminho, consulta = ''] = (req.url ?? '/').split(/\?(.*)/s);
     if (req.method === 'POST' && caminho === '/avaliacao') {
       if (!tokenConfere(new URLSearchParams(consulta).get('avaliar'), token)) {
@@ -166,10 +198,16 @@ function enderecosDaRede() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { dir, porta, saida, rede } = lerOpcoes(process.argv.slice(2));
-  const token = crypto.randomBytes(9).toString('base64url');
-  criarServidor({ dir, saida, token }).listen(porta, rede ? '0.0.0.0' : '127.0.0.1', () => {
+  const { dir, porta, saida, rede, threads } = lerOpcoes(process.argv.slice(2));
+  const doAmbiente = process.env.PLAYTEST_TOKEN;
+  if (doAmbiente !== undefined && !TOKEN_DO_AMBIENTE.test(doAmbiente)) {
+    console.error('servidor-avaliacao: PLAYTEST_TOKEN invalida (12 ou mais caracteres entre A-Z a-z 0-9 _ -)');
+    process.exit(1);
+  }
+  const token = doAmbiente ?? crypto.randomBytes(9).toString('base64url');
+  criarServidor({ dir, saida, token, threads }).listen(porta, rede ? '0.0.0.0' : '127.0.0.1', () => {
     console.log(`Servindo ${dir}; avaliacoes em ${saida}`);
+    if (doAmbiente !== undefined) return;
     for (const host of ['localhost', ...(rede ? enderecosDaRede() : [])]) {
       console.log(`http://${host}:${porta}/index.html?avaliar=${token}`);
     }

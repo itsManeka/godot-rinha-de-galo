@@ -7,5 +7,7 @@ updates:
       - /.github/actions/setup-godot
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: chore

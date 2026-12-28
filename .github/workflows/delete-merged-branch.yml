@@ -1,0 +1,119 @@
+# Modelo: apaga o branch head de um PR mergeado. Sem placeholder, sem checkout e sem script: copiar para
+# .github/workflows/delete-merged-branch.yml. Padrao em docs/padrao-workflows.md ("Limpeza de branches").
+#
+# Apaga so quando: o PR foi mergeado; o head e do proprio repo; o branch nao e o padrao, main, master, dev nem
+# protegido; nao e base nem head de PR aberto; o SHA mergeado esta 0 commits a frente da base (squash e rebase
+# preservam o branch); e o branch ainda aponta para o SHA mergeado (github.event.pull_request.head.sha). O ultimo
+# criterio e condicao do proprio delete (updateRefs com beforeOid): push no meio do caminho nao se perde.
+# Limite: PR aberto com este branch entre a checagem e o delete e fechado pelo GitHub (nao ha trava para isso).
+# Recuperacao: "Restore branch" no PR mergeado e reabrir o outro PR.
+#
+# Gatilho pull_request (nunca pull_request_target) e nenhum codigo do PR e baixado ou executado.
+# Dado do PR entra so via env (nunca interpolado em run:).
+name: Delete Merged Branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: delete-merged-branch-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  delete-merged-branch:
+    name: delete-merged-branch
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref != github.event.repository.default_branch &&
+      github.event.pull_request.head.ref != 'main' &&
+      github.event.pull_request.head.ref != 'master' &&
+      github.event.pull_request.head.ref != 'dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete head branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_ID: ${{ github.event.repository.node_id }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+
+          # Nome de branch aceita crase, colchete e <>: fora do resumo, para nao virar link, imagem ou HTML
+          summary() {
+            local name
+            name="$(printf '%s' "$HEAD_REF" | tr -d '`<>[]')"
+            printf '### Delete merged branch\n\n%s\n\n- head: %s\n' "$1" "$name" >> "$GITHUB_STEP_SUMMARY"
+          }
+          keep() { summary "Kept: $1"; exit 0; }
+          # Segmentos codificados: '%' e '#' no nome do ref nao podem mudar o ref consultado
+          encode() { jq -rn --arg r "$1" '$r | split("/") | map(@uri) | join("/")'; }
+
+          head_path="$(encode "$HEAD_REF")"
+          base_path="$(encode "$BASE_REF")"
+
+          if ! current="$(gh api "repos/$REPO/git/ref/heads/$head_path" --jq '.object.sha' 2>ref.err)"; then
+            if grep -q 'HTTP 404' ref.err; then
+              summary "Skipped: head branch already deleted."
+              exit 0
+            fi
+            cat ref.err >&2
+            exit 1
+          fi
+          [ "$current" = "$HEAD_SHA" ] || keep "branch moved after the merge."
+
+          protected="$(gh api "repos/$REPO/branches/$head_path" --jq '.protected')"
+          [ "$protected" = "false" ] || keep "branch is protected."
+
+          # Apagar o head fecharia outro PR aberto que o use como base ou como head
+          as_base="$(gh api -X GET "repos/$REPO/pulls" -f state=open -f base="$HEAD_REF" -f per_page=100 --jq 'length')"
+          [ "$as_base" = "0" ] || keep "branch is the base of an open PR."
+          as_head="$(gh api -X GET "repos/$REPO/pulls" -f state=open -f head="${REPO%%/*}:$HEAD_REF" -f per_page=100 --jq 'length')"
+          [ "$as_head" = "0" ] || keep "branch is the head of another open PR."
+
+          # heads/ explicito: tag com o mesmo nome da base nao pode ser avaliada no lugar dela
+          if ! ahead_by="$(gh api "repos/$REPO/compare/heads/${base_path}...${HEAD_SHA}" --jq '.ahead_by' 2>compare.err)"; then
+            if grep -q 'HTTP 404' compare.err; then keep "base branch not found."; fi
+            cat compare.err >&2
+            exit 1
+          fi
+          [ "$ahead_by" = "0" ] || keep "merged commit is not contained in the base (squash or rebase)."
+
+          # updateRefs com beforeOid: o GitHub so apaga se o branch ainda esta no SHA mergeado
+          # (o DELETE da REST e incondicional). afterOid zerado = apagar.
+          # $repo e os demais sao variaveis do GraphQL, nao do shell
+          # shellcheck disable=SC2016
+          query='mutation($repo: ID!, $name: GitRefname!, $before: GitObjectID!, $after: GitObjectID!) {
+            updateRefs(input: {repositoryId: $repo, refUpdates: [{name: $name, beforeOid: $before, afterOid: $after}]}) {
+              clientMutationId
+            }
+          }'
+          if gh api graphql -f query="$query" -f repo="$REPO_ID" -f name="refs/heads/$HEAD_REF" \
+            -f before="$HEAD_SHA" -f after=0000000000000000000000000000000000000000 >/dev/null 2>delete.err; then
+            summary "Deleted."
+            exit 0
+          fi
+
+          # Falhou: o estado atual do ref diz se ja foi apagado, se andou, ou se e erro de verdade
+          cat delete.err >&2
+          if now="$(gh api "repos/$REPO/git/ref/heads/$head_path" --jq '.object.sha' 2>ref.err)"; then
+            [ "$now" = "$HEAD_SHA" ] || keep "branch moved after it was checked."
+          elif grep -q 'HTTP 404' ref.err; then
+            summary "Skipped: head branch already deleted."
+            exit 0
+          else
+            cat ref.err >&2
+          fi
+          summary "Delete failed."
+          exit 1
