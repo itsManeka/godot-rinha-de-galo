@@ -4,18 +4,23 @@
 // O envio exige `?avaliar=<token>`. Sem PLAYTEST_TOKEN, o token e gerado e impresso na URL; com ela (12 ou mais de
 // A-Z a-z 0-9 _ -), e usada e nao impressa; definida e invalida, sai com 1 sem escutar.
 // Teto por execucao: MAX_ENVIOS avaliacoes e MAX_BYTES de corpo somados; acima disso, 429.
+// Por envio: campos fora do PNG ate MAX_CAMPOS bytes (413), PNG com assinatura (400), MAX_SIMULTANEOS em voo (429).
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const RAIZ_DO_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const LIMITE_CORPO = 16 * 1024 * 1024;
 export const MAX_ENVIOS = 100;
 export const MAX_BYTES = 256 * 1024 * 1024;
+export const MAX_CAMPOS = 64 * 1024;
+export const MAX_SIMULTANEOS = 4;
+const ASSINATURA_PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const TOKEN_DO_AMBIENTE = /^[A-Za-z0-9_-]{12,}$/;
 const MIMES = {
   '.html': 'text/html; charset=utf-8',
@@ -83,7 +88,8 @@ function servirArquivo(res, dir, url) {
       'Content-Length': info.size,
       'Cache-Control': 'no-store',
     });
-    fs.createReadStream(alvo).pipe(res);
+    // pipeline fecha o arquivo quando o cliente desiste e trata o erro de abertura.
+    pipeline(fs.createReadStream(alvo), res, () => {});
   });
 }
 
@@ -94,20 +100,56 @@ function carimbo(data) {
 
 // O nome sai do servidor; nada que venha do cliente entra no caminho.
 export function gravar(saida, registro, png, { agora = new Date(), commit = null } = {}) {
-  fs.mkdirSync(saida, { recursive: true });
-  const marcador = path.join(saida, '.gdignore');
-  if (!fs.existsSync(marcador)) fs.writeFileSync(marcador, '');
   const base = carimbo(agora);
   let n = 1;
   while (fs.existsSync(path.join(saida, `${base}-${n}.json`))) n += 1;
   const nome = `${base}-${n}`;
-  fs.writeFileSync(path.join(saida, `${nome}.png`), png, { flag: 'wx' });
   const dados = { ...registro, arquivo_png: `${nome}.png`, commit };
-  fs.writeFileSync(path.join(saida, `${nome}.json`), `${JSON.stringify(dados, null, 2)}\n`, { flag: 'wx' });
+  // Serializado antes de qualquer escrita, e sem indentacao: o disco cresce no tamanho do que chegou.
+  const texto = `${JSON.stringify(dados)}\n`;
+  fs.mkdirSync(saida, { recursive: true });
+  const marcador = path.join(saida, '.gdignore');
+  if (!fs.existsSync(marcador)) fs.writeFileSync(marcador, '');
+  const imagem = path.join(saida, `${nome}.png`);
+  const ficha = path.join(saida, `${nome}.json`);
+  const criados = [];
+  try {
+    for (const [arquivo, conteudo] of [
+      [imagem, png],
+      [ficha, texto],
+    ]) {
+      criados.push(arquivo);
+      fs.writeFileSync(arquivo, conteudo, { flag: 'wx' });
+    }
+  } catch (erro) {
+    // Com EEXIST o ultimo ja existia antes deste envio: fica.
+    if (erro.code === 'EEXIST') criados.pop();
+    for (const arquivo of criados) fs.rmSync(arquivo, { force: true });
+    throw erro;
+  }
   return nome;
 }
 
+// A vaga volta uma vez so: no fim do corpo, na resposta antecipada (413) ou na conexao abortada.
+function ocuparVaga(req, res, vagas) {
+  let livre = false;
+  const liberar = () => {
+    if (livre) return;
+    livre = true;
+    vagas.emVoo -= 1;
+  };
+  vagas.emVoo += 1;
+  req.once('close', liberar);
+  res.once('close', liberar);
+}
+
 function receber(req, res, opcoes) {
+  if (opcoes.vagas.emVoo >= opcoes.maxSimultaneos) {
+    req.resume();
+    responder(res, 429, { ok: false, erro: 'envios simultaneos demais' });
+    return;
+  }
+  ocuparVaga(req, res, opcoes.vagas);
   const partes = [];
   let total = 0;
   let estourou = false;
@@ -130,13 +172,21 @@ function receber(req, res, opcoes) {
     if (estourou) return;
     let registro;
     let png;
+    let tamanho;
     try {
       const { png_base64: base64, ...resto } = JSON.parse(Buffer.concat(partes).toString('utf8'));
-      if (typeof base64 !== 'string' || base64 === '') throw new Error('sem png_base64');
+      if (typeof base64 !== 'string') throw new Error('sem png_base64');
       registro = resto;
       png = Buffer.from(base64, 'base64');
+      if (!png.subarray(0, ASSINATURA_PNG.length).equals(ASSINATURA_PNG)) throw new Error('nao e PNG');
+      // Aninhamento fundo demais estoura a pilha aqui e vira 400.
+      tamanho = Buffer.byteLength(JSON.stringify(resto));
     } catch {
       responder(res, 400, { ok: false, erro: 'corpo invalido' });
+      return;
+    }
+    if (tamanho > opcoes.maxCampos) {
+      responder(res, 413, { ok: false, erro: 'campos grandes demais' });
       return;
     }
     if (semVaga() || semEspaco()) {
@@ -164,9 +214,21 @@ export function criarServidor({
   threads = false,
   maxEnvios = MAX_ENVIOS,
   maxBytes = MAX_BYTES,
+  maxCampos = MAX_CAMPOS,
+  maxSimultaneos = MAX_SIMULTANEOS,
 }) {
-  const contador = { envios: 0, bytes: 0 };
-  const opcoes = { dir: path.resolve(dir), saida: path.resolve(saida), limite, commit, maxEnvios, maxBytes, contador };
+  const opcoes = {
+    dir: path.resolve(dir),
+    saida: path.resolve(saida),
+    limite,
+    commit,
+    maxEnvios,
+    maxBytes,
+    maxCampos,
+    maxSimultaneos,
+    contador: { envios: 0, bytes: 0 },
+    vagas: { emVoo: 0 },
+  };
   return http.createServer((req, res) => {
     if (threads) {
       res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
