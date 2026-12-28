@@ -245,7 +245,7 @@ laço e âncoras são lidos do manifesto (`luta/ManifestoArte.gd`), não repetid
 - O relógio fica no centro do topo e a pausa abaixo da placa do rival (`Ringue.layout_hud`, sobre a área visível somada
   aos insets). O pote da torcida (`PoteTorcida`) não aparece na luta: só entra no pagamento.
 - A marca "VOCÊ" (`MarcaJogador`) fica sobre o galo do jogador no começo, some depois de alguns segundos e volta quando
-  ele se recupera de um golpe ou sai do ringue.
+  ele se recupera de um golpe ou sai do ringue. Ela cede a vez enquanto um texto de golpe passa em cima dela.
 - `EfeitosDaLuta` cria os efeitos (`EfeitoLuta`) a partir do que acontece com os galos: impacto no acerto (forte e com
   penas no carregado), poeira na esquiva e na saída, carga enquanto segura o golpe, estrelas no atordoado ou acima da
   tontura de perigo, e os efeitos dos Cantos. Com `Lutador.sem_visual` nada é criado.

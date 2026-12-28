@@ -306,11 +306,82 @@ func test_c2419_guia_tem_alvo_livre_em_cada_passo_e_painel() -> void:
 		tela.call("abrir_chocadeira")
 		_confere_guia(tela, "chocadeira aberta")
 		_fecha(tela)
+		tela.call("abrir_album")
+		_confere_guia(tela, "album aberto")
+		var fechar_album: Button = (tela.get("painel_album") as Node).get("botao_fechar")
+		assert_eq(_alvo_do_passo(tela), _area(tela, fechar_album), "com o album aberto aponta o Fechar dele")
+		fechar_album.pressed.emit()
 		var passo: int = _tutorial(tela).passo
 		if not vistos.has(passo):
 			vistos.append(passo)
 		_age(tela)
 	assert_eq(_nomes(vistos), COMPLETO.slice(1), "a guia foi conferida em cada passo")
+
+
+## Cor da placa creme de um painel aberto: o pixel do meio da textura do maior `Panel` texturizado dele.
+func _creme_do_painel(painel: Control) -> Color:
+	var candidatos: Array[Node] = painel.find_children("*", "Control", true, false)
+	candidatos.append(painel)
+	var placa: StyleBoxTexture = null
+	var maior: float = 0.0
+	for no: Node in candidatos:
+		if not (no is Panel or no is PanelContainer):
+			continue
+		var estilo: StyleBoxTexture = (no as Control).get_theme_stylebox("panel") as StyleBoxTexture
+		if estilo != null and (no as Control).size.length() > maior:
+			maior = (no as Control).size.length()
+			placa = estilo
+	assert_not_null(placa, "o painel tem placa")
+	var imagem: Image = placa.texture.get_image()
+	return imagem.get_pixel(imagem.get_width() / 2, imagem.get_height() / 2)
+
+
+## Alfa com que o traco de `no` chega a tela: o proprio `self_modulate` e o `modulate` dele e de quem esta acima.
+func _alfa_na_tela(no: CanvasItem) -> float:
+	var alfa: float = no.self_modulate.a
+	var atual: CanvasItem = no
+	while atual != null:
+		alfa *= atual.modulate.a
+		atual = atual.get_parent() as CanvasItem
+	return alfa
+
+
+func _luminancia(cor: Color) -> float:
+	var linear: Color = cor.srgb_to_linear()
+	return 0.2126 * linear.r + 0.7152 * linear.g + 0.0722 * linear.b
+
+
+## Razao de contraste WCAG.
+func _contraste(a: Color, b: Color) -> float:
+	var la: float = _luminancia(a)
+	var lb: float = _luminancia(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+func test_anel_do_guia_tem_contorno_escuro_que_nao_pulsa_sobre_a_placa_creme() -> void:
+	var tela: Control = _abre_granja()
+	tela.call("abrir_painel", EstruturaDef.MILHARAL)
+	var creme: Color = _creme_do_painel(_painel_milharal(tela))
+	var guia: GuiaGranja = tela.get("guia")
+	var anel: Panel = guia.find_child("Anel", true, false)
+	var tracos: Array[Node] = anel.find_children("*", "Panel", false, false)
+	assert_eq(tracos.size(), 2, "um contorno por fora e um por dentro")
+	var por_fora: int = 0
+	var por_dentro: int = 0
+	for traco: Panel in tracos:
+		por_fora += int(traco.position.x < 0.0 and traco.size.x > anel.size.x)
+		por_dentro += int(traco.position.x > 0.0 and traco.size.x < anel.size.x)
+		assert_eq(traco.mouse_filter, Control.MOUSE_FILTER_IGNORE, "o contorno nao recebe toque")
+	assert_eq([por_fora, por_dentro], [1, 1], "dos dois lados do amarelo")
+	var tween: Tween = guia.get("_tween")
+	for instante: String in ["no alto do pulso", "no ponto mais baixo do pulso"]:
+		if instante == "no ponto mais baixo do pulso":
+			tween.custom_step(GuiaGranja.PULSO_SEGUNDOS)
+			assert_lt(_alfa_na_tela(anel), 0.4, "o amarelo esta no ponto mais baixo")
+		for traco: Panel in tracos:
+			var cor: Color = (traco.get_theme_stylebox("panel") as StyleBoxFlat).border_color
+			var efetiva: Color = creme.lerp(Color(cor, 1.0), cor.a * _alfa_na_tela(traco))
+			assert_gte(_contraste(efetiva, creme), 3.0, "%s %s: contraste com o creme" % [traco.name, instante])
 
 
 func test_c2420_anel_vai_do_tempo_ao_recolher_sem_toque() -> void:

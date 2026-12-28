@@ -44,6 +44,9 @@ func _ready() -> void:
 	contorno.set_corner_radius_all(3)
 	_anel.add_theme_stylebox_override("panel", contorno)
 	add_child(_anel)
+	# Contorno escuro por fora e por dentro do amarelo: sobre a placa creme o amarelo sozinho some
+	_contorna_o_anel("ContornoDeFora", -1.0)
+	_contorna_o_anel("ContornoDeDentro", float(ESPESSURA_ANEL))
 	var folha: Texture2D = Retratos.folha("TIÃO MARMITA")
 	if folha != null:
 		_busto = PecasUI.imagem(self, Retratos.quadro(folha, 1), POSICAO_BUSTO, TAMANHO_BUSTO)
@@ -57,8 +60,28 @@ func _ready() -> void:
 	_pular.name = "Pular"
 	_pular.pressed.connect(func() -> void: pular_pedido.emit())
 	_tween = create_tween().set_loops()
-	_tween.tween_property(_anel, "modulate:a", 0.35, PULSO_SEGUNDOS)
-	_tween.tween_property(_anel, "modulate:a", 1.0, PULSO_SEGUNDOS)
+	# `self_modulate`: so o amarelo pulsa, os contornos (filhos) ficam firmes
+	_tween.tween_property(_anel, "self_modulate:a", 0.35, PULSO_SEGUNDOS)
+	_tween.tween_property(_anel, "self_modulate:a", 1.0, PULSO_SEGUNDOS)
+
+
+## Traco escuro de 1 px sobre o anel, `recuo` px para dentro da borda dele (negativo = para fora).
+func _contorna_o_anel(nome: String, recuo: float) -> void:
+	var traco: Panel = Panel.new()
+	traco.name = nome
+	traco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var estilo: StyleBoxFlat = StyleBoxFlat.new()
+	estilo.draw_center = false
+	estilo.border_color = PecasUI.COR_CONTORNO
+	estilo.set_border_width_all(1)
+	estilo.set_corner_radius_all(3)
+	traco.add_theme_stylebox_override("panel", estilo)
+	_anel.add_child(traco)
+	traco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	traco.offset_left = recuo
+	traco.offset_top = recuo
+	traco.offset_right = -recuo
+	traco.offset_bottom = -recuo
 
 
 ## Mostra o passo: `texto` na fala e o anel em volta de `alvo` (coordenadas da tela). `painel` e a area do painel

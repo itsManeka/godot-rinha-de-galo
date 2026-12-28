@@ -4,9 +4,9 @@ extends RefCounted
 ## Tutorial curto da granja, na primeira visita depois de ganha-la. Logica pura: a tela (`GuiaGranja`) mostra o passo.
 ## Sem caixa com OK: o alvo pulsa, o Tiao fala e cada passo sai quando o jogador faz a acao. Pode pular. O save guarda
 ## `tutorial_visto` no bloco da granja. Colher nao e um gesto da granja (o milho cai sozinho): o passo e mandar um galo ciscar.
-## O ovo vem antes do milharal (com um galo so, quem nasce e que libera o segundo), e depois o mato: roçar o primeiro
-## lote, pôr o Treze para ciscar e recolher o primeiro tesouro. So no tutorial o ovo, a roçada e a ciscada levam poucos
-## segundos. Passo ja cumprido ou impossivel no save e saltado (`ja_cumprido`).
+## O ovo vem antes de mandar um galo ao milharal (com um galo so, quem nasce e que libera o segundo), e depois o mato:
+## roçar o primeiro lote, pôr o Treze para ciscar e recolher o primeiro tesouro. So no tutorial o ovo, a roçada e a
+## ciscada levam poucos segundos. Passo ja cumprido ou impossivel no save e saltado (`ja_cumprido`).
 
 enum Passo { MILHARAL, CHOCAR, RECOLHER, MAIS, ROCAR, CISCAR, TESOURO, FIM }
 

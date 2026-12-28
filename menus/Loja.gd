@@ -9,7 +9,6 @@ extends Control
 const SAUDACAO: String = "O que vai ser hoje?"
 const FALA_FICHA: String = "Olha bem a casca. É coisa fina."
 const FALA_TEM_TODAS: String = "Essa família você já tem toda."
-const FALA_EM_BREVE: String = "Esse ainda não chegou. Em breve."
 const FALA_OVO: String = "Leva com carinho pra chocadeira!"
 const FALA_RACAO: String = "Comprou ração especial."
 const FALA_SEM_DINHEIRO: String = "Dinheiro insuficiente."
@@ -209,8 +208,7 @@ func tocar_item(id: String) -> void:
 		for linha: Dictionary in vitrine():
 			if str(linha["familia"]) == id and str(linha["situacao"]) != BancaRegras.SITUACAO_A_VENDA:
 				fechar_ficha()
-				var em_breve: bool = str(linha["situacao"]) == BancaRegras.SITUACAO_EM_BREVE
-				atualiza_mensagem(FALA_EM_BREVE if em_breve else FALA_TEM_TODAS)
+				atualiza_mensagem(FALA_TEM_TODAS)
 				return
 	abrir_ficha(id)
 

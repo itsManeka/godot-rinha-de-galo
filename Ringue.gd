@@ -1370,7 +1370,7 @@ func _ciclar_marca_e_texto() -> void:
 func _emitir_marca_e_texto() -> void:
 	if terminou or leitura == null:
 		return
-	leitura.soltar_texto(TEXTO_DA_PROVA, inimigo, LeituraLuta.COR_ACERTO)
+	leitura.soltar_texto(TEXTO_DA_PROVA, jogador, LeituraLuta.COR_ACERTO)
 	if marca != null:
 		marca.mostrar()
 

@@ -5,7 +5,8 @@
 A cena de título tem só dois botões: o principal, que leva à campanha, e Configurações. O botão principal diz o que faz
 pelo destino (`destino_da_campanha`): antes do prólogo, "Novo jogo" (leva ao prólogo e à escolha do protagonista); depois,
 "Continuar" (leva à granja se ela já abriu, ou à campanha). O texto da linha de descrição muda com o destino
-(`texto_campanha`): a campanha, ou a granja como base de onde sai a próxima luta.
+(`texto_campanha`): a campanha, ou a granja como base de onde sai a próxima luta. A ficha de saldo só aparece depois do
+prólogo.
 
 Os modos antigos (luta de rua, Rei dos Galos, aviário e loja) saíram do menu: a luta de rua, a loja e o fliperama (Rei dos
 Galos) moram na Cidade, no mapa da campanha; o aviário e a banca moram na granja. A fileira de modos continua na cena,
@@ -29,19 +30,23 @@ mostra a faixa, e o aviso do milho toma o lugar dela.
 
 ## Banca da Dona Neide
 
-`menus/Loja` é uma banca: Dona Neide com uma fala curta, a prateleira com os sete ovos de família (preço, "já tem todas"
-ou "em breve", conforme `BancaRegras`) e a ração. Tocar um item à venda abre a ficha (`FichaBanca`: Dom de granja,
-silhueta do Galo, "???", preço); só o `Comprar` dela cobra. A compra voa para o estoque ao lado do balcão.
+`menus/Loja` é uma banca: Dona Neide com uma fala curta, a prateleira com os sete ovos de família (preço ou "já tem
+todas", conforme `BancaRegras`) e a ração. Família sem raça apresentada some da estante e deixa o vão: os outros itens
+não mudam de lugar. Tocar um item à venda abre a ficha (`FichaBanca`: Dom de granja, silhueta do Galo, "???", preço); só
+o `Comprar` dela cobra. A compra voa para o estoque ao lado do balcão.
 
 ## Fim de luta e revanche
 
 O resultado mostra o que a luta rendeu:
 
-- Ovo: se a fase entregou um ovo nesta vitória, uma faixa diz "Ganhou: <nome do ovo>" com o desenho dele.
+- Ovo: se a fase entregou um ovo nesta vitória, a coluna da esquerda diz "Ganhou: <nome do ovo>" com o desenho dele.
 - Gosto e Conexão: uma placa à direita com "Ele gostou" (ou "Ele não gostou") e o feito com o "+N" destacado; a barra da
   Conexão anda de antes para depois, com "Conexão +N" e o nome do nível. Quando sobe de nível, o destaque diz o que foi
   destravado.
 - Cachê, fama e gorjeta seguem na coluna do pagamento.
+
+Os dois botões agem ao soltar. No teclado, o `ui_accept` não conta nos primeiros 600 ms (`LutaConcluida.GUARDA_MS`) nem
+com a tecla segurada: quem ainda batia com Espaço não pula a tela. Mouse e toque não passam por essa guarda.
 
 `Continuar` segue o destino normal da luta. `Revanche` (`LutaConcluida.info_revanche`):
 

@@ -246,6 +246,7 @@ func test_C2461_luta_marca_texto_cola_os_galos_no_porte_maximo_e_alterna_texto_e
 	var com_texto: int = 0
 	var so_marca: int = 0
 	var textos_vistos: int = 0
+	var marca_cedeu: int = 0
 	var tinha_texto: bool = false
 	# Dois ciclos de 3 s, amostrados a cada 10 quadros de 1/600 s
 	for _amostra: int in 420:
@@ -256,6 +257,14 @@ func test_C2461_luta_marca_texto_cola_os_galos_no_porte_maximo_e_alterna_texto_e
 				tem_texto = true
 		if tem_texto:
 			com_texto += 1
+			# Escondida com tempo sobrando (cedeu a vez, nao expirou) a um texto sobre o meio dela, nao so de raspao
+			var meio: float = (ringue.marca.get_global_transform() * MarcaJogador.AREA_DA_MARCA).get_center().x
+			if not ringue.marca.visible and ringue.marca.resta > 0.0:
+				for no: Node in ringue.leitura.get_children():
+					var texto: Label = no as Label
+					if texto != null and texto.text == Ringue.TEXTO_DA_PROVA:
+						var area: Rect2 = texto.get_global_rect()
+						marca_cedeu += int(area.position.x <= meio and meio <= area.end.x)
 			if not tinha_texto:
 				textos_vistos += 1
 		elif ringue.marca.visible:
@@ -264,6 +273,7 @@ func test_C2461_luta_marca_texto_cola_os_galos_no_porte_maximo_e_alterna_texto_e
 	assert_gt(com_texto, 0, "ha instante com o texto na tela")
 	assert_gt(so_marca, 0, "ha instante sem texto com a marca visivel")
 	assert_gt(textos_vistos, 1, "o texto e reemitido")
+	assert_gt(marca_cedeu, 0, "ha instante com o texto na tela e a marca cedendo a vez")
 	assert_true(_encostados(ringue), "seguem colados")
 	Lutador.sem_visual = sem_visual
 	Dados._estado_inicial()

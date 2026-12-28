@@ -161,8 +161,9 @@ campanha: as lutas são `LutaPosJogo` (ringue, regra, fundo e reforço na própr
 - Abertura: a granja, a chocadeira, o caixote e o mapa se abrem com a Granja da Dona Lenora (`BairroDef.abre`). Antes, a
   base do jogador é o menu. O caixote abre o álbum das relíquias (`AlbumReliquias`, 12 medalhões, `granja.reliquias`); ao
   recolher uma relíquia num lote, o álbum abre nela quando o tesouro acaba de subir.
-- Tutorial (`TutorialGranja`): depois dos passos da chocadeira, roçar o lote 1, mandar o galo com Faro ciscar e recolher
-  o primeiro tesouro. Só nele o ovo e as tarefas do lote levam `SEGUNDOS_DE_TUTORIAL`. Quem já viu não repete.
+- Tutorial (`TutorialGranja`), nesta ordem: milharal, chocar, recolher, `+`, roçar o lote 1, mandar o galo com Faro
+  ciscar e recolher o primeiro tesouro. Passo já cumprido ou impossível no save é saltado. Só nele o ovo e as tarefas do
+  lote levam `SEGUNDOS_DE_TUTORIAL`. Quem já viu não repete.
 - Galo num lote não conta no milharal: no máximo `min(plantel − 1, plantel − galos nos lotes)`, além das vagas. Ao
   escalar para um lote, o excedente sai do milharal (o milho já produzido é guardado antes).
 - Dons aplicados fora do lote: Colheita e Fôlego somam milho pelos galos livres que mais rendem entre os que trabalham

@@ -78,6 +78,9 @@ func _cena(caminho: String) -> Control:
 	var cena: PackedScene = load(caminho) as PackedScene
 	assert_not_null(cena, "%s carrega" % caminho)
 	var no: Control = cena.instantiate() as Control
+	# Os campos de cheat so existem pedidos: sem o parametro a varredura nao os mede
+	if caminho.ends_with("Loja.tscn"):
+		no.set("parametro_cheats", "1")
 	add_child_autofree(no)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -133,6 +136,10 @@ func test_C327_todo_botao_campo_e_item_de_lista_tem_alvo_minimo() -> void:
 	for caminho: String in CENAS:
 		var raiz: Control = await _cena(caminho)
 		var alvo: float = _alvo_minimo(caminho)
+		if caminho.ends_with("Loja.tscn"):
+			var medidos: Array[Control] = _interativos(raiz)
+			for nome: String in ["CheatCodes", "Cheat"]:
+				assert_true(medidos.has(raiz.get_node_or_null(nome)), "C327: %s entra na varredura" % nome)
 		for no: Control in _interativos(raiz):
 			total += 1
 			var rotulo: String = "%s/%s" % [caminho.get_file(), raiz.get_path_to(no)]
